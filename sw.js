@@ -1,10 +1,10 @@
 /* Basketball Time Offline Service Worker (PWA Stage 4) */
-const CACHE_NAME = "bt-offline-v6-20261129";
+const CACHE_NAME = "bt-offline-v6b-20261129";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261129s6",
-  "./ui-refactor.js?v=20261129s6",
+  "./ui-refactor.css?v=20261129s6b",
+  "./ui-refactor.js?v=20261129s6b",
   "./manifest.json",
   "./assets/icon.svg",
   "./i18n/zh-Hant.json",
@@ -80,8 +80,28 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  const isCodeOrData = event.request.mode === "navigate"
+    || /\.(html|js|css|json)$/i.test(url.pathname)
+    || url.pathname.endsWith("/");
+
+  if (isCodeOrData) {
+    // Network-First for HTML/JS/CSS/JSON: uploaded updates take effect immediately when online, offline cache when in Airplane Mode
+    event.respondWith(
+      fetch(event.request, { cache: "no-cache" }).then((resp) => {
+        if (resp && resp.status === 200 && resp.type === "basic") {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return resp;
+      }).catch(() => caches.match(event.request).then((c) => c || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Cache-First for static binary images & audio
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: false }).then((cached) => {
+    caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((resp) => {
         if (resp && resp.status === 200 && resp.type === "basic") {
@@ -89,7 +109,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => caches.match("./index.html"));
+      });
     })
   );
 });

@@ -520,7 +520,7 @@
     }
     .boot-error-box.hidden { display: none; }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261129s6" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261129s6b" />
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1460,7 +1460,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261129s6"></script>
+  <script src="./ui-refactor.js?v=20261129s6b"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1470,16 +1470,16 @@
 
     const CUTIN_ART_REGISTRY = {
       default: "./assets/images/default.webp",
-      fadeaway_phantom: "./assets/images/fadeaway_phantom.webp",
-      corner_sniper: "./assets/images/corner_sniper.webp",
-      tomahawk_poster: "./assets/images/tomahawk_poster.webp",
-      chasedown_reject: "./assets/images/chasedown_reject.webp",
-      zone_awakening: "./assets/images/zone_awakening.webp",
+      fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp",
+      corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp",
+      tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp",
+      chasedown_reject: "./assets/images/cutin_chasedown_reject_p2.webp",
+      zone_awakening: "./assets/images/cutin_zone_awakening_p2.webp",
       result_swish: "./assets/images/result_swish.webp",
       result_steal: "./assets/images/result_steal.webp",
       result_assist: "./assets/images/result_assist.webp",
       result_rebound: "./assets/images/result_rebound.webp",
-      def_perimeter_contest: "./assets/images/def_perimeter_contest.webp",
+      def_perimeter_contest: "./assets/images/cutin_perimeter_closeout_p2.webp",
       result_charge: "./assets/images/result_charge.webp",
       result_clank: "./assets/images/result_clank.webp",
       cutin_tomahawk_poster_p1: "./assets/images/cutin_tomahawk_poster_p1.webp",
@@ -6778,46 +6778,52 @@
       Match.qte = null;
       Match._lastTimingLabel = timingLabel;
 
+      const findCutIn = (cid) => (DB && DB.cutins && DB.cutins.cutins.find(c => c.id === cid)) || null;
+      const resolveFallbackCutInId = (act) => {
+        if (!act) return "fadeaway_phantom";
+        if (act.cutinId && findCutIn(act.cutinId)) return act.cutinId;
+        if (act.statType === "ASSIST") return "magic_pass";
+        if (act.statType === "STEAL") return "glove_steal";
+        if (act.statType === "CONTEST" || act.statType === "CHARGE") return "perimeter_closeout";
+        if (act.statType === "OREB_PUTBACK" || act.statType === "BOXOUT_DREB") return "putback_beast";
+        if (act.statType === "BLOCK") return act.id === "def_close_swat3" ? "perimeter_closeout" : "chasedown_reject";
+        if (act.zone === "THREE") return (act.id && act.id.includes("logo")) ? "logo_deadeye" : "corner_sniper";
+        if (act.zone === "PAINT") return "tomahawk_poster";
+        return "fadeaway_phantom";
+      };
+
       let cData = null;
       if (success) {
         if (injuredGritTriggered) {
+          const base = findCutIn(resolveFallbackCutInId(card)) || {};
           cData = {
+            ...base,
             id: "injured_grit_cutin",
-            name: "🩹 帶傷死戰・意志燃燒！",
-            artAsset: card.zone === "PAINT" ? "tomahawk_poster" : (card.zone === "THREE" ? "corner_sniper" : "fadeaway_phantom"),
-            bgStyle: "GRIT_MONO",
-            speedLinesDensity: 86, hitstopMs: 165, screenShake: 14,
+            name: "帶傷死戰",
+            ono: "燃!!",
             voiceLine: "「就算雙腿發抖——這一球也絕對不交出去！」",
             sfx: "SLASH_BOOM"
           };
           triggerMatchJuice("GRIT");
           if (p) { p.reputation = Math.min(100, (p.reputation || 50) + 2); adjustCoachTrustLive(2, "帶傷死戰的鋼鐵意志震撼全場！"); }
         } else if (card.isZoneCard || Match.isZone) {
-          cData = { ...DB.cutins.cutins.find(c => c.id === "zone_awakening"), name: `🔥 ZONE・${card.name}` };
-        } else if (card.cutinId) {
-          cData = DB.cutins.cutins.find(c => c.id === card.cutinId);
+          const base = findCutIn("zone_awakening") || {};
+          cData = { ...base, name: "無我境界", voiceLine: `「🔥 ZONE 領域全開——${card.name}！」` };
+        } else if (card.cutinId && findCutIn(card.cutinId)) {
+          cData = { ...findCutIn(card.cutinId) };
         } else if (card.triggeredSkills && card.triggeredSkills.length > 0) {
           const leadSkill = card.triggeredSkills[0];
-          const artByAction = card.statType === "ASSIST" ? "result_assist"
-            : card.statType === "STEAL" ? "result_steal"
-            : card.statType === "CHARGE" ? "result_charge"
-            : card.statType === "CONTEST" ? "def_perimeter_contest"
-            : (card.statType === "OREB_PUTBACK" || card.statType === "BOXOUT_DREB") ? "result_rebound"
-            : card.statType === "BLOCK" ? (card.id === "def_close_swat3" ? "def_perimeter_contest" : "chasedown_reject")
-            : card.zone === "THREE" ? "corner_sniper"
-            : card.zone === "PAINT" ? "tomahawk_poster" : "fadeaway_phantom";
+          const base = findCutIn(resolveFallbackCutInId(card)) || {};
           cData = {
+            ...base,
             id: "dynamic_skill_cutin",
-            name: `${leadSkill.name} 觸發！`,
-            artAsset: artByAction,
-            bgStyle: card.side === "DEFENSE" ? "GRIT_MONO" : "SPEEDLINES_RED",
-            speedLinesDensity: 72, hitstopMs: 135, screenShake: 10,
-            voiceLine: `「${card.name}——就趁依家！」`,
-            sfx: card.side === "DEFENSE" ? "BLOCK_THUNDER" : "SLASH_BOOM"
+            name: base.name || leadSkill.name,
+            voiceLine: `「${leadSkill.name} 發動！${card.name}——就是現在！」`
           };
         }
       }
       if (cData) {
+        cData = { ...cData, _p1Fired: false, _p2Fired: false };
         Match.activeCutIn = cData; Match.cutinStartMs = performance.now();
         Match.pendingPostCutIn = { card, grade, success, triggeredCutIn: true }; Match.phase = "CUTIN";
         SoundFX.cutin(cData.sfx); return;
