@@ -520,7 +520,7 @@
     }
     .boot-error-box.hidden { display: none; }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261129s4b" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261129s4c" />
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1460,7 +1460,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261129s4b"></script>
+  <script src="./ui-refactor.js?v=20261129s4c"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -4745,6 +4745,7 @@
         }
       };
     })();
+    window.GameSettings = GameSettings;
 
     // Stage 4B: Studio MP3 BGM (Court / Clutch) + Stadium Crowd Ambience Engine
     window.BTAudioEngine = (() => {
@@ -5697,36 +5698,37 @@
 
     function arrangeCourtFormation(scenarioId = null) {
       const home5 = activeLineup(Match.homeTeam), away5 = activeLineup(Match.awayTeam);
-      const u = Match.userPlayer, r = away5.find(p => p.isRival) || away5[2];
+      const u = Match.userPlayer || home5[0], r = away5.find(p => p.isRival) || away5[2] || away5[0];
+      if (!u || !r || !home5.length || !away5.length) return;
       const pg = home5.find(p => !p.isUser && p.pos === "PG") || home5.find(p => !p.isUser);
 
       if (scenarioId === "OFF_ONBALL_ISO") {
         const sh = [[0.62,0.22],[0.90,0.10],[0.83,0.72],[0.68,0.86]], sa = [[0.73,0.46],[0.68,0.25],[0.86,0.18],[0.85,0.66],[0.74,0.78]];
-        u.tx = 0.67; u.ty = 0.46; let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = u;
+        u.tx = 0.67; u.ty = 0.46; let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = u;
       } else if (scenarioId === "OFF_OFFBALL_SCREEN") {
         const sh = [[0.60,0.50],[0.76,0.68],[0.84,0.44],[0.72,0.24]], sa = [[0.67,0.50],[0.82,0.78],[0.82,0.62],[0.86,0.46],[0.76,0.28]];
         u.tx = 0.88; u.ty = 0.90; if (pg) { pg.tx = sh[0][0]; pg.ty = sh[0][1]; }
-        let si = 1; home5.forEach(p => { if (!p.isUser && p !== pg) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = pg || u;
+        let si = 1; home5.forEach(p => { if (!p.isUser && p !== pg) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = pg || u;
       } else if (scenarioId === "OFF_DOUBLE_TEAM") {
         u.tx = 0.66; u.ty = 0.24;
         const sh = [[0.88,0.88],[0.86,0.52],[0.60,0.62],[0.78,0.74]];
         const sa = [[0.71,0.22],[0.69,0.31],[0.82,0.52],[0.78,0.76],[0.68,0.60]];
-        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = u;
+        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = u;
       } else if (scenarioId === "OFF_PICK_ROLL") {
         u.tx = 0.60; u.ty = 0.44;
         const sh = [[0.67,0.48],[0.89,0.12],[0.89,0.88],[0.76,0.74]];
         const sa = [[0.66,0.42],[0.73,0.49],[0.86,0.18],[0.86,0.82],[0.78,0.68]];
-        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = u;
+        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = u;
       } else if (scenarioId === "OFF_POST_MISMATCH") {
         u.tx = 0.80; u.ty = 0.66;
         const sh = [[0.62,0.48],[0.88,0.12],[0.68,0.22],[0.72,0.84]];
         const sa = [[0.85,0.64],[0.68,0.48],[0.84,0.18],[0.74,0.28],[0.78,0.78]];
-        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = u;
+        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = u;
       } else if (scenarioId === "DEF_SWITCH_BIG") {
         r.tx = 0.21; r.ty = 0.62; u.tx = 0.16; u.ty = 0.60;
         const sa = [[0.34,0.48],[0.14,0.12],[0.26,0.24],[0.24,0.86]];
@@ -5755,40 +5757,40 @@
         u.tx = 0.90; u.ty = 0.78;
         const sh = [[0.76,0.20],[0.78,0.52],[0.64,0.82]];
         const sa = [[0.68,0.26],[0.86,0.72],[0.82,0.52],[0.76,0.28],[0.72,0.76]];
-        let si = 0; home5.forEach(p => { if (!p.isUser && p !== pg) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = pg || u;
+        let si = 0; home5.forEach(p => { if (!p.isUser && p !== pg) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = pg || u;
       } else if (scenarioId === "OFF_SHOTCLOCK_3S") {
         u.tx = 0.62; u.ty = 0.50;
         const sh = [[0.88,0.12],[0.88,0.88],[0.82,0.40],[0.82,0.62]];
         const sa = [[0.68,0.50],[0.85,0.18],[0.85,0.82],[0.85,0.42],[0.85,0.60]];
-        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = u;
+        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = u;
       } else if (scenarioId === "OFF_TRAILER_3") {
         if (pg) { pg.tx = 0.76; pg.ty = 0.44; }
         u.tx = 0.58; u.ty = 0.54;
         const sh = [[0.88,0.14],[0.86,0.82],[0.50,0.34]];
         const sa = [[0.82,0.46],[0.86,0.22],[0.84,0.72],[0.68,0.48],[0.60,0.34]];
-        let si = 0; home5.forEach(p => { if (!p.isUser && p !== pg) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = pg || u;
+        let si = 0; home5.forEach(p => { if (!p.isUser && p !== pg) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = pg || u;
       } else if (scenarioId === "OFF_HORNS_SET") {
         u.tx = 0.58; u.ty = 0.50;
         const sh = [[0.72,0.34],[0.72,0.66],[0.90,0.10],[0.90,0.90]];
         const sa = [[0.64,0.50],[0.76,0.36],[0.76,0.64],[0.86,0.18],[0.86,0.82]];
-        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = u;
+        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = u;
       } else if (scenarioId === "OFF_FULLCOURT_PRESS") {
         u.tx = 0.36; u.ty = 0.48;
         const sh = [[0.56,0.24],[0.58,0.74],[0.74,0.48],[0.24,0.50]];
         const sa = [[0.42,0.44],[0.42,0.54],[0.60,0.28],[0.62,0.70],[0.78,0.50]];
-        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = u;
+        let si = 0; home5.forEach(p => { if (!p.isUser) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = u;
       } else if (scenarioId === "OFF_SLOB_INBOUND") {
         if (pg) { pg.tx = 0.78; pg.ty = 0.04; }
         u.tx = 0.72; u.ty = 0.24;
         const sh = [[0.84,0.42],[0.84,0.64],[0.64,0.50]];
         const sa = [[0.76,0.14],[0.76,0.28],[0.86,0.44],[0.86,0.62],[0.70,0.50]];
-        let si = 0; home5.forEach(p => { if (!p.isUser && p !== pg) { p.tx = sh[si][0]; p.ty = sh[si][1]; si++; } });
-        away5.forEach((p, i) => { p.tx = sa[i][0]; p.ty = sa[i][1]; }); Match.ballHolder = pg || u;
+        let si = 0; home5.forEach(p => { if (!p.isUser && p !== pg) { p.tx = sh[si % sh.length][0]; p.ty = sh[si % sh.length][1]; si++; } });
+        away5.forEach((p, i) => { p.tx = sa[i % sa.length][0]; p.ty = sa[i % sa.length][1]; }); Match.ballHolder = pg || u;
       } else if (scenarioId === "DEF_PNR_DROP") {
         r.tx = 0.38; r.ty = 0.46; u.tx = 0.32; u.ty = 0.46;
         const sa = [[0.31,0.52],[0.12,0.12],[0.12,0.88],[0.26,0.78]];
