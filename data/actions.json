@@ -154,7 +154,8 @@
       "cutinReq": "corner_sniper",
       "baseRate": 45,
       "pts": 3,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "corner_sniper"
     },
     {
       "id": "on_fadeaway",
@@ -223,7 +224,8 @@
       "cutinReq": "corner_sniper",
       "baseRate": 49,
       "pts": 3,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "corner_sniper"
     },
     {
       "id": "off_backdoor_cut",
@@ -238,7 +240,8 @@
       "cutinReq": "tomahawk_poster",
       "baseRate": 62,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "tomahawk_poster"
     },
     {
       "id": "off_curl_mid",
@@ -291,7 +294,8 @@
       "cutinReq": "tomahawk_poster",
       "baseRate": 66,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "tomahawk_poster"
     },
     {
       "id": "fb_pullup_3",
@@ -305,7 +309,8 @@
       "cutinReq": "corner_sniper",
       "baseRate": 47,
       "pts": 3,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "corner_sniper"
     },
     {
       "id": "fb_euro_and1",
@@ -331,7 +336,8 @@
       "qteType": "RING_TIMING",
       "baseRate": 70,
       "pts": 2,
-      "statType": "ASSIST"
+      "statType": "ASSIST",
+      "cutinId": "magic_pass"
     },
     {
       "id": "tr_catch_boom3",
@@ -344,7 +350,8 @@
       "cutinReq": "corner_sniper",
       "baseRate": 50,
       "pts": 3,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "corner_sniper"
     },
     {
       "id": "dt_bounce_pass",
@@ -357,7 +364,8 @@
       "qteType": "DUAL_SNAP",
       "baseRate": 72,
       "pts": 2,
-      "statType": "ASSIST"
+      "statType": "ASSIST",
+      "cutinId": "magic_pass"
     },
     {
       "id": "dt_skip_corner3",
@@ -394,10 +402,10 @@
       ],
       "zone": "THREE",
       "qteType": "SHOT_ARC",
-      "cutinReq": "corner_sniper",
       "baseRate": 41,
       "pts": 3,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "logo_deadeye"
     },
     {
       "id": "fp_speed_burst",
@@ -422,7 +430,8 @@
       "qteType": "DUAL_SNAP",
       "baseRate": 70,
       "pts": 2,
-      "statType": "ASSIST"
+      "statType": "ASSIST",
+      "cutinId": "magic_pass"
     },
     {
       "id": "pnr_reject_dunk",
@@ -436,7 +445,8 @@
       "cutinReq": "tomahawk_poster",
       "baseRate": 61,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "tomahawk_poster"
     },
     {
       "id": "horns_pop_3",
@@ -449,7 +459,8 @@
       "cutinReq": "corner_sniper",
       "baseRate": 49,
       "pts": 3,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "corner_sniper"
     },
     {
       "id": "horns_lob_big",
@@ -547,7 +558,8 @@
       "qteType": "SHOT_ARC",
       "baseRate": 68,
       "pts": 0,
-      "statType": "CONTEST"
+      "statType": "CONTEST",
+      "cutinId": "perimeter_closeout"
     },
     {
       "id": "def_on_steal",
@@ -560,7 +572,8 @@
       "qteType": "DUAL_SNAP",
       "baseRate": 58,
       "pts": 2,
-      "statType": "STEAL"
+      "statType": "STEAL",
+      "cutinId": "glove_steal"
     },
     {
       "id": "def_on_charge",
@@ -587,7 +600,8 @@
       "cutinReq": "chasedown_reject",
       "baseRate": 62,
       "pts": 0,
-      "statType": "BLOCK"
+      "statType": "BLOCK",
+      "cutinId": "chasedown_reject"
     },
     {
       "id": "def_fb_intercept",
@@ -600,7 +614,8 @@
       "qteType": "DUAL_SNAP",
       "baseRate": 58,
       "pts": 2,
-      "statType": "STEAL"
+      "statType": "STEAL",
+      "cutinId": "glove_steal"
     },
     {
       "id": "def_fb_charge",
@@ -641,7 +656,8 @@
       "cutinReq": "chasedown_reject",
       "baseRate": 63,
       "pts": 0,
-      "statType": "BLOCK"
+      "statType": "BLOCK",
+      "cutinId": "chasedown_reject"
     },
     {
       "id": "def_gl_passinglane",
@@ -655,7 +671,8 @@
       "qteType": "DUAL_SNAP",
       "baseRate": 60,
       "pts": 2,
-      "statType": "STEAL"
+      "statType": "STEAL",
+      "cutinId": "glove_steal"
     },
     {
       "id": "def_pnr_fightscreen",
@@ -694,7 +711,8 @@
       "cutinReq": "perimeter_closeout",
       "baseRate": 57,
       "pts": 0,
-      "statType": "BLOCK"
+      "statType": "BLOCK",
+      "cutinId": "perimeter_closeout"
     },
     {
       "id": "def_close_drivecut",
@@ -706,7 +724,8 @@
       "qteType": "DUAL_SNAP",
       "baseRate": 61,
       "pts": 2,
-      "statType": "STEAL"
+      "statType": "STEAL",
+      "cutinId": "glove_steal"
     },
     {
       "id": "def_inb_5sec",
@@ -742,10 +761,10 @@
       ],
       "zone": "THREE",
       "qteType": "SHOT_ARC",
-      "cutinReq": "corner_sniper",
       "baseRate": 52,
       "pts": 3,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "logo_deadeye"
     },
     {
       "id": "act_euro_layup",
@@ -786,10 +805,10 @@
       ],
       "zone": "MID",
       "qteType": "DUAL_SNAP",
-      "cutinReq": "fadeaway_phantom",
       "baseRate": 64,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "dream_shake"
     },
     {
       "id": "act_hezi_pullup",
@@ -804,7 +823,8 @@
       "cutinReq": "fadeaway_phantom",
       "baseRate": 65,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "fadeaway_phantom"
     },
     {
       "id": "act_nolook_oop",
@@ -816,10 +836,10 @@
       ],
       "zone": "PASS",
       "qteType": "RING_TIMING",
-      "cutinReq": null,
       "baseRate": 67,
       "pts": 2,
-      "statType": "ASSIST"
+      "statType": "ASSIST",
+      "cutinId": "magic_pass"
     },
     {
       "id": "act_stepback_mid",
@@ -849,7 +869,8 @@
       "cutinReq": "tomahawk_poster",
       "baseRate": 62,
       "pts": 2,
-      "statType": "AND1"
+      "statType": "AND1",
+      "cutinId": "tomahawk_poster"
     },
     {
       "id": "act_relocate_3",
@@ -864,7 +885,8 @@
       "cutinReq": "corner_sniper",
       "baseRate": 63,
       "pts": 3,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "corner_sniper"
     },
     {
       "id": "act_bounce_split",
@@ -875,10 +897,10 @@
       ],
       "zone": "PASS",
       "qteType": "DUAL_SNAP",
-      "cutinReq": null,
       "baseRate": 68,
       "pts": 2,
-      "statType": "ASSIST"
+      "statType": "ASSIST",
+      "cutinId": "magic_pass"
     },
     {
       "id": "act_reverse_dunk",
@@ -892,7 +914,8 @@
       "cutinReq": "tomahawk_poster",
       "baseRate": 64,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "tomahawk_poster"
     },
     {
       "id": "act_press_spin",
@@ -916,10 +939,10 @@
       ],
       "zone": "PAINT",
       "qteType": "MASH_CLASH",
-      "cutinReq": "tomahawk_poster",
       "baseRate": 63,
       "pts": 2,
-      "statType": "OREB_PUTBACK"
+      "statType": "OREB_PUTBACK",
+      "cutinId": "putback_beast"
     },
     {
       "id": "def_strip_drive",
@@ -963,7 +986,8 @@
       "cutinReq": "chasedown_reject",
       "baseRate": 67,
       "pts": 0,
-      "statType": "BLOCK"
+      "statType": "BLOCK",
+      "cutinId": "chasedown_reject"
     },
     {
       "id": "def_mirror_slide",
@@ -975,10 +999,10 @@
       ],
       "zone": "DEFENSE",
       "qteType": "DUAL_SNAP",
-      "cutinReq": null,
       "baseRate": 66,
       "pts": 0,
-      "statType": "CONTEST"
+      "statType": "CONTEST",
+      "cutinId": "perimeter_closeout"
     },
     {
       "id": "def_weakside_help",
@@ -993,7 +1017,8 @@
       "cutinReq": "chasedown_reject",
       "baseRate": 63,
       "pts": 0,
-      "statType": "BLOCK"
+      "statType": "BLOCK",
+      "cutinId": "chasedown_reject"
     },
     {
       "id": "def_swim_boxout",
@@ -1036,7 +1061,8 @@
       "pts": 0,
       "baseRate": 68,
       "perfectBonus": 20,
-      "desc": "全力橫移撲防封死底角出手視線，逼出高難度打鐵！"
+      "desc": "全力橫移撲防封死底角出手視線，逼出高難度打鐵！",
+      "cutinId": "perimeter_closeout"
     },
     {
       "id": "def_close_boxout_crash",
@@ -1066,7 +1092,8 @@
       "pts": 2,
       "baseRate": 54,
       "perfectBonus": 26,
-      "desc": "假意撲防實則封鎖回傳路線，鬼手搶斷一條龍快攻！"
+      "desc": "假意撲防實則封鎖回傳路線，鬼手搶斷一條龍快攻！",
+      "cutinId": "glove_steal"
     }
   ]
 }
