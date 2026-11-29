@@ -1,10 +1,10 @@
 /* Basketball Time Offline Service Worker (PWA Stage 4) */
-const CACHE_NAME = "bt-offline-v4c-20261129";
+const CACHE_NAME = "bt-offline-v5-20261129";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261129s4c",
-  "./ui-refactor.js?v=20261129s4c",
+  "./ui-refactor.css?v=20261129s5",
+  "./ui-refactor.js?v=20261129s5",
   "./manifest.json",
   "./assets/icon.svg",
   "./i18n/zh-Hant.json",
