@@ -2912,6 +2912,14 @@ window.BTUI = (() => {
       window.GameSettings.set({ vibration: next });
       syncSettingsUi();
       SoundFX.tap();
+      if (next && window.Haptics) {
+        const ok = window.Haptics.test();
+        if (!window.Haptics.isSupported() && typeof showToast === "function") {
+          showToast("📳 此瀏覽器不支援硬體震動，比賽仍保留畫面震動特效");
+        } else if (ok && typeof showToast === "function") {
+          showToast("📳 已開啟震動回饋（若手機無感請確認系統「觸控震動」未關閉）");
+        }
+      }
     });
     const paceGroup = document.getElementById("settingPaceGroup");
     if (paceGroup) paceGroup.addEventListener("click", (e) => {
