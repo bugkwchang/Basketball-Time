@@ -5065,6 +5065,284 @@
           }
         }
       ]
+    },
+    {
+      "id": "evt_rival_joint_workout",
+      "title": "🤝 宿敵私下約戰：{{rivalName}}的深夜一對一邀約",
+      "stage": "ALL",
+      "desc": "休賽日夜晚，本季頭號宿敵 {{rivalName}} 意外現身訓練館，遞過一顆球：「別只靠嘴說，來打五球單挑，看看我們誰進步更快！」",
+      "conditions": [
+        {
+          "field": "rivalHeat",
+          "op": "gte",
+          "value": 25
+        }
+      ],
+      "choices": [
+        {
+          "label": "正面迎戰！全力拆解 {{rivalName}} 的進攻腳步",
+          "stat": "iq",
+          "base": 0.62,
+          "w": 0.004,
+          "ok": {
+            "text": "兩人打得難分難解，你從 {{rivalName}} 的節奏變化中悟出全新攻防細節，賽後擊掌致意。",
+            "eff": {
+              "midRange": 2,
+              "perimDef": 2,
+              "iq": 1,
+              "condition": -8,
+              "rivalHeat": 6
+            },
+            "flags": [
+              "rival_respect"
+            ]
+          },
+          "fail": {
+            "text": "連續高強度單挑讓你體力透支，雖然惜敗兩球，但看清了彼此差距。",
+            "eff": {
+              "grit": 2,
+              "condition": -14,
+              "rivalHeat": 8
+            },
+            "flags": []
+          }
+        },
+        {
+          "label": "改約投籃對決，順便交流訓練菜單與恢復心得",
+          "stat": "threePt",
+          "base": 0.72,
+          "w": 0.003,
+          "ok": {
+            "text": "英雄惜英雄！兩人互相校正出手弧度，氣氛既熱血又融洽。",
+            "eff": {
+              "threePt": 2,
+              "iq": 1,
+              "reputation": 4,
+              "rivalHeat": -4
+            },
+            "flags": [
+              "rival_respect"
+            ]
+          },
+          "fail": {
+            "text": "手感略顯冰冷，但仍收穫不少實戰心得。",
+            "eff": {
+              "iq": 1,
+              "condition": -5
+            },
+            "flags": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "evt_rival_public_praise",
+      "title": "🎙️ 焦點專訪：{{rivalName}}公開點名盛讚你的表現",
+      "stage": "ALL",
+      "desc": "賽後全國直播專訪中，宿敵 {{rivalName}} 主動提到你：「這聯盟裡最讓我不敢鬆懈的對手就是你，每次交手都逼出最強的我。」全網瞬間沸騰！",
+      "conditions": [
+        {
+          "field": "rivalHeat",
+          "op": "gte",
+          "value": 35
+        }
+      ],
+      "choices": [
+        {
+          "label": "大方回應讚賞，約定季後賽舞台正面分勝負",
+          "stat": "reputation",
+          "base": 0.74,
+          "w": 0.003,
+          "ok": {
+            "text": "雙雄互敬的發言登上各大體育頭條，球迷與教練都盛讚你的大將之風。",
+            "eff": {
+              "reputation": 7,
+              "coachTrust": 4,
+              "grit": 1,
+              "rivalHeat": 5
+            },
+            "flags": [
+              "rival_respect"
+            ]
+          },
+          "fail": {
+            "text": "訪問略顯緊張，但正面的雙雄話題仍為你帶來不少曝光。",
+            "eff": {
+              "reputation": 3,
+              "coachTrust": 2
+            },
+            "flags": []
+          }
+        },
+        {
+          "label": "趁熱度加倍投入戰術覆盤，準備下次交手給他驚喜",
+          "stat": "iq",
+          "base": 0.68,
+          "w": 0.003,
+          "ok": {
+            "text": "你把外界讚美轉化為專注動力，反覆拆解 {{rivalName}} 的招牌招式。",
+            "eff": {
+              "iq": 2,
+              "playmaking": 1,
+              "coachTrust": 3
+            },
+            "flags": [
+              "tactical_mind"
+            ]
+          },
+          "fail": {
+            "text": "看片看到深夜略感疲倦，但防守站位意識確實提升。",
+            "eff": {
+              "perimDef": 1,
+              "condition": -6
+            },
+            "flags": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "evt_rival_trash_talk_storm",
+      "title": "💢 賽前挑釁風暴：{{rivalName}}在媒體前公開嗆聲！",
+      "stage": "ALL",
+      "desc": "大戰前夕，宿敵 {{rivalName}} 在採訪中冷笑：「數據刷得不錯，但關鍵時刻還撐不起球隊吧？」記者把麥克風塞到你嘴邊，全場等著看你反應。",
+      "conditions": [
+        {
+          "field": "rivalHeat",
+          "op": "gte",
+          "value": 30
+        }
+      ],
+      "choices": [
+        {
+          "label": "強硬回嗆宣戰：「下次交手，我會在你頭上終結比賽！」",
+          "stat": "grit",
+          "base": 0.56,
+          "w": 0.005,
+          "ok": {
+            "text": "霸氣宣言瞬間引爆全聯盟討論！隊友士氣大振，你心中的勝負欲徹底燃燒。",
+            "eff": {
+              "grit": 3,
+              "reputation": 6,
+              "rivalHeat": 15,
+              "coachTrust": -2
+            },
+            "flags": [
+              "rival_declared"
+            ]
+          },
+          "fail": {
+            "text": "言語過火引來聯盟警告與媒體批評，教練私下提醒你別被對手牽著鼻子走。",
+            "eff": {
+              "coachTrust": -6,
+              "reputation": -5,
+              "rivalHeat": 18,
+              "condition": -6
+            },
+            "flags": [
+              "rival_declared"
+            ]
+          }
+        },
+        {
+          "label": "冷靜微笑回應：「球場上見真章，我只用勝利說話。」",
+          "stat": "iq",
+          "base": 0.72,
+          "w": 0.003,
+          "ok": {
+            "text": "沉穩氣度贏得教練與老將讚賞，你悄悄把這口氣化作額外特訓動力。",
+            "eff": {
+              "coachTrust": 4,
+              "iq": 2,
+              "grit": 1,
+              "rivalHeat": 8
+            },
+            "flags": []
+          },
+          "fail": {
+            "text": "部分酸民嘲諷你不敢接招，輿論壓力讓你稍微分神。",
+            "eff": {
+              "reputation": -4,
+              "grit": 1,
+              "rivalHeat": 6
+            },
+            "flags": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "evt_rival_hard_foul_clash",
+      "title": "🚨 場上火爆衝突：{{rivalName}}惡意動作引爆推擠！",
+      "stage": "ALL",
+      "desc": "對抗賽中，{{rivalName}} 在你起跳瞬間使出危險拉人動作，落地後還貼臉噴垃圾話，雙方隊友瞬間衝上前推擠成一團！",
+      "conditions": [
+        {
+          "field": "rivalHeat",
+          "op": "gte",
+          "value": 45
+        }
+      ],
+      "choices": [
+        {
+          "label": "忍住怒火起身拉開隊友，用眼神鎖定他準備場上討回來",
+          "stat": "grit",
+          "base": 0.65,
+          "w": 0.004,
+          "ok": {
+            "text": "裁判吹判對手惡意犯規！你展現領袖風範穩住全隊，教練對你的成熟度刮目相看。",
+            "eff": {
+              "coachTrust": 6,
+              "grit": 2,
+              "reputation": 5,
+              "rivalHeat": 12
+            },
+            "flags": [
+              "team_leader"
+            ]
+          },
+          "fail": {
+            "text": "雖然沒動手，但剛剛落地時身體承受不小衝擊，賽後肌肉明顯緊繃。",
+            "eff": {
+              "condition": -14,
+              "grit": 1,
+              "rivalHeat": 10
+            },
+            "flags": []
+          }
+        },
+        {
+          "label": "怒火中燒直接推回去，絕不向宿敵低頭！",
+          "stat": "strength",
+          "base": 0.42,
+          "w": 0.004,
+          "ok": {
+            "text": "強硬氣場震懾對手，雖然吞下一次技術犯規，但隊友紛紛力挺你的血性。",
+            "eff": {
+              "strength": 2,
+              "grit": 2,
+              "coachTrust": -5,
+              "rivalHeat": 20
+            },
+            "flags": [
+              "rival_declared"
+            ]
+          },
+          "fail": {
+            "text": "衝突升級遭裁判驅逐出場並招致聯盟罰款，還不慎拉傷肌肉，得不償失。",
+            "eff": {
+              "coachTrust": -10,
+              "reputation": -8,
+              "condition": -18,
+              "rivalHeat": 22,
+              "setInjury": 1
+            },
+            "flags": [
+              "rival_declared"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
