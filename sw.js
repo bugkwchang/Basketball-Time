@@ -1,10 +1,10 @@
 /* Basketball Time Offline Service Worker (PWA Stage 4) */
-const CACHE_NAME = "bt-offline-v5-20261129";
+const CACHE_NAME = "bt-offline-v6-20261129";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261129s5",
-  "./ui-refactor.js?v=20261129s5",
+  "./ui-refactor.css?v=20261129s6",
+  "./ui-refactor.js?v=20261129s6",
   "./manifest.json",
   "./assets/icon.svg",
   "./i18n/zh-Hant.json",
@@ -37,7 +37,29 @@ const CORE_ASSETS = [
   "./assets/audio/sfx_whistle.mp3",
   "./assets/audio/sfx_buzzer.mp3",
   "./assets/audio/sfx_cheer.mp3",
-  "./assets/audio/sfx_block.mp3"
+  "./assets/audio/sfx_block.mp3",
+  "./assets/images/cutin_tomahawk_poster_p1.webp",
+  "./assets/images/cutin_tomahawk_poster_p2.webp",
+  "./assets/images/cutin_corner_sniper_p1.webp",
+  "./assets/images/cutin_corner_sniper_p2.webp",
+  "./assets/images/cutin_logo_deadeye_p1.webp",
+  "./assets/images/cutin_logo_deadeye_p2.webp",
+  "./assets/images/cutin_fadeaway_phantom_p1.webp",
+  "./assets/images/cutin_fadeaway_phantom_p2.webp",
+  "./assets/images/cutin_dream_shake_p1.webp",
+  "./assets/images/cutin_dream_shake_p2.webp",
+  "./assets/images/cutin_magic_pass_p1.webp",
+  "./assets/images/cutin_magic_pass_p2.webp",
+  "./assets/images/cutin_chasedown_reject_p1.webp",
+  "./assets/images/cutin_chasedown_reject_p2.webp",
+  "./assets/images/cutin_perimeter_closeout_p1.webp",
+  "./assets/images/cutin_perimeter_closeout_p2.webp",
+  "./assets/images/cutin_glove_steal_p1.webp",
+  "./assets/images/cutin_glove_steal_p2.webp",
+  "./assets/images/cutin_putback_beast_p1.webp",
+  "./assets/images/cutin_putback_beast_p2.webp",
+  "./assets/images/cutin_zone_awakening_p1.webp",
+  "./assets/images/cutin_zone_awakening_p2.webp"
 ];
 
 self.addEventListener("install", (event) => {
