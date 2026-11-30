@@ -520,7 +520,7 @@
     }
     .boot-error-box.hidden { display: none; }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261129s6b" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261130s8" />
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1460,7 +1460,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261129s6b"></script>
+  <script src="./ui-refactor.js?v=20261130s8"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1503,7 +1503,37 @@
       cutin_putback_beast_p1: "./assets/images/cutin_putback_beast_p1.webp",
       cutin_putback_beast_p2: "./assets/images/cutin_putback_beast_p2.webp",
       cutin_zone_awakening_p1: "./assets/images/cutin_zone_awakening_p1.webp",
-      cutin_zone_awakening_p2: "./assets/images/cutin_zone_awakening_p2.webp"
+      cutin_zone_awakening_p2: "./assets/images/cutin_zone_awakening_p2.webp",
+      cutin_stamina_motor_p1: "./assets/images/cutin_stamina_motor_p1.webp",
+      cutin_stamina_motor_p2: "./assets/images/cutin_stamina_motor_p2.webp",
+      cutin_home_roar_p1: "./assets/images/cutin_home_roar_p1.webp",
+      cutin_home_roar_p2: "./assets/images/cutin_home_roar_p2.webp",
+      cutin_ice_clutch_p1: "./assets/images/cutin_ice_clutch_p1.webp",
+      cutin_ice_clutch_p2: "./assets/images/cutin_ice_clutch_p2.webp",
+      cutin_ankle_crossover_p1: "./assets/images/cutin_ankle_crossover_p1.webp",
+      cutin_ankle_crossover_p2: "./assets/images/cutin_ankle_crossover_p2.webp",
+      cutin_floater_touch_p1: "./assets/images/cutin_floater_touch_p1.webp",
+      cutin_floater_touch_p2: "./assets/images/cutin_floater_touch_p2.webp",
+      cutin_rebound_boxout_p1: "./assets/images/cutin_rebound_boxout_p1.webp",
+      cutin_rebound_boxout_p2: "./assets/images/cutin_rebound_boxout_p2.webp",
+      cutin_foul_craft_p1: "./assets/images/cutin_foul_craft_p1.webp",
+      cutin_foul_craft_p2: "./assets/images/cutin_foul_craft_p2.webp",
+      cutin_court_general_p1: "./assets/images/cutin_court_general_p1.webp",
+      cutin_court_general_p2: "./assets/images/cutin_court_general_p2.webp",
+      cutin_grit_willpower_p1: "./assets/images/cutin_grit_willpower_p1.webp",
+      cutin_grit_willpower_p2: "./assets/images/cutin_grit_willpower_p2.webp",
+      cutin_physical_aura_p1: "./assets/images/cutin_physical_aura_p1.webp",
+      cutin_physical_aura_p2: "./assets/images/cutin_physical_aura_p2.webp",
+      cutin_neg_brick_cold_p1: "./assets/images/cutin_neg_brick_cold_p1.webp",
+      cutin_neg_brick_cold_p2: "./assets/images/cutin_neg_brick_cold_p2.webp",
+      cutin_neg_foul_tilt_p1: "./assets/images/cutin_neg_foul_tilt_p1.webp",
+      cutin_neg_foul_tilt_p2: "./assets/images/cutin_neg_foul_tilt_p2.webp",
+      cutin_neg_fatigue_pain_p1: "./assets/images/cutin_neg_fatigue_pain_p1.webp",
+      cutin_neg_fatigue_pain_p2: "./assets/images/cutin_neg_fatigue_pain_p2.webp",
+      cutin_neg_turnover_tunnel_p1: "./assets/images/cutin_neg_turnover_tunnel_p1.webp",
+      cutin_neg_turnover_tunnel_p2: "./assets/images/cutin_neg_turnover_tunnel_p2.webp",
+      cutin_neg_def_blown_p1: "./assets/images/cutin_neg_def_blown_p1.webp",
+      cutin_neg_def_blown_p2: "./assets/images/cutin_neg_def_blown_p2.webp"
     };
     const LoadedImages = {};
     function preloadCutinImages() {
@@ -5033,6 +5063,8 @@
           else if (sfx === "ZONE_IGNITE") { playMp3("cheer", 0.55); tone("sawtooth", 220, 880, 0.24, 0.12); }
           else if (sfx === "SWISH_IMPACT") { playMp3("swish", 0.85); playMp3("cheer", 0.48); }
           else if (sfx === "BLOCK_THUNDER") { playMp3("block", 0.88); playMp3("cheer", 0.48); }
+          else if (sfx === "NEG_CLANK") { playMp3("clank", 0.85); tone("sawtooth", 180, 95, 0.22, 0.10); }
+          else if (sfx === "NEG_WHISTLE") { playMp3("whistle", 0.82); tone("sawtooth", 210, 110, 0.18, 0.08); }
           else { playMp3("dunk", 0.78); }
         }
       };
@@ -5283,6 +5315,7 @@
       shotAnim: null, activeScenario: null,
       popupText: "", popupColor: "#FAF7F0", popupTimer: 0,
       simAccumulator: 0, selectedAction: null, activeCutIn: null, cutinStartMs: 0,
+      cutinQueue: [], announcedSkills: new Set(),
       pendingPostCutIn: null, resultSplash: null, qte: null
     };
 
@@ -5478,6 +5511,8 @@
       Match.activeScenario = null;
       Match.pendingPostCutIn = null;
       Match.activeCutIn = null;
+      Match.cutinQueue = [];
+      if (!(Match.announcedSkills instanceof Set)) Match.announcedSkills = new Set();
       Match.resultSplash = null;
       Match.qte = null;
       Match.liveTrustDelta = 0;
@@ -5662,7 +5697,7 @@
       Match.perfectsTotal = 0; Match.isZone = false; Match.zonePossessionsLeft = 0; Match.zoneGauge = 0; Match.zoneUsedCount = 0; Match.isGrit = false;
       Match.playingThroughInjury = Boolean(window._pendingPlayThroughInjury);
       window._pendingPlayThroughInjury = false;
-      Match.recentActionIds = []; Match.commHistory = []; Match.shotAnim = null; Match.activeScenario = null; Match.pendingPostCutIn = null;
+      Match.recentActionIds = []; Match.commHistory = []; Match.shotAnim = null; Match.activeScenario = null; Match.pendingPostCutIn = null; Match.activeCutIn = null; Match.cutinQueue = []; Match.announcedSkills = new Set();
       Match.coachFocus = window.BTUI ? BTUI.getActiveCoachFocus() : null;
 
       document.getElementById("pbpLog").innerHTML = "";
@@ -5687,6 +5722,7 @@
         broadcast(`📋 教練指令生效：【${Match.coachFocus.icon} ${Match.coachFocus.title}】目標：${Match.coachFocus.label}`, true);
       }
       updateHUD();
+      triggerTipoffAlwaysOnSkillCutIns();
       saveMatchCheckpoint(true);
     }
 
@@ -5997,6 +6033,7 @@
       const shS = shooter.stats || {}, dfS = defender.stats || {};
       const shH = shooter.heightCm || 188, dfH = defender.heightCm || 188;
       let rivalBig = false;
+      let userPossZone = right ? "OFFENSE_GEN" : "DEFENSE";
 
       const shSkills = new Set(shooter.isUser ? Season.equippedTraits : (shooter.skills || []));
       const dfSkills = new Set(defender.isUser ? Season.equippedTraits : (defender.skills || []));
@@ -6031,6 +6068,7 @@
         const threePref = calcThreePtPreference(shS, shSkills);
         const is3 = Math.random() < threePref, pts = is3 ? 3 : 2;
         const shotZone = is3 ? "THREE" : (Math.random() < 0.55 ? "PAINT" : "MID");
+        if (shooter.isUser) userPossZone = shotZone;
         shooter.fga += 1; if (is3) shooter.tpa += 1;
 
         const rimProtector = pickByFn(def5, p => (p.stats ? p.stats.intDef + p.stats.vertical : 140) + Math.max(0, (p.heightCm || 188) - 185) * 2.5 + (hasSk(p, "rim_eraser_t4") ? 45 : 0) + (hasSk(p, "chasedown_artist_t4") ? 35 : 0) + (hasSk(p, "help_def_anchor") ? 28 : 0));
@@ -6067,6 +6105,7 @@
             if (ms.length) {
               const ps = pickByFn(ms, p => (p.stats ? p.stats.playmaking + p.stats.iq : 140) + (hasSk(p, "floor_iq") ? 30 : 0) + (p.isUser && Match.coachFocus && Match.coachFocus.id === "PLAYMAKE_LINK" ? 48 : 0));
               ps.ast += 1; astN = ps.name;
+              if (ps.isUser) userPossZone = "PASS";
             }
           }
           if (!right && shooter.isRival && (is3 || Math.abs(Match.homeScore - Match.awayScore) <= 3)) { rivalBig = true; broadcast(Commentary.rivalBig(shooter.name, pts), true); }
@@ -6109,6 +6148,7 @@
           else if (tutCnt < 2 && Match.timeLeftSec <= 48 && Match.cooldownSec <= 12) hard = "🎓 關鍵決勝教學";
         }
         if (hard || (Match.tension >= tc.triggerThreshold && Match.cooldownSec <= 0)) { enterBulletTime(hard || "⚡ HIGHLIGHT"); return; }
+        checkAndQueueConditionalSkillCutIns(eqSet, userPossZone, right ? "OFFENSE" : "DEFENSE");
       }
       if (!Match.fastSimming) updateHUD();
     }
@@ -6355,6 +6395,7 @@
         const res = ModifierResolver.resolve({ shootPct: a.baseRate, defenseRating: a.baseRate, qtePerfectWidth: 100, perfectBonusPct: 0 }, eqSet, getLiveContext(a.zone, side));
         const cutinId = a.cutinId || (a.cutinReq && res.unlockedActions.has(a.cutinReq) ? a.cutinReq : null);
         const positiveTriggered = (res.triggeredSkills || []).filter(s => s.category !== "RED_TRAIT");
+        const negativeTriggered = (res.triggeredSkills || []).filter(s => s.category === "RED_TRAIT");
         const pst = p.stats || null;
         let relStat = 65;
         if (pst) {
@@ -6432,7 +6473,7 @@
         return {
           ...a,
           qteType: assignedQte,
-          side, cutinId, triggeredSkills: positiveTriggered, activeSynergies: res.activeSynergies || [],
+          side, cutinId, triggeredSkills: positiveTriggered, negativeTriggeredSkills: negativeTriggered, activeSynergies: res.activeSynergies || [],
           rate, feel, perfectRate, relStat,
           riskLevel, gritBonusPct, isCoachPlay, trustWin, trustFail, rewardTxt, riskTxt,
           qteWidthMul: (res.finalStats.qtePerfectWidth / 100) * statQteScale,
@@ -6812,15 +6853,21 @@
         } else if (card.cutinId && findCutIn(card.cutinId)) {
           cData = { ...findCutIn(card.cutinId) };
         } else if (card.triggeredSkills && card.triggeredSkills.length > 0) {
-          const leadSkill = card.triggeredSkills[0];
-          const base = findCutIn(resolveFallbackCutInId(card)) || {};
-          cData = {
-            ...base,
-            id: "dynamic_skill_cutin",
-            name: base.name || leadSkill.name,
-            voiceLine: `「${leadSkill.name} 發動！${card.name}——就是現在！」`
-          };
+          const newlyAct = card.triggeredSkills.find(s => s && s.category !== "RED_TRAIT" && !(Match.announcedSkills && Match.announcedSkills.has(s.id))) || card.triggeredSkills[0];
+          cData = buildSkillCutInPayload(newlyAct, "條件發動", `「${cleanSkillDisplayName(newlyAct.name)} 發動！${card.name}——就是現在！」`, resolveFallbackCutInId(card));
         }
+      } else {
+        const newlyNeg = (card.negativeTriggeredSkills || []).find(s => s && !(Match.announcedSkills && Match.announcedSkills.has(s.id)));
+        const newlyPos = (card.triggeredSkills || []).find(s => s && s.category !== "RED_TRAIT" && !(Match.announcedSkills && Match.announcedSkills.has(s.id)));
+        if (newlyNeg) {
+          cData = buildSkillCutInPayload(newlyNeg, "條件發動");
+        } else if (newlyPos) {
+          cData = buildSkillCutInPayload(newlyPos, "條件發動", `「${cleanSkillDisplayName(newlyPos.name)} 條件達成！${newlyPos.triggerDesc || card.name}」`, resolveFallbackCutInId(card));
+        }
+      }
+      if (Match.announcedSkills instanceof Set) {
+        (card.triggeredSkills || []).forEach(s => { if (s && s.id) Match.announcedSkills.add(s.id); });
+        (card.negativeTriggeredSkills || []).forEach(s => { if (s && s.id) Match.announcedSkills.add(s.id); });
       }
       if (cData) {
         cData = { ...cData, _p1Fired: false, _p2Fired: false };
@@ -7087,6 +7134,7 @@
       Match.pendingPostCutIn = null;
       Match.resultSplash = null;
       Match.activeCutIn = null;
+      Match.cutinQueue = [];
       Match.qte = null;
       Match.fastSimming = true;
       Match.phase = "PLAYING";
@@ -7364,6 +7412,188 @@
       ctx.drawImage(im, x + (w - dw) / 2 + panX, y + (h - dh) / 2 + panY, dw, dh);
     }
 
+
+    // ---------- ALL-60-SKILLS (POSITIVE + NEGATIVE) 2-PANEL MANGA CUT-IN ENGINE (STAGE 8) ----------
+    const SKILL_CUTIN_MAP = {
+      // PHYSICAL (6 Always-On Tipoff -> physical_aura dedicated tipoff frame)
+      height_petite:         { cid: "ankle_crossover",    ono: "迅!!" },
+      height_standard:       { cid: "physical_aura",      ono: "穩!!" },
+      height_wingspan:       { cid: "physical_aura",      ono: "張!!" },
+      height_long:           { cid: "physical_aura",      ono: "壓!!" },
+      height_tower:          { cid: "physical_aura",      ono: "鎮!!" },
+      height_unicorn:        { cid: "physical_aura",      ono: "天!!" },
+      // BLUE_TRAIT (17 Positive Traits -> 100% semantically matched)
+      iron_lungs:            { cid: "stamina_motor",      ono: "息!!" },
+      perpetual_motor:       { cid: "stamina_motor",      ono: "驅!!" },
+      fastbreak_king:        { cid: "stamina_motor",      ono: "疾!!" },
+      home_court_king:       { cid: "home_roar",          ono: "主場!!" },
+      alpha_dog:             { cid: "home_roar",          ono: "霸!!" },
+      glue_guy:              { cid: "home_roar",          ono: "連!!" },
+      first_quarter_spark:   { cid: "home_roar",          ono: "燃!!" },
+      ice_in_veins:          { cid: "ice_clutch",         ono: "冰!!" },
+      big_heart:             { cid: "ice_clutch",         ono: "定!!" },
+      road_silencer:         { cid: "ice_clutch",         ono: "靜!!" },
+      buzzer_assassin:       { cid: "ice_clutch",         ono: "絕!!" },
+      floor_iq:              { cid: "court_general",      ono: "算!!" },
+      microwave:             { cid: "corner_sniper",      ono: "燙!!" },
+      clutch_stealer:        { cid: "glove_steal",        ono: "截!!" },
+      late_bloomer_match:    { cid: "grit_willpower",     ono: "湧!!" },
+      foul_merchant:         { cid: "foul_craft",         ono: "誘!!" },
+      offball_ghost:         { cid: "floater_touch",      ono: "閃!!" },
+      help_def_anchor:       { cid: "chasedown_reject",   ono: "護!!" },
+      // BADGE (25 Skill Badges -> 100% semantically matched)
+      deadeye_three_t4:      { cid: "logo_deadeye",       ono: "貫!!" },
+      limitless_range_t4:    { cid: "logo_deadeye",       ono: "超!!" },
+      corner_specialist_t3:  { cid: "corner_sniper",      ono: "唰!!" },
+      paint_beast_t3:        { cid: "tomahawk_poster",    ono: "破!!" },
+      posterizer_t3:         { cid: "tomahawk_poster",    ono: "轟!!" },
+      transition_finisher_t3:{ cid: "stamina_motor",      ono: "閃!!" },
+      ankle_breaker_t3:      { cid: "ankle_crossover",    ono: "晃!!" },
+      eurostep_assassin_t3:  { cid: "ankle_crossover",    ono: "詭!!" },
+      pace_changer_t3:       { cid: "ankle_crossover",    ono: "變!!" },
+      floater_wizard_t3:     { cid: "floater_touch",      ono: "飄!!" },
+      midrange_maestro_t3:   { cid: "fadeaway_phantom",   ono: "絕!!" },
+      pullup_shot_t3:        { cid: "fadeaway_phantom",   ono: "拔!!" },
+      dream_shake_t4:        { cid: "dream_shake",        ono: "幻!!" },
+      dimer_general_t3:      { cid: "magic_pass",         ono: "穿!!" },
+      pnr_maestro_t3:        { cid: "court_general",      ono: "拆!!" },
+      lob_city_passer_t3:    { cid: "court_general",      ono: "飛!!" },
+      perimeter_lockdown_t3: { cid: "perimeter_closeout", ono: "鎖!!" },
+      rim_eraser_t4:         { cid: "chasedown_reject",   ono: "封!!" },
+      chasedown_artist_t4:   { cid: "chasedown_reject",   ono: "釘!!" },
+      glove_steal_t4:        { cid: "glove_steal",        ono: "斷!!" },
+      glass_cleaner_t3:      { cid: "rebound_boxout",     ono: "奪!!" },
+      boxout_beast_t3:       { cid: "rebound_boxout",     ono: "卡!!" },
+      putback_boss_t3:       { cid: "putback_beast",      ono: "霸!!" },
+      charge_card_t2:        { cid: "foul_craft",         ono: "擋!!" },
+      // SYSTEM (2)
+      zone_state_rule:       { cid: "zone_awakening",     ono: "覺醒!!" },
+      grit_state_rule:       { cid: "grit_willpower",     ono: "燃魂!!" },
+      // RED_TRAIT (10 Negative Traits -> dedicated negative manga sets!)
+      streaky_shooter:       { cid: "neg_brick_cold",     ono: "噹!!" },
+      slow_starter:          { cid: "neg_brick_cold",     ono: "冷!!" },
+      clutch_choker:         { cid: "neg_brick_cold",     ono: "抖!!" },
+      foul_trouble:          { cid: "neg_foul_tilt",      ono: "嗶!!" },
+      hot_head:              { cid: "neg_foul_tilt",      ono: "怒!!" },
+      glass_ankles:          { cid: "neg_fatigue_pain",   ono: "喘!!" },
+      glass_body:            { cid: "neg_fatigue_pain",   ono: "痛!!" },
+      tunnel_vision:         { cid: "neg_turnover_tunnel",ono: "獨!!" },
+      turnover_prone:        { cid: "neg_turnover_tunnel",ono: "滑!!" },
+      defensive_sieve:       { cid: "neg_def_blown",      ono: "破!!" }
+    };
+
+    function cleanSkillDisplayName(name) {
+      return String(name || "技能發動").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, "").trim() || "技能發動";
+    }
+
+    function isAlwaysOnSkill(sk) {
+      if (!sk || sk.category === "SYSTEM") return false;
+      if (sk.category === "PHYSICAL") return true;
+      if (!sk.conditions || sk.conditions.length === 0) return true;
+      if (sk.triggerDesc && sk.triggerDesc.includes("常駐")) return true;
+      return false;
+    }
+
+    function buildSkillCutInPayload(sk, badgeTag = "技能發動", customVoice = "", fallbackCid = "zone_awakening") {
+      const isNeg = Boolean(sk && sk.category === "RED_TRAIT");
+      const m = (sk && SKILL_CUTIN_MAP[sk.id]) || { cid: isNeg ? "neg_brick_cold" : fallbackCid, ono: isNeg ? "糟!!" : "發動!!" };
+      const base = (DB && DB.cutins && DB.cutins.cutins.find(c => c.id === m.cid))
+        || (DB && DB.cutins && DB.cutins.cutins[0])
+        || { id: "skill_cutin", panel1: "cutin_zone_awakening_p1", panel2: "cutin_zone_awakening_p2", sfx: "ZONE_IGNITE", screenShake: 12, durationMs: 1120 };
+      const cleanName = cleanSkillDisplayName(sk ? sk.name : base.name);
+      const cleanDesc = (sk && sk.triggerDesc) ? sk.triggerDesc.replace(/（可[^）]*洗走）/g, "").trim() : (isNeg ? "負面狀態影響發揮！" : "能力全面啟動！");
+      const effectiveTag = isNeg ? (badgeTag === "開場常駐" ? "⚠️ 開場負面" : "⚠️ 負面發動") : badgeTag;
+      return {
+        ...base,
+        id: "skill_" + (sk ? sk.id : "generic"),
+        name: cleanName,
+        ono: m.ono || base.ono || (isNeg ? "糟!!" : "發動!!"),
+        isNegative: isNeg || Boolean(base.isNegative),
+        durationMs: badgeTag === "開場常駐" ? 1020 : 1120,
+        badgeTag: effectiveTag,
+        voiceLine: customVoice || (isNeg
+          ? `「⚠️ ${cleanName}發作！${cleanDesc}」`
+          : `「${cleanName} ${badgeTag}！${cleanDesc}」`),
+        _p1Fired: false,
+        _p2Fired: false
+      };
+    }
+
+    function startNextCutInFromQueue() {
+      if (Match.fastSimming) { Match.cutinQueue = []; return false; }
+      if (!Array.isArray(Match.cutinQueue) || Match.cutinQueue.length === 0) return false;
+      const next = Match.cutinQueue.shift();
+      next._p1Fired = false;
+      next._p2Fired = false;
+      Match.activeCutIn = next;
+      Match.cutinStartMs = performance.now();
+      Match.phase = "CUTIN";
+      if (typeof SoundFX !== "undefined" && SoundFX.cutin) SoundFX.cutin(next.sfx);
+      return true;
+    }
+
+    function advanceCutIn() {
+      if (Match.phase !== "CUTIN") return;
+      if (Array.isArray(Match.cutinQueue) && Match.cutinQueue.length > 0 && !Match.fastSimming) {
+        startNextCutInFromQueue();
+        return;
+      }
+      const pending = Match.pendingPostCutIn;
+      Match.pendingPostCutIn = null;
+      Match.activeCutIn = null;
+      if (pending) applyActionOutcome(pending.card, pending.grade, pending.success, Boolean(pending.triggeredCutIn));
+      else Match.phase = "PLAYING";
+    }
+
+    function triggerTipoffAlwaysOnSkillCutIns() {
+      if (Match.fastSimming || !DB || !DB.skills || !DB.skills.skills) return;
+      if (!(Match.announcedSkills instanceof Set)) Match.announcedSkills = new Set();
+      const eqSet = new Set(Season.equippedTraits || []);
+      const tipCtx = getLiveContext("MID", "OFFENSE");
+      const matched = [];
+      for (const sk of DB.skills.skills) {
+        if (!eqSet.has(sk.id) || !isAlwaysOnSkill(sk)) continue;
+        if (Match.announcedSkills.has(sk.id)) continue;
+        const ok = ConditionEvaluator.evalAll(sk.conditions, tipCtx);
+        if (ok) matched.push(sk);
+      }
+      if (!matched.length) return;
+      for (const sk of matched) {
+        Match.announcedSkills.add(sk.id);
+        Match.cutinQueue.push(buildSkillCutInPayload(sk, "開場常駐"));
+      }
+      const posNames = matched.filter(s => s.category !== "RED_TRAIT").map(s => s.name);
+      const negNames = matched.filter(s => s.category === "RED_TRAIT").map(s => s.name);
+      if (posNames.length) broadcast(`✨ 開場常駐技能啟動：${posNames.join("、")}！`, true);
+      if (negNames.length) broadcast(`⚠️ 開場負面特質生效：${negNames.join("、")}！`, true);
+      if (Match.phase === "PLAYING") startNextCutInFromQueue();
+    }
+
+    function checkAndQueueConditionalSkillCutIns(eqSet, shotZone = "MID", possession = "OFFENSE") {
+      if (Match.fastSimming || Match.phase !== "PLAYING" || !DB || !DB.skills || !DB.skills.skills) return;
+      if (!(Match.announcedSkills instanceof Set)) Match.announcedSkills = new Set();
+      const ctx = getLiveContext(shotZone, possession);
+      const newlyTriggered = [];
+      for (const sk of DB.skills.skills) {
+        if (sk.category !== "SYSTEM" && !eqSet.has(sk.id)) continue;
+        if (Match.announcedSkills.has(sk.id)) continue;
+        if (isAlwaysOnSkill(sk)) continue;
+        const ok = sk.conditions && sk.conditions.length > 0 && ConditionEvaluator.evalAll(sk.conditions, ctx);
+        if (ok) newlyTriggered.push(sk);
+      }
+      if (!newlyTriggered.length) return;
+      for (const sk of newlyTriggered) {
+        Match.announcedSkills.add(sk.id);
+        Match.cutinQueue.push(buildSkillCutInPayload(sk, "條件發動"));
+        if (sk.category === "RED_TRAIT") {
+          broadcast(`⚠️ 負面特質觸發！【${sk.name}】發作（${(sk.triggerDesc || "").replace(/（可[^）]*洗走）/g, "")}）！`, true);
+        } else {
+          broadcast(`⚡ 技能條件達成！【${sk.name}】發動（${sk.triggerDesc || "臨場加成啟動"}）！`, true);
+        }
+      }
+      startNextCutInFromQueue();
+    }
+
     function drawCutIn(w, h, now) {
       const data = Match.activeCutIn;
       if (!data) { Match.phase = "PLAYING"; return; }
@@ -7373,9 +7603,7 @@
       const t = (elapsed / totalDur) * 1.38; // normalized 0..1.38 timeline matching V2 choreography
 
       if (elapsed >= totalDur) {
-        const pending = Match.pendingPostCutIn; Match.pendingPostCutIn = null; Match.activeCutIn = null;
-        if (pending) applyActionOutcome(pending.card, pending.grade, pending.success, Boolean(pending.triggeredCutIn));
-        else Match.phase = "PLAYING";
+        advanceCutIn();
         return;
       }
 
@@ -7497,9 +7725,9 @@
         const bw = Math.max(28, w * 0.066), bh = Math.max(96, h * 0.46);
         ctx.fillStyle = "#141210";
         ctx.fillRect(4, 4, bw, bh);
-        ctx.fillStyle = "#B91C1C";
-        ctx.strokeStyle = "#FAF6EE";
-        ctx.lineWidth = 2.2;
+        ctx.fillStyle = data.isNegative ? "#1F2937" : "#B91C1C";
+        ctx.strokeStyle = data.isNegative ? "#EF4444" : "#FAF6EE";
+        ctx.lineWidth = data.isNegative ? 2.6 : 2.2;
         ctx.fillRect(0, 0, bw, bh);
         ctx.strokeRect(0, 0, bw, bh);
         ctx.fillStyle = "#FAF6EE";
@@ -7552,6 +7780,27 @@
         ctx.beginPath();
         ctx.ellipse(0, 0, d.r * d.stretch, d.r * 0.62, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+      }
+
+      // Top-right skill activation tag & tap-to-skip hint
+      {
+        const qLeft = Array.isArray(Match.cutinQueue) ? Match.cutinQueue.length : 0;
+        const tagTxt = (data.badgeTag ? `${data.badgeTag} · ` : "") + (qLeft > 0 ? `尚餘 ${qLeft} 項 · ` : "") + "點擊略過 ▸";
+        ctx.save();
+        ctx.font = `700 ${Math.max(10, Math.round(h * 0.036))}px sans-serif`;
+        const tw = ctx.measureText(tagTxt).width + 18;
+        const th = Math.max(20, Math.round(h * 0.068));
+        const rx = w - tw - 10, ry = 10;
+        ctx.fillStyle = data.isNegative ? "rgba(153,27,27,0.88)" : "rgba(20,18,16,0.76)";
+        ctx.strokeStyle = data.isNegative ? "#FCA5A5" : "#FAF6EE";
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(rx, ry, tw, th);
+        ctx.strokeRect(rx, ry, tw, th);
+        ctx.fillStyle = "#FAF6EE";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tagTxt, rx + tw / 2, ry + th / 2 + 0.5);
         ctx.restore();
       }
 
@@ -9346,6 +9595,9 @@
           if (b) handleQteDirection(Number(b.dataset.qdir));
         });
       }
+      canvas.addEventListener("pointerdown", () => {
+        if (Match.phase === "CUTIN" && (performance.now() - Match.cutinStartMs) >= 220) advanceCutIn();
+      });
       document.getElementById("qteArena").addEventListener("pointerdown", (e) => {
         const r = qteCanvas.getBoundingClientRect();
         handleQteInput((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
@@ -9356,6 +9608,7 @@
         else if (Match.phase === "QTE" && Match.qte && Match.qte.type === "DIRECTION_SNAP" && (e.code === "ArrowLeft" || e.code === "KeyA")) { e.preventDefault(); handleQteDirection(0); }
         else if (Match.phase === "QTE" && Match.qte && Match.qte.type === "DIRECTION_SNAP" && (e.code === "ArrowUp" || e.code === "KeyW")) { e.preventDefault(); handleQteDirection(1); }
         else if (Match.phase === "QTE" && Match.qte && Match.qte.type === "DIRECTION_SNAP" && (e.code === "ArrowRight" || e.code === "KeyD")) { e.preventDefault(); handleQteDirection(2); }
+        else if (e.code === "Space" && Match.phase === "CUTIN" && (performance.now() - Match.cutinStartMs) >= 220) { e.preventDefault(); advanceCutIn(); }
         else if (e.code === "Space" && Match.phase === "RESULT_SPLASH") { e.preventDefault(); Match.resultSplash = null; Match.phase = "PLAYING"; }
         else if (Match.phase === "BULLET" && ["Digit1", "Digit2", "Digit3", "Digit4"].includes(e.code)) {
           const idx = Number(e.code.replace("Digit", "")) - 1;
