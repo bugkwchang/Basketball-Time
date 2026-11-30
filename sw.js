@@ -1,10 +1,10 @@
-/* Basketball Time Offline Service Worker (PWA Stage 4) */
-const CACHE_NAME = "bt-offline-v12-20261130";
+/* Basketball Time Offline Service Worker (PWA Stage 12c) */
+const CACHE_NAME = "bt-offline-v13-20261130";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261129s6b",
-  "./ui-refactor.js?v=20261129s6b",
+  "./ui-refactor.css?v=20261130s13",
+  "./ui-refactor.js?v=20261130s13",
   "./manifest.json",
   "./assets/icon.svg",
   "./i18n/zh-Hant.json",
@@ -14,19 +14,6 @@ const CORE_ASSETS = [
   "./data/actions.json",
   "./data/origins.json",
   "./data/events.json",
-  "./assets/images/chasedown_reject.webp",
-  "./assets/images/corner_sniper.webp",
-  "./assets/images/def_perimeter_contest.webp",
-  "./assets/images/default.webp",
-  "./assets/images/fadeaway_phantom.webp",
-  "./assets/images/result_assist.webp",
-  "./assets/images/result_charge.webp",
-  "./assets/images/result_clank.webp",
-  "./assets/images/result_rebound.webp",
-  "./assets/images/result_steal.webp",
-  "./assets/images/result_swish.webp",
-  "./assets/images/tomahawk_poster.webp",
-  "./assets/images/zone_awakening.webp",
   "./assets/audio/bgm_court.mp3",
   "./assets/audio/bgm_clutch.mp3",
   "./assets/audio/crowd_ambience.mp3",
@@ -38,26 +25,64 @@ const CORE_ASSETS = [
   "./assets/audio/sfx_buzzer.mp3",
   "./assets/audio/sfx_cheer.mp3",
   "./assets/audio/sfx_block.mp3",
-  "./assets/images/cutin_tomahawk_poster_p1.webp",
-  "./assets/images/cutin_tomahawk_poster_p2.webp",
-  "./assets/images/cutin_corner_sniper_p1.webp",
-  "./assets/images/cutin_corner_sniper_p2.webp",
-  "./assets/images/cutin_logo_deadeye_p1.webp",
-  "./assets/images/cutin_logo_deadeye_p2.webp",
-  "./assets/images/cutin_fadeaway_phantom_p1.webp",
-  "./assets/images/cutin_fadeaway_phantom_p2.webp",
-  "./assets/images/cutin_dream_shake_p1.webp",
-  "./assets/images/cutin_dream_shake_p2.webp",
-  "./assets/images/cutin_magic_pass_p1.webp",
-  "./assets/images/cutin_magic_pass_p2.webp",
+  "./assets/images/cover_title.webp",
+  "./assets/images/cover_season_hub.webp",
+  "./assets/images/splash_swish.webp",
+  "./assets/images/splash_steal.webp",
+  "./assets/images/splash_assist.webp",
+  "./assets/images/splash_rebound.webp",
+  "./assets/images/splash_charge.webp",
+  "./assets/images/splash_clank.webp",
+  "./assets/images/cutin_ankle_crossover_p1.webp",
+  "./assets/images/cutin_ankle_crossover_p2.webp",
   "./assets/images/cutin_chasedown_reject_p1.webp",
   "./assets/images/cutin_chasedown_reject_p2.webp",
-  "./assets/images/cutin_perimeter_closeout_p1.webp",
-  "./assets/images/cutin_perimeter_closeout_p2.webp",
+  "./assets/images/cutin_corner_sniper_p1.webp",
+  "./assets/images/cutin_corner_sniper_p2.webp",
+  "./assets/images/cutin_court_general_p1.webp",
+  "./assets/images/cutin_court_general_p2.webp",
+  "./assets/images/cutin_dream_shake_p1.webp",
+  "./assets/images/cutin_dream_shake_p2.webp",
+  "./assets/images/cutin_fadeaway_phantom_p1.webp",
+  "./assets/images/cutin_fadeaway_phantom_p2.webp",
+  "./assets/images/cutin_floater_touch_p1.webp",
+  "./assets/images/cutin_floater_touch_p2.webp",
+  "./assets/images/cutin_foul_craft_p1.webp",
+  "./assets/images/cutin_foul_craft_p2.webp",
   "./assets/images/cutin_glove_steal_p1.webp",
   "./assets/images/cutin_glove_steal_p2.webp",
+  "./assets/images/cutin_grit_willpower_p1.webp",
+  "./assets/images/cutin_grit_willpower_p2.webp",
+  "./assets/images/cutin_home_roar_p1.webp",
+  "./assets/images/cutin_home_roar_p2.webp",
+  "./assets/images/cutin_ice_clutch_p1.webp",
+  "./assets/images/cutin_ice_clutch_p2.webp",
+  "./assets/images/cutin_logo_deadeye_p1.webp",
+  "./assets/images/cutin_logo_deadeye_p2.webp",
+  "./assets/images/cutin_magic_pass_p1.webp",
+  "./assets/images/cutin_magic_pass_p2.webp",
+  "./assets/images/cutin_neg_brick_cold_p1.webp",
+  "./assets/images/cutin_neg_brick_cold_p2.webp",
+  "./assets/images/cutin_neg_def_blown_p1.webp",
+  "./assets/images/cutin_neg_def_blown_p2.webp",
+  "./assets/images/cutin_neg_fatigue_pain_p1.webp",
+  "./assets/images/cutin_neg_fatigue_pain_p2.webp",
+  "./assets/images/cutin_neg_foul_tilt_p1.webp",
+  "./assets/images/cutin_neg_foul_tilt_p2.webp",
+  "./assets/images/cutin_neg_turnover_tunnel_p1.webp",
+  "./assets/images/cutin_neg_turnover_tunnel_p2.webp",
+  "./assets/images/cutin_perimeter_closeout_p1.webp",
+  "./assets/images/cutin_perimeter_closeout_p2.webp",
+  "./assets/images/cutin_physical_aura_p1.webp",
+  "./assets/images/cutin_physical_aura_p2.webp",
   "./assets/images/cutin_putback_beast_p1.webp",
   "./assets/images/cutin_putback_beast_p2.webp",
+  "./assets/images/cutin_rebound_boxout_p1.webp",
+  "./assets/images/cutin_rebound_boxout_p2.webp",
+  "./assets/images/cutin_stamina_motor_p1.webp",
+  "./assets/images/cutin_stamina_motor_p2.webp",
+  "./assets/images/cutin_tomahawk_poster_p1.webp",
+  "./assets/images/cutin_tomahawk_poster_p2.webp",
   "./assets/images/cutin_zone_awakening_p1.webp",
   "./assets/images/cutin_zone_awakening_p2.webp"
 ];
@@ -86,7 +111,6 @@ self.addEventListener("fetch", (event) => {
     || url.pathname.endsWith("/");
 
   if (isCodeOrData) {
-    // Network-First for HTML/JS/CSS/JSON: uploaded updates take effect immediately when online, offline cache when in Airplane Mode
     event.respondWith(
       fetch(event.request, { cache: "no-cache" }).then((resp) => {
         if (resp && resp.status === 200 && resp.type === "basic") {
@@ -99,7 +123,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-First for static binary images & audio
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
