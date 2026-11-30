@@ -5343,6 +5343,492 @@
           }
         }
       ]
+    },
+    {
+      "id": "evt_neg_rookie_wall",
+      "title": "🧱 撞牆期：賽程高強度反噬",
+      "stage": "ANY",
+      "desc": "連日高強度對抗讓你的雙腿像灌了鉛，訓練場上的投籃弧線明顯偏平，教練眉頭深鎖。",
+      "conditions": [
+        {
+          "field": "condition",
+          "op": "lte",
+          "value": 78
+        }
+      ],
+      "choices": [
+        {
+          "label": "硬撐加練找回節奏（高風險）",
+          "stat": "grit",
+          "base": 0.42,
+          "w": 0.004,
+          "ok": {
+            "text": "咬牙撐過撞牆期，但身體疲勞明顯累積。",
+            "eff": {
+              "grit": 1,
+              "condition": -16
+            }
+          },
+          "fail": {
+            "text": "過勞導致投籃動作變形，自信與手感雙重受挫！",
+            "eff": {
+              "threePt": -1,
+              "midRange": -1,
+              "condition": -18,
+              "addTrait": "streaky_shooter"
+            }
+          }
+        },
+        {
+          "label": "主動向教練申請減量調整",
+          "stat": "iq",
+          "base": 0.68,
+          "w": 0.003,
+          "ok": {
+            "text": "保住了身體狀態，但教練認為你抗壓性仍需磨練。",
+            "eff": {
+              "condition": 8,
+              "coachTrust": -4
+            }
+          },
+          "fail": {
+            "text": "隊友對你的態度頗有微詞，信任度下滑。",
+            "eff": {
+              "condition": 4,
+              "coachTrust": -7
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
+    },
+    {
+      "id": "evt_neg_scout_book",
+      "title": "📋 球探報告針對：全聯賽研究你的弱點",
+      "stage": "ANY",
+      "desc": "對手教練團剪輯了你近幾場的習慣動作，賽前傳出下輪將對你祭出雙人夾擊與放投策略！",
+      "conditions": [
+        {
+          "field": "ovr",
+          "op": "gte",
+          "value": 68
+        }
+      ],
+      "choices": [
+        {
+          "label": "熬夜重看錄影臨時改動作",
+          "stat": "iq",
+          "base": 0.48,
+          "w": 0.004,
+          "ok": {
+            "text": "找到一點破解思路，但熬夜讓體能大幅滑落。",
+            "eff": {
+              "iq": 1,
+              "condition": -15
+            }
+          },
+          "fail": {
+            "text": "臨時改動作適得其反，場上猶豫失誤變多！",
+            "eff": {
+              "playmaking": -1,
+              "condition": -14,
+              "addTrait": "turnover_prone"
+            }
+          }
+        },
+        {
+          "label": "堅持原有打法正面硬碰硬",
+          "stat": "grit",
+          "base": 0.44,
+          "w": 0.004,
+          "ok": {
+            "text": "氣勢沒輸，但被迫承受更嚴密的防守壓力。",
+            "eff": {
+              "grit": 1,
+              "coachTrust": -2,
+              "condition": -10
+            }
+          },
+          "fail": {
+            "text": "一頭撞進對手陷阱，單打過頭引發教練不滿！",
+            "eff": {
+              "midRange": -1,
+              "coachTrust": -6,
+              "addTrait": "tunnel_vision"
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
+    },
+    {
+      "id": "evt_neg_locker_friction",
+      "title": "🗣️ 更衣室暗湧：球權分配摩擦",
+      "stage": "ANY",
+      "desc": "隊內老將公開抱怨你出手次數偏多、防守回防慢半拍，更衣室氣氛瞬間降到冰點。",
+      "conditions": [
+        {
+          "field": "coachTrust",
+          "op": "gte",
+          "value": 40
+        }
+      ],
+      "choices": [
+        {
+          "label": "低頭致歉並讓出部分球權",
+          "stat": "iq",
+          "base": 0.65,
+          "w": 0.003,
+          "ok": {
+            "text": "化解了正面衝突，但隊內主導權暫時退讓。",
+            "eff": {
+              "coachTrust": -3,
+              "reputation": -3
+            }
+          },
+          "fail": {
+            "text": "被認為過於軟弱，關鍵球信任度下滑。",
+            "eff": {
+              "coachTrust": -6,
+              "grit": -1
+            }
+          }
+        },
+        {
+          "label": "當面據理力爭「誰準誰投」",
+          "stat": "grit",
+          "base": 0.42,
+          "w": 0.004,
+          "ok": {
+            "text": "硬氣保住位置，但團隊默契與教練信任受損。",
+            "eff": {
+              "grit": 1,
+              "coachTrust": -6
+            }
+          },
+          "fail": {
+            "text": "爆發激烈口角，被教練罰跑折返跑並貼上獨行標籤！",
+            "eff": {
+              "coachTrust": -9,
+              "condition": -12,
+              "addTrait": "hot_head"
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
+    },
+    {
+      "id": "evt_neg_ref_target",
+      "title": "🦓 裁判尺度收緊：吹哨針對風波",
+      "stage": "ANY",
+      "desc": "近期聯盟重點吹罰防守拉扯與手部接觸，你在隊內模擬賽半節就吞下 3 次犯規，情緒相當煩躁。",
+      "conditions": [],
+      "choices": [
+        {
+          "label": "收斂動作降低侵略性",
+          "stat": "perimDef",
+          "base": 0.58,
+          "w": 0.003,
+          "ok": {
+            "text": "避免了無謂犯規，但防守壓迫感明顯變弱。",
+            "eff": {
+              "perimDef": -1,
+              "condition": -6
+            }
+          },
+          "fail": {
+            "text": "動作綁手綁腳，橫移慢半拍屢遭過人！",
+            "eff": {
+              "perimDef": -1,
+              "coachTrust": -4,
+              "addTrait": "defensive_sieve"
+            }
+          }
+        },
+        {
+          "label": "維持強硬對抗向裁判施壓",
+          "stat": "strength",
+          "base": 0.44,
+          "w": 0.004,
+          "ok": {
+            "text": "展現鐵血氣勢，但消耗大量體能與信任。",
+            "eff": {
+              "strength": 1,
+              "condition": -12,
+              "coachTrust": -3
+            }
+          },
+          "fail": {
+            "text": "動作毛躁頻頻吃哨，養成壞習慣！",
+            "eff": {
+              "coachTrust": -5,
+              "addTrait": "foul_trouble"
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
+    },
+    {
+      "id": "evt_neg_ankle_tweak",
+      "title": "🩹 隊內對抗賽踩腳微扭",
+      "stage": "ANY",
+      "desc": "搶籃板落地時不慎踩到隊友鞋緣，腳踝傳來一陣刺痛，隊醫警告必須謹慎處理。",
+      "conditions": [],
+      "choices": [
+        {
+          "label": "冰敷包紮並強制休養",
+          "stat": "iq",
+          "base": 0.72,
+          "w": 0.002,
+          "ok": {
+            "text": "避免了嚴重傷勢，但爆發力短期微幅生鏽。",
+            "eff": {
+              "vertical": -1,
+              "condition": -10
+            }
+          },
+          "fail": {
+            "text": "恢復比預期緩慢，狀態大跌。",
+            "eff": {
+              "speed": -1,
+              "condition": -16
+            }
+          }
+        },
+        {
+          "label": "貼紮繃帶照常隨隊合練",
+          "stat": "grit",
+          "base": 0.38,
+          "w": 0.004,
+          "ok": {
+            "text": "強忍不適撐完合練，但體能與護踝負荷極大。",
+            "eff": {
+              "coachTrust": 1,
+              "condition": -18
+            }
+          },
+          "fail": {
+            "text": "腳踝反覆發炎，留下體能瓶頸隱患！",
+            "eff": {
+              "speed": -1,
+              "vertical": -1,
+              "condition": -20,
+              "addTrait": "glass_ankles"
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
+    },
+    {
+      "id": "evt_neg_heavy_weights",
+      "title": "🏋️ 重訓過量：投籃手感僵硬",
+      "stage": "ANY",
+      "desc": "為了彌補對抗劣勢盲目加重上肢重訓，結果隔天肌肉緊繃，跳投弧線全都偏短砸前筐。",
+      "conditions": [],
+      "choices": [
+        {
+          "label": "安排拉筋放鬆犧牲投籃課表",
+          "stat": "iq",
+          "base": 0.65,
+          "w": 0.003,
+          "ok": {
+            "text": "肌肉逐漸舒緩，但本週手感仍下滑。",
+            "eff": {
+              "threePt": -1,
+              "condition": -6
+            }
+          },
+          "fail": {
+            "text": "放鬆不足且錯失合練，教練對進度不滿。",
+            "eff": {
+              "midRange": -1,
+              "coachTrust": -4
+            }
+          }
+        },
+        {
+          "label": "強行加投 300 球把肌肉投開",
+          "stat": "strength",
+          "base": 0.45,
+          "w": 0.004,
+          "ok": {
+            "text": "對抗力量微漲，但疲勞值暴增。",
+            "eff": {
+              "strength": 1,
+              "threePt": -1,
+              "condition": -16
+            }
+          },
+          "fail": {
+            "text": "手臂徹底抽筋僵硬，體能見底！",
+            "eff": {
+              "threePt": -1,
+              "condition": -20,
+              "addTrait": "glass_body"
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
+    },
+    {
+      "id": "evt_neg_online_critics",
+      "title": "📱 社群網路炎上：失誤集錦瘋傳",
+      "stage": "ANY",
+      "desc": "有人把你上週幾次離譜失誤與漏防剪成短片放上網路，留言區滿是「言過其實」的嘲諷。",
+      "conditions": [
+        {
+          "field": "reputation",
+          "op": "gte",
+          "value": 45
+        }
+      ],
+      "choices": [
+        {
+          "label": "關掉手機獨自悶頭調整",
+          "stat": "grit",
+          "base": 0.54,
+          "w": 0.004,
+          "ok": {
+            "text": "守住心態沒被擊垮，但聲望短期受損。",
+            "eff": {
+              "reputation": -5,
+              "condition": -6
+            }
+          },
+          "fail": {
+            "text": "越想證明自己越容易在關鍵時刻手軟！",
+            "eff": {
+              "reputation": -7,
+              "addTrait": "clutch_choker"
+            }
+          }
+        },
+        {
+          "label": "受訪強硬回擊酸民",
+          "stat": "reputation",
+          "base": 0.42,
+          "w": 0.004,
+          "ok": {
+            "text": "話題度飆升，但教練反感你分心場外。",
+            "eff": {
+              "reputation": -2,
+              "coachTrust": -5
+            }
+          },
+          "fail": {
+            "text": "引發更大口水戰，教練警告再犯就坐冷板凳！",
+            "eff": {
+              "reputation": -8,
+              "coachTrust": -7
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
+    },
+    {
+      "id": "evt_neg_road_fatigue",
+      "title": "🚌 魔鬼客場背靠背：睡眠不足",
+      "stage": "ANY",
+      "desc": "長途客場舟車勞頓加上飯店冷氣故障，賽前整夜輾轉難眠，隔天投籃熱身反應明顯慢半拍。",
+      "conditions": [],
+      "choices": [
+        {
+          "label": "狂喝黑咖啡強撐上場節奏",
+          "stat": "grit",
+          "base": 0.48,
+          "w": 0.004,
+          "ok": {
+            "text": "勉強維持專注，但身體透支嚴重。",
+            "eff": {
+              "condition": -16
+            }
+          },
+          "fail": {
+            "text": "心悸手抖、專注力潰散，傳球頻頻失誤！",
+            "eff": {
+              "iq": -1,
+              "condition": -18
+            }
+          }
+        },
+        {
+          "label": "賽前向訓練師報備降檔應戰",
+          "stat": "iq",
+          "base": 0.66,
+          "w": 0.003,
+          "ok": {
+            "text": "減少了受傷風險，但速度與狀態仍打折。",
+            "eff": {
+              "speed": -1,
+              "condition": -8,
+              "coachTrust": -2
+            }
+          },
+          "fail": {
+            "text": "臨場反應遲鈍，教練對備戰紀律提出警告。",
+            "eff": {
+              "condition": -12,
+              "coachTrust": -5
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
+    },
+    {
+      "id": "evt_neg_tactical_clash",
+      "title": "📐 戰術磨合陣痛：看不懂新跑位",
+      "stage": "ANY",
+      "desc": "教練團臨時更換擋拆防守與弱側輪轉體系，你在隊內演練連續三次漏掉底角射手，被當場喊停訓話。",
+      "conditions": [],
+      "choices": [
+        {
+          "label": "留下加練戰術跑位至深夜",
+          "stat": "iq",
+          "base": 0.52,
+          "w": 0.004,
+          "ok": {
+            "text": "總算記熟大半戰術，但睡眠與體能大損。",
+            "eff": {
+              "condition": -15,
+              "coachTrust": -1
+            }
+          },
+          "fail": {
+            "text": "愈急愈亂，仍被教練點名反應偏慢。",
+            "eff": {
+              "coachTrust": -6,
+              "condition": -14
+            }
+          }
+        },
+        {
+          "label": "靠直覺補防先撐過本週",
+          "stat": "speed",
+          "base": 0.45,
+          "w": 0.004,
+          "ok": {
+            "text": "靠運動能力勉強補救，但教練仍不滿意紀律。",
+            "eff": {
+              "coachTrust": -5,
+              "condition": -10
+            }
+          },
+          "fail": {
+            "text": "屢次破壞防守輪轉，防守評價與信任雙雙大跌！",
+            "eff": {
+              "intDef": -1,
+              "coachTrust": -8
+            }
+          }
+        }
+      ],
+      "tone": "NEGATIVE"
     }
   ]
 }
