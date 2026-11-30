@@ -32,7 +32,7 @@
       "category": "PHYSICAL",
       "iqBonus": 0,
       "triggerDesc": "常駐身體天賦（開局隨機抽取）",
-      "desc": "高出同位置一截 (+5cm)！護框 +3、籃板 +3、外防 +2，干擾投籃同搶板範圍顯著擴大。",
+      "desc": "高出同位置一截 (+5cm)！護框 +3、籃板 +3、外防 +2，干擾投籃與搶板範圍顯著擴大。",
       "conditions": [],
       "modifiers": [
         {
@@ -89,7 +89,7 @@
       "name": "🔵 大心臟",
       "category": "BLUE_TRAIT",
       "iqBonus": 4,
-      "triggerDesc": "第 4 節最後 3 分鐘、分差 ≤ 6 分",
+      "triggerDesc": "第 4 節最後 3 分鐘、分差 ≤ 6 分進攻回合",
       "desc": "關鍵時刻越打越冷靜！命中率 +12%、QTE 完美判定區擴大 25%，臨場判讀更精準。",
       "conditions": [
         {
@@ -106,6 +106,11 @@
           "field": "scoreDiffAbs",
           "op": "lte",
           "value": 6
+        },
+        {
+          "field": "possession",
+          "op": "eq",
+          "value": "OFFENSE"
         }
       ],
       "modifiers": [
@@ -133,6 +138,11 @@
           "field": "makeStreak",
           "op": "gte",
           "value": 2
+        },
+        {
+          "field": "possession",
+          "op": "eq",
+          "value": "OFFENSE"
         }
       ],
       "modifiers": [
@@ -191,7 +201,7 @@
       "name": "🔵 逆境領袖",
       "category": "BLUE_TRAIT",
       "iqBonus": 3,
-      "triggerDesc": "比賽進入下半場（第 3 節起）且分差 ≤ 10 分",
+      "triggerDesc": "比賽進入下半場（第 3 節起）且處於落後（1～12 分內）",
       "desc": "絕境扛隊前進！下半場焦灼戰命中率 +7%、張力累積 +20%。",
       "conditions": [
         {
@@ -200,9 +210,14 @@
           "value": 3
         },
         {
-          "field": "scoreDiffAbs",
-          "op": "lte",
-          "value": 10
+          "field": "scoreDiff",
+          "op": "lt",
+          "value": 0
+        },
+        {
+          "field": "scoreDiff",
+          "op": "gte",
+          "value": -12
         }
       ],
       "modifiers": [
@@ -216,7 +231,8 @@
           "op": "MUL",
           "value": 1.2
         }
-      ]
+      ],
+      "effectDesc": "落後逆境扛隊前進！下半場落後時命中率 +7%、張力累積 +20%。"
     },
     {
       "id": "clutch_stealer",
@@ -294,6 +310,11 @@
           "field": "missStreak",
           "op": "gte",
           "value": 2
+        },
+        {
+          "field": "possession",
+          "op": "eq",
+          "value": "OFFENSE"
         }
       ],
       "modifiers": [
@@ -720,7 +741,7 @@
       "name": "🔵 客場消音器",
       "category": "BLUE_TRAIT",
       "iqBonus": 3,
-      "triggerDesc": "客場第 3 節起焦灼戰",
+      "triggerDesc": "客場第 3 節起焦灼戰進攻回合",
       "desc": "最喜歡在客場噓聲中進球令全場鴉雀無聲！下半場命中率 +6%、完美區 +12%。",
       "conditions": [
         {
@@ -737,6 +758,11 @@
           "field": "scoreDiffAbs",
           "op": "lte",
           "value": 10
+        },
+        {
+          "field": "possession",
+          "op": "eq",
+          "value": "OFFENSE"
         }
       ],
       "modifiers": [
@@ -758,7 +784,7 @@
       "category": "BLUE_TRAIT",
       "iqBonus": 1,
       "triggerDesc": "第 1 節進攻回合",
-      "desc": "開波即刻入狀態！第 1 節出手命中率 +10%、張力累積 +25%，幫球隊搶佔先機。",
+      "desc": "開賽即刻進入狀態！第 1 節出手命中率 +10%、張力累積 +25%，幫球隊搶佔先機。",
       "conditions": [
         {
           "field": "quarter",
@@ -790,7 +816,7 @@
       "category": "BLUE_TRAIT",
       "iqBonus": 2,
       "triggerDesc": "第 4 節或加時賽",
-      "desc": "打到最後一節才是真正戲肉！末節攻防判定雙雙 +6%，體力消耗減緩 12%。",
+      "desc": "打到最後一節才是真正重頭戲！末節攻防判定雙雙 +6%，體力消耗減緩 12%。",
       "conditions": [
         {
           "field": "quarter",
@@ -847,7 +873,7 @@
       "category": "BLUE_TRAIT",
       "iqBonus": 4,
       "triggerDesc": "全場常駐",
-      "desc": "無私走位同補防令全隊更流暢！防守評分 +5、傳球組織判定 +5%。",
+      "desc": "無私走位與補防令全隊更流暢！防守評分 +5、傳球組織判定 +5%。",
       "conditions": [],
       "modifiers": [
         {
@@ -897,13 +923,18 @@
       "name": "🔵 壓哨殺手",
       "category": "BLUE_TRAIT",
       "iqBonus": 3,
-      "triggerDesc": "每節最後 45 秒",
+      "triggerDesc": "每節最後 45 秒進攻回合",
       "desc": "倒數計時器是你的節拍器！每節讀秒階段命中率 +14%、完美判定區 +22%。",
       "conditions": [
         {
           "field": "timeLeftSec",
           "op": "lte",
           "value": 45
+        },
+        {
+          "field": "possession",
+          "op": "eq",
+          "value": "OFFENSE"
         }
       ],
       "modifiers": [
@@ -941,7 +972,7 @@
       "category": "BLUE_TRAIT",
       "iqBonus": 4,
       "triggerDesc": "所有防守回合",
-      "desc": "提早一步看穿對手傳球同切入路線！防守判定 +7%、判讀誤差縮窄。",
+      "desc": "提早一步看穿對手傳球與切入路線！防守判定 +7%、判讀誤差縮窄。",
       "conditions": [
         {
           "field": "possession",
@@ -990,7 +1021,7 @@
       "category": "RED_TRAIT",
       "iqBonus": -2,
       "triggerDesc": "第 1 節進攻回合（可極限特訓洗走）",
-      "desc": "開局手緊難以入戲！第 1 節出手命中率 -8%，需熱身後先回復正常。",
+      "desc": "開局手緊難以入戲！第 1 節出手命中率 -8%，需熱身後才會恢復正常。",
       "conditions": [
         {
           "field": "quarter",
@@ -1033,6 +1064,11 @@
           "field": "scoreDiffAbs",
           "op": "lte",
           "value": 6
+        },
+        {
+          "field": "possession",
+          "op": "eq",
+          "value": "OFFENSE"
         }
       ],
       "modifiers": [
@@ -1054,7 +1090,7 @@
       "category": "RED_TRAIT",
       "iqBonus": -2,
       "triggerDesc": "所有防守回合（可極限特訓洗走）",
-      "desc": "橫移注意力唔集中容易給人一步過！防守判定 -8%。",
+      "desc": "橫移注意力不集中，容易被對手一步過掉！防守判定 -8%。",
       "conditions": [
         {
           "field": "possession",
@@ -1101,9 +1137,19 @@
       "desc": "逆境易怒導致盲目強投，臨場判讀大幅失準且命中率 -6%。",
       "conditions": [
         {
-          "field": "missStreak",
-          "op": "gte",
-          "value": 2
+          "op": "or",
+          "any": [
+            {
+              "field": "missStreak",
+              "op": "gte",
+              "value": 2
+            },
+            {
+              "field": "fouls",
+              "op": "gte",
+              "value": 3
+            }
+          ]
         }
       ],
       "modifiers": [
@@ -1120,7 +1166,7 @@
       "category": "RED_TRAIT",
       "iqBonus": -3,
       "triggerDesc": "組織與傳球回合（可極限特訓洗走）",
-      "desc": "受壓迫時護球唔穩！傳球組織判定 -9%、QTE 完美區縮小 12%。",
+      "desc": "受壓迫時護球不穩！傳球組織判定 -9%、QTE 完美區縮小 12%。",
       "conditions": [
         {
           "field": "shotZone",
@@ -1169,10 +1215,11 @@
         {
           "target": "UNLOCK_ACTION",
           "op": "UNLOCK_ACTION",
-          "value": "corner_sniper"
+          "value": "logo_deadeye"
         }
       ],
-      "badgeGrade": "LEGEND"
+      "badgeGrade": "LEGEND",
+      "effectDesc": "剛過半場就進入射程！三分命中率 +12%、張力累積 +18%，解鎖【超遠死神三分】Cut-in。"
     },
     {
       "id": "ankle_breaker_t3",
@@ -1403,7 +1450,7 @@
       "category": "BADGE",
       "iqBonus": 3,
       "triggerDesc": "防守回合",
-      "desc": "提早預判突破路線企定博進攻犯規！防守判定 +7%、判讀誤差縮窄。",
+      "desc": "提早預判突破路線提前站穩製造進攻犯規！防守判定 +7%、判讀誤差縮窄。",
       "conditions": [
         {
           "field": "possession",
@@ -1443,10 +1490,11 @@
         {
           "target": "UNLOCK_ACTION",
           "op": "UNLOCK_ACTION",
-          "value": "tomahawk_poster"
+          "value": "putback_beast"
         }
       ],
-      "badgeGrade": "SIGNATURE"
+      "badgeGrade": "SIGNATURE",
+      "effectDesc": "衝搶進攻籃板直接補扣得分！禁區終結 +9%，解鎖【霸王補扣】Cut-in。"
     },
     {
       "id": "dream_shake_t4",
@@ -1474,10 +1522,11 @@
         {
           "target": "UNLOCK_ACTION",
           "op": "UNLOCK_ACTION",
-          "value": "fadeaway_phantom"
+          "value": "dream_shake"
         }
       ],
-      "badgeGrade": "LEGEND"
+      "badgeGrade": "LEGEND",
+      "effectDesc": "連環假動作晃飛防守者！中投與背打命中率 +11%，解鎖【低位夢幻步】Cut-in。"
     },
     {
       "id": "pullup_shot_t3",
