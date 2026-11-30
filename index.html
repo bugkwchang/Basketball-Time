@@ -521,6 +521,8 @@
     .boot-error-box.hidden { display: none; }
   </style>
   <link rel="stylesheet" href="./ui-refactor.css?v=20261130s13" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="./intro-papercraft.js?v=20261201s14" defer></script>
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1397,6 +1399,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="manga-btn gold" id="btnSettingOpenSaves" style="flex:1;">💾 開啟存檔槽管理</button>
             <button type="button" class="manga-btn" id="btnSettingOpenRetro" style="flex:1;">🎬 生涯回顧海報</button>
+            <button type="button" class="manga-btn primary" id="btnSettingReplayIntro" style="flex-basis:100%;">🎞️ 重播 3D 紙藝開場動畫</button>
           </div>
         </div>
         <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
@@ -9870,6 +9873,15 @@
 
       bindGameEventsOnce();
       overlay.classList.add("hidden");
+      if (window.BTIntro && typeof window.BTIntro.play === "function") {
+        window.BTIntro.play({
+          onFinish: () => {
+            if (window.BTUI && typeof BTUI.showTitleScreen === "function") {
+              BTUI.showTitleScreen(hasSavedCareer);
+            }
+          }
+        });
+      }
       requestAnimationFrame(gameLoop);
     }
 
