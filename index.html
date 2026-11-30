@@ -520,7 +520,7 @@
     }
     .boot-error-box.hidden { display: none; }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261130s9" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261130s10" />
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1460,7 +1460,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261130s9"></script>
+  <script src="./ui-refactor.js?v=20261130s10"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1940,12 +1940,17 @@
     })();
 
     // ---------- 2. DIEGETIC ON-COURT JUDGMENT (TEXT-ONLY + EXPERIENCE & TRAIT ACCURACY) ----------
-    function getJudgmentNoiseBand(careerYear, eqIds, staminaPct) {
+    function getJudgmentNoiseBand(careerYear, eqIds, staminaPct, liveCtx = null) {
       let err = Math.max(3, 15 - careerYear * 2);
       const pIq = Season && Season.player && Season.player.stats ? Season.player.stats.iq : 70;
       err -= (pIq - 70) * 0.25;
+      const ctx = liveCtx || (typeof getLiveContext === "function" ? getLiveContext("MID", "OFFENSE") : { staminaPct });
       for (const sk of DB.skills.skills) {
-        if (eqIds.has(sk.id) && typeof sk.iqBonus === "number") err -= sk.iqBonus * 0.6;
+        if (eqIds.has(sk.id) && typeof sk.iqBonus === "number") {
+          if (!sk.conditions || sk.conditions.length === 0 || ConditionEvaluator.evalAll(sk.conditions, ctx)) {
+            err -= sk.iqBonus * 0.6;
+          }
+        }
       }
       if (staminaPct < 30) err += 4;
       return Math.max(2, Math.min(18, Math.round(err)));
@@ -5072,6 +5077,7 @@
 
     const ConditionEvaluator = {
       evalOne(c, ctx) {
+        if (c && c.op === "or" && Array.isArray(c.any)) return c.any.some(sub => this.evalOne(sub, ctx));
         const v = ctx[c.field];
         if (c.op === "eq") return v === c.value;
         if (c.op === "neq") return v !== c.value;
@@ -5147,7 +5153,7 @@
         req: ["deadeye_three_t4", "big_heart"],
         desc: "關鍵時刻三分命中率額外 +6%、QTE 黃金區 +10%",
         story: "結合頂級外線準度與鋼鐵心臟，讀秒三分宛如死神降臨。",
-        when: (ctx) => !ctx || ctx.shotZone === "THREE" || (ctx.quarter >= 4 && ctx.timeLeftSec <= 180),
+        when: (ctx) => !ctx || (ctx.shotZone === "THREE" && ctx.quarter >= 4 && ctx.timeLeftSec <= 180 && ctx.possession === "OFFENSE"),
         effects: [{ target: "shootPct", op: "ADD", value: 6 }, { target: "qtePerfectWidth", op: "ADD", value: 10 }]
       },
       {
@@ -5155,7 +5161,7 @@
         req: ["fastbreak_king", "posterizer_t3"],
         desc: "禁區終結命中率額外 +5%、體力消耗降低 10%",
         story: "全場奔襲接騰空暴扣，用最狂野的轉換進攻摧毀對手士氣。",
-        when: (ctx) => !ctx || ctx.shotZone === "PAINT" || ctx.possession === "OFFENSE",
+        when: (ctx) => !ctx || (ctx.shotZone === "PAINT" && ctx.possession === "OFFENSE"),
         effects: [{ target: "shootPct", op: "ADD", value: 5 }, { target: "staminaDrain", op: "MUL", value: 0.90 }]
       },
       {
@@ -5163,7 +5169,7 @@
         req: ["dimer_general_t3", "floor_iq"],
         desc: "組織傳球成功率額外 +7%、QTE 黃金區 +12%",
         story: "洞悉全場十人跑位的球場大腦，每一次分球都如外科手術般精準。",
-        when: (ctx) => !ctx || ctx.shotZone === "PASS" || ctx.possession === "OFFENSE",
+        when: (ctx) => !ctx || (ctx.shotZone === "PASS" && ctx.possession === "OFFENSE"),
         effects: [{ target: "shootPct", op: "ADD", value: 7 }, { target: "qtePerfectWidth", op: "ADD", value: 12 }]
       },
       {
@@ -5203,7 +5209,7 @@
         req: ["iron_lungs", "ice_in_veins"],
         desc: "體力消耗降低 14%、逆境命中率額外 +5%",
         story: "打滿四節依然面不改色，越到極限時刻越能發揮驚人統治力。",
-        when: (ctx) => !ctx || (ctx.staminaPct !== undefined && ctx.staminaPct < 55) || (ctx.quarter >= 4),
+        when: (ctx) => !ctx || (ctx.staminaPct !== undefined && ctx.staminaPct < 55) || (ctx.quarter >= 4 && typeof ctx.scoreDiff === "number" && ctx.scoreDiff < 0),
         effects: [{ target: "staminaDrain", op: "MUL", value: 0.86 }, { target: "shootPct", op: "ADD", value: 5 }]
       }
     ];
@@ -5730,6 +5736,7 @@
       const u = Match.userPlayer;
       return {
         quarter: Match.quarter, timeLeftSec: Match.timeLeftSec,
+        scoreDiff: Match.homeScore - Match.awayScore,
         scoreDiffAbs: Math.abs(Match.homeScore - Match.awayScore),
         staminaPct: Math.round(u ? u.stamina : 100),
         makeStreak: Match.makeStreak, missStreak: Match.missStreak,
@@ -5764,7 +5771,7 @@
         let urgent = false;
         if (u.pf >= foulLimit) { wantOn = false; urgent = true; Match.benchReason = `${foulLimit}犯畢業`; }
         else if (Match.quarter === 4 && Match.timeLeftSec <= 150 && diff >= 18 && (Season.rotationKey === "STAR" || Season.rotationKey === "STARTER")) { wantOn = false; urgent = true; Match.benchReason = "垃圾時間休戰"; }
-        else if (foulCap && u.pf >= foulCap) { wantOn = false; urgent = true; Match.benchReason = `${u.pf}犯保護`; }
+        else if (foulCap && u.pf >= foulCap && !isCrunch) { wantOn = false; urgent = true; Match.benchReason = `${u.pf}犯保護`; }
         else if (!u.onFloor && isCrunch && canPlayCrunch && u.stamina >= 24 && ratio < tier.maxPct + 0.06) { wantOn = true; urgent = true; Match.benchReason = ""; }
         else if (Match.userSubCooldownSec <= 0) {
           if (u.onFloor && !(isCrunch && canPlayCrunch) && (u.stamina < 24 || (Match.totalGameSec >= 180 && ratio > tier.maxPct + 0.02))) {
@@ -5795,6 +5802,7 @@
             if (swapPlayers(outP, u)) {
               Match.userSubCooldownSec = 105;
               broadcast(`全場歡呼！#${u.num} ${u.name}(${u.pos}) 替換 ${outP.name}(${outP.pos}) 重返戰場！${tp.coachSubIn}`);
+              if (!Match.fastSimming && Match.phase === "PLAYING") triggerTipoffAlwaysOnSkillCutIns();
             }
           } else {
             // 下場休息時優先由同位置／相鄰位置隊友頂替
@@ -5829,6 +5837,11 @@
       }
 
       // 2. Rest tired Starters (outside crunch time, when stamina < 52% or foul trouble)
+      const fouledOutOn = teamList.filter(p => !p.isUser && p.onFloor && p.pf >= foulLimit);
+      for (const fo of fouledOutOn) {
+        const rep = teamList.filter(p => !p.isUser && !p.onFloor && p.pf < foulLimit).sort((a, b) => b.stamina - a.stamina)[0];
+        if (rep) swapPlayers(fo, rep);
+      }
       const startersOn = teamList.filter(p => !p.isUser && p.role === "STARTER" && p.onFloor);
       const benchOff = teamList.filter(p => !p.isUser && p.role === "BENCH" && !p.onFloor && p.pf < foulLimit);
       for (const st of startersOn) {
@@ -5995,7 +6008,8 @@
       // Enforce exact 5v5 BEFORE accruing seconds so team minutes strictly conserve 5 * totalGameSec
       manageTeamSubstitutions(Match.homeTeam, true);
       manageTeamSubstitutions(Match.awayTeam, false);
-      const drainMod = ModifierResolver.resolve({ staminaDrain: 1.75 }, eqSet, getLiveContext("MID", "OFFENSE")).finalStats.staminaDrain;
+      const curUserPoss = Match.possessionSide === "HOME" ? "OFFENSE" : "DEFENSE";
+      const drainMod = ModifierResolver.resolve({ staminaDrain: 1.75 }, eqSet, getLiveContext(curUserPoss === "DEFENSE" ? "DEFENSE" : "MID", curUserPoss)).finalStats.staminaDrain;
       const capDecayPerPos = 0.62 * (8 / Match.league.quarterMinutes); // Scales cleanly across 8m/10m/12m leagues
       [...Match.homeTeam, ...Match.awayTeam].forEach(p => {
         if (p.onFloor) {
@@ -6057,13 +6071,25 @@
           const s = pickByFn(def5, p => (p.stats ? p.stats.perimDef + p.stats.speed : 140) + (hasSk(p, "glove_steal_t4") ? 45 : 0) + (hasSk(p, "clutch_stealer") ? 35 : 0) + (hasSk(p, "perimeter_lockdown_t3") ? 25 : 0));
           s.stl += 1; broadcast(Commentary.steal(s.name, shooter.name));
         } else broadcast(`糟糕！${shooter.name} 運球失誤，球權拱手相讓！`);
-      } else if (Math.random() < (0.08 + (hasSk(shooter, "foul_merchant") ? 0.05 : 0) + (hasSk(shooter, "paint_beast_t3") ? 0.03 : 0))) {
-        const fl = pickByFn(def5, p => (p.stats ? p.stats.intDef + p.stats.strength : 140) + (hasSk(p, "foul_trouble") ? 45 : 0) + (hasSk(p, "hot_head") ? 30 : 0));
-        if (fl.pf < Match.league.foulOutLimit) fl.pf += 1;
+      } else if (Math.random() < (0.18 + (hasSk(shooter, "foul_merchant") ? 0.06 : 0) + (hasSk(shooter, "paint_beast_t3") || hasSk(shooter, "posterizer_t3") ? 0.03 : 0) + (Match.quarter >= 4 && Match.timeLeftSec <= 120 ? 0.03 : 0) + (def5.some(p => hasSk(p, "foul_trouble") || hasSk(p, "hot_head")) ? 0.025 : 0))) {
+        const fl = pickByFn(def5, p => {
+          const iqVal = (p.stats && p.stats.iq) || 70;
+          const baseW = 75 + Math.max(0, 82 - iqVal) * 1.4 + ((p.pos === "C" || p.pos === "PF") ? 28 : 10);
+          const fatigueW = (p.stamina || 80) < 35 ? 45 : ((p.stamina || 80) < 55 ? 20 : 0);
+          const matchupW = (p === defender) ? 42 : 0;
+          const traitW = (hasSk(p, "foul_trouble") ? 95 : 0) + (hasSk(p, "hot_head") ? 65 : 0) + (hasSk(p, "defensive_sieve") ? 45 : 0) - (hasSk(p, "floor_iq") ? 24 : 0) - (hasSk(p, "charge_card_t2") ? 18 : 0) - (hasSk(p, "perimeter_lockdown_t3") ? 14 : 0);
+          return Math.max(15, baseW + fatigueW + matchupW + traitW);
+        });
+        const fLimit = Match.league.foulOutLimit;
+        if (fl.pf < fLimit) fl.pf += 1;
         const ftPct = Math.max(0.50, Math.min(0.94, 0.68 + ((shS.midRange || 70) - 65) * 0.0065 + (hasSk(shooter, "ice_in_veins") ? 0.06 : 0)));
         let m = 0; for (let i = 0; i < 2; i++) { shooter.fta += 1; if (Math.random() < ftPct) { shooter.ftm += 1; shooter.pts += 1; m += 1; } }
         if (m) addScore(right ? "HOME" : "AWAY", m);
         broadcast(Commentary.foulFT(fl.name, shooter.name, m));
+        if (fl.pf >= fLimit) {
+          if (!Match.fastSimming) { SoundFX.whistle(); if (fl.isUser || fl.isRival) triggerPopup(`${fLimit}犯畢業!`, "#EF4444"); }
+          broadcast(`🚨 嗶——！【${fl.name}】累計 ${fLimit} 次個人犯規，犯滿畢業強制離場！`, true);
+        }
       } else {
         const threePref = calcThreePtPreference(shS, shSkills);
         const is3 = Math.random() < threePref, pts = is3 ? 3 : 2;
@@ -6077,8 +6103,14 @@
         const offRating = is3 ? (shS.threePt || 70) : (shotZone === "MID" ? (shS.midRange || 70) : (shS.inside || 70));
         const defRating = is3 ? (dfS.perimDef || 70) : (shotZone === "MID" ? (dfS.perimDef || 70) : (dfS.intDef || 70));
         const heightEdge = (shH - dfH) * 0.0025;
-        const offMod = ModifierResolver.resolve({ shootPct: 0 }, shSkills, { ...baseCtx, shotZone, possession: "OFFENSE" }).finalStats.shootPct;
-        const defMod = ModifierResolver.resolve({ defenseRating: 0 }, dfSkills, { ...baseCtx, shotZone: "DEFENSE", possession: "DEFENSE", staminaPct: Math.round(defender.stamina || 80), fouls: defender.pf || 0 }).finalStats.defenseRating;
+        const shooterCtx = shooter.isUser
+          ? { ...baseCtx, shotZone, possession: "OFFENSE" }
+          : { ...baseCtx, shotZone, possession: "OFFENSE", staminaPct: Math.round(shooter.stamina || 80), fouls: shooter.pf || 0, makeStreak: 0, missStreak: 0, isZone: false, isHome: (shooter.team === "HOME") === (Match.isHomeGame !== false), scoreDiff: shooter.team === "HOME" ? (Match.homeScore - Match.awayScore) : (Match.awayScore - Match.homeScore) };
+        const defenderCtx = defender.isUser
+          ? { ...baseCtx, shotZone: "DEFENSE", possession: "DEFENSE" }
+          : { ...baseCtx, shotZone: "DEFENSE", possession: "DEFENSE", staminaPct: Math.round(defender.stamina || 80), fouls: defender.pf || 0, makeStreak: 0, missStreak: 0, isZone: false, isHome: (defender.team === "HOME") === (Match.isHomeGame !== false), scoreDiff: defender.team === "HOME" ? (Match.homeScore - Match.awayScore) : (Match.awayScore - Match.homeScore) };
+        const offMod = ModifierResolver.resolve({ shootPct: 0 }, shSkills, shooterCtx).finalStats.shootPct;
+        const defMod = ModifierResolver.resolve({ defenseRating: 0 }, dfSkills, defenderCtx).finalStats.defenseRating;
         const skillEdge = (offMod - defMod * 0.8) * 0.0055 + (hasSk(shooter, "streaky_shooter") ? (Math.random() < 0.5 ? 0.04 : -0.05) : 0);
         const staminaPenalty = shooter.stamina < 30 ? -0.08 : (shooter.stamina < 50 ? -0.03 : 0);
         const defyDrag = (!shooter.isUser && right && Match.coachFocus && Match.coachFocus.defied && Match.coachFocus.defyProf && Match.coachFocus.defyProf.teamMakeDrag) ? Match.coachFocus.defyProf.teamMakeDrag : 0;
@@ -6130,7 +6162,7 @@
 
       if (u.onFloor && !skipHighlights && !Match.fastSimming) {
         const tc = DB.leagues.tensionConfig, diff = Math.abs(Match.homeScore - Match.awayScore);
-        const resT = ModifierResolver.resolve({ tensionGain: tc.baseDelta + (diff <= 5 ? 6 : 0) + (Match.quarter >= 4 ? 7 : 0) + (Match.makeStreak >= 2 ? 6 : 0) + (rivalBig ? 8 : 0) }, eqSet, getLiveContext("MID", "OFFENSE"));
+        const resT = ModifierResolver.resolve({ tensionGain: tc.baseDelta + (diff <= 5 ? 6 : 0) + (Match.quarter >= 4 ? 7 : 0) + (Match.makeStreak >= 2 ? 6 : 0) + (rivalBig ? 8 : 0) }, eqSet, getLiveContext(userPossZone, right ? "OFFENSE" : "DEFENSE"));
         const focusTensionMul = (Match.coachFocus && Match.coachFocus.id === "SCORE_ATTACK") ? 1.15 : 1;
         const dynRvNow = getDynamicPrimaryRival(Season);
         const isFacingPrimaryRival = Boolean(Match.rivalPlayer && dynRvNow && Match.rivalPlayer.name === dynRvNow.name);
@@ -6991,7 +7023,16 @@
           }
         } else {
           r.fga += 1; r.fgm += 1; r.pts += 2; addScore("AWAY", 2);
-          if ((card.statType === "BLOCK" || card.statType === "CHARGE") && Math.random() < 0.45) u.pf += 1;
+          const defFailFoulProb = (card.statType === "BLOCK" || card.statType === "CHARGE") ? 0.58 : (card.statType === "STEAL" ? 0.38 : 0.18);
+          if (Math.random() < defFailFoulProb && u.pf < Match.league.foulOutLimit) {
+            u.pf += 1;
+            broadcast(`嗶！防守動作過大，裁判吹判 #${u.num} ${u.name} 個人第 ${u.pf} 次犯規！`);
+            if (u.pf >= Match.league.foulOutLimit) {
+              if (!Match.fastSimming) { SoundFX.whistle(); triggerPopup(`${Match.league.foulOutLimit}犯畢業!`, "#EF4444"); }
+              broadcast(`🚨 嗶——！#${u.num} ${u.name} 累計 ${Match.league.foulOutLimit} 次個人犯規，犯滿畢業離場！`, true);
+              manageTeamSubstitutions(Match.homeTeam, true);
+            }
+          }
           SoundFX.clank(); broadcast(`無解！宿敵 ${r.name} 硬打得手 2 分！`);
           splash = { art: "result_swish", head: `SCORED! 對手硬打 +2`, sub: `${r.name} 得分 ｜ 防守被突破 (${grade})`, good: false };
         }
@@ -7547,6 +7588,7 @@
 
     function triggerTipoffAlwaysOnSkillCutIns() {
       if (Match.fastSimming || !DB || !DB.skills || !DB.skills.skills) return;
+      if (!Match.userPlayer || !Match.userPlayer.onFloor) return;
       if (!(Match.announcedSkills instanceof Set)) Match.announcedSkills = new Set();
       const eqSet = new Set(Season.equippedTraits || []);
       const tipCtx = getLiveContext("MID", "OFFENSE");
