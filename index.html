@@ -520,7 +520,7 @@
     }
     .boot-error-box.hidden { display: none; }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261130s10" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261130s11" />
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1460,7 +1460,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261130s10"></script>
+  <script src="./ui-refactor.js?v=20261130s11"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -2713,9 +2713,19 @@
       else if (ratio >= 0.75) seasonMul = 0.50;
       else if (ratio >= 0.50) seasonMul = 0.78;
 
-      // 來源微調（事件與季末突破不受過嚴壓抑）
-      const srcMul = source === "SEASON_END" ? 1.25 : (source === "EVENT" ? 1.05 : (source === "EXTREME" ? 1.12 : 1.0));
-      const greatMul = isGreat ? 1.35 : 1.0;
+      // 4) 聯賽環境軟天花板（避免在低級聯賽無限練成超標怪獸，除非 5★ 天才或升級聯賽）
+      const LEAGUE_SOFT_CAPS = { hs_nationals: 75, ncaa_madness: 81, asia_pro: 83, euro_elite: 88, nba_prime: 96, fiba_world: 96 };
+      const lgSoftCap = LEAGUE_SOFT_CAPS[(Season && Season.leagueId) || "hs_nationals"] || 80;
+      const curOvrNow = calcOVR(p.stats, p.pos, Season ? Season.equippedTraits : []);
+      const isProdigy = (p.potential || 3) >= 5;
+      let leagueCapMul = 1.0;
+      if (curOvrNow >= lgSoftCap + (isProdigy ? 2 : 0)) leagueCapMul = isProdigy ? 0.22 : 0.12;
+      else if (curOvrNow >= lgSoftCap - 2) leagueCapMul = isProdigy ? 0.52 : 0.35;
+      else if (curOvrNow >= lgSoftCap - 5) leagueCapMul = 0.72;
+
+      // 來源微調（整體一般訓練收斂 25%，讓升級節奏貼近聯賽梯度）
+      const srcMul = (source === "SEASON_END" ? 1.05 : (source === "EVENT" ? 0.88 : (source === "EXTREME" ? 0.92 : 0.75))) * leagueCapMul;
+      const greatMul = isGreat ? 1.28 : 1.0;
 
       const deltaXp = Math.max(0.12, rawGain * bracketMul * ageMul * seasonMul * srcMul * greatMul);
       const prevXp = Number(p.statXp[k] || 0);
@@ -3190,9 +3200,9 @@
       if (!Season || !Season.player || !delta) return;
       const p = Season.player;
       if (typeof p.coachTrust !== "number") p.coachTrust = 28;
-      // 單場即時信任總變動限制於 [-4, +5]，杜絕單場刷爆信任直升王牌
+      // 單場即時信任總變動限制於 [-5, +3]，必須靠長期穩定表現累積信任
       const curLive = Match.liveTrustDelta || 0;
-      const clampedNext = Math.max(-4, Math.min(5, curLive + delta));
+      const clampedNext = Math.max(-5, Math.min(3, curLive + delta));
       const actualDelta = clampedNext - curLive;
       if (actualDelta === 0) return;
       Match.liveTrustDelta = clampedNext;
@@ -3255,12 +3265,24 @@
 
       const gpSeason = (Season.seasonTotals && Season.seasonTotals.gp) || 0;
       const isVetYear = (Season.leagueYear || 1) >= 2;
+      const allLgOvrs = (curLeague.teams || []).flatMap(t => (t.roster || []).map(x => x.ovr || 70)).sort((a, b) => b - a);
+      const lgTop10Ovr = allLgOvrs[Math.max(0, Math.floor(allLgOvrs.length * 0.10))] || (lgAvg + 6);
+      const lgTop5Ovr = allLgOvrs[Math.max(0, Math.floor(allLgOvrs.length * 0.05))] || (lgAvg + 8);
+      const teammates = (Season.userRoster || []).filter(x => x && !x.isUser);
+      const posStarter = teammates.filter(x => x.role === "STARTER").sort((a, b) => posDist(p.pos, a.pos) - posDist(p.pos, b.pos))[0];
+      const posStarterOvr = posStarter ? (posStarter.ovr || lgAvg) : lgAvg;
+      const teamTopOvr = teammates.reduce((mx, x) => Math.max(mx, x.ovr || 0), Math.round(lgAvg + 4));
+      const isSuperProdigy = ovr >= lgTop10Ovr;
+      const isGenerational = ovr >= lgTop5Ovr;
+
       let nextKey = "BENCH_WARMER";
-      // 晉升先發／王牌須兼具出賽資歷、教練信任與實力門檻
-      if (p.coachTrust >= 85 && ovr >= Math.round(lgAvg + 3) && (gpSeason >= 6 || isVetYear)) nextKey = "STAR";
-      else if (p.coachTrust >= 65 && ovr >= Math.round(lgAvg - 3) && (gpSeason >= 3 || isVetYear)) nextKey = "STARTER";
-      else if (p.coachTrust >= 46) nextKey = "SIXTH_MAN";
-      else if (p.coachTrust >= 26) nextKey = "ROOKIE";
+      // 嚴格首季輪換門檻：除非天才級空降，否則須透過出賽資歷＋高信任＋硬實力壓過隊內主力
+      const canBeStar = p.coachTrust >= 90 && ovr >= Math.max(teamTopOvr, Math.round(lgAvg + 6)) && (isVetYear || gpSeason >= 12 || (isGenerational && gpSeason >= 6));
+      const canBeStarter = p.coachTrust >= 72 && ovr >= Math.max(Math.round(lgAvg + 1), posStarterOvr - 1) && (isVetYear || gpSeason >= 7 || (isSuperProdigy && gpSeason >= 4));
+      if (canBeStar) nextKey = "STAR";
+      else if (canBeStarter) nextKey = "STARTER";
+      else if (p.coachTrust >= 50 && (gpSeason >= 2 || isVetYear || ovr >= Math.round(lgAvg - 1))) nextKey = "SIXTH_MAN";
+      else if (p.coachTrust >= 28) nextKey = "ROOKIE";
       else nextKey = "BENCH_WARMER";
 
       Season.rotationKey = nextKey;
@@ -5096,53 +5118,53 @@
     // ---------- Phase 4 深度技能生態：實戰條件解鎖、漫畫分鏡故事與 A＋B 隱藏組合聯動 ----------
     const SKILL_UNLOCK_CHAINS = [
       {
-        skillId: "big_heart", metric: "clutchMakes", target: 5,
-        condText: "於關鍵時刻（第 4 節最後 3 分鐘或延長賽）累計命中 5 球",
+        skillId: "big_heart", metric: "clutchMakes", target: 14,
+        condText: "於關鍵時刻（第 4 節最後 3 分鐘或延長賽）累計命中 14 球",
         story: "【分鏡】計時器紅燈閃爍，全場鴉雀無聲。你深吸一口氣拔起出手——越是窒息的讀秒時刻，你的心跳反而越沉靜。"
       },
       {
-        skillId: "buzzer_assassin", metric: "clutchPerfects", target: 3,
-        condText: "於關鍵時刻完成 3 次 QTE「完美鎖定」並進球",
+        skillId: "buzzer_assassin", metric: "clutchPerfects", target: 8,
+        condText: "於關鍵時刻完成 8 次 QTE「完美鎖定」並進球",
         story: "【分鏡】球離手瞬間，全場觀眾屏息仰望高拋弧線——刷網聲與終場蜂鳴器同時炸響！"
       },
       {
-        skillId: "deadeye_three_t4", metric: "careerThrees", target: 25,
-        condText: "生涯實戰累計命中 25 記三分球",
+        skillId: "deadeye_three_t4", metric: "careerThrees", target: 65,
+        condText: "生涯實戰累計命中 65 記三分球",
         story: "【分鏡】無數個深夜體育館的空心刷網聲，終於讓你的雙手刻下無視封阻的致命外線記憶。"
       },
       {
-        skillId: "posterizer_t3", metric: "paintFinishes", target: 15,
-        condText: "生涯累計完成 15 次禁區強攻／暴扣得分",
+        skillId: "posterizer_t3", metric: "paintFinishes", target: 45,
+        condText: "生涯累計完成 45 次禁區強攻／暴扣得分",
         story: "【分鏡】面對禁區高塔雙手封阻，你毫不猶豫騰空起飛，用雷霆萬鈞的灌籃震碎對手防線！"
       },
       {
-        skillId: "dimer_general_t3", metric: "careerAssists", target: 45,
-        condText: "生涯累計送出 45 次助攻",
+        skillId: "dimer_general_t3", metric: "careerAssists", target: 110,
+        condText: "生涯累計送出 110 次助攻",
         story: "【分鏡】雙眼掃過半場五名防守者的重心偏移，一記不看人擊地妙傳撕裂整道鐵桶陣！"
       },
       {
-        skillId: "rim_eraser_t4", metric: "careerBlocks", target: 18,
-        condText: "生涯累計送出 18 次阻攻火鍋",
+        skillId: "rim_eraser_t4", metric: "careerBlocks", target: 45,
+        condText: "生涯累計送出 45 次阻攻火鍋",
         story: "【分鏡】對手以為上籃已十拿九穩，身後卻驟然罩下一片陰影——「這片禁區，禁止通行！」"
       },
       {
-        skillId: "glove_steal_t4", metric: "careerSteals", target: 20,
-        condText: "生涯累計完成 20 次抄截",
+        skillId: "glove_steal_t4", metric: "careerSteals", target: 50,
+        condText: "生涯累計完成 50 次抄截",
         story: "【分鏡】精準讀懂對手換手運球的半拍空檔，指尖如電光般點飛皮球，瞬間發動快攻！"
       },
       {
-        skillId: "iron_lungs", metric: "highLoadGames", target: 10,
-        condText: "累計完成 10 場高強度出賽（單場上場時間 ≥ 60%）",
+        skillId: "iron_lungs", metric: "highLoadGames", target: 24,
+        condText: "累計完成 24 場高強度出賽（單場上場時間 ≥ 60%）",
         story: "【分鏡】第四節所有人雙手撐膝大口喘氣時，唯有你依然保持標準防守滑步，步履如飛。"
       },
       {
-        skillId: "alpha_dog", metric: "careerMvps", target: 5,
-        condText: "生涯累計榮膺 5 次單場 MVP",
+        skillId: "alpha_dog", metric: "careerMvps", target: 12,
+        condText: "生涯累計榮膺 12 次單場 MVP",
         story: "【分鏡】每當球隊陷入得分荒，所有隊友的視線都會不自覺望向你——因為你就是這支球隊的定海神針。"
       },
       {
-        skillId: "ice_in_veins", metric: "gritHeroMakes", target: 3,
-        condText: "於帶傷死戰或低體能（<30%）逆境中命中 3 球",
+        skillId: "ice_in_veins", metric: "gritHeroMakes", target: 8,
+        condText: "於帶傷死戰或低體能（<30%）逆境中命中 8 球",
         story: "【分鏡】汗水模糊視線、雙腿沉重如鉛，你卻露出冷冽微笑：「比賽現在才真正開始。」"
       }
     ];
@@ -5763,7 +5785,7 @@
         const tier = getEffectiveRotationWindow();
         const targetPct = tier.targetPct;
         const ratio = Match.totalGameSec > 45 ? (u.secPlayed / elapsed) : (u.onFloor ? 1 : 0);
-        const foulCap = { 1: 2, 2: 3, 3: 4 }[Match.quarter];
+        const foulCap = (Match.quarter === 3 && Match.timeLeftSec <= 180) ? null : ({ 1: 3, 2: 3, 3: 4 }[Match.quarter]);
         const tp = tier.trustProfile || getCoachTrustProfile();
         const canPlayCrunch = (tp.allowCrunch || Season.rotationKey === "STAR" || Season.rotationKey === "STARTER" || (Season.rotationKey === "SIXTH_MAN" && (Season.player ? Season.player.coachTrust : 35) >= 48)) && !(Season.player && Season.player.injured);
 
@@ -6071,13 +6093,13 @@
           const s = pickByFn(def5, p => (p.stats ? p.stats.perimDef + p.stats.speed : 140) + (hasSk(p, "glove_steal_t4") ? 45 : 0) + (hasSk(p, "clutch_stealer") ? 35 : 0) + (hasSk(p, "perimeter_lockdown_t3") ? 25 : 0));
           s.stl += 1; broadcast(Commentary.steal(s.name, shooter.name));
         } else broadcast(`糟糕！${shooter.name} 運球失誤，球權拱手相讓！`);
-      } else if (Math.random() < (0.18 + (hasSk(shooter, "foul_merchant") ? 0.06 : 0) + (hasSk(shooter, "paint_beast_t3") || hasSk(shooter, "posterizer_t3") ? 0.03 : 0) + (Match.quarter >= 4 && Match.timeLeftSec <= 120 ? 0.03 : 0) + (def5.some(p => hasSk(p, "foul_trouble") || hasSk(p, "hot_head")) ? 0.025 : 0))) {
+      } else if (Math.random() < (0.24 + (hasSk(shooter, "foul_merchant") ? 0.07 : 0) + (hasSk(shooter, "paint_beast_t3") || hasSk(shooter, "posterizer_t3") ? 0.04 : 0) + (Match.quarter >= 4 && Match.timeLeftSec <= 150 ? 0.04 : 0) + (def5.some(p => hasSk(p, "foul_trouble") || hasSk(p, "hot_head")) ? 0.045 : 0))) {
         const fl = pickByFn(def5, p => {
           const iqVal = (p.stats && p.stats.iq) || 70;
-          const baseW = 75 + Math.max(0, 82 - iqVal) * 1.4 + ((p.pos === "C" || p.pos === "PF") ? 28 : 10);
-          const fatigueW = (p.stamina || 80) < 35 ? 45 : ((p.stamina || 80) < 55 ? 20 : 0);
-          const matchupW = (p === defender) ? 42 : 0;
-          const traitW = (hasSk(p, "foul_trouble") ? 95 : 0) + (hasSk(p, "hot_head") ? 65 : 0) + (hasSk(p, "defensive_sieve") ? 45 : 0) - (hasSk(p, "floor_iq") ? 24 : 0) - (hasSk(p, "charge_card_t2") ? 18 : 0) - (hasSk(p, "perimeter_lockdown_t3") ? 14 : 0);
+          const baseW = 65 + Math.max(0, 82 - iqVal) * 1.6 + ((p.pos === "C" || p.pos === "PF") ? 36 : 10);
+          const fatigueW = (p.stamina || 80) < 35 ? 55 : ((p.stamina || 80) < 55 ? 25 : 0);
+          const matchupW = (p === defender) ? 48 : 0;
+          const traitW = (hasSk(p, "foul_trouble") ? 185 : 0) + (hasSk(p, "hot_head") ? 120 : 0) + (hasSk(p, "defensive_sieve") ? 80 : 0) - (hasSk(p, "floor_iq") ? 24 : 0) - (hasSk(p, "charge_card_t2") ? 18 : 0) - (hasSk(p, "perimeter_lockdown_t3") ? 14 : 0);
           return Math.max(15, baseW + fatigueW + matchupW + traitW);
         });
         const fLimit = Match.league.foulOutLimit;
@@ -6153,6 +6175,18 @@
           } else {
             const dr = pickByFn(def5, p => (p.stats ? p.stats.rebound + p.stats.vertical : 140) + Math.max(0, (p.heightCm || 188) - 180) * 1.8);
             dr.dreb += 1; broadcast(`${shooter.name} 打鐵，${dr.name} 摘下防守籃板。`);
+            if (Math.random() < 0.085) {
+              const fTeam = Math.random() < 0.55 ? def5 : off5;
+              const lbf = pickByFn(fTeam, p => 50 + ((p.pos === "C" || p.pos === "PF") ? 45 : 10) + (hasSk(p, "foul_trouble") ? 150 : 0) + (hasSk(p, "hot_head") ? 95 : 0));
+              if (lbf && lbf.pf < Match.league.foulOutLimit) {
+                lbf.pf += 1;
+                broadcast(`嗶！卡位爭搶籃板推人，裁判吹判 ${lbf.name} 個人第 ${lbf.pf} 次犯規！`);
+                if (lbf.pf >= Match.league.foulOutLimit) {
+                  if (!Match.fastSimming) { SoundFX.whistle(); if (lbf.isUser || lbf.isRival) triggerPopup(`${Match.league.foulOutLimit}犯畢業!`, "#EF4444"); }
+                  broadcast(`🚨 嗶——！【${lbf.name}】累計 ${Match.league.foulOutLimit} 次個人犯規，犯滿畢業強制離場！`, true);
+                }
+              }
+            }
           }
         }
       }
@@ -7324,7 +7358,7 @@
 
     function drawCourt(w, h, dt) {
       ctx.save();
-      if (Match.isGrit) ctx.filter = "grayscale(1) contrast(1.45)";
+      // Stage 11: 捨棄突兀全畫面黑白濾鏡，改於球場尾段疊加漫畫燃魂邊緣暗角與速度線
       ctx.fillStyle = "#1B1917"; ctx.fillRect(0, 0, w, h);
 
       const COURT_RATIO = 28 / 15, pad = Math.min(w, h) * 0.045;
@@ -7415,6 +7449,39 @@
         ctx.fillStyle = "rgba(17,17,17,0.82)"; ctx.fillRect(0, h * 0.41, w, h * 0.18);
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         drawFittedText(ctx, `⏩ 板凳 7x 快進 · ${Match.benchReason} (體力 ${Math.round(Match.userPlayer.stamina)}%)`, w / 2, h / 2, w * 0.92, 900, Math.max(12, ch * 0.068), "#FACC15");
+      }
+      if (Match.isGrit) {
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
+        const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.72);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(0.72, `rgba(127,29,29,${(0.14 + pulse * 0.08).toFixed(3)})`);
+        vg.addColorStop(1, `rgba(24,18,16,${(0.42 + pulse * 0.10).toFixed(3)})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.save();
+        ctx.strokeStyle = `rgba(254,243,199,${(0.14 + pulse * 0.08).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 16; i++) {
+          const ang = (i / 16) * Math.PI * 2;
+          const r1 = Math.max(w, h) * 0.44;
+          const r2 = Math.max(w, h) * 0.68;
+          ctx.beginPath();
+          ctx.moveTo(w / 2 + Math.cos(ang) * r1, h / 2 + Math.sin(ang) * r1);
+          ctx.lineTo(w / 2 + Math.cos(ang) * r2, h / 2 + Math.sin(ang) * r2);
+          ctx.stroke();
+        }
+        const gw = 128, gh = 22, gx = (w - gw) / 2, gy = 8;
+        ctx.fillStyle = "rgba(24,22,20,0.82)";
+        ctx.strokeStyle = "#F59E0B";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeRect(gx, gy, gw, gh);
+        ctx.fillStyle = "#FDE68A";
+        ctx.font = "900 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("🔥 GRIT 極限意志", gx + gw / 2, gy + gh / 2 + 0.5);
+        ctx.restore();
       }
       if (Match.popupTimer > 0) {
         ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -7550,7 +7617,7 @@
         name: cleanName,
         ono: m.ono || base.ono || (isNeg ? "糟!!" : "發動!!"),
         isNegative: isNeg || Boolean(base.isNegative),
-        durationMs: badgeTag === "開場常駐" ? 1020 : 1120,
+        durationMs: badgeTag === "開場常駐" ? 1550 : 1700,
         badgeTag: effectiveTag,
         voiceLine: customVoice || (isNeg
           ? `「⚠️ ${cleanName}發作！${cleanDesc}」`
@@ -7640,7 +7707,7 @@
       const data = Match.activeCutIn;
       if (!data) { Match.phase = "PLAYING"; return; }
       const pace = (window.GameSettings ? GameSettings.get().pace : 1.0) || 1.0;
-      const totalDur = Math.max(900, Math.round((data.durationMs || 1350) / pace));
+      const totalDur = Math.max(1350, Math.round((data.durationMs || 1680) / Math.min(1.25, pace)));
       const elapsed = now - Match.cutinStartMs;
       const t = (elapsed / totalDur) * 1.38; // normalized 0..1.38 timeline matching V2 choreography
 
@@ -7676,8 +7743,8 @@
 
       ctx.save();
       ctx.translate(sx, sy);
-      // Warm 90s manga newsprint base
-      ctx.fillStyle = "#F3EDE0";
+      // Positive: Warm 90s manga newsprint; Negative: Dark ominous charcoal-indigo warning paper
+      ctx.fillStyle = data.isNegative ? "#1A1620" : "#F3EDE0";
       ctx.fillRect(-24, -24, w + 48, h + 48);
 
       // Irregular jagged Left-Right comic divider polyline
@@ -7744,15 +7811,34 @@
         const a = 1 - Math.abs(t - 0.46) / 0.18;
         ctx.save();
         ctx.globalAlpha = Math.max(0, a);
-        ctx.strokeStyle = "#B91C1C";
-        ctx.lineWidth = Math.max(6, w * 0.014);
+        ctx.strokeStyle = data.isNegative ? "#EF4444" : "#F59E0B";
+        ctx.lineWidth = Math.max(7, w * 0.016);
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
         ctx.stroke();
-        ctx.strokeStyle = "#FAF6EE";
+        ctx.strokeStyle = data.isNegative ? "#141210" : "#FAF6EE";
         ctx.lineWidth = 2.5;
         ctx.stroke();
+        ctx.restore();
+      }
+
+      if (data.isNegative) {
+        ctx.save();
+        const nvg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.72);
+        nvg.addColorStop(0, "rgba(0,0,0,0)");
+        nvg.addColorStop(0.68, "rgba(127,29,29,0.28)");
+        nvg.addColorStop(1, "rgba(10,8,14,0.68)");
+        ctx.fillStyle = nvg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(220,38,38,0.88)";
+        ctx.fillRect(0, 0, w, 5);
+        ctx.fillRect(0, h - 5, w, 5);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.fillStyle = "rgba(245,158,11,0.92)";
+        ctx.fillRect(0, 0, w, 4);
         ctx.restore();
       }
 
@@ -7767,9 +7853,9 @@
         const bw = Math.max(28, w * 0.066), bh = Math.max(96, h * 0.46);
         ctx.fillStyle = "#141210";
         ctx.fillRect(4, 4, bw, bh);
-        ctx.fillStyle = data.isNegative ? "#1F2937" : "#B91C1C";
-        ctx.strokeStyle = data.isNegative ? "#EF4444" : "#FAF6EE";
-        ctx.lineWidth = data.isNegative ? 2.6 : 2.2;
+        ctx.fillStyle = data.isNegative ? "#111015" : "#B91C1C";
+        ctx.strokeStyle = data.isNegative ? "#EF4444" : "#FDE047";
+        ctx.lineWidth = data.isNegative ? 3.0 : 2.6;
         ctx.fillRect(0, 0, bw, bh);
         ctx.strokeRect(0, 0, bw, bh);
         ctx.fillStyle = "#FAF6EE";
@@ -7828,14 +7914,15 @@
       // Top-right skill activation tag & tap-to-skip hint
       {
         const qLeft = Array.isArray(Match.cutinQueue) ? Match.cutinQueue.length : 0;
-        const tagTxt = (data.badgeTag ? `${data.badgeTag} · ` : "") + (qLeft > 0 ? `尚餘 ${qLeft} 項 · ` : "") + "點擊略過 ▸";
+        const posTag = data.badgeTag ? (data.isNegative ? data.badgeTag : `✨ ${data.badgeTag}`) : (data.isNegative ? "⚠️ 負面發動" : "✨ 正面大招");
+        const tagTxt = `${posTag} · ` + (qLeft > 0 ? `尚餘 ${qLeft} 項 · ` : "") + "點擊略過 ▸";
         ctx.save();
         ctx.font = `700 ${Math.max(10, Math.round(h * 0.036))}px sans-serif`;
         const tw = ctx.measureText(tagTxt).width + 18;
         const th = Math.max(20, Math.round(h * 0.068));
         const rx = w - tw - 10, ry = 10;
-        ctx.fillStyle = data.isNegative ? "rgba(153,27,27,0.88)" : "rgba(20,18,16,0.76)";
-        ctx.strokeStyle = data.isNegative ? "#FCA5A5" : "#FAF6EE";
+        ctx.fillStyle = data.isNegative ? "rgba(153,27,27,0.94)" : "rgba(21,128,61,0.88)";
+        ctx.strokeStyle = data.isNegative ? "#FCA5A5" : "#FDE047";
         ctx.lineWidth = 1.4;
         ctx.fillRect(rx, ry, tw, th);
         ctx.strokeRect(rx, ry, tw, th);
@@ -8692,13 +8779,13 @@
         SoundFX.swish();
         p.condition = Math.max(0, (p.condition || 0) - 12);
         const redTrait = Season.equippedTraits.find(id => { const sk = DB.skills.skills.find(s => s.id === id); return sk && sk.category === "RED_TRAIT"; });
-        if (redTrait && Math.random() < 0.22) {
+        if (redTrait && Math.random() < 0.12) {
           Season.equippedTraits = Season.equippedTraits.filter(x => x !== redTrait);
           const sk = DB.skills.skills.find(s => s.id === redTrait);
           showTrainBanner("GREAT", `🌟 奇蹟頓悟！徹底洗掉負面紅特【${sk.name}】！`, "萬中無一的魔鬼特訓頓悟，你終於克服心理與技術枷鎖！（狀態 -12）");
         } else {
           const lockedPool = DB.skills.skills.filter(s => (s.category === "BADGE" || s.category === "BLUE_TRAIT") && !Season.equippedTraits.includes(s.id));
-          if (lockedPool.length && Math.random() < 0.11) {
+          if (lockedPool.length && Math.random() < 0.04) {
             const locked = lockedPool[Math.floor(Math.random() * lockedPool.length)];
             Season.equippedTraits.push(locked.id);
             showTrainBanner("GREAT", `🌟 超低機率覺醒！領悟全新技能【${locked.name}】！`, "電光火石間打通任督二脈，極罕有技能正式刻入肌肉記憶！（狀態 -12）");
@@ -8854,9 +8941,11 @@
           else if (e.stage === stage) w *= 1.8;     // 其次呈現當前階段專屬事件
           // 依球員與球隊處境動態調整正負面事件權重（避免雪上加霜或脫離現實）
           if (e.tone === "NEGATIVE") {
-            w *= 1.25; // 提升逆境與負面事件出現率，避免整季一帆風順
-            if (p.injured || p.condition < 40) w *= 0.55;
-            else if (winPct < 45 || (p.coachTrust || 35) < 45) w *= 1.35;
+            const lgCapMapEv = { hs_nationals: 75, ncaa_madness: 81, asia_pro: 83, euro_elite: 88, nba_prime: 96, fiba_world: 96 };
+            const nearCapEv = curOvr >= ((lgCapMapEv[Season.leagueId] || 80) - 3);
+            w *= 1.85; // 顯著提升逆境與低潮事件出率，杜絕無痛滾雪球
+            if (p.injured || p.condition < 35) w *= 0.60;
+            else if (winPct < 45 || (p.coachTrust || 35) < 45 || nearCapEv || winPct >= 70) w *= 1.35;
           } else if (e.tone === "POSITIVE") {
             if (curOvr >= 78) w *= 0.78; // 高能力值後收斂正面成長事件出率
             if (winPct >= 65 || p.reputation >= 70) w *= 1.15;
@@ -8994,6 +9083,11 @@
         else if (k === "reputation") p.reputation = Math.min(100, Math.max(0, p.reputation + v));
         else if (k === "rivalHeat") p.rivalHeat = Math.min(100, Math.max(0, p.rivalHeat + v));
         else if (k === "coachTrust") p.coachTrust = Math.min(100, Math.max(5, (p.coachTrust || 35) + v));
+        else if (k === "addTrait" && typeof v === "string" && !Season.equippedTraits.includes(v)) {
+          Season.equippedTraits.push(v);
+          const trSk = DB && DB.skills && DB.skills.skills.find(s => s.id === v);
+          if (trSk && typeof showToast === "function") showToast(`⚠️ 遭遇挫折影響，染上負面特質【${trSk.name}】！（可透過極限特訓洗走）`);
+        }
         else if (k === "setInjury") { p.injuryLevel = Math.min(3, getInjuryLevel(p) + 1); p.injured = true; }
         else if (k === "clearInjury") { p.injuryLevel = 0; p.injured = false; }
         else if (k === "midTransfer") {
