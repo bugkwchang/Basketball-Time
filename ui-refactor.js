@@ -549,7 +549,17 @@ window.BTUI = (() => {
     const gtStr = (!pl.isUser && pl.growthType) ? `(${gtMap[pl.growthType] || "標準型"})` : "";
     const sDelta = (!pl.isUser && typeof pl.seasonOvrStart === "number") ? (ovr - pl.seasonOvrStart) : 0;
     const sDeltaStr = sDelta > 0 ? ` · 本季▲+${sDelta}` : (sDelta < 0 ? ` · 本季▼${sDelta}` : "");
-    document.getElementById("pdHeroName").textContent = `#${pl.num !== undefined ? pl.num : "--"} ${pl.name}`;
+    const nameEl = document.getElementById("pdHeroName");
+    if (nameEl) {
+      const numStr = pl.num !== undefined ? `#${pl.num}` : "#--";
+      const rawName = String(pl.name || "球員");
+      const nameLen = Array.from(rawName).length;
+      nameEl.classList.toggle("is-long-name", nameLen >= 7 && nameLen <= 9);
+      nameEl.classList.toggle("is-xlong-name", nameLen >= 10);
+      nameEl.innerHTML = `<span class="pd-num-badge">${numStr}</span><span class="pd-name-text"></span>`;
+      const txtSpan = nameEl.querySelector(".pd-name-text");
+      if (txtSpan) txtSpan.textContent = rawName;
+    }
     const displayAge = (pl.isUser && getSeason() && getSeason().player) ? getSeason().player.age : pl.age;
     const metaChips = [
       teamName || "所屬球隊",

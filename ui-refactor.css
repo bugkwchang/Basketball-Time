@@ -1437,22 +1437,54 @@ html, body {
 }
 .pdetail-hero-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
-  padding-right: 36px;
+  width: 100%;
+  padding-right: 0;
 }
 .pdetail-name {
-  font-size: clamp(14.5px, 4.2vw, 18.5px) !important;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding-right: 44px;
+  box-sizing: border-box;
+  font-size: clamp(17px, 4.8vw, 21px) !important;
   font-weight: 900 !important;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.3px;
   color: #FFFDF7 !important;
-  line-height: 1.2;
-  white-space: nowrap !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
   min-width: 0;
-  flex: 1;
+}
+.pdetail-name.is-long-name {
+  font-size: clamp(15px, 4.1vw, 17.5px) !important;
+  letter-spacing: 0.1px;
+}
+.pdetail-name.is-xlong-name {
+  font-size: clamp(13.5px, 3.6vw, 15.5px) !important;
+  letter-spacing: 0;
+}
+.pd-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.26);
+  border: 1.5px solid rgba(253, 224, 71, 0.72);
+  color: #FDE047;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.pd-name-text {
+  min-width: 0;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .career-flag-chip {
   display: inline-flex;
@@ -1492,6 +1524,8 @@ html, body {
   flex-wrap: wrap;
   gap: 5px;
   width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid rgba(250, 247, 240, 0.16);
 }
 .pd-meta-chip {
   display: inline-flex;
