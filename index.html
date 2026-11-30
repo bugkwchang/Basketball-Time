@@ -520,7 +520,7 @@
     }
     .boot-error-box.hidden { display: none; }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261130s11" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261130s12" />
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -710,7 +710,7 @@
       <!-- TAB 1: 【比賽】一頁精簡主頁 -->
       <section id="htab-match" class="hub-panel">
         <div class="next-match-hero">
-          <img src="./assets/images/default.webp" loading="eager" decoding="async" alt="賽季主視覺" />
+          <img src="./assets/images/cutin_physical_aura_p2.webp" loading="eager" decoding="async" alt="賽季主視覺" />
           <div class="next-match-inner">
             <div style="width:100%;">
               <div style="font-size:11px; font-weight:900; color:#FACC15;" id="nmStageTag">例行賽 第 1 輪</div>
@@ -1460,7 +1460,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261130s11"></script>
+  <script src="./ui-refactor.js?v=20261130s12"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1469,19 +1469,19 @@
        ========================================================================= */
 
     const CUTIN_ART_REGISTRY = {
-      default: "./assets/images/default.webp",
+      default: "./assets/images/cutin_physical_aura_p2.webp",
       fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp",
       corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp",
       tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp",
       chasedown_reject: "./assets/images/cutin_chasedown_reject_p2.webp",
       zone_awakening: "./assets/images/cutin_zone_awakening_p2.webp",
-      result_swish: "./assets/images/result_swish.webp",
-      result_steal: "./assets/images/result_steal.webp",
-      result_assist: "./assets/images/result_assist.webp",
-      result_rebound: "./assets/images/result_rebound.webp",
+      result_swish: "./assets/images/cutin_ice_clutch_p2.webp",
+      result_steal: "./assets/images/cutin_glove_steal_p2.webp",
+      result_assist: "./assets/images/cutin_magic_pass_p2.webp",
+      result_rebound: "./assets/images/cutin_rebound_boxout_p2.webp",
       def_perimeter_contest: "./assets/images/cutin_perimeter_closeout_p2.webp",
-      result_charge: "./assets/images/result_charge.webp",
-      result_clank: "./assets/images/result_clank.webp",
+      result_charge: "./assets/images/cutin_foul_craft_p2.webp",
+      result_clank: "./assets/images/cutin_neg_brick_cold_p2.webp",
       cutin_tomahawk_poster_p1: "./assets/images/cutin_tomahawk_poster_p1.webp",
       cutin_tomahawk_poster_p2: "./assets/images/cutin_tomahawk_poster_p2.webp",
       cutin_corner_sniper_p1: "./assets/images/cutin_corner_sniper_p1.webp",
@@ -6460,7 +6460,9 @@
       const cards = picked.map((a, cardIdx) => {
         const res = ModifierResolver.resolve({ shootPct: a.baseRate, defenseRating: a.baseRate, qtePerfectWidth: 100, perfectBonusPct: 0 }, eqSet, getLiveContext(a.zone, side));
         const cutinId = a.cutinId || (a.cutinReq && res.unlockedActions.has(a.cutinReq) ? a.cutinReq : null);
-        const positiveTriggered = (res.triggeredSkills || []).filter(s => s.category !== "RED_TRAIT");
+        const positiveTriggered = (res.triggeredSkills || [])
+          .filter(s => s.category !== "RED_TRAIT")
+          .sort((a, b) => (isAlwaysOnSkill(a) ? 1 : 0) - (isAlwaysOnSkill(b) ? 1 : 0));
         const negativeTriggered = (res.triggeredSkills || []).filter(s => s.category === "RED_TRAIT");
         const pst = p.stats || null;
         let relStat = 65;
@@ -6919,21 +6921,22 @@
         } else if (card.cutinId && findCutIn(card.cutinId)) {
           cData = { ...findCutIn(card.cutinId) };
         } else if (card.triggeredSkills && card.triggeredSkills.length > 0) {
-          const newlyAct = card.triggeredSkills.find(s => s && s.category !== "RED_TRAIT" && !(Match.announcedSkills && Match.announcedSkills.has(s.id))) || card.triggeredSkills[0];
-          cData = buildSkillCutInPayload(newlyAct, "條件發動", `「${cleanSkillDisplayName(newlyAct.name)} 發動！${card.name}——就是現在！」`, resolveFallbackCutInId(card));
+          const newlyAct = card.triggeredSkills.find(s => s && s.category !== "RED_TRAIT" && !isAlwaysOnSkill(s) && !(Match.announcedSkills && Match.announcedSkills.has(s.id)));
+          if (newlyAct) {
+            if (Match.announcedSkills instanceof Set) Match.announcedSkills.add(newlyAct.id);
+            cData = buildSkillCutInPayload(newlyAct, "條件發動", `「${cleanSkillDisplayName(newlyAct.name)} 發動！${card.name}——就是現在！」`, resolveFallbackCutInId(card));
+          }
         }
       } else {
-        const newlyNeg = (card.negativeTriggeredSkills || []).find(s => s && !(Match.announcedSkills && Match.announcedSkills.has(s.id)));
-        const newlyPos = (card.triggeredSkills || []).find(s => s && s.category !== "RED_TRAIT" && !(Match.announcedSkills && Match.announcedSkills.has(s.id)));
+        const newlyNeg = (card.negativeTriggeredSkills || []).find(s => s && !isAlwaysOnSkill(s) && !(Match.announcedSkills && Match.announcedSkills.has(s.id)));
+        const newlyPos = (card.triggeredSkills || []).find(s => s && s.category !== "RED_TRAIT" && !isAlwaysOnSkill(s) && !(Match.announcedSkills && Match.announcedSkills.has(s.id)));
         if (newlyNeg) {
+          if (Match.announcedSkills instanceof Set) Match.announcedSkills.add(newlyNeg.id);
           cData = buildSkillCutInPayload(newlyNeg, "條件發動");
         } else if (newlyPos) {
+          if (Match.announcedSkills instanceof Set) Match.announcedSkills.add(newlyPos.id);
           cData = buildSkillCutInPayload(newlyPos, "條件發動", `「${cleanSkillDisplayName(newlyPos.name)} 條件達成！${newlyPos.triggerDesc || card.name}」`, resolveFallbackCutInId(card));
         }
-      }
-      if (Match.announcedSkills instanceof Set) {
-        (card.triggeredSkills || []).forEach(s => { if (s && s.id) Match.announcedSkills.add(s.id); });
-        (card.negativeTriggeredSkills || []).forEach(s => { if (s && s.id) Match.announcedSkills.add(s.id); });
       }
       if (cData) {
         cData = { ...cData, _p1Fired: false, _p2Fired: false };
@@ -7098,7 +7101,7 @@
       let tier = "NORMAL", tierLabel = "普通回合";
       if (!splash.good) { tier = "FAIL"; tierLabel = "失手 / 被破"; }
       else if (card.isZoneCard || Match.isZone) { tier = "ZONE"; tierLabel = "🔥 ZONE 領域特殊技"; }
-      else if (card.cutinId || hadCutIn) { tier = "SIGNATURE"; tierLabel = card.triggeredSkills && card.triggeredSkills.length ? `⚡ ${card.triggeredSkills[0].name} 觸發` : "⚡ 徽章／招牌大招"; }
+      else if (card.cutinId || hadCutIn) { tier = "SIGNATURE"; const condSk = (card.triggeredSkills || []).find(s => s && !isAlwaysOnSkill(s)); tierLabel = condSk ? `⚡ ${condSk.name} 觸發` : "⚡ 徽章／招牌大招"; }
       else if (grade === "PERFECT") { tier = "NORMAL"; tierLabel = "✨ 完美判定"; }
       showResultSplash(splash.art, splash.head, splash.sub, tier, tierLabel, tier === "ZONE" ? 1300 : (tier === "SIGNATURE" ? 1050 : 980));
     }

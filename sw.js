@@ -1,5 +1,5 @@
 /* Basketball Time Offline Service Worker (PWA Stage 4) */
-const CACHE_NAME = "bt-offline-v11-20261130";
+const CACHE_NAME = "bt-offline-v12-20261130";
 const CORE_ASSETS = [
   "./",
   "./index.html",
