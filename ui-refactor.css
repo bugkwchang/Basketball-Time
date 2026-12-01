@@ -184,7 +184,7 @@ html, body {
   justify-content: center;
   background: var(--crimson);
   color: #FFF;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 900;
   padding: 1px 6px;
   border: 1.5px solid var(--ink);
@@ -264,9 +264,9 @@ html, body {
   padding: 7px 6px;
   text-align: center;
 }
-.me-avg-lbl { font-size: 10px; font-weight: 900; color: var(--ink-soft); }
+.me-avg-lbl { font-size: 11.5px; font-weight: 900; color: var(--ink-soft); }
 .me-avg-val { font-size: 17px; font-weight: 900; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.me-avg-cmp { font-size: 9.5px; font-weight: 900; margin-top: 2px; }
+.me-avg-cmp { font-size: 11.5px; font-weight: 900; margin-top: 2px; }
 
 /* Compact Match Scouting Strip */
 .match-ovr-compare {
@@ -349,7 +349,7 @@ html, body {
   padding: 8px 6px;
   text-align: center;
 }
-.live-stat-box .lbl { font-size: 10.5px; font-weight: 900; color: var(--ink-soft); }
+.live-stat-box .lbl { font-size: 11.5px; font-weight: 900; color: var(--ink-soft); }
 .live-stat-box .val { font-size: 18px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* ==================== 2. UNIFIED SETTLEMENT MODAL ==================== */
@@ -388,7 +388,7 @@ html, body {
 .progress-item-val.up { color: var(--ok-green); }
 .progress-item-val.down { color: var(--crimson); }
 .progress-item-val.flat { color: var(--ink); }
-.progress-item-note { font-size: 10px; font-weight: 800; color: var(--ink-soft); }
+.progress-item-note { font-size: 11.5px; font-weight: 800; color: var(--ink-soft); }
 
 .next-goal-box {
   background: #FEFCE8; border: 2.5px solid var(--ink); border-left: 6px solid var(--crimson);
@@ -412,8 +412,8 @@ html, body {
 .focus-card:hover, .focus-card:active { background: #FEF2F2; border-color: var(--crimson); transform: translate(-1px, -1px); }
 .focus-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 .focus-card-title { font-size: 14.5px; font-weight: 900; color: var(--ink); }
-.focus-card-tag { font-size: 10.5px; font-weight: 900; padding: 2px 7px; border: 1.5px solid var(--ink); background: var(--gold-bright); color: var(--ink); white-space: nowrap; }
-.focus-rec-badge { font-size: 10px; font-weight: 900; padding: 2px 6px; background: var(--crimson); color: #FFF; border: 1.5px solid var(--ink); }
+.focus-card-tag { font-size: 11.5px; font-weight: 900; padding: 2px 7px; border: 1.5px solid var(--ink); background: var(--gold-bright); color: var(--ink); white-space: nowrap; }
+.focus-rec-badge { font-size: 11.5px; font-weight: 900; padding: 2px 6px; background: var(--crimson); color: #FFF; border: 1.5px solid var(--ink); }
 .focus-defy-warn {
   font-size: 11px; font-weight: 900; color: #991B1B; background: #FEE2E2;
   border: 1.5px solid #DC2626; padding: 4px 7px; line-height: 1.4;
@@ -439,7 +439,7 @@ html, body {
 .rpc-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .rpc-ovr-box { background: var(--ink); color: var(--gold-bright); padding: 4px 8px; text-align: center; border: 1.5px solid var(--ink); min-width: 58px; }
 .rpc-ovr-num { font-size: 15px; font-weight: 900; line-height: 1; }
-.rpc-ovr-cmp { font-size: 9px; font-weight: 800; color: #FAF7F0; margin-top: 2px; }
+.rpc-ovr-cmp { font-size: 11.5px; font-weight: 800; color: #FAF7F0; margin-top: 2px; }
 .rpc-chev { font-size: 14px; font-weight: 900; color: var(--crimson); }
 
 .roster-toggle-btn { width: 100%; margin-top: 8px; min-height: 46px; font-size: 13.5px; }
@@ -463,7 +463,7 @@ html, body {
 
 /* ==================== 5. BENCHMARK / COMPARISON CHIPS ==================== */
 .cmp-badge {
-  display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 900;
+  display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 900;
   padding: 2px 6px; border: 1.5px solid var(--ink); background: var(--paper-dark); color: var(--ink); white-space: nowrap;
 }
 .cmp-badge.pos { background: #DCFCE7; color: var(--ok-green); border-color: var(--ok-green); }
@@ -473,13 +473,13 @@ html, body {
 .ovr-hero-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
 .ovr-kpi-card { background: #FFFDF7; border: 2px solid var(--ink); box-shadow: var(--shadow-sm); padding: 8px 6px; text-align: center; }
 .ovr-kpi-card.highlight { background: linear-gradient(180deg, #FFFDF7 0%, #FEF9C3 100%); border-color: var(--crimson); }
-.ovr-kpi-lbl { font-size: 10px; font-weight: 900; color: var(--ink-soft); }
+.ovr-kpi-lbl { font-size: 11.5px; font-weight: 900; color: var(--ink-soft); }
 .ovr-kpi-val { font-size: 19px; font-weight: 900; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
-.ovr-kpi-cmp { font-size: 9.5px; font-weight: 900; margin-top: 2px; line-height: 1.25; }
+.ovr-kpi-cmp { font-size: 11.5px; font-weight: 900; margin-top: 2px; line-height: 1.25; }
 
 .stat-mini-box { display: flex; flex-direction: column; gap: 2px; padding: 6px 7px; }
 .stat-mini-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-.stat-mini-cmp { font-size: 9.5px; font-weight: 800; color: var(--ink-soft); }
+.stat-mini-cmp { font-size: 11.5px; font-weight: 800; color: var(--ink-soft); }
 .stat-mini-cmp.up { color: var(--ok-green); }
 .stat-mini-cmp.down { color: var(--crimson); }
 
@@ -598,7 +598,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 900;
   padding: 2px 6px;
   border: 1.5px solid var(--ink);
@@ -672,7 +672,7 @@ html, body {
   gap: 2px;
 }
 .hub-action-grid-3 .hub-drawer-btn-sub {
-  font-size: 10px;
+  font-size: 11.5px;
   margin-top: 0;
 }
 
@@ -758,7 +758,7 @@ html, body {
   border-color: var(--crimson);
   box-shadow: 2.5px 2.5px 0 var(--crimson);
 }
-.award-lbl { font-size: 10.5px; font-weight: 900; color: var(--crimson); }
+.award-lbl { font-size: 11.5px; font-weight: 900; color: var(--crimson); }
 .award-winner { font-size: 13.5px; font-weight: 900; margin-top: 2px; }
 .award-stat { font-size: 11px; font-weight: 800; color: var(--ink-soft); margin-top: 2px; }
 
@@ -773,7 +773,7 @@ html, body {
   background: #FFFDF7;
   padding: 5px 3px;
   text-align: center;
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 900;
 }
 .first-team-cell.user-won {
@@ -823,7 +823,7 @@ html, body {
   margin-bottom: 4px;
 }
 .save-slot-badge {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 900;
   padding: 2px 7px;
   background: var(--ink);
@@ -1008,7 +1008,7 @@ html, body {
 }
 .cr-tier-pill {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 900;
   padding: 1px 6px;
   background: var(--ink);
@@ -1028,7 +1028,7 @@ html, body {
   min-width: 58px;
 }
 .cr-offer-ovr-lbl {
-  font-size: 9.5px;
+  font-size: 11.5px;
   font-weight: 800;
   color: var(--ink-soft);
 }
@@ -1516,9 +1516,9 @@ html, body {
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
   flex-shrink: 0;
 }
-.pdetail-ovr-tag { font-size: 10px; font-weight: 900; opacity: 0.85; }
+.pdetail-ovr-tag { font-size: 11.5px; font-weight: 900; opacity: 0.85; }
 .pdetail-ovr-num { font-size: 21px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-.pdetail-ovr-cmp { font-size: 10px; font-weight: 900; opacity: 0.9; white-space: nowrap; }
+.pdetail-ovr-cmp { font-size: 11.5px; font-weight: 900; opacity: 0.9; white-space: nowrap; }
 .pdetail-meta-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1591,7 +1591,7 @@ html, body {
   font-weight: 900;
 }
 .stat-grade-pill {
-  font-size: 9.5px;
+  font-size: 11.5px;
   font-weight: 900;
   padding: 0 4px;
   border-radius: 4px;
@@ -1689,7 +1689,7 @@ html, body {
   transform: translate(1px, 1px);
 }
 .eff-pill.subtle {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 800;
   padding: 1.5px 6px;
   border-style: dashed;
@@ -1731,4 +1731,44 @@ body.bt-scroll-locked {
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
   touch-action: pan-y !important;
+}
+
+/* === Stage C: De-AI League Color Grading, Manga Halftone Texture, iOS Safe Area & Anti-Misclick Bar === */
+body[data-league="ncaa_madness"] .hub-hero-banner img,
+body[data-league="ncaa_madness"] .title-cover-img { filter: saturate(0.92) hue-rotate(-14deg) contrast(1.06); }
+body[data-league="asia_pro"] .hub-hero-banner img { filter: saturate(1.08) contrast(1.08); }
+body[data-league="euro_elite"] .hub-hero-banner img { filter: saturate(0.84) hue-rotate(-22deg) contrast(1.10); }
+body[data-league="nba_prime"] .hub-hero-banner img { filter: saturate(0.88) contrast(1.16) brightness(0.94); }
+body[data-league="fiba_world"] .hub-hero-banner img { filter: saturate(0.95) hue-rotate(-26deg) contrast(1.08); }
+
+.panel, .hub-card, .rarity-card {
+  background-image: radial-gradient(rgba(17,17,17,0.035) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.hub-bottom-nav, .match-dock, #viewHub {
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+@media (max-width: 395px) {
+  .choice-btn { font-size: 13px !important; padding: 9px 10px !important; line-height: 1.4 !important; }
+  .ovr-kpi-val { font-size: 20px !important; }
+}
+
+.bt-antimisclick-locked {
+  position: relative;
+  opacity: 0.72 !important;
+  pointer-events: none !important;
+  overflow: hidden;
+}
+.bt-antimisclick-locked::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0; height: 4px; width: 100%;
+  background: #FACC15;
+  transform-origin: left center;
+  animation: btUnlockBar 0.55s linear forwards;
+}
+@keyframes btUnlockBar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }

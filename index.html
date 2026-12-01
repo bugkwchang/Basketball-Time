@@ -533,7 +533,7 @@
     .perk-banner { background:linear-gradient(90deg,#FEF3C7,#FDE68A); border:2px solid #92400E; color:#78350F; padding:5px 8px; font-size:12px; font-weight:800; margin:6px 0; }
 
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s16b1" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s17c" />
   <script>
     (function () {
       window.__btThreePromise = new Promise(function (resolve) {
@@ -550,7 +550,7 @@
       });
     })();
   </script>
-  <script src="./intro-papercraft.js?v=20261201s16b1" defer></script>
+  <script src="./intro-papercraft.js?v=20261201s17c" defer></script>
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1491,7 +1491,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261201s16b1"></script>
+  <script src="./ui-refactor.js?v=20261201s17c"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -4665,6 +4665,9 @@
     }
 
     function renderHub() {
+      if (typeof document !== "undefined" && document.body && Season && Season.leagueId) {
+        document.body.dataset.league = Season.leagueId;
+      }
       const league = DB.leagues.leagues.find(l => l.id === Season.leagueId);
       const userTeam = Season.standings.find(t => t.isUserTeam);
       document.getElementById("hubSeasonMeta").textContent = `第 ${Season.careerYear} 季 · ${league.name} · ${userTeam.w}勝${userTeam.l}負`;
@@ -5082,20 +5085,23 @@
         const isClutch = inMatch && ((Match.quarter >= 4 && Match.timeLeftSec <= 120) || Match.quarter > 4 || Match.isZone);
         const want = isClutch ? "CLUTCH" : "COURT";
 
+        const isModalDuck = typeof document !== "undefined" && document.body && document.body.classList && document.body.classList.contains("bt-scroll-locked");
+        const duckMul = isModalDuck ? 0.48 : 1.0;
+        const targetVol = (want === "CLUTCH" ? 0.42 : (inMatch ? 0.34 : 0.30)) * duckMul;
         if (currentTrack !== want) {
           currentTrack = want;
           if (want === "CLUTCH") {
             tracks.COURT.pause();
-            tracks.CLUTCH.volume = 0.42;
+            tracks.CLUTCH.volume = targetVol;
             safePlay(tracks.CLUTCH);
           } else {
             tracks.CLUTCH.pause();
-            tracks.COURT.volume = inMatch ? 0.34 : 0.30;
+            tracks.COURT.volume = targetVol;
             safePlay(tracks.COURT);
           }
         } else {
           const active = tracks[want];
-          active.volume = want === "CLUTCH" ? 0.42 : (inMatch ? 0.34 : 0.30);
+          active.volume = targetVol;
           if (active.paused) safePlay(active);
         }
 
@@ -5159,13 +5165,18 @@
         sfxCache[k] = a;
       }
 
+      const HUMANIZE_KEYS = new Set(["swish", "clank", "squeak", "block", "dunk"]);
       function playMp3(key, vol = 0.72) {
         if (muted) return false;
         try {
           const base = sfxCache[key];
           if (!base) return false;
           const inst = base.cloneNode(true);
-          inst.volume = vol;
+          const jitterVol = HUMANIZE_KEYS.has(key) ? (0.93 + Math.random() * 0.14) : 1.0;
+          inst.volume = Math.max(0.05, Math.min(1.0, vol * jitterVol));
+          if (HUMANIZE_KEYS.has(key) && "playbackRate" in inst) {
+            inst.playbackRate = Number((0.94 + Math.random() * 0.13).toFixed(3));
+          }
           const p = inst.play();
           if (p && typeof p.catch === "function") p.catch(() => {});
           return true;
@@ -7505,9 +7516,26 @@
       grad.addColorStop(0, "rgba(255,246,224,0.14)"); grad.addColorStop(1, "rgba(30,18,8,0.22)");
       ctx.fillStyle = grad; ctx.fillRect(ox, oy, cw, ch);
 
+      // Stage C: 6-League Exclusive Court Color Themes & Center Emblem
+      const _lgId = (Match.league && Match.league.id) || (Season && Season.leagueId) || "hs_nationals";
+      const _cThemes = {
+        hs_nationals: { paint: "rgba(185,28,28,0.30)", center: "rgba(185,28,28,0.24)", rim: "#EA580C", tag: "HS", homeJersey: "#C81E1E", homeTrim: "#FAF7F0", badgeInk: "#FAF7F0" },
+        ncaa_madness: { paint: "rgba(29,78,216,0.30)", center: "rgba(29,78,216,0.24)", rim: "#EA580C", tag: "UCAA", homeJersey: "#1D4ED8", homeTrim: "#DBEAFE", badgeInk: "#EFF6FF" },
+        asia_pro:     { paint: "rgba(180,83,9,0.30)",  center: "rgba(217,119,6,0.26)", rim: "#F59E0B", tag: "APBL", homeJersey: "#B91C1C", homeTrim: "#FDE047", badgeInk: "#FEF3C7" },
+        euro_elite:   { paint: "rgba(15,23,42,0.34)",  center: "rgba(30,58,138,0.28)", rim: "#F97316", tag: "EBL",  homeJersey: "#1E3A8A", homeTrim: "#F8FAFC", badgeInk: "#F1F5F9" },
+        nba_prime:    { paint: "rgba(24,24,27,0.40)",  center: "rgba(202,138,4,0.30)", rim: "#FACC15", tag: "PBA",  homeJersey: "#18181B", homeTrim: "#FACC15", badgeInk: "#FACC15" },
+        fiba_world:   { paint: "rgba(3,105,161,0.34)", center: "rgba(2,132,199,0.28)", rim: "#F97316", tag: "WBC",  homeJersey: "#0369A1", homeTrim: "#FDE047", badgeInk: "#E0F2FE" }
+      };
+      const _ct = _cThemes[_lgId] || _cThemes.hs_nationals;
       const keyW = cw * 0.207, keyH = ch * 0.326, keyY = oy + (ch - keyH) / 2, cRad = ch * 0.12;
-      ctx.fillStyle = "rgba(185,28,28,0.30)"; ctx.fillRect(ox, keyY, keyW, keyH); ctx.fillRect(ox + cw - keyW, keyY, keyW, keyH);
-      ctx.beginPath(); ctx.arc(ox + cw / 2, oy + ch / 2, cRad, 0, Math.PI * 2); ctx.fillStyle = "rgba(185,28,28,0.24)"; ctx.fill();
+      ctx.fillStyle = _ct.paint; ctx.fillRect(ox, keyY, keyW, keyH); ctx.fillRect(ox + cw - keyW, keyY, keyW, keyH);
+      ctx.beginPath(); ctx.arc(ox + cw / 2, oy + ch / 2, cRad, 0, Math.PI * 2); ctx.fillStyle = _ct.center; ctx.fill();
+      ctx.save();
+      ctx.fillStyle = _ct.badgeInk; ctx.globalAlpha = 0.42;
+      ctx.font = `900 ${Math.max(10, Math.round(cRad * 0.56))}px "Plus Jakarta Sans", sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(_ct.tag, ox + cw / 2, oy + ch / 2);
+      ctx.restore();
 
       const lw = Math.max(1.8, cw / 360);
       ctx.strokeStyle = "#FAF7F0"; ctx.lineWidth = lw + 1.4; ctx.strokeRect(ox, oy, cw, ch);
@@ -7542,15 +7570,40 @@
         ctx.stroke(); ctx.restore();
       }
 
+      // Stage C: Pooled 3-Phase Court VFX (capped at 48 particles for 60fps zero-GC smoothness)
+      if (!Match._vfx) Match._vfx = { particles: [], rings: [] };
+      const _nowMs = performance.now();
+      const _pulse = 0.5 + 0.5 * Math.sin(_nowMs * 0.008);
       const r = Math.max(10, ch * 0.046);
       for (const p of [...activeLineup(Match.homeTeam), ...activeLineup(Match.awayTeam)]) {
         const _pLerp = 1 - Math.pow(1 - 0.16, Math.min(2.5, (dt || 0.016) * 60)); p.x += (p.tx - p.x) * _pLerp; p.y += (p.ty - p.y) * _pLerp;
         const px = ox + p.x * cw, py = oy + p.y * ch;
-        ctx.fillStyle = "rgba(0,0,0,0.32)"; ctx.beginPath(); ctx.ellipse(px, py + r * 0.85, r * 0.9, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-        if (p.isUser) { ctx.strokeStyle = Match.isZone ? "#FACC15" : "#FFF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, r * 1.4, 0, Math.PI * 2); ctx.stroke(); }
-        ctx.fillStyle = p.team === "HOME" ? (p.isUser ? "#C81E1E" : "#1F2937") : (p.isRival ? "#FACC15" : "#FAF7F0");
-        ctx.strokeStyle = "#111"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = p.team === "HOME" ? "#FFF" : "#111"; ctx.font = `900 ${Math.round(r * 0.92)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(p.num), px, py + 1);
+        ctx.fillStyle = "rgba(18,12,8,0.34)"; ctx.beginPath(); ctx.ellipse(px, py + r * 0.88, r * 0.96, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+        const lookX = Match.ballHolder && Match.ballHolder !== p ? (ox + Match.ballHolder.x * cw) : (p.team === "HOME" ? ox + cw - hoopOff : ox + hoopOff);
+        const lookY = Match.ballHolder && Match.ballHolder !== p ? (oy + Match.ballHolder.y * ch) : (oy + ch / 2);
+        const ang = Math.atan2(lookY - py, lookX - px);
+        ctx.save();
+        ctx.translate(px + Math.cos(ang) * (r * 1.15), py + Math.sin(ang) * (r * 1.15));
+        ctx.rotate(ang);
+        ctx.fillStyle = p.isUser ? "#FACC15" : (p.team === "HOME" ? _ct.homeTrim : "#111");
+        ctx.beginPath(); ctx.moveTo(r * 0.42, 0); ctx.lineTo(-r * 0.22, -r * 0.28); ctx.lineTo(-r * 0.22, r * 0.28); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        if (p.isUser) {
+          const auraR = r * (Match.isZone ? (1.42 + _pulse * 0.26) : (Match.phase === "BULLET" ? (1.36 + _pulse * 0.22) : 1.35));
+          ctx.save();
+          ctx.strokeStyle = Match.isZone ? "#FACC15" : (Match.phase === "BULLET" ? "#FDE047" : "#FFF");
+          ctx.lineWidth = Match.isZone ? 3.5 : 2.6;
+          ctx.globalAlpha = Match.isZone ? (0.72 + _pulse * 0.28) : 0.85;
+          ctx.beginPath(); ctx.arc(px, py, auraR, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else if (Match.ballHolder === p) {
+          ctx.strokeStyle = "rgba(250,204,21,0.75)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, r * (1.22 + _pulse * 0.12), 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = p.team === "HOME" ? (p.isUser ? _ct.homeJersey : "#1F2937") : (p.isRival ? "#FACC15" : "#FAF7F0");
+        ctx.strokeStyle = "#111"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = p.team === "HOME" ? _ct.homeTrim : (p.isRival ? "#991B1B" : "#9CA3AF");
+        ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px, py, r * 0.78, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = p.team === "HOME" ? "#FFF" : "#111"; ctx.font = `900 ${Math.round(r * 0.88)}px "Plus Jakarta Sans", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(p.num), px, py + 0.5);
       }
 
       let bx = ox + Match.ball.x * cw, by = oy + Match.ball.y * ch, br = r * 0.50;
@@ -7559,12 +7612,44 @@
         bx = ox + (s.sx + (s.ex - s.sx) * p) * cw; by = oy + (s.sy + (s.ey - s.sy) * p - lift) * ch;
         ctx.strokeStyle = s.made ? "#FACC15" : "#EF4444"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ox + s.sx * cw, oy + s.sy * ch);
         ctx.quadraticCurveTo(ox + ((s.sx + s.ex) / 2) * cw, oy + ((s.sy + s.ey) / 2 - 0.24) * ch, bx, by); ctx.stroke();
-        if (p >= 1) Match.shotAnim = null;
+        if (p >= 1) {
+          if (Match._vfx) {
+            const burstColor = s.blocked ? "#FFFFFF" : (s.made ? "#FACC15" : "#FB923C");
+            Match._vfx.rings.push({ x: bx, y: by, r: r * 0.4, maxR: r * (s.made ? 3.2 : 2.3), color: burstColor, t: 0, dur: 0.36 });
+            const cnt = s.made ? 14 : 7;
+            for (let k = 0; k < cnt && Match._vfx.particles.length < 48; k++) {
+              const a = (Math.PI * 2 * k / cnt) + Math.random() * 0.4;
+              const spd = (45 + Math.random() * 95) * (s.made ? 1.15 : 0.8);
+              Match._vfx.particles.push({ x: bx, y: by, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, sz: 2.2 + Math.random() * 2.6, color: k % 3 === 0 ? "#FAF7F0" : burstColor, t: 0, dur: 0.42 + Math.random() * 0.22 });
+            }
+          }
+          Match.shotAnim = null;
+        }
       } else if (Match.ballHolder) {
         const _bLerp = 1 - Math.pow(1 - 0.25, Math.min(2.5, (dt || 0.016) * 60)); Match.ball.x += (Match.ballHolder.x + 0.018 - Match.ball.x) * _bLerp; Match.ball.y += (Match.ballHolder.y - 0.018 - Match.ball.y) * _bLerp;
         bx = ox + Match.ball.x * cw; by = oy + Match.ball.y * ch;
       }
       ctx.fillStyle = "#EA580C"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (Match._vfx) {
+        const stepDt = Math.min(0.05, dt || 0.016);
+        Match._vfx.rings = Match._vfx.rings.filter(rg => {
+          rg.t += stepDt;
+          const k = rg.t / rg.dur;
+          if (k >= 1) return false;
+          ctx.save(); ctx.strokeStyle = rg.color; ctx.lineWidth = Math.max(1, 3.2 * (1 - k)); ctx.globalAlpha = 1 - k;
+          ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * k, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          return true;
+        });
+        Match._vfx.particles = Match._vfx.particles.filter(pt => {
+          pt.t += stepDt;
+          const k = pt.t / pt.dur;
+          if (k >= 1) return false;
+          pt.x += pt.vx * stepDt; pt.y += pt.vy * stepDt; pt.vx *= 0.92; pt.vy *= 0.92;
+          ctx.save(); ctx.fillStyle = pt.color; ctx.globalAlpha = 1 - k;
+          ctx.fillRect(pt.x - pt.sz * 0.5, pt.y - pt.sz * 0.5, pt.sz, pt.sz); ctx.restore();
+          return true;
+        });
+      }
       ctx.restore();
 
       if (Match.phase === "BULLET" && Match.activeScenario) {
@@ -8042,6 +8127,25 @@
         ctx.beginPath();
         ctx.ellipse(0, 0, d.r * d.stretch, d.r * 0.62, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+      }
+
+      // Stage C: Top-left player jersey & team nameplate (bridges hand-drawn art with player's real team/number)
+      if (Season && Season.player) {
+        const _pNum = Season.player.jerseyNum ?? (Match.userPlayer ? Match.userPlayer.num : 16);
+        const _tName = Match.homeName || "主隊";
+        const _badgeTxt = `#${_pNum} ${Season.player.name} · ${_tName}`;
+        ctx.save();
+        ctx.font = `900 ${Math.max(11, Math.round(h * 0.04))}px "Noto Sans TC", sans-serif`;
+        const _bw = Math.min(w * 0.52, ctx.measureText(_badgeTxt).width + 20);
+        const _bh = Math.max(22, Math.round(h * 0.072));
+        ctx.fillStyle = "rgba(17,17,17,0.92)";
+        ctx.strokeStyle = "#FACC15";
+        ctx.lineWidth = 2;
+        ctx.fillRect(10, 10, _bw, _bh);
+        ctx.strokeRect(10, 10, _bw, _bh);
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        drawFittedText(ctx, _badgeTxt, 18, 10 + _bh * 0.5, _bw - 16, 900, Math.max(11, Math.round(h * 0.04)), "#FAF7F0");
         ctx.restore();
       }
 

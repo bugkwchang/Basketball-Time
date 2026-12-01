@@ -3227,3 +3227,31 @@ window.BTUI = (() => {
     }
   }
 })();
+
+
+/* === Stage C: 0.55s Anti-Misclick Lock on Post-Match Settlement Modal === */
+(function () {
+  if (typeof window === "undefined" || typeof MutationObserver !== "function") return;
+  const settleModal = document.getElementById("unifiedSettlementModal");
+  if (!settleModal) return;
+  let wasHidden = settleModal.classList.contains("hidden");
+  const lockButtons = () => {
+    const btns = settleModal.querySelectorAll("button.manga-btn, #btnUnifiedSettleConfirm, #btnCloseUnifiedSettlement");
+    btns.forEach((b) => {
+      b.classList.add("bt-antimisclick-locked");
+      b.disabled = true;
+    });
+    setTimeout(() => {
+      btns.forEach((b) => {
+        b.classList.remove("bt-antimisclick-locked");
+        b.disabled = false;
+      });
+    }, 560);
+  };
+  const mo = new MutationObserver(() => {
+    const nowHidden = settleModal.classList.contains("hidden");
+    if (wasHidden && !nowHidden) lockButtons();
+    wasHidden = nowHidden;
+  });
+  mo.observe(settleModal, { attributes: true, attributeFilter: ["class"] });
+})();
