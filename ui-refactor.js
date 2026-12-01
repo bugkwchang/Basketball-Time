@@ -787,7 +787,7 @@ window.BTUI = (() => {
           ? `<span style="display:inline-flex; align-items:center;"><span class="tag ${g.userScore > g.oppScore ? "win" : "loss"}">${g.userScore > g.oppScore ? "勝" : "負"} ${g.userScore}:${g.oppScore}</span><span class="sched-replay-pill">📊 數據</span></span>`
           : (i === season.currentRoundIdx ? `<span class="tag gold">下一場</span>` : `<span class="tag">未賽</span>`);
         return `<div class="sched-item ${cls}" ${attr}>
-          <span>${g.stage === 'PLAYOFF_FINALS' ? '🏆總決賽' : (g.stage === 'PLAYOFF_SF' ? '🔥準決賽' : 'R' + g.round)} · ${g.isHome ? "主" : "客"} vs ${g.oppName} (${playerNameLinkHtml(g.oppAce, g.oppName)})</span>
+          <span>${g.stage === 'PLAYOFF_FINALS' ? '🏆總決賽' : (g.stage === 'PLAYOFF_SF' ? '🔥準決賽' : 'R' + g.round)} · ${g.isHome ? "主" : "客"} vs <a href="javascript:void(0)" class="team-scout-link" data-team-id="${_esc(g.oppId || "")}" data-team-name="${_esc(g.oppName)}" style="color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:2px;">${_esc(g.oppName)}</a> (${playerNameLinkHtml(g.oppAce, g.oppName)})</span>
           ${right}
         </div>`;
       }).join("");
@@ -804,7 +804,7 @@ window.BTUI = (() => {
           : (i === season.currentRoundIdx ? `<span class="tag gold">下一場</span>` : `<span class="tag">未賽</span>`);
         const mvpTag = g.played && g.mvp ? ` <span style="font-size:10.5px; color:#92400E; font-weight:800;">🏆MVP: ${playerNameLinkHtml(g.mvp.name, g.mvp.team)}</span>` : "";
         return `<div class="sched-item ${cls}" ${attr}>
-          <span>${g.stage === 'PLAYOFF_FINALS' ? '🏆總決賽' : (g.stage === 'PLAYOFF_SF' ? '🔥準決賽' : 'R' + g.round)} · ${g.isHome ? "主場" : "客場"} vs ${g.oppName} (${playerNameLinkHtml(g.oppAce, g.oppName)})${mvpTag}</span>
+          <span>${g.stage === 'PLAYOFF_FINALS' ? '🏆總決賽' : (g.stage === 'PLAYOFF_SF' ? '🔥準決賽' : 'R' + g.round)} · ${g.isHome ? "主場" : "客場"} vs <a href="javascript:void(0)" class="team-scout-link" data-team-id="${_esc(g.oppId || "")}" data-team-name="${_esc(g.oppName)}" style="color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:2px;">${_esc(g.oppName)}</a> (${playerNameLinkHtml(g.oppAce, g.oppName)})${mvpTag}</span>
           ${right}
         </div>`;
       }).join("");
@@ -820,7 +820,7 @@ window.BTUI = (() => {
         const gb = ((leadW - t.w) + (t.l - leadL)) / 2;
         const avg = gpT ? `${(t.pf / gpT).toFixed(1)} / ${(t.pa / gpT).toFixed(1)}` : "0 / 0";
         return `<tr class="${t.isUserTeam ? "hl-row" : ""}">
-          <td>${idx + 1}</td><td class="left">${t.name}${t.isUserTeam ? " ★" : ""}</td>
+          <td>${idx + 1}</td><td class="left"><a href="javascript:void(0)" class="team-scout-link" data-team-id="${_esc(t.id || "")}" data-team-name="${_esc(t.name)}" style="color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:2px;">${_esc(t.name)}</a>${t.isUserTeam ? " ★" : ""}</td>
           <td>${t.w}</td><td>${t.l}</td><td>${pct}</td><td>${gb === 0 ? "—" : gb.toFixed(1)}</td>
           <td>${avg}</td><td>${playerNameLinkHtml(t.ace, t.name)}</td>
         </tr>`;
@@ -942,7 +942,7 @@ window.BTUI = (() => {
         <div class="ovr-kpi-card highlight">
           <div class="ovr-kpi-lbl">球隊戰力 OVR</div>
           <div class="ovr-kpi-val">${bm.userTeamOvr}</div>
-          <div class="ovr-kpi-cmp">均 ${bm.teamAvgOvr}（${bm.teamOvrDiff >= 0 ? "+" : ""}${bm.teamOvrDiff}）</div>
+          <div class="ovr-kpi-cmp">聯賽均 ${bm.teamAvgOvr}（${bm.teamOvrDiff >= 0 ? "+" : ""}${bm.teamOvrDiff}）</div>
         </div>
         <div class="ovr-kpi-card">
           <div class="ovr-kpi-lbl">戰力 / 積分排名</div>
@@ -3033,4 +3033,113 @@ window.BTUI = (() => {
     downloadCareerPosterPng,
     bindRefactorEvents
   };
+})();
+
+
+/* === Stage A.1: Opponent Team Scouting Modal (Schedule & Standings Clickable Teams) === */
+(function () {
+  function ensureTeamScoutModal() {
+    let modal = document.getElementById("teamScoutModal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "teamScoutModal";
+    modal.className = "modal-backdrop hidden";
+    modal.style.cssText = "position:fixed;inset:0;z-index:9600;background:rgba(17,17,17,0.72);display:flex;align-items:center;justify-content:center;padding:12px;";
+    modal.innerHTML = `
+      <div class="modal-card" style="width:100%;max-width:440px;max-height:86vh;display:flex;flex-direction:column;background:var(--paper-card,#FAF7F0);border:3px solid var(--ink,#111);box-shadow:5px 5px 0 var(--ink,#111);overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--ink,#111);color:#FAF7F0;">
+          <div id="tsmTitle" style="font-size:15px;font-weight:900;">🏀 球隊球探報告</div>
+          <button type="button" id="btnCloseTeamScout" style="background:#C81E1E;color:#FFF;border:2px solid #FFF;padding:2px 10px;font-weight:900;font-size:13px;cursor:pointer;">✕</button>
+        </div>
+        <div id="tsmHeaderKpi" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px;background:var(--paper-dark,#E6DECC);border-bottom:2px solid var(--ink,#111);"></div>
+        <div id="tsmRosterList" style="padding:10px 12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:7px;"></div>
+      </div>`;
+    document.body.appendChild(modal);
+    const close = () => modal.classList.add("hidden");
+    modal.querySelector("#btnCloseTeamScout").addEventListener("click", close);
+    modal.addEventListener("click", (ev) => { if (ev.target === modal) close(); });
+    return modal;
+  }
+
+  function openTeamScoutingModal(teamId, teamName) {
+    const season = typeof window.Season !== "undefined" ? window.Season : (typeof Season !== "undefined" ? Season : null);
+    const db = typeof window.DB !== "undefined" ? window.DB : (typeof DB !== "undefined" ? DB : null);
+    if (!season || !db || !db.leagues) return false;
+    const lg = db.leagues.leagues.find(l => l.id === season.leagueId) || db.leagues.leagues[0];
+    const st = (season.standings || []).find(t => (teamId && t.id === teamId) || (teamName && t.name === teamName));
+    if (!st) return false;
+    const rawRoster = st.isUserTeam
+      ? (season.userRoster || [])
+      : (typeof window.getLiveTeamRoster === "function"
+          ? window.getLiveTeamRoster(st.id, season.leagueId)
+          : ((lg.teams.find(t => t.id === st.id) || {}).roster || []));
+    const roster = (typeof window.ensureRosterProfiles === "function") ? window.ensureRosterProfiles(rawRoster) : rawRoster;
+    const teamOvr = typeof window.calcTeamStrength === "function" ? window.calcTeamStrength(roster, Boolean(st.isUserTeam)) : (st.ovr || 75);
+    const starters = roster.filter(p => p.role === "STARTER");
+    const bench = roster.filter(p => p.role !== "STARTER").sort((a, b) => (b.ovr || 0) - (a.ovr || 0));
+    const ordered = [...starters, ...bench];
+    const avgAll = ordered.length ? Math.round(ordered.reduce((s, p) => s + (p.ovr || 70), 0) / ordered.length) : 70;
+    const gp = (st.w || 0) + (st.l || 0);
+    const avgPf = gp ? (st.pf / gp).toFixed(1) : "—";
+    const avgPa = gp ? (st.pa / gp).toFixed(1) : "—";
+
+    const modal = ensureTeamScoutModal();
+    modal.querySelector("#tsmTitle").textContent = `🏀 ${st.name}${st.isUserTeam ? "（我隊）" : ""} · 球探名單`;
+    modal.querySelector("#tsmHeaderKpi").innerHTML = `
+      <div style="background:#FAF7F0;border:2px solid #111;padding:6px 4px;text-align:center;">
+        <div style="font-size:11px;font-weight:800;color:#4B5563;">球隊戰力 OVR</div>
+        <div style="font-size:20px;font-weight:900;color:#C81E1E;">${teamOvr}</div>
+        <div style="font-size:10px;color:#374151;">先發均 ${starters.length ? (starters.reduce((s,p)=>s+(p.ovr||70),0)/starters.length).toFixed(1) : teamOvr}</div>
+      </div>
+      <div style="background:#FAF7F0;border:2px solid #111;padding:6px 4px;text-align:center;">
+        <div style="font-size:11px;font-weight:800;color:#4B5563;">本季戰績</div>
+        <div style="font-size:18px;font-weight:900;color:#111;">${st.w || 0}勝 ${st.l || 0}負</div>
+        <div style="font-size:10px;color:#374151;">得 ${avgPf} / 失 ${avgPa}</div>
+      </div>
+      <div style="background:#FAF7F0;border:2px solid #111;padding:6px 4px;text-align:center;">
+        <div style="font-size:11px;font-weight:800;color:#4B5563;">主帥 / 王牌</div>
+        <div style="font-size:12px;font-weight:900;color:#111;margin-top:2px;">${_esc(st.coach || "總教練")}</div>
+        <div style="font-size:11px;font-weight:800;color:#92400E;">★ ${_esc(st.ace || "—")}</div>
+      </div>`;
+
+    modal.querySelector("#tsmRosterList").innerHTML = ordered.map(pl => {
+      const isSt = pl.role === "STARTER";
+      const diff = (pl.ovr || 70) - avgAll;
+      const diffTxt = diff >= 0 ? `均+${diff}` : `均${diff}`;
+      const roleTag = isSt
+        ? `<span style="background:#FACC15;border:1.5px solid #111;padding:1px 5px;font-size:10.5px;font-weight:900;">先發</span>`
+        : `<span style="background:#E6DECC;border:1.5px solid #111;padding:1px 5px;font-size:10.5px;font-weight:800;">替補</span>`;
+      const nameHtml = (typeof window.BTUI !== "undefined" && typeof window.BTUI.openPlayerProfile === "function")
+        ? `<a href="javascript:void(0)" class="player-link" data-player-name="${_esc(pl.name)}" data-player-team="${_esc(st.name)}" style="color:#111;font-weight:900;text-decoration:underline;">#${pl.num ?? "--"} ${_esc(pl.name)}</a>`
+        : `<strong>#${pl.num ?? "--"} ${_esc(pl.name)}</strong>`;
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#FFF;border:2px solid ${pl.isUser ? "#C81E1E" : "#111"};">
+          <div>
+            <div style="font-size:13.5px;">${nameHtml}${pl.isUser ? " ★" : ""}</div>
+            <div style="font-size:11.5px;color:#374151;margin-top:2px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+              <span style="background:#F3F4F6;border:1px solid #111;padding:0 4px;font-weight:800;">${_esc(pl.pos || "SG")}</span>
+              ${roleTag}
+              <span>${pl.heightCm || 185}cm · ${pl.age || 17}歲</span>
+            </div>
+          </div>
+          <div style="background:#111;color:#FACC15;padding:4px 9px;text-align:center;min-width:52px;">
+            <div style="font-size:16px;font-weight:900;line-height:1.1;">${pl.ovr || 70}</div>
+            <div style="font-size:10px;color:#E5E7EB;">${diffTxt}</div>
+          </div>
+        </div>`;
+    }).join("");
+    modal.classList.remove("hidden");
+    return true;
+  }
+
+  if (typeof window !== "undefined") {
+    window.openTeamScoutingModal = openTeamScoutingModal;
+    document.addEventListener("click", (ev) => {
+      const link = ev.target && typeof ev.target.closest === "function" ? ev.target.closest(".team-scout-link") : null;
+      if (!link) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      openTeamScoutingModal(link.dataset.teamId || "", link.dataset.teamName || "");
+    }, true);
+  }
 })();

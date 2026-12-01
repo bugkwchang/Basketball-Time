@@ -520,7 +520,7 @@
     }
     .boot-error-box.hidden { display: none; }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s15a" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s15a1" />
   <script>
     (function () {
       window.__btThreePromise = new Promise(function (resolve) {
@@ -537,7 +537,7 @@
       });
     })();
   </script>
-  <script src="./intro-papercraft.js?v=20261201s15a" defer></script>
+  <script src="./intro-papercraft.js?v=20261201s15a1" defer></script>
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1478,7 +1478,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261201s15a"></script>
+  <script src="./ui-refactor.js?v=20261201s15a1"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -3183,32 +3183,28 @@
     }
 
     function calcTeamStrength(roster, isUserTeam = null) {
-      if (!Array.isArray(roster) || !roster.length) return 80;
+      if (!Array.isArray(roster) || !roster.length) return 75;
       const profs = ensureRosterProfiles(roster);
       const starters = profs.filter(p => p.role === "STARTER");
-      const bench = profs.filter(p => p.role !== "STARTER");
-      const stAvg = starters.length ? starters.reduce((s, p) => s + p.ovr, 0) / starters.length : 78;
-      const bnAvg = bench.length ? bench.reduce((s, p) => s + p.ovr, 0) / bench.length : 72;
-      let skillBonus = 0;
-      const skMap = Object.fromEntries(DB.skills.skills.map(s => [s.id, s]));
-      profs.forEach(p => {
-        const w = p.role === "STARTER" ? 0.45 : 0.15;
-        (p.skills || []).forEach(id => {
-          const sk = skMap[id];
-          if (!sk) return;
-          if (sk.category === "RED_TRAIT") skillBonus -= w * 0.8;
-          else if (sk.category !== "SYSTEM") skillBonus += w;
-        });
-      });
-      let baseStr = stAvg * 0.78 + bnAvg * 0.22 + Math.min(3.5, skillBonus);
+      const benchSorted = profs.filter(p => p.role !== "STARTER").sort((a, b) => (b.ovr || 0) - (a.ovr || 0));
+      const coreBench = benchSorted.slice(0, 3);
+      const stAvg = starters.length ? starters.reduce((s, p) => s + (p.ovr || 70), 0) / starters.length : 74;
+      const bnAvg = coreBench.length ? coreBench.reduce((s, p) => s + (p.ovr || 66), 0) / coreBench.length : (stAvg - 5);
+      // 8-man core rotation weighted average (80% starters + 20% top-3 bench) — stays true to actual player OVRs
+      const rosterBase = stAvg * 0.80 + bnAvg * 0.20;
+      let synergyAdj = 0;
       const applyUserOps = isUserTeam === true || (isUserTeam === null && profs.some(p => p.isUser));
       if (applyUserOps && Season && Season.teamOps) {
         const chem = Season.teamOps.chemistry || 65;
-        const chemAdj = chem >= 80 ? 2.0 : (chem >= 65 ? 0.6 : (chem <= 35 ? -2.0 : -0.4));
+        const chemAdj = chem >= 82 ? 1.4 : (chem >= 68 ? 0.5 : (chem <= 35 ? -1.6 : (chem <= 50 ? -0.6 : 0)));
         const tac = COACH_TACTICS[Season.teamOps.tacticId] || COACH_TACTICS.TEAM_MOTION;
-        baseStr += chemAdj + (tac.ovrBonus || 0);
+        synergyAdj += chemAdj + Math.max(-0.8, Math.min(0.8, (tac.ovrBonus || 0) * 0.5));
       }
-      return Math.max(60, Math.min(99, Math.round(baseStr)));
+      const clampedAdj = Math.max(-2, Math.min(2, synergyAdj));
+      const maxPlayerOvr = profs.reduce((mx, p) => Math.max(mx, p.ovr || 0), 60);
+      // Team OVR reflects rotation average + bounded chemistry (-2~+2), never absurdly exceeding top player when roster avg is lower
+      const finalOvr = Math.min(maxPlayerOvr, Math.round(rosterBase + clampedAdj));
+      return Math.max(58, Math.min(99, finalOvr));
     }
 
     // Stage A: Single source of truth synchronizing displayed standings OVR with live roster OVR
