@@ -4,7 +4,7 @@
       "id": "evt_rain_gym",
       "title": "暴雨夜的空曠體育館",
       "stage": "HIGH_SCHOOL",
-      "desc": "賽後下起暴雨，隊友全離開了，只只剩你同 500 球外線加練清單。",
+      "desc": "賽後下起暴雨，隊友全離開了，只剩你和 500 球外線加練清單。",
       "conditions": [
         {
           "field": "age",
@@ -789,7 +789,7 @@
     {
       "id": "evt_media_mvp_debate",
       "stage": "PRO",
-      "title": "📺 體育節目熱議：你配唔配做{{teamName}} 球隊老大？",
+      "title": "📺 體育節目熱議：你配不配當{{teamName}} 球隊老大？",
       "desc": "電視評論員在節目度公開質疑你的帶隊能力，認為你只是刷數據的體系球員，訪問咪高峰即刻遞到你面前。",
       "conditions": [],
       "choices": [
@@ -956,7 +956,7 @@
     {
       "id": "evt_hs_midterm",
       "stage": "HIGH_SCHOOL",
-      "title": "📚 期中考紅字危機！唔合格即禁賽！",
+      "title": "📚 期中考紅字危機！不及格即禁賽！",
       "desc": "教練 {{coachName}}落了死命令：今次期中考任何一科唔合格都要停練補課！",
       "conditions": [],
       "choices": [
@@ -1069,7 +1069,7 @@
     {
       "id": "evt_hs_shoes_worn",
       "stage": "HIGH_SCHOOL",
-      "title": "👟 戰靴鞋底磨平・波鞋店老闆的秘密藏品",
+      "title": "👟 戰靴鞋底磨平・球鞋店老闆的秘密藏品",
       "desc": "你對主力戰靴已經磨到沒有晒紋路，鞋店老闆拎出一對絕版復古高筒球鞋。",
       "conditions": [],
       "choices": [
@@ -1862,7 +1862,7 @@
     {
       "id": "evt_clutch_ft_pressure",
       "stage": "ANY",
-      "title": "🎯 教練 {{coachName}}下令：全隊罰球 20 連中先准收工！",
+      "title": "🎯 教練 {{coachName}}下令：全隊罰球 20 連中才准收工！",
       "desc": "訓練尾聲全隊已經精疲力竭，偏偏輪到你壓軸主射最後兩球罰球！",
       "conditions": [],
       "choices": [
