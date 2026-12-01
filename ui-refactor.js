@@ -3035,30 +3035,63 @@ window.BTUI = (() => {
   };
 })();
 
-
-/* === Stage A.1: Opponent Team Scouting Modal (Schedule & Standings Clickable Teams) === */
+/* === Stage A.2: Opponent Team Scouting Modal + Player Card Link + Mobile Background Scroll Lock === */
 (function () {
+  function syncBodyScrollLock() {
+    const overlays = document.querySelectorAll(
+      ".modal-backdrop, .modal-overlay, .bt-drawer, #teamScoutModal, #playerProfileModal, #boxScoreModal, #eventModal, #settingsModal, #seasonEndModal, #offseasonReportModal, #teamOpsModal, #leagueModModal"
+    );
+    let anyOpen = false;
+    overlays.forEach((el) => {
+      if (!el || el.classList.contains("hidden")) return;
+      const st = el.style ? el.style.display : "";
+      if (st === "none") return;
+      if (typeof window.getComputedStyle === "function") {
+        const cs = window.getComputedStyle(el);
+        if (cs && (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0")) return;
+      }
+      anyOpen = true;
+    });
+    document.documentElement.classList.toggle("bt-scroll-locked", anyOpen);
+    document.body.classList.toggle("bt-scroll-locked", anyOpen);
+  }
+
   function ensureTeamScoutModal() {
     let modal = document.getElementById("teamScoutModal");
     if (modal) return modal;
     modal = document.createElement("div");
     modal.id = "teamScoutModal";
     modal.className = "modal-backdrop hidden";
-    modal.style.cssText = "position:fixed;inset:0;z-index:9600;background:rgba(17,17,17,0.72);display:flex;align-items:center;justify-content:center;padding:12px;";
+    modal.style.cssText = "position:fixed;inset:0;z-index:9500;background:rgba(17,17,17,0.72);align-items:center;justify-content:center;padding:12px;display:none;";
     modal.innerHTML = `
       <div class="modal-card" style="width:100%;max-width:440px;max-height:86vh;display:flex;flex-direction:column;background:var(--paper-card,#FAF7F0);border:3px solid var(--ink,#111);box-shadow:5px 5px 0 var(--ink,#111);overflow:hidden;">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--ink,#111);color:#FAF7F0;">
           <div id="tsmTitle" style="font-size:15px;font-weight:900;">🏀 球隊球探報告</div>
-          <button type="button" id="btnCloseTeamScout" style="background:#C81E1E;color:#FFF;border:2px solid #FFF;padding:2px 10px;font-weight:900;font-size:13px;cursor:pointer;">✕</button>
+          <button type="button" id="btnCloseTeamScout" style="background:#C81E1E;color:#FFF;border:2px solid #FFF;padding:4px 12px;font-weight:900;font-size:14px;cursor:pointer;min-width:36px;min-height:32px;">✕</button>
         </div>
         <div id="tsmHeaderKpi" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px;background:var(--paper-dark,#E6DECC);border-bottom:2px solid var(--ink,#111);"></div>
-        <div id="tsmRosterList" style="padding:10px 12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:7px;"></div>
+        <div style="padding:6px 12px 2px;font-size:11.5px;font-weight:800;color:#4B5563;">👆 點擊任意球員即可開啟完整個人能力卡</div>
+        <div id="tsmRosterList" class="bt-modal-scroll" style="padding:8px 12px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;display:flex;flex-direction:column;gap:7px;"></div>
       </div>`;
     document.body.appendChild(modal);
-    const close = () => modal.classList.add("hidden");
-    modal.querySelector("#btnCloseTeamScout").addEventListener("click", close);
-    modal.addEventListener("click", (ev) => { if (ev.target === modal) close(); });
+    const close = (ev) => {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      modal.classList.add("hidden");
+      modal.style.display = "none";
+      syncBodyScrollLock();
+    };
+    const closeBtn = modal.querySelector("#btnCloseTeamScout");
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    modal.addEventListener("click", (ev) => { if (ev.target === modal) close(ev); });
     return modal;
+  }
+
+  function closeTeamScoutingModal() {
+    const modal = document.getElementById("teamScoutModal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.style.display = "none";
+    syncBodyScrollLock();
   }
 
   function openTeamScoutingModal(teamId, teamName) {
@@ -3089,12 +3122,12 @@ window.BTUI = (() => {
       <div style="background:#FAF7F0;border:2px solid #111;padding:6px 4px;text-align:center;">
         <div style="font-size:11px;font-weight:800;color:#4B5563;">球隊戰力 OVR</div>
         <div style="font-size:20px;font-weight:900;color:#C81E1E;">${teamOvr}</div>
-        <div style="font-size:10px;color:#374151;">先發均 ${starters.length ? (starters.reduce((s,p)=>s+(p.ovr||70),0)/starters.length).toFixed(1) : teamOvr}</div>
+        <div style="font-size:10.5px;color:#374151;">先發均 ${starters.length ? (starters.reduce((s,p)=>s+(p.ovr||70),0)/starters.length).toFixed(1) : teamOvr}</div>
       </div>
       <div style="background:#FAF7F0;border:2px solid #111;padding:6px 4px;text-align:center;">
         <div style="font-size:11px;font-weight:800;color:#4B5563;">本季戰績</div>
         <div style="font-size:18px;font-weight:900;color:#111;">${st.w || 0}勝 ${st.l || 0}負</div>
-        <div style="font-size:10px;color:#374151;">得 ${avgPf} / 失 ${avgPa}</div>
+        <div style="font-size:10.5px;color:#374151;">得 ${avgPf} / 失 ${avgPa}</div>
       </div>
       <div style="background:#FAF7F0;border:2px solid #111;padding:6px 4px;text-align:center;">
         <div style="font-size:11px;font-weight:800;color:#4B5563;">主帥 / 王牌</div>
@@ -3107,16 +3140,16 @@ window.BTUI = (() => {
       const diff = (pl.ovr || 70) - avgAll;
       const diffTxt = diff >= 0 ? `均+${diff}` : `均${diff}`;
       const roleTag = isSt
-        ? `<span style="background:#FACC15;border:1.5px solid #111;padding:1px 5px;font-size:10.5px;font-weight:900;">先發</span>`
-        : `<span style="background:#E6DECC;border:1.5px solid #111;padding:1px 5px;font-size:10.5px;font-weight:800;">替補</span>`;
-      const nameHtml = (typeof window.BTUI !== "undefined" && typeof window.BTUI.openPlayerProfile === "function")
-        ? `<a href="javascript:void(0)" class="player-link" data-player-name="${_esc(pl.name)}" data-player-team="${_esc(st.name)}" style="color:#111;font-weight:900;text-decoration:underline;">#${pl.num ?? "--"} ${_esc(pl.name)}</a>`
-        : `<strong>#${pl.num ?? "--"} ${_esc(pl.name)}</strong>`;
+        ? `<span style="background:#FACC15;border:1.5px solid #111;padding:1px 5px;font-size:11px;font-weight:900;">先發</span>`
+        : `<span style="background:#E6DECC;border:1.5px solid #111;padding:1px 5px;font-size:11px;font-weight:800;">替補</span>`;
       return `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#FFF;border:2px solid ${pl.isUser ? "#C81E1E" : "#111"};">
+        <div class="tsm-player-row" role="button" tabindex="0"
+             data-player-name="${_esc(pl.name)}" data-player-team="${_esc(st.name)}"
+             data-player-card-name="${_esc(pl.name)}" data-player-card-team="${_esc(st.name)}"
+             style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#FFF;border:2px solid ${pl.isUser ? "#C81E1E" : "#111"};cursor:pointer;">
           <div>
-            <div style="font-size:13.5px;">${nameHtml}${pl.isUser ? " ★" : ""}</div>
-            <div style="font-size:11.5px;color:#374151;margin-top:2px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            <div style="font-size:14px;font-weight:900;color:#111;">#${pl.num ?? "--"} ${_esc(pl.name)}${pl.isUser ? " ★" : ""} <span style="font-size:11px;color:#C81E1E;">›</span></div>
+            <div style="font-size:12px;color:#374151;margin-top:2px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
               <span style="background:#F3F4F6;border:1px solid #111;padding:0 4px;font-weight:800;">${_esc(pl.pos || "SG")}</span>
               ${roleTag}
               <span>${pl.heightCm || 185}cm · ${pl.age || 17}歲</span>
@@ -3124,16 +3157,26 @@ window.BTUI = (() => {
           </div>
           <div style="background:#111;color:#FACC15;padding:4px 9px;text-align:center;min-width:52px;">
             <div style="font-size:16px;font-weight:900;line-height:1.1;">${pl.ovr || 70}</div>
-            <div style="font-size:10px;color:#E5E7EB;">${diffTxt}</div>
+            <div style="font-size:10.5px;color:#E5E7EB;">${diffTxt}</div>
           </div>
         </div>`;
     }).join("");
+
+    // Ensure player profile modal always renders above teamScoutModal
+    const ppModal = document.getElementById("playerProfileModal");
+    if (ppModal) ppModal.style.zIndex = "9850";
+
     modal.classList.remove("hidden");
+    modal.style.display = "flex";
+    syncBodyScrollLock();
     return true;
   }
 
   if (typeof window !== "undefined") {
     window.openTeamScoutingModal = openTeamScoutingModal;
+    window.closeTeamScoutingModal = closeTeamScoutingModal;
+    window.syncBodyScrollLock = syncBodyScrollLock;
+
     document.addEventListener("click", (ev) => {
       const link = ev.target && typeof ev.target.closest === "function" ? ev.target.closest(".team-scout-link") : null;
       if (!link) return;
@@ -3141,5 +3184,35 @@ window.BTUI = (() => {
       ev.stopPropagation();
       openTeamScoutingModal(link.dataset.teamId || "", link.dataset.teamName || "");
     }, true);
+
+    // Block touchmove scroll-through on modal backdrops while allowing inner scrollable containers
+    document.addEventListener("touchmove", (ev) => {
+      if (!document.body.classList.contains("bt-scroll-locked")) return;
+      const target = ev.target;
+      const scrollable = target && typeof target.closest === "function"
+        ? target.closest(".bt-modal-scroll, .modal-body, .modal-card, .bt-drawer-body, .schedule-list, .box-score-scroll, [style*='overflow-y']")
+        : null;
+      if (!scrollable) {
+        ev.preventDefault();
+        return;
+      }
+      // Prevent overscroll chaining when inner container is not actually scrollable
+      if (scrollable.scrollHeight <= scrollable.clientHeight + 1) {
+        ev.preventDefault();
+      }
+    }, { passive: false });
+
+    // Observe DOM class/style changes on body descendants to keep scroll lock automatically synced for ALL modals/drawers
+    if (typeof MutationObserver === "function" && document.body) {
+      let lockRaf = null;
+      const mo = new MutationObserver(() => {
+        if (lockRaf) return;
+        lockRaf = requestAnimationFrame(() => {
+          lockRaf = null;
+          syncBodyScrollLock();
+        });
+      });
+      mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["class", "style"] });
+    }
   }
 })();

@@ -1695,3 +1695,29 @@ html, body {
   border-style: dashed;
   opacity: 0.92;
 }
+
+/* === Stage A.2: Mobile Background Scroll-Lock & Modal Layering === */
+html.bt-scroll-locked,
+body.bt-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  height: 100% !important;
+}
+.modal-backdrop,
+.modal-overlay,
+.bt-drawer {
+  overscroll-behavior: contain;
+}
+.modal-backdrop.hidden,
+#teamScoutModal.hidden {
+  display: none !important;
+}
+#playerProfileModal {
+  z-index: 9850 !important;
+}
+.bt-modal-scroll,
+.modal-card,
+.bt-drawer-body {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
