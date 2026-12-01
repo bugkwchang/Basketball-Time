@@ -1601,7 +1601,9 @@ html, body {
 .stat-grade-pill.tier-s { background: #FACC15; color: #181614; }
 .stat-grade-pill.tier-a { background: #DC2626; color: #FFF; }
 .stat-grade-pill.tier-b { background: #16A34A; color: #FFF; }
-.stat-grade-pill.tier-c { background: #E7E5E4; color: #44403C; }
+.stat-grade-pill.tier-c { background: #CBD5E1; color: #1E293B; }
+.stat-grade-pill.tier-d { background: #FDE68A; color: #92400E; }
+.stat-grade-pill.tier-e { background: #FECACA; color: #991B1B; }
 .pdetail-bar-track {
   height: 7px !important;
   background: #E7E5E4 !important;

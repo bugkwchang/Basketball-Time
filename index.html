@@ -533,7 +533,7 @@
     .perk-banner { background:linear-gradient(90deg,#FEF3C7,#FDE68A); border:2px solid #92400E; color:#78350F; padding:5px 8px; font-size:12px; font-weight:800; margin:6px 0; }
 
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s17c" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261201v18r" />
   <script>
     (function () {
       window.__btThreePromise = new Promise(function (resolve) {
@@ -550,7 +550,7 @@
       });
     })();
   </script>
-  <script src="./intro-papercraft.js?v=20261201s17c" defer></script>
+  <script src="./intro-papercraft.js?v=20261201v18r" defer></script>
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1491,7 +1491,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261201s17c"></script>
+  <script src="./ui-refactor.js?v=20261201v18r"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -3456,7 +3456,17 @@
           comebackNote = comebackNote || "你在逆境中展現積極態度，成功開始贏回教練信任";
         }
       }
-      delta = Math.max(-4, Math.min(7, delta));
+      if (box) {
+        const fgPctB = (box.fga || 0) >= 8 ? ((box.fgm || 0) / box.fga) : 0.45;
+        if ((box.tov || 0) >= 5) {
+          delta -= (box.tov >= 7 ? 5 : 3);
+          comebackNote = comebackNote || `單場 ${box.tov} 次失誤引發教練不滿，要求你加強控球紀律`;
+        } else if ((box.fga || 0) >= 8 && fgPctB < 0.25) {
+          delta -= 3;
+          comebackNote = comebackNote || "全場手感冰冷卻強行出手，教練提醒你多相信隊友";
+        }
+      }
+      delta = Math.max(-7, Math.min(7, delta));
 
       if (p.condition < 45) delta -= 1;
       p.coachTrust = Math.max(5, Math.min(100, p.coachTrust + delta));
@@ -5677,7 +5687,7 @@
       Match.resultSplash = null;
       Match.qte = null;
       Match.liveTrustDelta = 0;
-      Match.fastSimming = false;
+      Match.fastSimming = false; Match._doghouseWarned = false;
       Match.simAccumulator = 0;
 
       // 重建旁述 DOM
@@ -5924,7 +5934,17 @@
 
         let wantOn = u.onFloor;
         let urgent = false;
+        const isBenchTier = Season.rotationKey === "BENCH_WARMER" || Season.rotationKey === "ROOKIE" || Season.rotationKey === "SIXTH_MAN";
+        const uFgPct = (u.fga || 0) >= 6 ? ((u.fgm || 0) / u.fga) : 0.45;
+        const tovBenchLimit = isBenchTier ? 4 : (Season.rotationKey === "STARTER" ? 5 : 7);
+        const poorPlayDoghouse = Season.rotationKey !== "STAR" && ((u.tov || 0) >= tovBenchLimit || ((u.fga || 0) >= 6 && uFgPct < 0.20));
+        if (poorPlayDoghouse && !Match._doghouseWarned) {
+          Match._doghouseWarned = true;
+          if (Season && Season.player) Season.player.coachTrust = Math.max(5, (Season.player.coachTrust || 35) - 4);
+          broadcast(`💢 主教練怒拍戰術板：「#${u.num} ${u.name}，失誤過多／手感失控，先下來冷靜檢討！」（臨場冷凍，信任 -4）`, true);
+        }
         if (u.pf >= foulLimit) { wantOn = false; urgent = true; Match.benchReason = `${foulLimit}犯畢業`; }
+        else if (poorPlayDoghouse && !isCrunch) { wantOn = false; urgent = true; Match.benchReason = "表現低迷冷凍"; }
         else if (Match.quarter === 4 && Match.timeLeftSec <= 150 && diff >= 18 && (Season.rotationKey === "STAR" || Season.rotationKey === "STARTER")) { wantOn = false; urgent = true; Match.benchReason = "垃圾時間休戰"; }
         else if (foulCap && u.pf >= foulCap && !isCrunch) { wantOn = false; urgent = true; Match.benchReason = `${u.pf}犯保護`; }
         else if (!u.onFloor && isCrunch && canPlayCrunch && u.stamina >= 24 && ratio < tier.maxPct + 0.06) { wantOn = true; urgent = true; Match.benchReason = ""; }
@@ -6000,7 +6020,8 @@
       const startersOn = teamList.filter(p => !p.isUser && p.role === "STARTER" && p.onFloor);
       const benchOff = teamList.filter(p => !p.isUser && p.role === "BENCH" && !p.onFloor && p.pf < foulLimit);
       for (const st of startersOn) {
-        const mustRest = st.pf >= foulLimit || (!isCrunch && st.stamina < 52 && (st.secPlayed / elapsed) > 0.68 && !(st.isRival && Match.quarter >= 4));
+        const npcCold = !isCrunch && !st.isRival && ((st.tov || 0) >= 4 || ((st.fga || 0) >= 6 && (st.fgm || 0) === 0));
+        const mustRest = st.pf >= foulLimit || npcCold || (!isCrunch && st.stamina < 52 && (st.secPlayed / elapsed) > 0.68 && !(st.isRival && Match.quarter >= 4));
         if (mustRest && benchOff.length) {
           benchOff.sort((a, b) => a.secPlayed - b.secPlayed);
           const bIn = benchOff.shift();
@@ -6196,11 +6217,18 @@
       const shooter = pickByFn(off5, p => {
         const s = p.stats || {};
         const focusShotW = (p.isUser && Match.coachFocus && Match.coachFocus.id === "SCORE_ATTACK") ? 36 : 0;
-        // Stage B: Realistic star usage weight so a STAR/STARTER protagonist carries the offense
         const roleUsageW = p.isUser
           ? (Season.rotationKey === "STAR" ? 115 : (Season.rotationKey === "STARTER" ? 55 : (Season.rotationKey === "SIXTH_MAN" ? 28 : 10)))
           : 0;
-        return (s.threePt || p.ovr) + (s.midRange || p.ovr) + (s.inside || p.ovr) + (hasSk(p, "microwave") ? 24 : 0) + (p.isRival ? 35 : 0) + focusShotW + roleUsageW;
+        let baseW = (s.threePt || p.ovr) + (s.midRange || p.ovr) + (s.inside || p.ovr) + (hasSk(p, "microwave") ? 24 : 0) + (p.isRival ? 35 : 0) + focusShotW + roleUsageW;
+        // Stage C.1: Live Performance Throttle — punish excessive turnovers or ice-cold shooting, reward hot hands
+        const fgPct = (p.fga || 0) >= 5 ? ((p.fgm || 0) / p.fga) : 0.45;
+        let perfMul = 1.0;
+        if ((p.tov || 0) >= 5) perfMul *= 0.35;
+        else if ((p.tov || 0) >= 3) perfMul *= 0.62;
+        if ((p.fga || 0) >= 5 && fgPct < 0.25) perfMul *= 0.45;
+        else if ((p.fga || 0) >= 4 && fgPct >= 0.62) perfMul *= 1.22;
+        return Math.max(12, Math.round(baseW * perfMul));
       });
       const defender = def5.find(p => p.pos === shooter.pos) || def5[0];
       const shS = shooter.stats || {}, dfS = defender.stats || {};
@@ -8788,19 +8816,32 @@
     };
 
     function getDynamicPrimaryRival(targetSeason = Season) {
-      if (!targetSeason || !Array.isArray(targetSeason.standings)) return { name: "未知強敵", teamName: "聯賽勁旅", ovr: 78, pos: "SG" };
+      if (!targetSeason || !Array.isArray(targetSeason.standings)) return { name: "未知強敵", teamName: "聯賽勁旅", ovr: 78, pos: "SG", heat: 0 };
       const p = targetSeason.player || { pos: "SG", stats: {} };
       const uOvr = p.stats ? calcOVR(p.stats, p.pos, targetSeason.equippedTraits) : 75;
       const oppTeams = targetSeason.standings.filter(t => !t.isUserTeam);
-      if (!oppTeams.length) return { name: "未知強敵", teamName: "聯賽勁旅", ovr: 78, pos: "SG" };
-      // 每季依「對手球隊王牌 OVR 與主角最接近且實力夠強」動態推舉當季頭號宿敵
+      if (!oppTeams.length) return { name: "未知強敵", teamName: "聯賽勁旅", ovr: 78, pos: "SG", heat: 0 };
+      const rivMap = (targetSeason.careerHistory && targetSeason.careerHistory.rivalries) || {};
+      // Stage C.1: Prioritize actual rivalry heat accumulated via events & matches within current league
+      let heatedPick = null;
+      let bestHeat = 14;
+      for (const t of oppTeams) {
+        const aceName = t.ace || "";
+        const rec = rivMap[aceName];
+        if (rec && (rec.heat || 0) > bestHeat) {
+          bestHeat = rec.heat;
+          heatedPick = { name: aceName, teamId: t.id, teamName: t.name, ovr: t.ovr || 78, heat: rec.heat };
+        }
+      }
+      if (heatedPick) return heatedPick;
+      // Fallback before any rivalry heat is formed: pick closest competitive ace by OVR
       const ranked = [...oppTeams].sort((a, b) => {
         const aScore = (a.ovr || 75) - Math.abs((a.ovr || 75) - (uOvr + 3)) * 0.65;
         const bScore = (b.ovr || 75) - Math.abs((b.ovr || 75) - (uOvr + 3)) * 0.65;
         return bScore - aScore;
       });
       const top = ranked[0];
-      return { name: top.ace || "勁敵王牌", teamId: top.id, teamName: top.name, ovr: top.ovr || 78 };
+      return { name: top.ace || "勁敵王牌", teamId: top.id, teamName: top.name, ovr: top.ovr || 78, heat: (rivMap[top.ace] && rivMap[top.ace].heat) || 0 };
     }
 
     function getRivalryHeatTier(heat = 0) {
@@ -9360,7 +9401,17 @@
         }
         else if (k === "condition") p.condition = Math.min(100, Math.max(0, (p.condition || 0) + v));
         else if (k === "reputation") p.reputation = Math.min(100, Math.max(0, p.reputation + v));
-        else if (k === "rivalHeat") p.rivalHeat = Math.min(100, Math.max(0, p.rivalHeat + v));
+        else if (k === "rivalHeat") {
+          p.rivalHeat = Math.min(100, Math.max(0, (p.rivalHeat || 0) + v));
+          const _evCtx = document.getElementById("evtChoicesBox")._nctx || getEventNameContext();
+          const _rName = _evCtx && _evCtx.rivalName;
+          if (_rName && _rName !== "對手王牌") {
+            const _ch = ensureCareerHistory();
+            if (!_ch.rivalries[_rName]) _ch.rivalries[_rName] = { name: _rName, team: _evCtx.rivalTeam || "", games: 0, wins: 0, losses: 0, heat: 0 };
+            _ch.rivalries[_rName].heat = Math.min(100, Math.max(0, (_ch.rivalries[_rName].heat || 0) + v));
+            if (_evCtx.rivalTeam) _ch.rivalries[_rName].team = _evCtx.rivalTeam;
+          }
+        }
         else if (k === "coachTrust") p.coachTrust = Math.min(100, Math.max(5, (p.coachTrust || 35) + v));
         else if (k === "addTrait" && typeof v === "string" && !Season.equippedTraits.includes(v)) {
           Season.equippedTraits.push(v);
@@ -9393,6 +9444,7 @@
               uSlot.ovr = calcOVR(p.stats, p.pos, Season.equippedTraits);
             }
             Season.userRoster = newRoster;
+            syncAllStandingsOvr(Season);
           }
         }
       }

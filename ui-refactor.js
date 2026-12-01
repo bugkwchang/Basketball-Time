@@ -593,7 +593,7 @@ window.BTUI = (() => {
       { title: "🛡️ 防守籃板", keys: ["perimDef", "intDef", "rebound"] },
       { title: "⚡ 體能心智", keys: ["speed", "vertical", "strength", "iq", "grit"] }
     ];
-    const gradeOf = (v) => v >= 90 ? { g: "S", cls: "tier-s" } : (v >= 80 ? { g: "A", cls: "tier-a" } : (v >= 70 ? { g: "B", cls: "tier-b" } : { g: "C", cls: "tier-c" }));
+    const gradeOf = (v) => v >= 90 ? { g: "S", cls: "tier-s" } : (v >= 80 ? { g: "A", cls: "tier-a" } : (v >= 70 ? { g: "B", cls: "tier-b" } : (v >= 60 ? { g: "C", cls: "tier-c" } : (v >= 50 ? { g: "D", cls: "tier-d" } : { g: "E", cls: "tier-e" }))));
     document.getElementById("pdStatsGrid").innerHTML = pillars.map(pil => {
       const avg = Math.round(pil.keys.reduce((s, k) => s + (stats[k] || 70), 0) / pil.keys.length);
       const rows = pil.keys.map(k => {
