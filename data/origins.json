@@ -73,74 +73,74 @@
   ],
   "posTemplates": {
     "PG": {
-      "threePt": 66,
-      "midRange": 65,
-      "inside": 58,
-      "playmaking": 72,
-      "perimDef": 64,
-      "intDef": 46,
-      "rebound": 48,
-      "speed": 71,
-      "vertical": 62,
-      "strength": 54,
-      "iq": 70,
-      "grit": 64
+      "threePt": 55,
+      "midRange": 54,
+      "inside": 49,
+      "playmaking": 61,
+      "perimDef": 54,
+      "intDef": 40,
+      "rebound": 41,
+      "speed": 60,
+      "vertical": 52,
+      "strength": 45,
+      "iq": 59,
+      "grit": 54
     },
     "SG": {
-      "threePt": 70,
-      "midRange": 68,
-      "inside": 63,
-      "playmaking": 63,
-      "perimDef": 66,
-      "intDef": 50,
-      "rebound": 52,
-      "speed": 70,
-      "vertical": 67,
-      "strength": 58,
-      "iq": 65,
-      "grit": 66
+      "threePt": 59,
+      "midRange": 57,
+      "inside": 53,
+      "playmaking": 53,
+      "perimDef": 56,
+      "intDef": 42,
+      "rebound": 44,
+      "speed": 59,
+      "vertical": 57,
+      "strength": 49,
+      "iq": 55,
+      "grit": 56
     },
     "SF": {
-      "threePt": 65,
-      "midRange": 67,
-      "inside": 68,
-      "playmaking": 62,
-      "perimDef": 67,
-      "intDef": 62,
-      "rebound": 64,
-      "speed": 68,
-      "vertical": 69,
-      "strength": 66,
-      "iq": 65,
-      "grit": 66
+      "threePt": 55,
+      "midRange": 56,
+      "inside": 57,
+      "playmaking": 52,
+      "perimDef": 57,
+      "intDef": 52,
+      "rebound": 54,
+      "speed": 58,
+      "vertical": 59,
+      "strength": 56,
+      "iq": 55,
+      "grit": 56
     },
     "PF": {
-      "threePt": 54,
-      "midRange": 60,
-      "inside": 69,
-      "playmaking": 54,
-      "perimDef": 58,
-      "intDef": 68,
-      "rebound": 69,
-      "speed": 61,
-      "vertical": 67,
-      "strength": 70,
-      "iq": 62,
-      "grit": 66
+      "threePt": 45,
+      "midRange": 51,
+      "inside": 59,
+      "playmaking": 45,
+      "perimDef": 49,
+      "intDef": 58,
+      "rebound": 59,
+      "speed": 52,
+      "vertical": 57,
+      "strength": 60,
+      "iq": 52,
+      "grit": 56
     },
     "C": {
-      "threePt": 45,
-      "midRange": 54,
-      "inside": 69,
-      "playmaking": 50,
-      "perimDef": 50,
-      "intDef": 69,
-      "rebound": 70,
-      "speed": 54,
-      "vertical": 63,
-      "strength": 71,
-      "iq": 61,
-      "grit": 66
+      "threePt": 40,
+      "midRange": 45,
+      "inside": 59,
+      "playmaking": 42,
+      "perimDef": 42,
+      "intDef": 59,
+      "rebound": 60,
+      "speed": 45,
+      "vertical": 54,
+      "strength": 61,
+      "iq": 52,
+      "grit": 56
     }
   },
   "rarities": [
@@ -153,7 +153,7 @@
       "style": "COMMON",
       "allBonus": 0,
       "extra": {
-        "grit": 8,
+        "grit": 6,
         "iq": 2
       },
       "skills": [
@@ -170,8 +170,8 @@
       "style": "REGIONAL",
       "allBonus": 4,
       "extra": {
-        "threePt": 3,
-        "speed": 3
+        "threePt": 2,
+        "speed": 2
       },
       "skills": [
         "microwave"
@@ -185,11 +185,11 @@
       "cap": 96,
       "stars": 4,
       "style": "GENERATIONAL",
-      "allBonus": 8,
+      "allBonus": 9,
       "extra": {
-        "threePt": 5,
-        "midRange": 6,
-        "iq": 5
+        "threePt": 3,
+        "midRange": 4,
+        "iq": 3
       },
       "skills": [
         "big_heart",
@@ -204,12 +204,12 @@
       "cap": 99,
       "stars": 5,
       "style": "MYTHIC",
-      "allBonus": 12,
+      "allBonus": 13,
       "extra": {
-        "vertical": 10,
-        "speed": 8,
-        "inside": 8,
-        "strength": 8
+        "vertical": 6,
+        "speed": 5,
+        "inside": 5,
+        "strength": 5
       },
       "skills": [
         "big_heart",
@@ -504,11 +504,12 @@
         "weight": 30,
         "desc": "視野開闊、控場穩健，能把隊友餵到最舒服的位置。",
         "delta": {
-          "playmaking": 8,
-          "iq": 7,
+          "playmaking": 7,
+          "iq": 6,
           "threePt": 2,
-          "inside": -3,
-          "rebound": -2
+          "inside": -5,
+          "rebound": -5,
+          "strength": -5
         }
       },
       {
@@ -518,11 +519,12 @@
         "weight": 26,
         "desc": "第一步爆發力驚人，強勢殺框造犯規的進攻發動機。",
         "delta": {
-          "speed": 7,
-          "inside": 8,
-          "vertical": 6,
-          "threePt": -4,
-          "playmaking": -2
+          "speed": 6,
+          "inside": 7,
+          "vertical": 5,
+          "threePt": -6,
+          "playmaking": -6,
+          "iq": -6
         }
       },
       {
@@ -532,11 +534,12 @@
         "weight": 24,
         "desc": "過半場就在射程內，無球跑動與持球三分皆具毀滅性。",
         "delta": {
-          "threePt": 10,
+          "threePt": 9,
           "midRange": 4,
-          "speed": 3,
-          "strength": -4,
-          "intDef": -4
+          "speed": 2,
+          "strength": -5,
+          "intDef": -5,
+          "rebound": -5
         }
       },
       {
@@ -546,12 +549,13 @@
         "weight": 20,
         "desc": "全場貼防對手核心控衛，以防守反擊主宰節奏。",
         "delta": {
-          "perimDef": 10,
-          "speed": 5,
-          "strength": 5,
-          "grit": 5,
-          "threePt": -4,
-          "midRange": -3
+          "perimDef": 8,
+          "speed": 4,
+          "strength": 4,
+          "grit": 4,
+          "threePt": -7,
+          "midRange": -7,
+          "playmaking": -6
         }
       }
     ],
@@ -563,11 +567,12 @@
         "weight": 35,
         "desc": "底角冷血三分搭配窒息外線防守，任何冠軍隊都搶著要。",
         "delta": {
-          "threePt": 7,
-          "perimDef": 8,
-          "iq": 4,
-          "inside": -3,
-          "playmaking": -3
+          "threePt": 6,
+          "perimDef": 7,
+          "iq": 3,
+          "inside": -6,
+          "playmaking": -5,
+          "rebound": -5
         }
       },
       {
@@ -577,11 +582,12 @@
         "weight": 35,
         "desc": "後仰跳投與急停中投如教科書般無解，越關鍵越冷血。",
         "delta": {
-          "midRange": 10,
-          "grit": 6,
+          "midRange": 8,
+          "grit": 5,
           "threePt": 3,
-          "rebound": -3,
-          "intDef": -3
+          "rebound": -6,
+          "intDef": -5,
+          "playmaking": -5
         }
       },
       {
@@ -591,11 +597,12 @@
         "weight": 30,
         "desc": "彈跳與爆發力點滿，快攻暴扣與對抗終結點燃全場。",
         "delta": {
-          "vertical": 9,
-          "inside": 8,
-          "speed": 5,
-          "threePt": -5,
-          "iq": -2
+          "vertical": 8,
+          "inside": 7,
+          "speed": 4,
+          "threePt": -7,
+          "midRange": -6,
+          "iq": -6
         }
       }
     ],
@@ -607,11 +614,12 @@
         "weight": 26,
         "desc": "鋒線身材卻擁有控衛級傳球視野，錯位單打與串聯兼備。",
         "delta": {
-          "playmaking": 9,
-          "iq": 7,
-          "rebound": 3,
-          "threePt": -2,
-          "vertical": -2
+          "playmaking": 8,
+          "iq": 6,
+          "rebound": 2,
+          "threePt": -5,
+          "vertical": -6,
+          "intDef": -5
         }
       },
       {
@@ -619,13 +627,15 @@
         "name": "攻防一體巨星",
         "tag": "六邊形戰士",
         "weight": 28,
-        "desc": "無明顯短板，從外線鎖防到關鍵單打一手包辦。",
+        "desc": "攻守均衡、抗壓極強，從外線鎖防到關鍵單打一手包辦。",
         "delta": {
-          "perimDef": 6,
-          "midRange": 5,
-          "inside": 4,
-          "strength": 4,
-          "grit": 4
+          "perimDef": 5,
+          "midRange": 4,
+          "inside": 3,
+          "grit": 3,
+          "playmaking": -5,
+          "threePt": -5,
+          "rebound": -5
         }
       },
       {
@@ -635,11 +645,11 @@
         "weight": 24,
         "desc": "利用身高臂展無視干擾拔蔥三分，對手極難封阻。",
         "delta": {
-          "threePt": 10,
-          "midRange": 6,
-          "strength": -4,
-          "inside": -3,
-          "intDef": -2
+          "threePt": 9,
+          "midRange": 5,
+          "strength": -5,
+          "inside": -5,
+          "intDef": -4
         }
       },
       {
@@ -649,11 +659,12 @@
         "weight": 22,
         "desc": "一條龍反擊與補扣猛獸，體能充沛壓迫感十足。",
         "delta": {
-          "speed": 7,
-          "vertical": 8,
-          "inside": 6,
-          "rebound": 3,
-          "threePt": -6
+          "speed": 6,
+          "vertical": 7,
+          "inside": 5,
+          "threePt": -7,
+          "midRange": -6,
+          "iq": -5
         }
       }
     ],
@@ -665,11 +676,12 @@
         "weight": 34,
         "desc": "把對手內線拉出禁區的現代四號位，擋拆外彈致命。",
         "delta": {
-          "threePt": 12,
-          "midRange": 6,
-          "iq": 3,
-          "inside": -4,
-          "strength": -4
+          "threePt": 10,
+          "midRange": 5,
+          "iq": 2,
+          "inside": -6,
+          "strength": -6,
+          "rebound": -5
         }
       },
       {
@@ -679,11 +691,13 @@
         "weight": 34,
         "desc": "機動性與封阻能力俱佳，攻守轉換空中接力專家。",
         "delta": {
-          "vertical": 9,
-          "intDef": 7,
-          "rebound": 6,
-          "speed": 4,
-          "threePt": -5
+          "vertical": 7,
+          "intDef": 6,
+          "rebound": 4,
+          "speed": 3,
+          "threePt": -7,
+          "midRange": -7,
+          "playmaking": -6
         }
       },
       {
@@ -693,12 +707,12 @@
         "weight": 32,
         "desc": "力量與背身腳步頂尖，在油漆區硬鑿得分與搶板。",
         "delta": {
-          "strength": 9,
-          "inside": 8,
-          "rebound": 6,
-          "midRange": 3,
-          "speed": -5,
-          "threePt": -5
+          "strength": 7,
+          "inside": 6,
+          "rebound": 5,
+          "speed": -6,
+          "threePt": -6,
+          "perimDef": -6
         }
       }
     ],
@@ -710,12 +724,13 @@
         "weight": 32,
         "desc": "傳統暴力中鋒，籃板保護、暴力隔扣與禁區威懾拉滿。",
         "delta": {
-          "inside": 8,
-          "rebound": 9,
-          "strength": 8,
-          "intDef": 6,
-          "threePt": -6,
-          "speed": -3
+          "inside": 6,
+          "rebound": 7,
+          "strength": 6,
+          "intDef": 4,
+          "threePt": -8,
+          "speed": -8,
+          "playmaking": -7
         }
       },
       {
@@ -725,11 +740,12 @@
         "weight": 22,
         "desc": "罕見具備外線火力的中鋒，徹底顛覆對手防守陣型！",
         "delta": {
-          "threePt": 16,
-          "midRange": 7,
-          "iq": 4,
-          "strength": -5,
-          "inside": -4
+          "threePt": 14,
+          "midRange": 6,
+          "iq": 2,
+          "strength": -8,
+          "inside": -7,
+          "rebound": -7
         }
       },
       {
@@ -739,11 +755,12 @@
         "weight": 22,
         "desc": "高位發牌如控衛般精準，場均準大三元的戰術核心！",
         "delta": {
-          "playmaking": 14,
-          "iq": 10,
-          "midRange": 5,
-          "vertical": -5,
-          "speed": -3
+          "playmaking": 12,
+          "iq": 8,
+          "midRange": 3,
+          "vertical": -8,
+          "speed": -8,
+          "intDef": -7
         }
       },
       {
@@ -753,11 +770,13 @@
         "weight": 24,
         "desc": "恐怖封阻覆蓋範圍與換防腳步，禁區禁飛區締造者。",
         "delta": {
-          "intDef": 10,
-          "vertical": 8,
-          "perimDef": 6,
-          "rebound": 5,
-          "strength": -4
+          "intDef": 8,
+          "vertical": 6,
+          "perimDef": 5,
+          "rebound": 3,
+          "strength": -8,
+          "inside": -7,
+          "midRange": -7
         }
       }
     ]
@@ -766,77 +785,82 @@
     {
       "id": "perk_clutch_gene",
       "name": "🌟 隱藏變異：天生大心臟",
-      "desc": "越到關鍵時刻越冷靜（意志 +8、中投 +4）",
+      "desc": "越到關鍵時刻越冷靜（意志 +6、中投 +3、力量 -2）",
       "bonus": {
-        "grit": 8,
-        "midRange": 4
+        "grit": 6,
+        "midRange": 3,
+        "strength": -2
       }
     },
     {
       "id": "perk_freak_wingspan",
       "name": "🌟 隱藏變異：怪獸級臂展",
-      "desc": "靜態展臂遠超同齡（外防 +5、護框 +5、籃板 +4）",
+      "desc": "靜態展臂遠超同齡（外防 +4、護框 +4、籃板 +3、速度 -3）",
       "bonus": {
-        "perimDef": 5,
-        "intDef": 5,
-        "rebound": 4
+        "perimDef": 4,
+        "intDef": 4,
+        "rebound": 3,
+        "speed": -3
       }
     },
     {
       "id": "perk_glass_cannon",
       "name": "⚡ 隱藏變異：雙面刃神射狂人",
-      "desc": "進攻天賦極端爆發，防守偏弱（三分 +9、中投 +5、外防 -4）",
+      "desc": "進攻天賦極端爆發，防守偏弱（三分 +8、中投 +4、外防 -6）",
       "bonus": {
-        "threePt": 9,
-        "midRange": 5,
-        "perimDef": -4
+        "threePt": 8,
+        "midRange": 4,
+        "perimDef": -6
       }
     },
     {
       "id": "perk_iron_body",
       "name": "🌟 隱藏變異：鋼鐵耐操體質",
-      "desc": "核心肌群與抗撞力驚人（力量 +7、意志 +6、內線 +3）",
+      "desc": "核心肌群與抗撞力驚人（力量 +6、意志 +4、速度 -3）",
       "bonus": {
-        "strength": 7,
-        "grit": 6,
-        "inside": 3
+        "strength": 6,
+        "grit": 4,
+        "speed": -3
       }
     },
     {
       "id": "perk_court_vision",
       "name": "🌟 隱藏變異：鷹眼傳球直覺",
-      "desc": "總能提前兩秒看穿防守漏洞（組織 +8、球商 +7）",
+      "desc": "總能提前看穿防守漏洞（組織 +6、球商 +5、內線 -4）",
       "bonus": {
-        "playmaking": 8,
-        "iq": 7
+        "playmaking": 6,
+        "iq": 5,
+        "inside": -4
       }
     },
     {
       "id": "perk_board_magnet",
       "name": "🌟 隱藏變異：籃板落點磁鐵",
-      "desc": "對籃板彈道有異於常人的嗅覺（籃板 +8、彈跳 +5）",
+      "desc": "對籃板彈道有異於常人的嗅覺（籃板 +6、彈跳 +4、三分 -3）",
       "bonus": {
-        "rebound": 8,
-        "vertical": 5
+        "rebound": 6,
+        "vertical": 4,
+        "threePt": -3
       }
     },
     {
       "id": "perk_first_step",
       "name": "🌟 隱藏變異：閃電第一步",
-      "desc": "啟動瞬間就能甩開半個身位（速度 +8、內線 +5）",
+      "desc": "啟動瞬間就能甩開半個身位（速度 +6、內線 +4、中投 -3）",
       "bonus": {
-        "speed": 8,
-        "inside": 5
+        "speed": 6,
+        "inside": 4,
+        "midRange": -3
       }
     },
     {
       "id": "perk_two_way_spark",
       "name": "⚡ 隱藏變異：瘋狗壓迫者",
-      "desc": "抄截與對抗極具侵略性（外防 +7、速度 +4、球商 -2）",
+      "desc": "抄截與對抗極具侵略性（外防 +6、速度 +3、球商 -3）",
       "bonus": {
-        "perimDef": 7,
-        "speed": 4,
-        "iq": -2
+        "perimDef": 6,
+        "speed": 3,
+        "iq": -3
       }
     }
   ]
