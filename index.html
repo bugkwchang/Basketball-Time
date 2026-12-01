@@ -533,7 +533,7 @@
     .perk-banner { background:linear-gradient(90deg,#FEF3C7,#FDE68A); border:2px solid #92400E; color:#78350F; padding:5px 8px; font-size:12px; font-weight:800; margin:6px 0; }
 
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s16b" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s16b1" />
   <script>
     (function () {
       window.__btThreePromise = new Promise(function (resolve) {
@@ -550,7 +550,7 @@
       });
     })();
   </script>
-  <script src="./intro-papercraft.js?v=20261201s16b" defer></script>
+  <script src="./intro-papercraft.js?v=20261201s16b1" defer></script>
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1491,7 +1491,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261201s16b"></script>
+  <script src="./ui-refactor.js?v=20261201s16b1"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -2713,9 +2713,10 @@
 
     function getSeasonGrowthBudget(age = 16, leagueId = "hs_nationals") {
       const a = Number(age) || 16;
-      let base = a <= 18 ? 26 : (a <= 22 ? 22 : (a <= 27 ? 15 : (a <= 30 ? 9 : 5)));
+      // Stage B.1: Smooth realistic growth curve (rapid HS/NCAA leap -> steady pro climb -> veteran plateau)
+      let base = a <= 18 ? 44 : (a <= 21 ? 38 : (a <= 25 ? 28 : (a <= 29 ? 16 : 8)));
       if (leagueId === "nba_prime" || leagueId === "euro_elite" || leagueId === "asia_pro") {
-        base += 2; // 職業長賽季略增總額，避免後段完全停滯
+        base += 4;
       }
       return base;
     }
@@ -2731,11 +2732,11 @@
 
       // 1) 當前數值區間遞減
       let bracketMul = 1.0;
-      if (cur < 68) bracketMul = 1.12;
-      else if (cur <= 76) bracketMul = 0.88;
-      else if (cur <= 84) bracketMul = 0.62;
-      else if (cur <= 90) bracketMul = 0.35;
-      else bracketMul = 0.16;
+      if (cur < 66) bracketMul = 1.38;
+      else if (cur <= 74) bracketMul = 1.08;
+      else if (cur <= 82) bracketMul = 0.78;
+      else if (cur <= 89) bracketMul = 0.45;
+      else bracketMul = 0.20;
 
       // 2) 年齡 × 屬性類型曲線（身體素質 21 歲後明顯放緩；技術與球商 29 歲前穩步精進）
       const age = p.age || 16;
@@ -8425,7 +8426,7 @@
           sum += delta;
         }
         // Keep IV near zero-sum with slight +2 excitement bias so rolls feel varied yet fair
-        const adjustTarget = 2 - sum;
+        const adjustTarget = 0 - sum;
         const pickKey = keys[Math.floor(Math.random() * keys.length)];
         iv[pickKey] = Math.max(-6, Math.min(7, (iv[pickKey] || 0) + adjustTarget));
         return iv;

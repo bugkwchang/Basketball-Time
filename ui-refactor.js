@@ -3189,19 +3189,26 @@ window.BTUI = (() => {
       openTeamScoutingModal(link.dataset.teamId || "", link.dataset.teamName || "");
     }, true);
 
-    // Block touchmove scroll-through on modal backdrops while allowing inner scrollable containers
+    // Stage B.1: True computed overflow-y ancestor detection — allows smooth scrolling inside #playerDetailModal (.modal-sheet) and all modal sheets while blocking background scroll-through!
     document.addEventListener("touchmove", (ev) => {
       if (!document.body.classList.contains("bt-scroll-locked")) return;
-      const target = ev.target;
-      const scrollable = target && typeof target.closest === "function"
-        ? target.closest(".bt-modal-scroll, .modal-body, .modal-card, .bt-drawer-body, .schedule-list, .box-score-scroll, [style*='overflow-y']")
-        : null;
-      if (!scrollable) {
-        ev.preventDefault();
-        return;
+      let node = ev.target;
+      let canScrollInside = false;
+      while (node && node !== document.body && node !== document.documentElement) {
+        if (node.nodeType === 1) {
+          const isModalBackdrop = node.classList && (node.classList.contains("modal-backdrop") || node.classList.contains("modal-overlay"));
+          if (isModalBackdrop) break;
+          const cs = typeof window.getComputedStyle === "function" ? window.getComputedStyle(node) : null;
+          const oy = cs ? cs.overflowY : "";
+          const isScrollableStyle = (oy === "auto" || oy === "scroll" || oy === "overlay");
+          if (isScrollableStyle && node.scrollHeight > node.clientHeight + 1) {
+            canScrollInside = true;
+            break;
+          }
+        }
+        node = node.parentElement;
       }
-      // Prevent overscroll chaining when inner container is not actually scrollable
-      if (scrollable.scrollHeight <= scrollable.clientHeight + 1) {
+      if (!canScrollInside) {
         ev.preventDefault();
       }
     }, { passive: false });

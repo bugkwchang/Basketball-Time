@@ -1722,3 +1722,13 @@ body.bt-scroll-locked {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* === Stage B.1: Guarantee smooth vertical scrolling inside ALL modal sheets (#playerDetailModal, etc.) === */
+.modal-sheet,
+.pdetail-sheet {
+  max-height: 88vh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+}
