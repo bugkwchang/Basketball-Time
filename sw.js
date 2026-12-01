@@ -1,11 +1,11 @@
 /* Basketball Time Offline Service Worker (PWA Stage 14 — 3D Papercraft Intro) */
-const CACHE_NAME = "bt-offline-v14-20261201";
+const CACHE_NAME = "bt-offline-v15-stageA-20261201";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261130s13",
-  "./ui-refactor.js?v=20261130s13",
-  "./intro-papercraft.js?v=20261201s14",
+  "./ui-refactor.css?v=20261201s15a",
+  "./ui-refactor.js?v=20261201s15a",
+  "./intro-papercraft.js?v=20261201s15a",
   "./manifest.json",
   "./assets/icon.svg",
   "./i18n/zh-Hant.json",
@@ -120,13 +120,13 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => caches.match(event.request).then((c) => c || caches.match("./index.html")))
+      }).catch(() => caches.match(event.request, { ignoreSearch: true }).then((c) => c || caches.match("./index.html")))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((resp) => {
         if (resp && resp.status === 200 && resp.type === "basic") {

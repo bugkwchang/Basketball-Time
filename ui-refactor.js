@@ -1,3 +1,7 @@
+function _esc(s) {
+  if (typeof window !== "undefined" && typeof window.escapeHtml === "function") return window.escapeHtml(s);
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
 /* =========================================================================
    《Basketball Time》UI Refactor Controller v2 (ui-refactor.js)
    - One-page mobile Hub with drill-down modals (Match / Me / Team)
@@ -263,8 +267,8 @@ window.BTUI = (() => {
     qh += "<th>總分</th>";
     document.getElementById("bsQuarterHead").innerHTML = qh;
     document.getElementById("bsQuarterBody").innerHTML =
-      `<tr><td class="left">${bs.homeName}</td>${qhArr.map(v => `<td>${v}</td>`).join("")}<td><strong>${bs.homeScore}</strong></td></tr>` +
-      `<tr><td class="left">${bs.awayName}</td>${qaArr.map(v => `<td>${v}</td>`).join("")}<td><strong>${bs.awayScore}</strong></td></tr>`;
+      `<tr><td class="left">${_esc(bs.homeName)}</td>${qhArr.map(v => `<td>${v}</td>`).join("")}<td><strong>${bs.homeScore}</strong></td></tr>` +
+      `<tr><td class="left">${_esc(bs.awayName)}</td>${qaArr.map(v => `<td>${v}</td>`).join("")}<td><strong>${bs.awayScore}</strong></td></tr>`;
 
     document.getElementById("btnBsHomeTab").textContent = `${bs.homeName} (${(bs.homeTeam || []).length}人)`;
     document.getElementById("btnBsAwayTab").textContent = `${bs.awayName} (${(bs.awayTeam || []).length}人)`;
@@ -1148,7 +1152,7 @@ window.BTUI = (() => {
     const oppOvr = oppObj ? (oppObj.ovr || 78) : 78;
     const headerSub = document.getElementById("pmFocusMatchup");
     if (headerSub && g) {
-      headerSub.innerHTML = `${userTeam.name} (OVR ${bm ? bm.userTeamOvr : "--"}) VS ${g.oppName} (OVR ${oppOvr}) · 王牌 ${playerNameLinkHtml(g.oppAce, g.oppName)}`;
+      headerSub.innerHTML = `${_esc(userTeam.name)} (OVR ${bm ? bm.userTeamOvr : "--"}) VS ${_esc(g.oppName)} (OVR ${oppOvr}) · 王牌 ${playerNameLinkHtml(g.oppAce, g.oppName)}`;
     }
     const modeTag = document.getElementById("pmFocusModeTag");
     if (modeTag) modeTag.textContent = actionType === "SIM" ? "快速模擬模式" : "親自落場作戰";
@@ -1613,7 +1617,7 @@ window.BTUI = (() => {
     if (tab === "myteam") {
       const logs = rep.myTeamLogs || [];
       body.innerHTML = `
-        <div class="osr-section-head">🏠 ${rep.myTeamName} 本季陣容異動</div>
+        <div class="osr-section-head">🏠 ${_esc(rep.myTeamName)} 本季陣容異動</div>
         ${logs.length
           ? logs.map(line => `<div class="osr-log-row">${line}</div>`).join("")
           : `<div class="osr-empty">本隊維持既有班底，默契持續升溫！</div>`}`;
@@ -1765,7 +1769,7 @@ window.BTUI = (() => {
       if (sum && season && season.player) {
         const p = season.player;
         const ovr = calcOVR(p.stats, p.pos, season.equippedTraits);
-        sum.innerHTML = `<strong>#${p.jerseyNum || 16} ${p.name}</strong>（${p.pos} · ${p.heightCm}cm）｜天賦：<strong>${p.rarityName}</strong>（上限 ${p.cap}）｜初始 OVR：<strong>${ovr}</strong>`;
+        sum.innerHTML = `<strong>#${p.jerseyNum || 16} ${_esc(p.name)}</strong>（${p.pos} · ${p.heightCm}cm）｜天賦：<strong>${p.rarityName}</strong>（上限 ${p.cap}）｜初始 OVR：<strong>${ovr}</strong>`;
       }
     }
     window.scrollTo({ top: 0, behavior: "smooth" });

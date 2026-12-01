@@ -1363,12 +1363,16 @@
                 if (obj.material) {
                   const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
                   mats.forEach((m) => {
-                    if (m.map) m.map.dispose();
+                    ["map", "bumpMap", "roughnessMap", "normalMap", "emissiveMap", "aoMap", "alphaMap", "metalnessMap"].forEach((ch) => {
+                      if (m[ch] && typeof m[ch].dispose === "function") m[ch].dispose();
+                    });
                     m.dispose();
                   });
                 }
               });
               renderer.dispose();
+              if (typeof renderer.forceContextLoss === "function") renderer.forceContextLoss();
+              if (glHost) glHost.innerHTML = "";
             } catch (_) {}
             if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
           }, 460);

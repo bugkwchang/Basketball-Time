@@ -520,9 +520,24 @@
     }
     .boot-error-box.hidden { display: none; }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261130s13" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="./intro-papercraft.js?v=20261201s14" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s15a" />
+  <script>
+    (function () {
+      window.__btThreePromise = new Promise(function (resolve) {
+        if (window.THREE) { resolve(window.THREE); return; }
+        var done = false;
+        var finish = function (val) { if (!done) { done = true; resolve(val); } };
+        var timer = setTimeout(function () { finish(null); }, 2800);
+        var s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+        s.async = true;
+        s.onload = function () { clearTimeout(timer); finish(window.THREE || null); };
+        s.onerror = function () { clearTimeout(timer); finish(null); };
+        document.head.appendChild(s);
+      });
+    })();
+  </script>
+  <script src="./intro-papercraft.js?v=20261201s15a" defer></script>
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1463,13 +1478,24 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261130s13"></script>
+  <script src="./ui-refactor.js?v=20261201s15a"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
        + Diegetic Text-Based Success Judgment (Accuracy scaled by Experience Years & Traits)
        + Full Phase 1.8 28:15 Court Match Engine
        ========================================================================= */
+
+    // Stage A Security: Global HTML escape helper to prevent XSS via player name or community Mods
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    window.escapeHtml = escapeHtml;
 
     const CUTIN_ART_REGISTRY = {
       default: "./assets/images/cover_season_hub.webp",
@@ -3156,7 +3182,7 @@
       adjustTeamChemistry(won ? (3 + (tac.chemPerWin || 0) + (ast >= 5 ? 2 : 0)) : -2);
     }
 
-    function calcTeamStrength(roster) {
+    function calcTeamStrength(roster, isUserTeam = null) {
       if (!Array.isArray(roster) || !roster.length) return 80;
       const profs = ensureRosterProfiles(roster);
       const starters = profs.filter(p => p.role === "STARTER");
@@ -3166,7 +3192,7 @@
       let skillBonus = 0;
       const skMap = Object.fromEntries(DB.skills.skills.map(s => [s.id, s]));
       profs.forEach(p => {
-        const w = p.role === "STARTER" ? 0.55 : 0.20;
+        const w = p.role === "STARTER" ? 0.45 : 0.15;
         (p.skills || []).forEach(id => {
           const sk = skMap[id];
           if (!sk) return;
@@ -3174,14 +3200,26 @@
           else if (sk.category !== "SYSTEM") skillBonus += w;
         });
       });
-      let baseStr = stAvg * 0.78 + bnAvg * 0.22 + Math.min(4.5, skillBonus);
-      if (Season && Season.teamOps) {
+      let baseStr = stAvg * 0.78 + bnAvg * 0.22 + Math.min(3.5, skillBonus);
+      const applyUserOps = isUserTeam === true || (isUserTeam === null && profs.some(p => p.isUser));
+      if (applyUserOps && Season && Season.teamOps) {
         const chem = Season.teamOps.chemistry || 65;
-        const chemAdj = chem >= 80 ? 2.5 : (chem >= 65 ? 0.8 : (chem <= 35 ? -2.5 : -0.5));
+        const chemAdj = chem >= 80 ? 2.0 : (chem >= 65 ? 0.6 : (chem <= 35 ? -2.0 : -0.4));
         const tac = COACH_TACTICS[Season.teamOps.tacticId] || COACH_TACTICS.TEAM_MOTION;
         baseStr += chemAdj + (tac.ovrBonus || 0);
       }
       return Math.max(60, Math.min(99, Math.round(baseStr)));
+    }
+
+    // Stage A: Single source of truth synchronizing displayed standings OVR with live roster OVR
+    function syncAllStandingsOvr(seasonObj = Season) {
+      if (!seasonObj || !Array.isArray(seasonObj.standings)) return;
+      for (const st of seasonObj.standings) {
+        const roster = st.isUserTeam ? seasonObj.userRoster : getLiveTeamRoster(st.id);
+        if (Array.isArray(roster) && roster.length >= 5) {
+          st.ovr = calcTeamStrength(roster, Boolean(st.isUserTeam));
+        }
+      }
     }
 
     // ---------- 教練信任影響力配置（上場時間 / 關鍵球權 / 對話回饋） ----------
@@ -3249,7 +3287,11 @@
       if (typeof p.coachTrust !== "number") p.coachTrust = 35;
       const ovr = calcOVR(p.stats, p.pos, Season.equippedTraits);
       const _uAgeSlot = (Season.userRoster || []).find(x => x && x.isUser);
-      if (_uAgeSlot) { _uAgeSlot.age = p.age; _uAgeSlot.ovr = ovr; }
+      if (_uAgeSlot) { _uAgeSlot.age = p.age; _uAgeSlot.ovr = ovr; _uAgeSlot.name = p.name; _uAgeSlot.pos = p.pos; }
+      const _uStandSync = (Season.standings || []).find(t => t.isUserTeam);
+      if (_uStandSync && Array.isArray(Season.userRoster) && Season.userRoster.length >= 5) {
+        _uStandSync.ovr = calcTeamStrength(Season.userRoster, true);
+      }
       const curLeague = DB.leagues.leagues.find(l => l.id === Season.leagueId) || DB.leagues.leagues[0];
       const lgAvg = curLeague.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, curLeague.teams.length);
       const prevKey = Season.rotationKey;
@@ -4055,9 +4097,22 @@
       const liveMap = Season && Season.leagueRosters && Season.leagueRosters[leagueId];
       let roster = (liveMap && uTeamObj && Array.isArray(liveMap[uTeamObj.id]) && liveMap[uTeamObj.id].length >= 5)
         ? JSON.parse(JSON.stringify(liveMap[uTeamObj.id]))
-        : ((uTeamObj && Array.isArray(uTeamObj.roster))
+        : ((uTeamObj && Array.isArray(uTeamObj.roster) && uTeamObj.roster.length >= 5)
           ? JSON.parse(JSON.stringify(uTeamObj.roster))
-          : JSON.parse(JSON.stringify(DB.leagues.defaultUserRoster)));
+          : (() => {
+              // Stage A: Scale fallback teammates to match the league's actual competitive OVR tier
+              const base = JSON.parse(JSON.stringify(DB.leagues.defaultUserRoster));
+              const targetOvr = (uTeamObj && uTeamObj.ovr) || (lg.teams.reduce((s, t) => s + (t.ovr || 74), 0) / Math.max(1, lg.teams.length));
+              const curSt = base.filter(x => x.role === "STARTER");
+              const curAvg = curSt.reduce((s, x) => s + (x.ovr || 70), 0) / Math.max(1, curSt.length);
+              const shift = Math.round(targetOvr - curAvg);
+              if (shift !== 0) {
+                base.forEach(pl => {
+                  if (!pl.isUser) pl.ovr = Math.max(60, Math.min(96, (pl.ovr || 70) + shift));
+                });
+              }
+              return base;
+            })());
       roster = roster.map(pl => ({ ...pl, isRival: false }));
       if (!roster.some(pl => pl.isUser)) roster[1].isUser = true;
       const uSlot = roster.find(p => p.isUser);
@@ -4126,11 +4181,13 @@
         careerHistory: keepHistory ? JSON.parse(JSON.stringify(keepHistory)) : { rivalries: {}, classicMoments: [] },
         teamOps: keepTeamOps ? JSON.parse(JSON.stringify(keepTeamOps)) : null
       };
-      Season.userRoster = ensureRosterProfiles(customRoster || JSON.parse(JSON.stringify(DB.leagues.defaultUserRoster)));
+      Season.userRoster = ensureRosterProfiles(customRoster || buildLeagueUserRoster(league.id, Season.player, resolvedUserTeamId));
       ensureLeagueRosters(Season, league.id);
       ensureCareerHistory(Season);
       ensureTeamOps(Season);
-      if (Season.player) { syncUserTeamRole(false); SaveManager.save(Season); }
+      if (Season.player) { syncUserTeamRole(false); }
+      syncAllStandingsOvr(Season);
+      if (Season.player) { SaveManager.save(Season); }
       renderHub();
     }
 
@@ -5010,7 +5067,13 @@
       return {
         setEnabled(val) {
           enabled = Boolean(val);
-          if (enabled) unlock();
+          if (enabled) {
+            unlock();
+            if (!pollId) pollId = setInterval(syncState, 700);
+          } else if (pollId) {
+            clearInterval(pollId);
+            pollId = null;
+          }
           syncState();
         },
         crowdRoar() {
@@ -7190,7 +7253,7 @@
       const qs = Match.qScoresHome.length; let qh = "<th>球隊</th>";
       for (let i = 0; i < qs; i++) qh += `<th>${i < 4 ? "Q" + (i + 1) : "OT" + (i - 3)}</th>`; qh += "<th>總分</th>";
       document.getElementById("bsQuarterHead").innerHTML = qh;
-      document.getElementById("bsQuarterBody").innerHTML = `<tr><td class="left">${Match.homeName}</td>${Match.qScoresHome.map(v => `<td>${v}</td>`).join("")}<td><strong>${Match.homeScore}</strong></td></tr><tr><td class="left">${Match.awayName}</td>${Match.qScoresAway.map(v => `<td>${v}</td>`).join("")}<td><strong>${Match.awayScore}</strong></td></tr>`;
+      document.getElementById("bsQuarterBody").innerHTML = `<tr><td class="left">${escapeHtml(Match.homeName)}</td>${Match.qScoresHome.map(v => `<td>${v}</td>`).join("")}<td><strong>${Match.homeScore}</strong></td></tr><tr><td class="left">${escapeHtml(Match.awayName)}</td>${Match.qScoresAway.map(v => `<td>${v}</td>`).join("")}<td><strong>${Match.awayScore}</strong></td></tr>`;
       document.getElementById("btnBsHomeTab").textContent = `${Match.homeName} (${Match.homeTeam.length}人)`;
       document.getElementById("btnBsAwayTab").textContent = `${Match.awayName} (${Match.awayTeam.length}人)`;
       renderPauseTab();
@@ -8291,7 +8354,7 @@
       const heightMap = { PG: 176, SG: 183, SF: 189, PF: 195, C: 201 };
       const skills = Array.from(new Set([heightTrait.id, ...rarity.skills, ...bg.skills]));
       createDraft = {
-        name: (document.getElementById("inpPlayerName").value || "主角 #10").trim(),
+        name: (document.getElementById("inpPlayerName").value || "主角 #10").trim().replace(/[<>]/g, "").slice(0, 24) || "主角 #10",
         pos, rarity, bg, heightTrait, cap: rarity.cap, stats, skills,
         heightCm: Math.max(166, (heightMap[pos] || 184) + (heightTrait.deltaCm || 0)),
         flags: [...bg.flags], startingCutIn: rarity.cutin
@@ -8311,7 +8374,7 @@
           <span class="stamp">${rarity.name} (${rarity.weight}%)</span>
           <span class="star-bar">初始評級 ${"★".repeat(rarity.stars)}${"☆".repeat(5 - rarity.stars)}</span>
         </div>
-        <div style="font-size:17px; font-weight:900;">15 歲高一新秀 · [${pos}] ${createDraft.heightCm}cm · 出身：${bg.name}</div>
+        <div style="font-size:17px; font-weight:900;">15 歲高一新秀 · [${pos}] ${createDraft.heightCm}cm · 出身：${escapeHtml(bg.name)}</div>
         <div style="font-size:12px; opacity:0.9; margin:4px 0 8px;">${bg.desc}</div>
         <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
           ${skills.map(id => renderSkillChip(id)).join("")}
@@ -8576,7 +8639,7 @@
       const topRival = league.teams.find(t => !t.isUserTeam) || league.teams[1];
       const rotW = getEffectiveRotationWindow();
       document.getElementById("trainProfileBox").innerHTML = `
-        <div><strong>${p.name}</strong> (${p.pos}) · ${p.age} 歲 · 地位：<strong style="color:var(--crimson);">${rotW.label}</strong></div>
+        <div><strong>${escapeHtml(p.name)}</strong> (${p.pos}) · ${p.age} 歲 · 地位：<strong style="color:var(--crimson);">${rotW.label}</strong></div>
         <div>天賦：${p.rarityName} (上限 ${p.cap}) ｜ 總評 OVR：<strong>${ovr}</strong> ｜ 信任 <strong>${p.coachTrust || 35}</strong></div>
         <div>狀態：<strong>${p.condition}%</strong> ${p.injured ? '<span class="tag loss">🚑 輕微拉傷</span>' : ''} ｜ 預估上場 <strong>${Math.round(rotW.minPct*100)}–${Math.round(rotW.maxPct*100)}%</strong></div>
         ${render12StatGrid(p.stats, p.lastDelta, p.heightCm)}
@@ -8877,15 +8940,7 @@
       const uStandForEvt = Season.standings && Season.standings.find(t => t.isUserTeam);
       const teamGp = uStandForEvt ? ((uStandForEvt.w || 0) + (uStandForEvt.l || 0)) : 0;
       const winPct = teamGp > 0 ? Math.round(((uStandForEvt.w || 0) / teamGp) * 100) : 50;
-      try {
-        const uStC = (Season.standings || []).find(t => t.isUserTeam);
-        const sortedSt = [...(Season.standings || [])].sort((a, b) => (b.w - a.w) || ((b.pf - b.pa) - (a.pf - a.pa)));
-        const champName = isChamp ? (uStC ? uStC.name : "本隊") : (Season.playoffs && Season.playoffs.championName ? Season.playoffs.championName : (sortedSt[0] ? sortedSt[0].name : "聯賽冠軍"));
-        const champTeamObj = (Season.standings || []).find(t => t.name === champName) || sortedSt[0];
-        const fmvpWinner = (isChamp && isFmvp) ? p.name : (champTeamObj && champTeamObj.ace ? champTeamObj.ace : `${champName} 王牌`);
-        const runnerUp = isChamp ? (Season.playoffs && Season.playoffs.finalOppName ? Season.playoffs.finalOppName : (sortedSt[1] ? sortedSt[1].name : "")) : (uStC ? uStC.name : "");
-        recordSeasonChampionHistory(Season, champName, fmvpWinner, runnerUp, isChamp);
-      } catch (_) {}
+      // Stage A: Removed orphaned end-of-season champion history block that threw ReferenceError
       const curOvr = calcOVR(p.stats, p.pos, Season.equippedTraits);
       const ctx = {
         age: p.age,
@@ -8900,7 +8955,7 @@
         injured: p.injured ? 1 : 0,
         flags: p.flags
       };
-      const eligible = DB.events.events.filter(e => (e.stage === "ANY" || e.stage === stage) && ConditionEvaluator.evalAll(e.conditions, ctx));
+      const eligible = DB.events.events.filter(e => (e.stage === "ANY" || e.stage === "ALL" || e.stage === stage) && ConditionEvaluator.evalAll(e.conditions, ctx));
       if (!eligible.length) return;
       p.eventTriggeredThisRound = true;
       const nctxPre = getEventNameContext();
