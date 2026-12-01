@@ -494,5 +494,350 @@
         "threePt": 2
       }
     }
+  ],
+  "archetypes": {
+    "PG": [
+      {
+        "id": "pg_floor_general",
+        "name": "場上指揮官",
+        "tag": "組織核心",
+        "weight": 30,
+        "desc": "視野開闊、控場穩健，能把隊友餵到最舒服的位置。",
+        "delta": {
+          "playmaking": 8,
+          "iq": 7,
+          "threePt": 2,
+          "inside": -3,
+          "rebound": -2
+        }
+      },
+      {
+        "id": "pg_slash_combo",
+        "name": "暴力切入雙能衛",
+        "tag": "撕裂禁區",
+        "weight": 26,
+        "desc": "第一步爆發力驚人，強勢殺框造犯規的進攻發動機。",
+        "delta": {
+          "speed": 7,
+          "inside": 8,
+          "vertical": 6,
+          "threePt": -4,
+          "playmaking": -2
+        }
+      },
+      {
+        "id": "pg_deep_sniper",
+        "name": "超遠庫里型控衛",
+        "tag": "空間核武",
+        "weight": 24,
+        "desc": "過半場就在射程內，無球跑動與持球三分皆具毀滅性。",
+        "delta": {
+          "threePt": 10,
+          "midRange": 4,
+          "speed": 3,
+          "strength": -4,
+          "intDef": -4
+        }
+      },
+      {
+        "id": "pg_lockdown_hound",
+        "name": "鐵血外線大鎖",
+        "tag": "死亡纏繞",
+        "weight": 20,
+        "desc": "全場貼防對手核心控衛，以防守反擊主宰節奏。",
+        "delta": {
+          "perimDef": 10,
+          "speed": 5,
+          "strength": 5,
+          "grit": 5,
+          "threePt": -4,
+          "midRange": -3
+        }
+      }
+    ],
+    "SG": [
+      {
+        "id": "sg_3d_wing",
+        "name": "頂級 3D 側翼",
+        "tag": "攻守兼備",
+        "weight": 35,
+        "desc": "底角冷血三分搭配窒息外線防守，任何冠軍隊都搶著要。",
+        "delta": {
+          "threePt": 7,
+          "perimDef": 8,
+          "iq": 4,
+          "inside": -3,
+          "playmaking": -3
+        }
+      },
+      {
+        "id": "sg_iso_killer",
+        "name": "中距離單打殺手",
+        "tag": "關鍵先生",
+        "weight": 35,
+        "desc": "後仰跳投與急停中投如教科書般無解，越關鍵越冷血。",
+        "delta": {
+          "midRange": 10,
+          "grit": 6,
+          "threePt": 3,
+          "rebound": -3,
+          "intDef": -3
+        }
+      },
+      {
+        "id": "sg_aerial_slasher",
+        "name": "飛天雙能扣將",
+        "tag": "炸框飛人",
+        "weight": 30,
+        "desc": "彈跳與爆發力點滿，快攻暴扣與對抗終結點燃全場。",
+        "delta": {
+          "vertical": 9,
+          "inside": 8,
+          "speed": 5,
+          "threePt": -5,
+          "iq": -2
+        }
+      }
+    ],
+    "SF": [
+      {
+        "id": "sf_point_forward",
+        "name": "全能控球前鋒",
+        "tag": "全場發牌",
+        "weight": 26,
+        "desc": "鋒線身材卻擁有控衛級傳球視野，錯位單打與串聯兼備。",
+        "delta": {
+          "playmaking": 9,
+          "iq": 7,
+          "rebound": 3,
+          "threePt": -2,
+          "vertical": -2
+        }
+      },
+      {
+        "id": "sf_two_way_star",
+        "name": "攻防一體巨星",
+        "tag": "六邊形戰士",
+        "weight": 28,
+        "desc": "無明顯短板，從外線鎖防到關鍵單打一手包辦。",
+        "delta": {
+          "perimDef": 6,
+          "midRange": 5,
+          "inside": 4,
+          "strength": 4,
+          "grit": 4
+        }
+      },
+      {
+        "id": "sf_tall_sniper",
+        "name": "高砲台神射側翼",
+        "tag": "無解高出手",
+        "weight": 24,
+        "desc": "利用身高臂展無視干擾拔蔥三分，對手極難封阻。",
+        "delta": {
+          "threePt": 10,
+          "midRange": 6,
+          "strength": -4,
+          "inside": -3,
+          "intDef": -2
+        }
+      },
+      {
+        "id": "sf_transition_beast",
+        "name": "暴力轉換飛翼",
+        "tag": "快攻箭頭",
+        "weight": 22,
+        "desc": "一條龍反擊與補扣猛獸，體能充沛壓迫感十足。",
+        "delta": {
+          "speed": 7,
+          "vertical": 8,
+          "inside": 6,
+          "rebound": 3,
+          "threePt": -6
+        }
+      }
+    ],
+    "PF": [
+      {
+        "id": "pf_stretch_four",
+        "name": "空間拉開型大前",
+        "tag": "外彈砲台",
+        "weight": 34,
+        "desc": "把對手內線拉出禁區的現代四號位，擋拆外彈致命。",
+        "delta": {
+          "threePt": 12,
+          "midRange": 6,
+          "iq": 3,
+          "inside": -4,
+          "strength": -4
+        }
+      },
+      {
+        "id": "pf_rim_runner",
+        "name": "飛天護框大前",
+        "tag": "空接猛獸",
+        "weight": 34,
+        "desc": "機動性與封阻能力俱佳，攻守轉換空中接力專家。",
+        "delta": {
+          "vertical": 9,
+          "intDef": 7,
+          "rebound": 6,
+          "speed": 4,
+          "threePt": -5
+        }
+      },
+      {
+        "id": "pf_post_bully",
+        "name": "低位重裝坦克",
+        "tag": "禁區碾壓",
+        "weight": 32,
+        "desc": "力量與背身腳步頂尖，在油漆區硬鑿得分與搶板。",
+        "delta": {
+          "strength": 9,
+          "inside": 8,
+          "rebound": 6,
+          "midRange": 3,
+          "speed": -5,
+          "threePt": -5
+        }
+      }
+    ],
+    "C": [
+      {
+        "id": "c_paint_monster",
+        "name": "禁區統治怪獸",
+        "tag": "雙十機器",
+        "weight": 32,
+        "desc": "傳統暴力中鋒，籃板保護、暴力隔扣與禁區威懾拉滿。",
+        "delta": {
+          "inside": 8,
+          "rebound": 9,
+          "strength": 8,
+          "intDef": 6,
+          "threePt": -6,
+          "speed": -3
+        }
+      },
+      {
+        "id": "c_stretch_five",
+        "name": "空間五號位神射",
+        "tag": "現代高塔",
+        "weight": 22,
+        "desc": "罕見具備外線火力的中鋒，徹底顛覆對手防守陣型！",
+        "delta": {
+          "threePt": 16,
+          "midRange": 7,
+          "iq": 4,
+          "strength": -5,
+          "inside": -4
+        }
+      },
+      {
+        "id": "c_point_center",
+        "name": "策應組織中鋒",
+        "tag": "高位大腦",
+        "weight": 22,
+        "desc": "高位發牌如控衛般精準，場均準大三元的戰術核心！",
+        "delta": {
+          "playmaking": 14,
+          "iq": 10,
+          "midRange": 5,
+          "vertical": -5,
+          "speed": -3
+        }
+      },
+      {
+        "id": "c_unicorn_rim",
+        "name": "全能護框獨角獸",
+        "tag": "遮天蔽日",
+        "weight": 24,
+        "desc": "恐怖封阻覆蓋範圍與換防腳步，禁區禁飛區締造者。",
+        "delta": {
+          "intDef": 10,
+          "vertical": 8,
+          "perimDef": 6,
+          "rebound": 5,
+          "strength": -4
+        }
+      }
+    ]
+  },
+  "hiddenPerks": [
+    {
+      "id": "perk_clutch_gene",
+      "name": "🌟 隱藏變異：天生大心臟",
+      "desc": "越到關鍵時刻越冷靜（意志 +8、中投 +4）",
+      "bonus": {
+        "grit": 8,
+        "midRange": 4
+      }
+    },
+    {
+      "id": "perk_freak_wingspan",
+      "name": "🌟 隱藏變異：怪獸級臂展",
+      "desc": "靜態展臂遠超同齡（外防 +5、護框 +5、籃板 +4）",
+      "bonus": {
+        "perimDef": 5,
+        "intDef": 5,
+        "rebound": 4
+      }
+    },
+    {
+      "id": "perk_glass_cannon",
+      "name": "⚡ 隱藏變異：雙面刃神射狂人",
+      "desc": "進攻天賦極端爆發，防守偏弱（三分 +9、中投 +5、外防 -4）",
+      "bonus": {
+        "threePt": 9,
+        "midRange": 5,
+        "perimDef": -4
+      }
+    },
+    {
+      "id": "perk_iron_body",
+      "name": "🌟 隱藏變異：鋼鐵耐操體質",
+      "desc": "核心肌群與抗撞力驚人（力量 +7、意志 +6、內線 +3）",
+      "bonus": {
+        "strength": 7,
+        "grit": 6,
+        "inside": 3
+      }
+    },
+    {
+      "id": "perk_court_vision",
+      "name": "🌟 隱藏變異：鷹眼傳球直覺",
+      "desc": "總能提前兩秒看穿防守漏洞（組織 +8、球商 +7）",
+      "bonus": {
+        "playmaking": 8,
+        "iq": 7
+      }
+    },
+    {
+      "id": "perk_board_magnet",
+      "name": "🌟 隱藏變異：籃板落點磁鐵",
+      "desc": "對籃板彈道有異於常人的嗅覺（籃板 +8、彈跳 +5）",
+      "bonus": {
+        "rebound": 8,
+        "vertical": 5
+      }
+    },
+    {
+      "id": "perk_first_step",
+      "name": "🌟 隱藏變異：閃電第一步",
+      "desc": "啟動瞬間就能甩開半個身位（速度 +8、內線 +5）",
+      "bonus": {
+        "speed": 8,
+        "inside": 5
+      }
+    },
+    {
+      "id": "perk_two_way_spark",
+      "name": "⚡ 隱藏變異：瘋狗壓迫者",
+      "desc": "抄截與對抗極具侵略性（外防 +7、速度 +4、球商 -2）",
+      "bonus": {
+        "perimDef": 7,
+        "speed": 4,
+        "iq": -2
+      }
+    }
   ]
 }
