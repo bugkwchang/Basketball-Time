@@ -535,6 +535,10 @@ window.BTUI = (() => {
     const modal = document.getElementById("playerDetailModal");
     const db = getDB();
     if (!modal || !pl || !db) return;
+    if (document.body && modal.parentElement !== document.body) {
+      document.body.appendChild(modal);
+    }
+    modal.style.setProperty("z-index", "9900", "important");
 
     const bm = computeLeagueBenchmarks();
     const ovr = pl.ovr || 74;
@@ -3039,7 +3043,7 @@ window.BTUI = (() => {
 (function () {
   function syncBodyScrollLock() {
     const overlays = document.querySelectorAll(
-      ".modal-backdrop, .modal-overlay, .bt-drawer, #teamScoutModal, #playerProfileModal, #boxScoreModal, #eventModal, #settingsModal, #seasonEndModal, #offseasonReportModal, #teamOpsModal, #leagueModModal"
+      ".modal-backdrop, .modal-overlay, .bt-drawer, #teamScoutModal, #playerDetailModal, #playerProfileModal, #boxScoreModal, #eventModal, #settingsModal, #seasonEndModal, #offseasonReportModal, #teamOpsModal, #leagueModModal"
     );
     let anyOpen = false;
     overlays.forEach((el) => {
@@ -3062,7 +3066,7 @@ window.BTUI = (() => {
     modal = document.createElement("div");
     modal.id = "teamScoutModal";
     modal.className = "modal-backdrop hidden";
-    modal.style.cssText = "position:fixed;inset:0;z-index:9500;background:rgba(17,17,17,0.72);align-items:center;justify-content:center;padding:12px;display:none;";
+    modal.style.cssText = "position:fixed;inset:0;z-index:103;background:rgba(17,17,17,0.72);align-items:center;justify-content:center;padding:12px;display:none;";
     modal.innerHTML = `
       <div class="modal-card" style="width:100%;max-width:440px;max-height:86vh;display:flex;flex-direction:column;background:var(--paper-card,#FAF7F0);border:3px solid var(--ink,#111);box-shadow:5px 5px 0 var(--ink,#111);overflow:hidden;">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--ink,#111);color:#FAF7F0;">
@@ -3163,8 +3167,8 @@ window.BTUI = (() => {
     }).join("");
 
     // Ensure player profile modal always renders above teamScoutModal
-    const ppModal = document.getElementById("playerProfileModal");
-    if (ppModal) ppModal.style.zIndex = "9850";
+    const ppModal = document.getElementById("playerDetailModal");
+    if (ppModal) ppModal.style.setProperty("z-index", "9900", "important");
 
     modal.classList.remove("hidden");
     modal.style.display = "flex";

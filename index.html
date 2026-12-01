@@ -519,8 +519,21 @@
       text-align: left; line-height: 1.55;
     }
     .boot-error-box.hidden { display: none; }
+  
+    /* Stage B: Gacha Character Creation Reveal Animation */
+    @keyframes btGachaFlip {
+      0% { transform: perspective(900px) rotateY(-14deg) scale(0.95); opacity: 0.45; filter: brightness(1.35); }
+      55% { transform: perspective(900px) rotateY(4deg) scale(1.02); opacity: 1; filter: brightness(1.12); }
+      100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; filter: brightness(1); }
+    }
+    .rarity-card.gacha-reveal { animation: btGachaFlip 0.46s cubic-bezier(0.22, 1, 0.36, 1); }
+    .rarity-card.MYTHIC.gacha-reveal { box-shadow: 0 0 26px rgba(250,204,21,0.85), 4px 4px 0 var(--ink); }
+    .rarity-card.GENERATIONAL.gacha-reveal { box-shadow: 0 0 20px rgba(168,85,247,0.65), 4px 4px 0 var(--ink); }
+    .arch-badge { display:inline-block; background:#111; color:#FACC15; padding:2px 8px; font-size:11.5px; font-weight:900; border:1.5px solid #111; margin-right:5px; }
+    .perk-banner { background:linear-gradient(90deg,#FEF3C7,#FDE68A); border:2px solid #92400E; color:#78350F; padding:5px 8px; font-size:12px; font-weight:800; margin:6px 0; }
+
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s15a2" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261201s16b" />
   <script>
     (function () {
       window.__btThreePromise = new Promise(function (resolve) {
@@ -537,7 +550,7 @@
       });
     })();
   </script>
-  <script src="./intro-papercraft.js?v=20261201s15a2" defer></script>
+  <script src="./intro-papercraft.js?v=20261201s16b" defer></script>
 </head>
 <body>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
@@ -1275,7 +1288,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop hidden" id="playerDetailModal" style="z-index:105;">
+  <div class="modal-backdrop hidden" id="playerDetailModal" style="z-index:9900;">
     <div class="modal-sheet pdetail-sheet">
       <div class="modal-x-anchor"><button type="button" class="modal-x-btn" id="btnClosePlayerDetail" aria-label="關閉">✕</button></div>
       <div class="pdetail-hero">
@@ -1478,7 +1491,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261201s15a2"></script>
+  <script src="./ui-refactor.js?v=20261201s16b"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -4356,45 +4369,91 @@
       const league = DB.leagues.leagues.find(l => l.id === Season.leagueId) || DB.leagues.leagues[0];
       const userTeam = Season.standings.find(t => t.isUserTeam) || Season.standings[0];
       const oppTeam = Season.standings.find(t => t.id === g.oppId) || Season.standings.find(t => !t.isUserTeam) || { id: g.oppId, name: g.oppName || "對手", ovr: 78, ace: g.oppAce || "王牌", w: 0, l: 0, pf: 0, pa: 0 };
-      userTeam.ovr = calcTeamStrength(Season.userRoster);
-      const base = league.quarterMinutes * 9.4;
-      let us = Math.round(base + (userTeam.ovr - 84) * 1.15 + (Math.random() - 0.5) * 15);
-      let os = Math.round(base + (oppTeam.ovr - 84) * 1.15 + (Math.random() - 0.5) * 15);
-      if (us === os) us += 2;
-
-      const qTac = getActiveTactic();
-      const simFocus = window.BTUI ? BTUI.getActiveCoachFocus() : null;
-      us = Math.round(us * (qTac.scoreMul || 1) * (simFocus && simFocus.id === "PLAYMAKE_LINK" ? 1.02 : 1));
-      os = Math.round(os * (qTac.defMul || 1) * (simFocus && simFocus.id === "LOCKDOWN_DEF" ? 0.96 : 1));
-      if (us === os) us += 1;
-      g.played = true; g.userScore = us; g.oppScore = os;
+      userTeam.ovr = calcTeamStrength(Season.userRoster, true);
       const rotWin = getEffectiveRotationWindow();
       const pSim = Season.player;
+      // Stage B: Natural between-round baseline recovery (+7 condition when healthy) to prevent fatigue death spiral
+      if (pSim && getInjuryLevel(pSim) === 0 && !window._rehabRestSimRound) {
+        pSim.condition = Math.min(100, (pSim.condition || 70) + 7);
+      }
       const injLvSim = getInjuryLevel(pSim);
       const simCondProf = pSim ? getConditionProfile(pSim.condition, injLvSim) : { simPerfMul: 1, simFgPenalty: 0, simTovAdd: 0 };
       const isForcedDnp = injLvSim >= 3 || Boolean(window._rehabRestSimRound);
-      const minScale = isForcedDnp ? 0 : Math.max(0.15, rotWin.targetPct / 0.80);
-      const uOvr = pSim ? calcOVR(pSim.stats, pSim.pos, Season.equippedTraits) : 72;
-      const leagueAvgOvr = league.teams.reduce((s, t) => s + (t.ovr || 85), 0) / Math.max(1, league.teams.length);
+      const minScale = isForcedDnp ? 0 : Math.max(0.18, rotWin.targetPct / 0.80);
+      const ps = (pSim && pSim.stats) || {};
+      const uOvr = pSim ? calcOVR(ps, pSim.pos, Season.equippedTraits) : 72;
+      const leagueAvgOvr = Season.standings.reduce((s, t) => s + (t.ovr || 76), 0) / Math.max(1, Season.standings.length);
       const ovrGap = uOvr - leagueAvgOvr;
-      const ovrMul = Math.max(0.28, Math.min(1.45, Math.pow(Math.max(0.45, uOvr / leagueAvgOvr), 2.3)));
+      const ovrMul = Math.max(0.38, Math.min(1.42, Math.pow(Math.max(0.55, uOvr / Math.max(65, leagueAvgOvr)), 1.9)));
       const condMul = isForcedDnp ? 0 : simCondProf.simPerfMul;
-      // 疲勞或帶傷導致主角低迷時，全隊得分也合理受拖累
-      if (pSim && (isForcedDnp || condMul < 0.75) && rotWin.targetPct >= 0.45) {
-        const drag = isForcedDnp ? 0.93 : (0.94 + condMul * 0.06);
-        us = Math.max(40, Math.round(us * drag));
-        if (us === os) os += 1;
-        g.userScore = us; g.oppScore = os;
-      }
+
+      // Stage B Core: Explicit 12-stat Protagonist Impact + Teammates' Stat Synergy on Team Score & Opponent Defense
+      const uOffRating = (
+        (ps.threePt || 70) * 0.22 + (ps.midRange || 70) * 0.16 + (ps.inside || 70) * 0.20 +
+        (ps.playmaking || 70) * 0.16 + (ps.speed || 70) * 0.10 + (ps.iq || 70) * 0.08 + (ps.grit || 70) * 0.08
+      );
+      const uDefRating = (
+        (ps.perimDef || 70) * 0.24 + (ps.intDef || 70) * 0.22 + (ps.rebound || 70) * 0.20 +
+        (ps.strength || 70) * 0.14 + (ps.vertical || 70) * 0.10 + (ps.iq || 70) * 0.05 + (ps.grit || 70) * 0.05
+      );
+      const tmList = (Season.userRoster || []).filter(x => x && !x.isUser);
+      const tmCore = [...tmList.filter(x => x.role === "STARTER"), ...tmList.filter(x => x.role !== "STARTER").sort((a,b)=>(b.ovr||0)-(a.ovr||0)).slice(0,3)];
+      const tmAvgOvr = tmCore.length ? tmCore.reduce((s, x) => s + (x.ovr || 72), 0) / tmCore.length : leagueAvgOvr;
+      const tmPlayAvg = tmCore.length ? tmCore.reduce((s, x) => s + ((x.stats && x.stats.playmaking) || x.ovr || 72), 0) / tmCore.length : leagueAvgOvr;
+
+      // Protagonist on-floor leverage scales realistically by rotation tier (18% bench -> 34% starter -> 48% star)
+      const uShare = isForcedDnp ? 0 : Math.min(0.48, Math.max(0.14, rotWin.targetPct * 0.56));
+      const offTeamEff = tmAvgOvr * (1 - uShare) + (uOffRating * condMul + (1 - condMul) * 58) * uShare;
+      const defTeamEff = tmAvgOvr * (1 - uShare) + (uDefRating * condMul + (1 - condMul) * 58) * uShare;
+
+      const base = league.quarterMinutes * 9.5;
+      const homeEdge = g.isHome ? 1.8 : -1.2;
+      let us = Math.round(base + (offTeamEff - leagueAvgOvr) * 1.25 - (oppTeam.ovr - leagueAvgOvr) * 0.55 + homeEdge + (Math.random() - 0.5) * 13);
+      let os = Math.round(base + (oppTeam.ovr - leagueAvgOvr) * 1.15 - (defTeamEff - leagueAvgOvr) * 0.72 - homeEdge * 0.5 + (Math.random() - 0.5) * 13);
+      if (us === os) us += (Math.random() < 0.5 ? 2 : -2);
+
+      const qTac = getActiveTactic();
+      const simFocus = window.BTUI ? BTUI.getActiveCoachFocus() : null;
+      us = Math.round(us * (qTac.scoreMul || 1) * (simFocus && simFocus.id === "PLAYMAKE_LINK" ? 1.03 : 1));
+      os = Math.round(os * (qTac.defMul || 1) * (simFocus && simFocus.id === "LOCKDOWN_DEF" ? 0.95 : 1));
+      if (us === os) us += 1;
+      g.played = true; g.userScore = us; g.oppScore = os;
+
+      // Stage B Core: Position & 12-Stat Driven Individual Production (PG assists, C/PF rebounds & blocks, shooters score)
+      const pos = (pSim && pSim.pos) || "SG";
+      const hCm = (pSim && pSim.heightCm) || 188;
       const ptsMul = (simFocus && simFocus.id === "SCORE_ATTACK") ? 1.16 : 1;
-      const astMul = (simFocus && simFocus.id === "PLAYMAKE_LINK") ? 1.28 : 1;
-      const defMul = (simFocus && simFocus.id === "LOCKDOWN_DEF") ? 1.24 : 1;
-      const pts = isForcedDnp ? 0 : Math.max(0, Math.round((8 + Math.random() * 12 + Math.max(-5, ovrGap * 0.45)) * minScale * ovrMul * condMul * ptsMul));
-      const reb = isForcedDnp ? 0 : Math.max(0, Math.round((2 + Math.random() * 5.0) * minScale * Math.max(0.42, ovrMul) * Math.max(0.35, condMul) * defMul));
-      const ast = isForcedDnp ? 0 : Math.max(0, Math.round((1.2 + Math.random() * 4.8) * minScale * Math.max(0.42, ovrMul) * Math.max(0.35, condMul) * astMul));
-      const stl = isForcedDnp ? 0 : Math.round(Math.random() * 1.9 * minScale * Math.max(0.38, ovrMul) * Math.max(0.30, condMul) * defMul);
-      const blk = isForcedDnp ? 0 : Math.round(Math.random() * 1.4 * minScale * Math.max(0.38, ovrMul) * Math.max(0.30, condMul) * defMul);
-      const simTov = isForcedDnp ? 0 : Math.min(8, Math.floor(Math.random() * 2.5) + (simCondProf.simTovAdd || 0));
+      const astMul = (simFocus && simFocus.id === "PLAYMAKE_LINK") ? 1.26 : 1;
+      const defMul = (simFocus && simFocus.id === "LOCKDOWN_DEF") ? 1.22 : 1;
+
+      const scoreSkill = (ps.threePt || 70) * 0.30 + (ps.midRange || 70) * 0.25 + (ps.inside || 70) * 0.30 + (ps.speed || 70) * 0.08 + (ps.grit || 70) * 0.07;
+      const tmFeedBonus = 1 + Math.max(-0.08, Math.min(0.12, (tmPlayAvg - 72) * 0.005));
+      const ptsBase = Math.max(4, 13.5 + (scoreSkill - leagueAvgOvr) * 0.52);
+      const pts = isForcedDnp ? 0 : Math.max(0, Math.round((ptsBase + (Math.random() - 0.45) * 8.5) * minScale * condMul * ptsMul * tmFeedBonus));
+
+      const rebPosW = { PG: 0.58, SG: 0.68, SF: 0.92, PF: 1.42, C: 1.72 }[pos] || 1.0;
+      const rebSkill = (ps.rebound || 65) * 0.55 + (ps.vertical || 65) * 0.22 + (ps.strength || 65) * 0.23;
+      const heightRebBonus = Math.max(-1.2, Math.min(2.4, (hCm - 188) * 0.09));
+      const rebBase = Math.max(1.2, (5.2 + (rebSkill - 68) * 0.16 + heightRebBonus) * rebPosW);
+      const reb = isForcedDnp ? 0 : Math.max(0, Math.round((rebBase + (Math.random() - 0.5) * 3.4) * minScale * Math.max(0.45, condMul) * (defMul * 0.5 + 0.5)));
+
+      const isPointBig = (pos === "C" || pos === "PF") && (ps.playmaking || 60) >= 72;
+      const astPosW = isPointBig ? 1.28 : ({ PG: 1.82, SG: 0.92, SF: 0.96, PF: 0.68, C: 0.52 }[pos] || 0.95);
+      const astSkill = (ps.playmaking || 65) * 0.62 + (ps.iq || 65) * 0.26 + (ps.speed || 65) * 0.12;
+      const astBase = Math.max(0.8, (3.8 + (astSkill - 68) * 0.145) * astPosW);
+      const ast = isForcedDnp ? 0 : Math.max(0, Math.round((astBase + (Math.random() - 0.5) * 2.8) * minScale * Math.max(0.45, condMul) * astMul));
+
+      const stlSkill = (ps.perimDef || 65) * 0.55 + (ps.speed || 65) * 0.30 + (ps.iq || 65) * 0.15;
+      const stlBase = Math.max(0.2, 0.95 + (stlSkill - 68) * 0.048);
+      const stl = isForcedDnp ? 0 : Math.max(0, Math.round((stlBase + (Math.random() - 0.5) * 1.1) * minScale * Math.max(0.4, condMul) * defMul));
+
+      const blkPosW = { PG: 0.35, SG: 0.45, SF: 0.78, PF: 1.35, C: 1.75 }[pos] || 0.8;
+      const blkSkill = (ps.intDef || 65) * 0.55 + (ps.vertical || 65) * 0.30 + (ps.strength || 65) * 0.15;
+      const blkBase = Math.max(0.1, (0.95 + (blkSkill - 68) * 0.052 + Math.max(0, (hCm - 190) * 0.04)) * blkPosW);
+      const blk = isForcedDnp ? 0 : Math.max(0, Math.round((blkBase + (Math.random() - 0.5) * 1.0) * minScale * Math.max(0.4, condMul) * defMul));
+
+      const iqControl = Math.max(-1.0, Math.min(1.2, (72 - ((ps.playmaking || 68) * 0.55 + (ps.iq || 68) * 0.45)) * 0.04));
+      const simTov = isForcedDnp ? 0 : Math.max(0, Math.min(7, Math.round((1.5 + iqControl + Math.random() * 1.4) * minScale) + (simCondProf.simTovAdd || 0)));
 
       const userWon = us > os;
       const safeUserPts = isForcedDnp ? 0 : Math.min(pts, Math.max(0, us - 12));
@@ -6124,8 +6183,12 @@
       const hasSk = (pl, id) => Array.isArray(pl.skills) && pl.skills.includes(id);
       const shooter = pickByFn(off5, p => {
         const s = p.stats || {};
-        const focusShotW = (p.isUser && Match.coachFocus && Match.coachFocus.id === "SCORE_ATTACK") ? 28 : 0;
-        return (s.threePt || p.ovr) + (s.midRange || p.ovr) + (s.inside || p.ovr) + (hasSk(p, "microwave") ? 24 : 0) + (p.isRival ? 35 : 0) + focusShotW;
+        const focusShotW = (p.isUser && Match.coachFocus && Match.coachFocus.id === "SCORE_ATTACK") ? 36 : 0;
+        // Stage B: Realistic star usage weight so a STAR/STARTER protagonist carries the offense
+        const roleUsageW = p.isUser
+          ? (Season.rotationKey === "STAR" ? 115 : (Season.rotationKey === "STARTER" ? 55 : (Season.rotationKey === "SIXTH_MAN" ? 28 : 10)))
+          : 0;
+        return (s.threePt || p.ovr) + (s.midRange || p.ovr) + (s.inside || p.ovr) + (hasSk(p, "microwave") ? 24 : 0) + (p.isRival ? 35 : 0) + focusShotW + roleUsageW;
       });
       const defender = def5.find(p => p.pos === shooter.pos) || def5[0];
       const shS = shooter.stats || {}, dfS = defender.stats || {};
@@ -6184,8 +6247,13 @@
         const rimProtector = pickByFn(def5, p => (p.stats ? p.stats.intDef + p.stats.vertical : 140) + Math.max(0, (p.heightCm || 188) - 185) * 2.5 + (hasSk(p, "rim_eraser_t4") ? 45 : 0) + (hasSk(p, "chasedown_artist_t4") ? 35 : 0) + (hasSk(p, "help_def_anchor") ? 28 : 0));
         const blkProb = is3 ? 0.015 : Math.max(0.03, Math.min(0.19, 0.075 + (((rimProtector.stats?.intDef || 70) + (rimProtector.stats?.vertical || 70) - 140) * 0.0016) + ((rimProtector.heightCm || 192) - shH) * 0.0024 + (hasSk(rimProtector, "rim_eraser_t4") ? 0.03 : 0)));
 
-        const offRating = is3 ? (shS.threePt || 70) : (shotZone === "MID" ? (shS.midRange || 70) : (shS.inside || 70));
-        const defRating = is3 ? (dfS.perimDef || 70) : (shotZone === "MID" ? (dfS.perimDef || 70) : (dfS.intDef || 70));
+        const teammatesOff = off5.filter(p => p !== shooter);
+        const bestPasser = teammatesOff.reduce((mx, p) => Math.max(mx, ((p.stats?.playmaking || p.ovr || 70) * 0.65 + (p.stats?.iq || p.ovr || 70) * 0.35)), 70);
+        const teamPassEdge = (bestPasser - 72) * 0.18;
+        const clutchGritEdge = (Match.quarter >= 4 && Match.timeLeftSec <= 180) ? (((shS.grit || 70) - 70) * 0.22) : 0;
+        const offRating = (is3 ? (shS.threePt || 70) : (shotZone === "MID" ? (shS.midRange || 70) : (shS.inside || 70))) + teamPassEdge + clutchGritEdge;
+        const helpDefAvg = def5.reduce((s, p) => s + ((shotZone === "PAINT" ? (p.stats?.intDef || p.ovr || 70) : (p.stats?.perimDef || p.ovr || 70))), 0) / Math.max(1, def5.length);
+        const defRating = (is3 ? (dfS.perimDef || 70) : (shotZone === "MID" ? (dfS.perimDef || 70) : (dfS.intDef || 70))) * 0.72 + helpDefAvg * 0.28;
         const heightEdge = (shH - dfH) * 0.0025;
         const shooterCtx = shooter.isUser
           ? { ...baseCtx, shotZone, possession: "OFFENSE" }
@@ -7475,7 +7543,7 @@
 
       const r = Math.max(10, ch * 0.046);
       for (const p of [...activeLineup(Match.homeTeam), ...activeLineup(Match.awayTeam)]) {
-        p.x += (p.tx - p.x) * 0.16; p.y += (p.ty - p.y) * 0.16;
+        const _pLerp = 1 - Math.pow(1 - 0.16, Math.min(2.5, (dt || 0.016) * 60)); p.x += (p.tx - p.x) * _pLerp; p.y += (p.ty - p.y) * _pLerp;
         const px = ox + p.x * cw, py = oy + p.y * ch;
         ctx.fillStyle = "rgba(0,0,0,0.32)"; ctx.beginPath(); ctx.ellipse(px, py + r * 0.85, r * 0.9, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
         if (p.isUser) { ctx.strokeStyle = Match.isZone ? "#FACC15" : "#FFF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, r * 1.4, 0, Math.PI * 2); ctx.stroke(); }
@@ -7492,7 +7560,7 @@
         ctx.quadraticCurveTo(ox + ((s.sx + s.ex) / 2) * cw, oy + ((s.sy + s.ey) / 2 - 0.24) * ch, bx, by); ctx.stroke();
         if (p >= 1) Match.shotAnim = null;
       } else if (Match.ballHolder) {
-        Match.ball.x += (Match.ballHolder.x + 0.018 - Match.ball.x) * 0.25; Match.ball.y += (Match.ballHolder.y - 0.018 - Match.ball.y) * 0.25;
+        const _bLerp = 1 - Math.pow(1 - 0.25, Math.min(2.5, (dt || 0.016) * 60)); Match.ball.x += (Match.ballHolder.x + 0.018 - Match.ball.x) * _bLerp; Match.ball.y += (Match.ballHolder.y - 0.018 - Match.ball.y) * _bLerp;
         bx = ox + Match.ball.x * cw; by = oy + Match.ball.y * ch;
       }
       ctx.fillStyle = "#EA580C"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -8340,18 +8408,58 @@
         rarity = lockedFateRoll.rarity; bg = lockedFateRoll.bg; heightTrait = lockedFateRoll.heightTrait;
       }
 
+      // Stage B Gacha Creation: 18 Position Archetypes + Balanced IV Stat Variance + 14% Hidden Mutation Perks
+      const archPool = (DB.origins.archetypes && DB.origins.archetypes[pos]) || [];
+      const rollArch = () => archPool.length ? rollWeightedItem(archPool) : null;
+      const rollHiddenPerk = () => {
+        const perks = DB.origins.hiddenPerks || [];
+        return (perks.length && Math.random() < 0.14) ? perks[Math.floor(Math.random() * perks.length)] : null;
+      };
+      const rollIvMap = () => {
+        const keys = DB.origins.statDefs.map(d => d.k);
+        const iv = {};
+        let sum = 0;
+        for (const k of keys) {
+          const delta = Math.floor(Math.random() * 11) - 5; // -5 to +5 individual variance
+          iv[k] = delta;
+          sum += delta;
+        }
+        // Keep IV near zero-sum with slight +2 excitement bias so rolls feel varied yet fair
+        const adjustTarget = 2 - sum;
+        const pickKey = keys[Math.floor(Math.random() * keys.length)];
+        iv[pickKey] = Math.max(-6, Math.min(7, (iv[pickKey] || 0) + adjustTarget));
+        return iv;
+      };
+
+      if (mode === "FATE_MODE") {
+        if (doNewRoll || !lockedFateRoll.archetype || lockedFateRoll._pos !== pos) {
+          lockedFateRoll.archetype = rollArch();
+          lockedFateRoll.hiddenPerk = rollHiddenPerk();
+          lockedFateRoll.ivMap = rollIvMap();
+          lockedFateRoll._pos = pos;
+        }
+      }
+      const archetype = mode === "FATE_MODE" ? lockedFateRoll.archetype : rollArch();
+      const hiddenPerk = mode === "FATE_MODE" ? lockedFateRoll.hiddenPerk : (doNewRoll ? rollHiddenPerk() : null);
+      const ivMap = mode === "FATE_MODE" ? (lockedFateRoll.ivMap || {}) : (doNewRoll ? rollIvMap() : {});
+
       const tpl = DB.origins.posTemplates[pos] || DB.origins.posTemplates.SG;
       const stats = {};
+      const hotStats = [];
       for (const d of DB.origins.statDefs) {
         const k = d.k;
-        const v = (tpl[k] || 60) + (rarity.allBonus || 0) + (rarity.extra[k] || 0) + (bg.bonus[k] || 0) + ((heightTrait.bonus && heightTrait.bonus[k]) || 0);
+        const archDelta = (archetype && archetype.delta && archetype.delta[k]) || 0;
+        const perkDelta = (hiddenPerk && hiddenPerk.bonus && hiddenPerk.bonus[k]) || 0;
+        const ivDelta = ivMap[k] || 0;
+        if (ivDelta >= 4 || archDelta >= 8 || perkDelta >= 5) hotStats.push(d.l);
+        const v = (tpl[k] || 60) + (rarity.allBonus || 0) + (rarity.extra[k] || 0) + (bg.bonus[k] || 0) + ((heightTrait.bonus && heightTrait.bonus[k]) || 0) + archDelta + perkDelta + ivDelta;
         stats[k] = Math.min(rarity.cap, Math.max(40, v));
       }
       const heightMap = { PG: 176, SG: 183, SF: 189, PF: 195, C: 201 };
       const skills = Array.from(new Set([heightTrait.id, ...rarity.skills, ...bg.skills]));
       createDraft = {
         name: (document.getElementById("inpPlayerName").value || "主角 #10").trim().replace(/[<>]/g, "").slice(0, 24) || "主角 #10",
-        pos, rarity, bg, heightTrait, cap: rarity.cap, stats, skills,
+        pos, rarity, bg, heightTrait, archetype, hiddenPerk, hotStats, cap: rarity.cap, stats, skills,
         heightCm: Math.max(166, (heightMap[pos] || 184) + (heightTrait.deltaCm || 0)),
         flags: [...bg.flags], startingCutIn: rarity.cutin
       };
@@ -8362,16 +8470,25 @@
       document.getElementById("createCapTag").textContent = `潛力上限 ${rarity.cap} · OVR ${calcOVR(stats, pos, skills)}`;
 
       const card = document.getElementById("createPreviewCard");
-      card.className = `rarity-card ${rarity.style}`;
+      card.className = `rarity-card ${rarity.style}${doNewRoll ? " gacha-reveal" : ""}`;
+      if (doNewRoll && typeof SoundFX !== "undefined" && SoundFX.play) {
+        try { if (rarity.stars >= 4 || hiddenPerk) SoundFX.cheer && SoundFX.cheer(); else SoundFX.swish && SoundFX.swish(); } catch (_) {}
+      }
       const skMap = Object.fromEntries(DB.skills.skills.map(s => [s.id, s.name]));
       const ciMap = Object.fromEntries(DB.cutins.cutins.map(c => [c.id, c.name]));
+      const archHtml = archetype ? `<div style="margin:4px 0 5px;"><span class="arch-badge">🎯 ${escapeHtml(archetype.name)} · ${escapeHtml(archetype.tag)}</span><span style="font-size:12px; color:var(--ink-soft);">${escapeHtml(archetype.desc)}</span></div>` : "";
+      const perkHtml = hiddenPerk ? `<div class="perk-banner">${escapeHtml(hiddenPerk.name)} — ${escapeHtml(hiddenPerk.desc)}</div>` : "";
+      const hotHtml = hotStats.length ? `<div style="font-size:11.5px; font-weight:800; color:#991B1B; margin-bottom:5px;">🔥 突變優勢項：${hotStats.slice(0, 4).join("、")}</div>` : "";
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
           <span class="stamp">${rarity.name} (${rarity.weight}%)</span>
           <span class="star-bar">初始評級 ${"★".repeat(rarity.stars)}${"☆".repeat(5 - rarity.stars)}</span>
         </div>
         <div style="font-size:17px; font-weight:900;">15 歲高一新秀 · [${pos}] ${createDraft.heightCm}cm · 出身：${escapeHtml(bg.name)}</div>
-        <div style="font-size:12px; opacity:0.9; margin:4px 0 8px;">${bg.desc}</div>
+        ${archHtml}
+        ${perkHtml}
+        ${hotHtml}
+        <div style="font-size:12px; opacity:0.9; margin:4px 0 8px;">${escapeHtml(bg.desc)}</div>
         <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
           ${skills.map(id => renderSkillChip(id)).join("")}
           ${rarity.cutin ? `<span class="tag gold">⚡ 高一自帶大招：${ciMap[rarity.cutin] || rarity.cutin}</span>` : ""}

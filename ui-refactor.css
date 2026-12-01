@@ -616,7 +616,7 @@ html, body {
 #leagueRecordsModal { z-index: 100 !important; }
 #unifiedSettlementModal, #crossroadsModal { z-index: 102 !important; }
 #careerRetroModal { z-index: 106 !important; }
-#playerDetailModal { z-index: 108 !important; }
+#playerDetailModal { z-index: 9900 !important; }
 
 /* Stage 1 P0 Fix (BUG-01): 2-column tab rows & defensive .modal-card alias */
 #leagueRecordsTabs, #careerRetroTabs, .leaders-tab-row.two-col {
@@ -1712,8 +1712,9 @@ body.bt-scroll-locked {
 #teamScoutModal.hidden {
   display: none !important;
 }
+#playerDetailModal,
 #playerProfileModal {
-  z-index: 9850 !important;
+  z-index: 9900 !important;
 }
 .bt-modal-scroll,
 .modal-card,
