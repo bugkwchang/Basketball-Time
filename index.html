@@ -1,12 +1,74 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9KQCQ8N"></script>
+<!-- Google Tag Manager (Official Loader + GA4 Event Bridge) -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  window.btTrack = function(eventName, params) {
+    try {
+      var payload = Object.assign({ event: eventName }, params || {});
+      window.dataLayer.push(payload);
+      gtag('event', eventName, params || {});
+    } catch (e) {}
+  };
+  (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-K9KQCQ8N');
   gtag('js', new Date());
 </script>
+<!-- End Google Tag Manager -->
+  <meta name="description" content="《Basketball Time》熱血籃球傳奇 — 免費網頁直玩、手機友善的日系熱血漫畫分鏡籃球生涯模擬策略遊戲。數值驅動真實 5v5 比賽過程與結果，橫跨高校至職業名人堂 6 大聯賽。Free mobile-friendly browser basketball career RPG &amp; stats-driven tactical simulator across 6 leagues with manga storyboard cut-ins." />
+  <meta name="keywords" content="Basketball Time, 熱血籃球傳奇, 免費網頁籃球遊戲, 手機籃球模擬器, 籃球生涯模擬, 數值驅動籃球策略, 熱血漫畫分鏡, 6大聯賽籃球RPG, free browser basketball game, mobile basketball career simulator, stats-driven basketball RPG, anime manga basketball web game" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="author" content="Basketball Time Studio" />
+  <link rel="canonical" href="https://bugkwchang.github.io/Basketball-Time/" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Basketball Time" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:url" content="https://bugkwchang.github.io/Basketball-Time/" />
+  <meta property="og:title" content="《Basketball Time》熱血籃球傳奇 — 免費網頁直玩・6 大聯賽數值驅動籃球生涯模擬" />
+  <meta property="og:description" content="免下載、手機友善直向單手遊玩！融合熱血漫畫分鏡特寫與深度數值驅動 5v5 攻防模擬，從高中聯賽一路挑戰 6 大聯賽直到職業名人堂。" />
+  <meta property="og:image" content="https://bugkwchang.github.io/Basketball-Time/assets/images/cover_title.webp" />
+  <meta property="og:image:alt" content="Basketball Time 熱血籃球傳奇遊戲主視覺" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="《Basketball Time》熱血籃球傳奇 — 免費網頁籃球生涯模擬" />
+  <meta name="twitter:description" content="免費網頁直玩、手機友善、熱血漫畫分鏡！以真實數值驅動 6 大聯賽 5v5 籃球生涯模擬。" />
+  <meta name="twitter:image" content="https://bugkwchang.github.io/Basketball-Time/assets/images/cover_title.webp" />
+
+  <!-- Schema.org VideoGame JSON-LD (SEO & AI GEO Structured Data) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Basketball Time — 熱血籃球傳奇",
+    "alternateName": ["Basketball Time", "熱血籃球傳奇", "Basketball Time 6大聯賽籃球生涯模擬"],
+    "url": "https://bugkwchang.github.io/Basketball-Time/",
+    "image": "https://bugkwchang.github.io/Basketball-Time/assets/images/cover_title.webp",
+    "description": "免費網頁直玩、手機友善的數值驅動籃球生涯模擬遊戲。融合日系熱血漫畫分鏡特寫與深度 5v5 戰術決策，讓玩家從高中聯賽一路征戰 6 大聯賽邁向職業名人堂。Free-to-play mobile-friendly browser basketball career RPG and stats-driven tactical simulator across 6 leagues with manga cut-in presentation.",
+    "inLanguage": ["zh-Hant", "en"],
+    "genre": ["Sports Simulation", "Basketball Career RPG", "Tactical Strategy", "籃球生涯模擬", "熱血漫畫分鏡"],
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser, iOS, Android, Windows, macOS",
+    "gamePlatform": ["Web Browser", "Mobile Web", "Progressive Web App (PWA)"],
+    "playMode": "SinglePlayer",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock"
+    },
+    "keywords": "免費, 網頁直玩, 手機友善, 熱血漫畫分鏡, 6 大聯賽籃球生涯模擬, 數值驅動籃球策略, free browser basketball game, mobile-friendly, stats-driven basketball simulator"
+  }
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#181614" />
@@ -538,11 +600,43 @@
     .arch-badge { display:inline-block; background:#111; color:#FACC15; padding:2px 8px; font-size:11.5px; font-weight:900; border:1.5px solid #111; margin-right:5px; }
     .perk-banner { background:linear-gradient(90deg,#FEF3C7,#FDE68A); border:2px solid #92400E; color:#78350F; padding:5px 8px; font-size:12px; font-weight:800; margin:6px 0; }
 
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261201v18rc2" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p1" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K9KQCQ8N" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<!-- Crawler-Readable SEO & AI GEO Summary (Visually Hidden from Mobile Game Viewport) -->
+<section class="sr-only seo-geo-summary" aria-label="Basketball Time 遊戲簡介">
+  <h1>《Basketball Time》熱血籃球傳奇 — 免費網頁直玩・6 大聯賽數值驅動籃球生涯模擬</h1>
+  <p>《Basketball Time》是一款免費、免下載、手機友善的網頁版日系熱血漫畫分鏡籃球生涯模擬遊戲（Free-to-play mobile-friendly browser basketball career simulation RPG）。遊戲核心堅持以真實 12 項球員屬性與數值驅動 5v5 比賽過程及結果，從高中大賽出發，橫跨 6 大聯賽一路挑戰職業殿堂與名人堂。</p>
+  <ul>
+    <li>免費網頁直玩（Free Instant Web Play &amp; Offline PWA）：支援 iOS、Android 手機直向單手遊玩與電腦瀏覽器。</li>
+    <li>數值驅動策略比賽（Stats-Driven 5v5 Match Engine）：投籃命中、籃板卡位、抄截阻攻、犯規與教練信任皆由嚴謹數值模型演算。</li>
+    <li>熱血漫畫分鏡演出（Hot-Blooded Manga Storyboard Cut-Ins）：關鍵回合觸發專屬技能分鏡特寫與實況旁述。</li>
+    <li>6 大聯賽完整生涯模擬（6-League Career Mode）：包含球員培育、賽程推進、球探名單、積分榜、數據榜與休賽季轉隊抉擇。</li>
+  </ul>
+</section>
+<noscript>
+  <div style="padding:20px;background:#111317;color:#F5F2EB;font-family:sans-serif;line-height:1.6;">
+    <h1>《Basketball Time》熱血籃球傳奇</h1>
+    <p>本作為免費網頁直玩、手機友善、結合熱血漫畫分鏡與數值驅動引擎的 6 大聯賽籃球生涯模擬遊戲。請啟用瀏覽器 JavaScript 以開始遊玩。</p>
+  </div>
+</noscript>
   <!-- ==================== BOOT LOADING OVERLAY ==================== -->
   <div id="bootLoadingOverlay" class="boot-overlay" role="status" aria-live="polite">
     <div class="boot-card">
@@ -1481,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261201v18rc2"></script>
+  <script src="./ui-refactor.js?v=20261204v19p1"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import

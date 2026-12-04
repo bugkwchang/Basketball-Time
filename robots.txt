@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bugkwchang.github.io/Basketball-Time/sitemap.xml

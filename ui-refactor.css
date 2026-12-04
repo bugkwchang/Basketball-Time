@@ -1774,3 +1774,689 @@ body[data-league="fiba_world"] .hub-hero-banner img { filter: saturate(0.95) hue
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+
+
+/* ============================================================================
+   PHASE 1 (v19.1): Decluttered Mobile Hub, >=13px Floor, 5-Tab Bottom Dock,
+   Warm-Cream Scouting & Training Cards, Single Glowing CTA & 3-Step FTUE
+   ============================================================================ */
+
+body.bt-v19-p1 #viewHub {
+  background: #111317;
+  color: #F5F2EB;
+  min-height: 100dvh;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Hide legacy crowded top bar & old 3-tab strip on Hub when Phase 1 is active */
+body.bt-v19-p1 #viewHub > .top-bar.refactored-top,
+body.bt-v19-p1 #viewHub > .hub-nav.three-tabs,
+body.bt-v19-p1 #viewHub > .hub-wrap > #htab-match,
+body.bt-v19-p1 #viewHub > .hub-wrap > #htab-me {
+  display: none !important;
+}
+
+body.bt-v19-p1 #viewHub > .hub-wrap {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 14px 20px;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Phase 1 Compact Top Header */
+.bt-p1-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(17, 19, 23, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #2A2E37;
+  padding: 10px 14px;
+}
+
+.bt-p1-topbar-inner {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bt-p1-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.bt-p1-player-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #F5F2EB;
+  line-height: 1.2;
+}
+
+.bt-p1-num {
+  color: #FF9466;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.bt-p1-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bt-p1-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #FACC15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bt-p1-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Golden OVR Shield Badge */
+.bt-p1-ovr-shield {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 52px;
+  padding: 2px 6px;
+  background: linear-gradient(155deg, #FDE047 0%, #F59E0B 55%, #B45309 100%);
+  color: #181614;
+  border: 2px solid #FEF08A;
+  border-radius: 10px 10px 22px 22px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  cursor: pointer;
+}
+
+.bt-p1-ovr-shield .ovr-lbl {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.bt-p1-ovr-shield .ovr-val {
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.bt-p1-icon-btn {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid #353B47;
+  background: #1D212A;
+  color: #F5F2EB;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.bt-p1-icon-btn:active {
+  transform: scale(0.94);
+  border-color: #FF6B2B;
+}
+
+/* Phase 1 View Panels */
+.bt-p1-view {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bt-p1-view.active {
+  display: flex;
+}
+
+/* Warm-Cream Scouting / Training Cards */
+.bt-p1-card {
+  background: #FAF6EC;
+  color: #181614;
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1.5px solid #E5DCC8;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.bt-p1-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid #E5DCC8;
+}
+
+.bt-p1-card-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: #181614;
+}
+
+.bt-p1-card-meta {
+  font-size: 13px;
+  font-weight: 800;
+  color: #78350F;
+  background: #FEF3C7;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+/* Stat Rows inside Warm-Cream Scouting Card */
+.bt-p1-stat-row {
+  display: grid;
+  grid-template-columns: 58px 30px 1fr 36px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bt-p1-stat-row:last-child {
+  margin-bottom: 0;
+}
+
+.bt-p1-stat-lbl {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1F1D1A;
+  white-space: nowrap;
+}
+
+.bt-p1-grade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+.bt-p1-grade.tier-s { background: #B91C1C; }
+.bt-p1-grade.tier-a { background: #DC2626; }
+.bt-p1-grade.tier-b { background: #16A34A; }
+.bt-p1-grade.tier-c { background: #0D9488; }
+.bt-p1-grade.tier-d { background: #D97706; }
+.bt-p1-grade.tier-e { background: #475569; }
+
+.bt-p1-bar-track {
+  height: 11px;
+  border-radius: 999px;
+  background: #DDD5C4;
+  overflow: hidden;
+}
+
+.bt-p1-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #334155 0%, #D97706 100%);
+}
+
+.bt-p1-bar-fill.high {
+  background: linear-gradient(90deg, #334155 0%, #EA580C 100%);
+}
+
+.bt-p1-bar-fill.elite {
+  background: linear-gradient(90deg, #7C2D12 0%, #EF4444 100%);
+}
+
+.bt-p1-bar-fill.good {
+  background: linear-gradient(90deg, #1E293B 0%, #16A34A 100%);
+}
+
+.bt-p1-stat-val {
+  font-size: 17px;
+  font-weight: 900;
+  color: #181614;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Home Next Match Compact Strip */
+.bt-p1-next-strip {
+  background: #1B1F28;
+  border: 1.5px solid #2E3544;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bt-p1-next-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bt-p1-next-stage {
+  font-size: 13px;
+  font-weight: 800;
+  color: #FACC15;
+}
+
+.bt-p1-next-vs {
+  font-size: 17px;
+  font-weight: 900;
+  color: #F5F2EB;
+}
+
+.bt-p1-next-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #D4CFC7;
+}
+
+.bt-p1-mini-sim {
+  appearance: none;
+  border: 1.5px solid #475569;
+  background: #252B37;
+  color: #F5F2EB;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Single Glowing Primary CTA Button */
+.bt-p1-primary-cta {
+  appearance: none;
+  width: 100%;
+  min-height: 56px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FF7A18 0%, #F95316 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  padding: 12px 18px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(249, 83, 22, 0.45), inset 0 1px 0 rgba(255,255,255,0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.bt-p1-primary-cta:active {
+  transform: scale(0.98);
+  filter: brightness(0.95);
+}
+
+.bt-p1-primary-cta.gold-mode {
+  background: linear-gradient(135deg, #FACC15 0%, #D97706 100%);
+  color: #181614;
+  box-shadow: 0 8px 24px rgba(250, 204, 21, 0.35);
+}
+
+.bt-p1-home-links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.bt-p1-soft-btn {
+  appearance: none;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #2F3644;
+  background: #1B1F28;
+  color: #F5F2EB;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Phase 1 Training Header & Docked Training Actions */
+.bt-p1-train-status {
+  background: #1B1F28;
+  border: 1.5px solid #2E3544;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bt-p1-stamina-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.bt-p1-stamina-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 800;
+  color: #F5F2EB;
+  margin-bottom: 6px;
+}
+
+.bt-p1-stamina-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #2C3340;
+  overflow: hidden;
+}
+
+.bt-p1-stamina-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #16A34A 0%, #4ADE80 100%);
+}
+
+.bt-p1-ap-pill {
+  background: #FACC15;
+  color: #181614;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 7px 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+/* Override docked drawerSecTrain / apActionsGrid for large >=13px warm-cream cards */
+body.bt-v19-p1 #btP1TrainHost #drawerSecTrain,
+body.bt-v19-p1 #btP1SchedHost #drawerSecSched,
+body.bt-v19-p1 #btP1RankHost #drawerSecStandings,
+body.bt-v19-p1 #btP1RankHost #drawerSecLeaders {
+  display: block !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button,
+body.bt-v19-p1 #btP1TrainHost .ap-card,
+body.bt-v19-p1 #btP1TrainHost .action-card {
+  background: #FAF6EC !important;
+  color: #181614 !important;
+  border: 1.5px solid #E5DCC8 !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  text-align: left !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid *,
+body.bt-v19-p1 #btP1SchedHost *,
+body.bt-v19-p1 #btP1RankHost *,
+body.bt-v19-p1 #btP1TeamsHost * {
+  min-font-size: 13px;
+}
+
+body.bt-v19-p1 #btP1SchedHost .sched-item,
+body.bt-v19-p1 #btP1RankHost table,
+body.bt-v19-p1 #btP1RankHost td,
+body.bt-v19-p1 #btP1RankHost th,
+body.bt-v19-p1 #btP1TeamsHost .roster-card,
+body.bt-v19-p1 #btP1TeamsHost .hub-drawer-btn {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+body.bt-v19-p1 #btP1SchedHost .comic-card,
+body.bt-v19-p1 #btP1RankHost .comic-card,
+body.bt-v19-p1 #btP1TeamsHost .comic-card,
+body.bt-v19-p1 #btP1TrainHost .comic-card {
+  background: #FAF6EC !important;
+  color: #181614 !important;
+  border-radius: 16px !important;
+  border: 1.5px solid #E5DCC8 !important;
+  padding: 14px !important;
+}
+
+/* Sub-tabs inside Rankings View */
+.bt-p1-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bt-p1-subtab {
+  appearance: none;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid #2F3644;
+  background: #1B1F28;
+  color: #D4CFC7;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bt-p1-subtab.active {
+  background: #38BDF8;
+  color: #111317;
+  border-color: #7DD3FC;
+}
+
+/* Fixed 5-Tab Bottom Navigation Bar */
+.bt-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  background: rgba(15, 17, 22, 0.97);
+  backdrop-filter: blur(12px);
+  border-top: 1.5px solid #2A2E37;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.bt-bottom-nav-inner {
+  max-width: 480px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.bt-bnav-btn {
+  appearance: none;
+  position: relative;
+  border: none;
+  background: transparent;
+  color: #9CA3AF;
+  font-family: inherit;
+  padding: 6px 2px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.bt-bnav-btn .bnav-ico {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.bt-bnav-btn .bnav-lbl {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.bt-bnav-btn.active {
+  color: #FF9466;
+  background: rgba(255, 107, 43, 0.12);
+}
+
+.bt-bnav-btn.active::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 18%;
+  right: 18%;
+  height: 3px;
+  border-radius: 999px;
+  background: #FF6B2B;
+}
+
+.bt-bnav-badge {
+  position: absolute;
+  top: 2px;
+  right: 14%;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Upgraded Phase 1 Player Detail Scouting Modal (>=13px floor) */
+body.bt-v19-p1 #playerDetailModal .pdetail-card,
+body.bt-v19-p1 #playerDetailModal .modal-card {
+  background: #161920 !important;
+  color: #F5F2EB !important;
+  border: 2px solid #2F3644 !important;
+  border-radius: 18px !important;
+}
+
+body.bt-v19-p1 #playerDetailModal .pdetail-pillar {
+  background: #FAF6EC !important;
+  color: #181614 !important;
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+}
+
+body.bt-v19-p1 #playerDetailModal .pdetail-stat-lbl,
+body.bt-v19-p1 #playerDetailModal .pdetail-stat-val,
+body.bt-v19-p1 #playerDetailModal .pdetail-pillar-head {
+  font-size: 14px !important;
+}
+
+/* 3-Step First-Time Spotlight Onboarding Banner */
+.bt-ftue-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  max-width: 456px;
+  margin: 0 auto;
+  z-index: 120;
+  background: linear-gradient(145deg, #1E2430 0%, #141820 100%);
+  color: #F5F2EB;
+  border: 2px solid #FACC15;
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bt-ftue-banner.show {
+  display: flex;
+}
+
+.bt-ftue-step-tag {
+  font-size: 13px;
+  font-weight: 900;
+  color: #FACC15;
+}
+
+.bt-ftue-text {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #F5F2EB;
+}
+
+.bt-ftue-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bt-ftue-skip {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #ADA89E;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.bt-ftue-next {
+  appearance: none;
+  border: none;
+  background: #FF6B2B;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 8px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@keyframes btFtuePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+  50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
+}
+
+.bt-ftue-highlight {
+  animation: btFtuePulse 1.35s infinite !important;
+  outline: 2.5px solid #FACC15 !important;
+  outline-offset: 2px !important;
+}

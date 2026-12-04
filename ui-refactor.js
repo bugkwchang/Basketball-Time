@@ -3255,3 +3255,514 @@ window.BTUI = (() => {
   });
   mo.observe(settleModal, { attributes: true, attributeFilter: ["class"] });
 })();
+
+
+/* ============================================================================
+   PHASE 1 (v19.1): Decluttered 5-Tab Bottom Dock, Scouting Home, In-Page
+   Training/Schedule/Teams/Rankings, 3-Step FTUE Spotlight & GA4 Event Bridge
+   ============================================================================ */
+(function initBasketballTimePhase1() {
+  const FTUE_KEY = "bt_v19_p1_ftue_done";
+  let currentP1Tab = "home";
+  let currentRankSub = "standings";
+  let ftueStep = 0;
+  let dockedMap = {};
+  let initialized = false;
+
+  const track = (ev, params) => {
+    if (typeof window.btTrack === "function") window.btTrack(ev, params);
+  };
+
+  function gradeOf(v) {
+    if (v >= 90) return { g: "S", cls: "tier-s", bar: "elite" };
+    if (v >= 80) return { g: "A", cls: "tier-a", bar: "high" };
+    if (v >= 70) return { g: "B", cls: "tier-b", bar: "good" };
+    if (v >= 60) return { g: "C", cls: "tier-c", bar: "" };
+    if (v >= 50) return { g: "D", cls: "tier-d", bar: "" };
+    return { g: "E", cls: "tier-e", bar: "" };
+  }
+
+  function returnDockedToShelf(secId) {
+    const shelf = document.getElementById("hubDrawerShelf");
+    const el = document.getElementById(secId);
+    if (shelf && el && el.parentElement !== shelf) {
+      shelf.appendChild(el);
+    }
+    delete dockedMap[secId];
+  }
+
+  function dockSection(secId, hostId) {
+    const host = document.getElementById(hostId);
+    const el = document.getElementById(secId);
+    if (!host || !el) return;
+    if (el.parentElement !== host) {
+      host.appendChild(el);
+    }
+    dockedMap[secId] = hostId;
+  }
+
+  function ensurePhase1Shell() {
+    if (initialized) return true;
+    const viewHub = document.getElementById("viewHub");
+    const hubWrap = viewHub ? viewHub.querySelector(".hub-wrap") : null;
+    if (!viewHub || !hubWrap) return false;
+
+    document.body.classList.add("bt-v19-p1");
+
+    // 1. Compact Dark Top Bar
+    const topBar = document.createElement("header");
+    topBar.id = "btP1TopBar";
+    topBar.className = "bt-p1-topbar";
+    topBar.innerHTML = `
+      <div class="bt-p1-topbar-inner">
+        <div class="bt-p1-identity">
+          <div class="bt-p1-player-line">
+            <span class="bt-p1-num" id="btP1Num">#7</span>
+            <span class="bt-p1-name" id="btP1Name">載入中</span>
+          </div>
+          <div class="bt-p1-sub" id="btP1Sub">賽季載入中</div>
+        </div>
+        <div class="bt-p1-top-right">
+          <button type="button" class="bt-p1-ovr-shield" id="btP1OvrBtn" title="查看完整球探卡">
+            <span class="ovr-lbl">OVR</span>
+            <span class="ovr-val" id="btP1OvrVal">--</span>
+          </button>
+          <button type="button" class="bt-p1-icon-btn" id="btP1SaveBtn" aria-label="存檔" title="存檔">💾</button>
+          <button type="button" class="bt-p1-icon-btn" id="btP1GearBtn" aria-label="設定與 Mod" title="設定與社群 Mod">⚙️</button>
+        </div>
+      </div>`;
+    viewHub.insertBefore(topBar, viewHub.firstChild);
+
+    // 2. Five In-Page Views inside .hub-wrap
+    const viewsHtml = `
+      <section id="btP1ViewHome" class="bt-p1-view active" aria-label="主頁">
+        <div id="btP1ScoutingPillars"></div>
+        <div class="bt-p1-next-strip" id="btP1NextStrip"></div>
+        <button type="button" class="bt-p1-primary-cta" id="btP1BigCta">🏀 開始下一場比賽</button>
+        <div class="bt-p1-home-links">
+          <button type="button" class="bt-p1-soft-btn" id="btP1QuickStats">📊 完整 12 項數值</button>
+          <button type="button" class="bt-p1-soft-btn" id="btP1QuickCodex">📖 技能圖鑑</button>
+        </div>
+      </section>
+
+      <section id="btP1ViewTrain" class="bt-p1-view" aria-label="培育">
+        <div class="bt-p1-train-status" id="btP1TrainStatus"></div>
+        <div id="btP1TrainHost"></div>
+        <div class="bt-p1-home-links">
+          <button type="button" class="bt-p1-soft-btn" id="btP1TrainRival">🔥 宿敵與經歷</button>
+          <button type="button" class="bt-p1-soft-btn" id="btP1TrainCareer">🏛️ 生涯履歷</button>
+        </div>
+      </section>
+
+      <section id="btP1ViewSchedule" class="bt-p1-view" aria-label="賽程">
+        <div id="btP1PlayoffHost"></div>
+        <div id="btP1SchedHost"></div>
+      </section>
+
+      <section id="btP1ViewTeams" class="bt-p1-view" aria-label="球隊">
+        <div class="bt-p1-home-links">
+          <button type="button" class="bt-p1-soft-btn" id="btP1OpenWorld">🌏 海外五大聯賽</button>
+          <button type="button" class="bt-p1-soft-btn" id="btP1OpenOps">🧠 戰術與補強</button>
+        </div>
+        <div id="btP1TeamsHost"></div>
+      </section>
+
+      <section id="btP1ViewRankings" class="bt-p1-view" aria-label="排行">
+        <div class="bt-p1-subtabs" id="btP1RankSubtabs">
+          <button type="button" class="bt-p1-subtab active" data-rsub="standings">🏆 積分榜</button>
+          <button type="button" class="bt-p1-subtab" data-rsub="leaders">📊 數據榜</button>
+          <button type="button" class="bt-p1-subtab" data-rsub="records">🏛️ 紀錄牆</button>
+        </div>
+        <div id="btP1RankHost"></div>
+      </section>`;
+    const holder = document.createElement("div");
+    holder.id = "btP1ViewsRoot";
+    holder.innerHTML = viewsHtml;
+    hubWrap.insertBefore(holder, hubWrap.firstChild);
+
+    // 3. Fixed 5-Tab Bottom Navigation Bar
+    const nav = document.createElement("nav");
+    nav.id = "btBottomNav";
+    nav.className = "bt-bottom-nav";
+    nav.setAttribute("aria-label", "主要導覽列");
+    nav.innerHTML = `
+      <div class="bt-bottom-nav-inner">
+        <button type="button" class="bt-bnav-btn active" data-p1tab="home"><span class="bnav-ico">🏠</span><span class="bnav-lbl">主頁</span></button>
+        <button type="button" class="bt-bnav-btn" data-p1tab="train"><span class="bnav-ico">🏋️</span><span class="bnav-lbl">培育</span><span class="bt-bnav-badge" id="btP1ApDot"></span></button>
+        <button type="button" class="bt-bnav-btn" data-p1tab="schedule"><span class="bnav-ico">📅</span><span class="bnav-lbl">賽程</span></button>
+        <button type="button" class="bt-bnav-btn" data-p1tab="teams"><span class="bnav-ico">👥</span><span class="bnav-lbl">球隊</span></button>
+        <button type="button" class="bt-bnav-btn" data-p1tab="rankings"><span class="bnav-ico">🏆</span><span class="bnav-lbl">排行</span></button>
+      </div>`;
+    viewHub.appendChild(nav);
+
+    // 4. 3-Step FTUE Spotlight Banner
+    const ftue = document.createElement("div");
+    ftue.id = "btFtueBanner";
+    ftue.className = "bt-ftue-banner";
+    ftue.innerHTML = `
+      <div class="bt-ftue-step-tag" id="btFtueStepTag">新手快速引導 · 1 / 3</div>
+      <div class="bt-ftue-text" id="btFtueText"></div>
+      <div class="bt-ftue-actions">
+        <button type="button" class="bt-ftue-skip" id="btFtueSkip">跳過引導</button>
+        <button type="button" class="bt-ftue-next" id="btFtueNext">下一步</button>
+      </div>`;
+    viewHub.appendChild(ftue);
+
+    // Event bindings
+    nav.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-p1tab]");
+      if (!btn) return;
+      if (typeof SoundFX !== "undefined" && SoundFX.tap) SoundFX.tap();
+      switchP1Tab(btn.dataset.p1tab);
+    });
+
+    document.getElementById("btP1BigCta").addEventListener("click", () => {
+      track("bt_match_start", { source: "p1_primary_cta" });
+      const orig = document.getElementById("btnTopBigCta");
+      if (orig) orig.click();
+    });
+
+    document.getElementById("btP1SaveBtn").addEventListener("click", () => {
+      const orig = document.getElementById("btnSaveDB");
+      if (orig) orig.click();
+    });
+
+    document.getElementById("btP1GearBtn").addEventListener("click", () => {
+      const orig = document.getElementById("btnToggleUtilDrawer");
+      if (orig) orig.click();
+    });
+
+    document.getElementById("btP1OvrBtn").addEventListener("click", () => {
+      if (typeof Season !== "undefined" && Season && Season.player && window.BTUI && window.BTUI.openPlayerCard) {
+        const userTeam = (Season.standings || []).find(t => t.isUserTeam);
+        track("bt_player_card_open", { ovr: Season.player.ovr || 74, pos: Season.player.pos || "SG" });
+        window.BTUI.openPlayerCard(Season.player, userTeam ? userTeam.name : "我方球隊");
+      }
+    });
+
+    const clickProxy = (id, targetId) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", () => {
+        const t = document.getElementById(targetId);
+        if (t) t.click();
+      });
+    };
+    clickProxy("btP1QuickStats", "btnOpenStatsModal");
+    clickProxy("btP1QuickCodex", "btnOpenSkillCodex");
+    clickProxy("btP1TrainRival", "btnOpenRivalModal");
+    clickProxy("btP1TrainCareer", "btnOpenCareerModal");
+    clickProxy("btP1OpenWorld", "btnOpenWorldLod");
+    clickProxy("btP1OpenOps", "btnOpenTeamOps");
+
+    document.getElementById("btP1RankSubtabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-rsub]");
+      if (!b) return;
+      if (b.dataset.rsub === "records") {
+        if (window.BTUI && window.BTUI.renderLeagueRecordsModal) {
+          const recBtn = document.getElementById("btnOpenLeagueRecords");
+          if (recBtn) recBtn.click();
+        }
+        return;
+      }
+      currentRankSub = b.dataset.rsub;
+      document.querySelectorAll("#btP1RankSubtabs .bt-p1-subtab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.rsub === currentRankSub);
+      });
+      syncRankingsMount();
+    });
+
+    document.getElementById("btFtueSkip").addEventListener("click", () => finishFtue(true));
+    document.getElementById("btFtueNext").addEventListener("click", () => {
+      if (ftueStep < 2) {
+        ftueStep += 1;
+        renderFtueStep();
+      } else {
+        finishFtue(false);
+      }
+    });
+
+    // Track training clicks inside docked training host
+    document.getElementById("btP1TrainHost").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (btn) track("bt_training_click", { label: (btn.textContent || "").trim().slice(0, 24) });
+    });
+
+    initialized = true;
+    return true;
+  }
+
+  function syncRankingsMount() {
+    returnDockedToShelf("drawerSecStandings");
+    returnDockedToShelf("drawerSecLeaders");
+    if (currentRankSub === "leaders") {
+      if (window.BTUI && typeof window.BTUI.renderLeagueLeadersTab === "function") {
+        window.BTUI.renderLeagueLeadersTab();
+      }
+      dockSection("drawerSecLeaders", "btP1RankHost");
+    } else {
+      dockSection("drawerSecStandings", "btP1RankHost");
+    }
+  }
+
+  function switchP1Tab(tab) {
+    currentP1Tab = tab;
+    track("bt_hub_tab_view", { tab });
+
+    document.querySelectorAll("#btBottomNav .bt-bnav-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.p1tab === tab);
+    });
+    const map = {
+      home: "btP1ViewHome",
+      train: "btP1ViewTrain",
+      schedule: "btP1ViewSchedule",
+      teams: "btP1ViewTeams",
+      rankings: "btP1ViewRankings"
+    };
+    Object.entries(map).forEach(([k, id]) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("active", k === tab);
+    });
+
+    // Return previously docked sections before mounting active tab's section
+    if (tab !== "train") returnDockedToShelf("drawerSecTrain");
+    if (tab !== "schedule") returnDockedToShelf("drawerSecSched");
+    if (tab !== "rankings") {
+      returnDockedToShelf("drawerSecStandings");
+      returnDockedToShelf("drawerSecLeaders");
+    }
+
+    if (tab === "train") {
+      dockSection("drawerSecTrain", "btP1TrainHost");
+    } else if (tab === "schedule") {
+      const pb = document.getElementById("playoffBracketBox");
+      const pbHost = document.getElementById("btP1PlayoffHost");
+      if (pb && pbHost && pb.parentElement !== pbHost) pbHost.appendChild(pb);
+      dockSection("drawerSecSched", "btP1SchedHost");
+    } else if (tab === "teams") {
+      const htabTeam = document.getElementById("htab-team");
+      const tHost = document.getElementById("btP1TeamsHost");
+      if (htabTeam && tHost) {
+        if (htabTeam.parentElement !== tHost) tHost.appendChild(htabTeam);
+        htabTeam.style.display = "block";
+      }
+    } else if (tab === "rankings") {
+      syncRankingsMount();
+    }
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function renderPhase1Data() {
+    if (!ensurePhase1Shell()) return;
+    if (typeof Season === "undefined" || !Season || !Season.player || typeof DB === "undefined" || !DB) return;
+
+    const p = Season.player;
+    const stats = p.stats || {};
+    const league = (DB.leagues && DB.leagues.leagues || []).find(l => l.id === Season.leagueId) || { name: "聯賽" };
+    const userTeam = (Season.standings || []).find(t => t.isUserTeam) || { name: "我方球隊", w: 0, l: 0 };
+    const apLeft = typeof p.ap === "number" ? p.ap : 0;
+    const stamina = typeof p.stamina === "number" ? Math.round(p.stamina) : (typeof p.energy === "number" ? Math.round(p.energy) : 100);
+
+    // Top bar identity
+    const numEl = document.getElementById("btP1Num");
+    const nameEl = document.getElementById("btP1Name");
+    const subEl = document.getElementById("btP1Sub");
+    const ovrEl = document.getElementById("btP1OvrVal");
+    if (numEl) numEl.textContent = p.num !== undefined ? `#${p.num}` : "#7";
+    if (nameEl) nameEl.textContent = p.name || "主角球員";
+    if (subEl) subEl.textContent = `${userTeam.name} · ${p.pos || "SG"} · ${league.name} (${userTeam.w}勝${userTeam.l}負)`;
+    if (ovrEl) ovrEl.textContent = p.ovr || 74;
+
+    // AP dot on bottom nav
+    const apDot = document.getElementById("btP1ApDot");
+    if (apDot) {
+      apDot.textContent = apLeft;
+      apDot.style.display = apLeft > 0 ? "inline-flex" : "none";
+    }
+
+    // Home 3-Pillar Warm-Cream Scouting Summary (concise 2 key attributes per pillar so it fits cleanly with large text)
+    const pillarsEl = document.getElementById("btP1ScoutingPillars");
+    if (pillarsEl) {
+      const defList = (DB.origins && DB.origins.statDefs) || [];
+      const defMap = Object.fromEntries(defList.map(d => [d.k, d.l]));
+      const groups = [
+        { title: "🔥 進攻火力", keys: ["threePt", "inside"], all: ["threePt", "midRange", "inside", "playmaking"] },
+        { title: "🛡️ 防守組織", keys: ["perimDef", "playmaking"], all: ["perimDef", "intDef", "rebound"] },
+        { title: "⚡ 體能心智", keys: ["speed", "iq"], all: ["speed", "vertical", "strength", "iq", "grit"] }
+      ];
+      pillarsEl.innerHTML = groups.map(grp => {
+        const avg = Math.round(grp.all.reduce((acc, k) => acc + (stats[k] || 70), 0) / grp.all.length);
+        const rows = grp.keys.map(k => {
+          const val = Math.round(stats[k] || 70);
+          const gr = gradeOf(val);
+          const pct = Math.max(10, Math.min(100, val));
+          const lbl = (defMap[k] || k).slice(0, 4);
+          return `
+            <div class="bt-p1-stat-row">
+              <span class="bt-p1-stat-lbl">${_esc(lbl)}</span>
+              <span class="bt-p1-grade ${gr.cls}">${gr.g}</span>
+              <div class="bt-p1-bar-track"><div class="bt-p1-bar-fill ${gr.bar}" style="width:${pct}%"></div></div>
+              <span class="bt-p1-stat-val">${val}</span>
+            </div>`;
+        }).join("");
+        return `
+          <div class="bt-p1-card" style="margin-bottom:10px;">
+            <div class="bt-p1-card-head">
+              <span class="bt-p1-card-title">${grp.title}</span>
+              <span class="bt-p1-card-meta">綜合 ${avg}</span>
+            </div>
+            ${rows}
+          </div>`;
+      }).join("");
+    }
+
+    // Home Next Match Strip + Primary CTA sync
+    const nextStrip = document.getElementById("btP1NextStrip");
+    const bigCta = document.getElementById("btP1BigCta");
+    const seasonDone = Season.currentRoundIdx >= (Season.schedule || []).length;
+    if (bigCta) {
+      bigCta.classList.toggle("gold-mode", Boolean(Season.retired || seasonDone));
+      if (Season.retired) bigCta.textContent = "✨ 開啟全新球員生涯";
+      else if (seasonDone) bigCta.textContent = "🏆 進入休賽季抉擇";
+      else bigCta.textContent = "🏀 開始下一場比賽";
+    }
+    if (nextStrip) {
+      if (Season.retired) {
+        nextStrip.innerHTML = `<div class="bt-p1-next-stage">名人堂傳奇已謝幕</div><div class="bt-p1-next-vs">生涯共征戰 ${Season.careerYear || 1} 季</div>`;
+      } else if (seasonDone) {
+        nextStrip.innerHTML = `<div class="bt-p1-next-stage">本季賽事已完結</div><div class="bt-p1-next-vs">${_esc(userTeam.name)} 戰績 ${userTeam.w} 勝 ${userTeam.l} 負</div>`;
+      } else {
+        const nextG = Season.schedule[Season.currentRoundIdx];
+        const oppSt = (Season.standings || []).find(t => t.id === nextG.oppId);
+        const oppOvr = oppSt ? (oppSt.ovr || 76) : 76;
+        nextStrip.innerHTML = `
+          <div class="bt-p1-next-top">
+            <span class="bt-p1-next-stage">${_esc(nextG.stageLabel || `例行賽 第 ${nextG.round} 輪`)}</span>
+            <button type="button" class="bt-p1-mini-sim" id="btP1SimRoundBtn">⏩ 快轉本輪</button>
+          </div>
+          <div class="bt-p1-next-vs">${_esc(userTeam.name)} VS ${_esc(nextG.oppName)}</div>
+          <div class="bt-p1-next-meta">
+            <span>對手 OVR ${oppOvr} · 王牌 ${_esc(nextG.oppAce || "--")}</span>
+            <span>${apLeft > 0 ? `可培育 ${apLeft} 次` : "已備戰完畢"}</span>
+          </div>`;
+        const simBtn = document.getElementById("btP1SimRoundBtn");
+        if (simBtn) simBtn.addEventListener("click", () => {
+          track("bt_match_start", { source: "p1_sim_round", mode: "SIM" });
+          const orig = document.getElementById("btnSimRound");
+          if (orig) orig.click();
+        });
+      }
+    }
+
+    // Training Status Header
+    const tStatus = document.getElementById("btP1TrainStatus");
+    if (tStatus) {
+      const pct = Math.max(0, Math.min(100, stamina));
+      tStatus.innerHTML = `
+        <div class="bt-p1-stamina-wrap">
+          <div class="bt-p1-stamina-lbl"><span>目前體力</span><span>${pct} / 100</span></div>
+          <div class="bt-p1-stamina-bar"><div class="bt-p1-stamina-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="bt-p1-ap-pill">本週剩餘 ${apLeft} 次</div>`;
+    }
+
+    // Re-sync active tab mount
+    switchP1Tab(currentP1Tab);
+
+    // Show 3-step FTUE once on first Hub entry
+    maybeStartFtue();
+  }
+
+  const FTUE_STEPS = [
+    {
+      tag: "新手引導 · 1 / 3",
+      text: "點這個發光主按鈕就能立刻開打！所有命中、籃板與抄截都由你的球員數值即時演算。",
+      targetSelector: "#btP1BigCta"
+    },
+    {
+      tag: "新手引導 · 2 / 3",
+      text: "每輪開賽前可按底部「培育」消耗行動力特訓拉高屬性，數值越強場上勝率越高！",
+      targetSelector: '#btBottomNav [data-p1tab="train"]'
+    },
+    {
+      tag: "新手引導 · 3 / 3",
+      text: "底部可一鍵切換「賽程、球隊、排行」，右上角齒輪則收納遊戲設定與社群 Mod 匯入。",
+      targetSelector: "#btBottomNav"
+    }
+  ];
+
+  function clearFtueHighlight() {
+    document.querySelectorAll(".bt-ftue-highlight").forEach(el => el.classList.remove("bt-ftue-highlight"));
+  }
+
+  function renderFtueStep() {
+    clearFtueHighlight();
+    const banner = document.getElementById("btFtueBanner");
+    if (!banner) return;
+    const cfg = FTUE_STEPS[ftueStep];
+    if (!cfg) return;
+    document.getElementById("btFtueStepTag").textContent = cfg.tag;
+    document.getElementById("btFtueText").textContent = cfg.text;
+    document.getElementById("btFtueNext").textContent = ftueStep === FTUE_STEPS.length - 1 ? "開始體驗" : "下一步";
+    banner.classList.add("show");
+    const target = document.querySelector(cfg.targetSelector);
+    if (target) target.classList.add("bt-ftue-highlight");
+    track("bt_ftue_step", { step: ftueStep + 1 });
+  }
+
+  function finishFtue(skipped) {
+    clearFtueHighlight();
+    const banner = document.getElementById("btFtueBanner");
+    if (banner) banner.classList.remove("show");
+    try { localStorage.setItem(FTUE_KEY, "1"); } catch (e) {}
+    track(skipped ? "bt_ftue_skip" : "bt_ftue_complete", { step: ftueStep + 1 });
+  }
+
+  function maybeStartFtue() {
+    const viewHub = document.getElementById("viewHub");
+    if (!viewHub || viewHub.classList.contains("hidden") || getComputedStyle(viewHub).display === "none") return;
+    let done = false;
+    try { done = localStorage.getItem(FTUE_KEY) === "1"; } catch (e) {}
+    if (done) return;
+    const banner = document.getElementById("btFtueBanner");
+    if (banner && !banner.classList.contains("show")) {
+      ftueStep = 0;
+      renderFtueStep();
+    }
+  }
+
+  // Hook into existing BTUI.enhanceHubDisplays cleanly
+  function hookHubRefresh() {
+    if (window.BTUI && typeof window.BTUI.enhanceHubDisplays === "function" && !window.BTUI.__p1Hooked) {
+      const origEnhance = window.BTUI.enhanceHubDisplays;
+      window.BTUI.enhanceHubDisplays = function() {
+        const r = origEnhance.apply(this, arguments);
+        try { renderPhase1Data(); } catch (e) { console.error("[Phase1]", e); }
+        return r;
+      };
+      window.BTUI.__p1Hooked = true;
+    }
+    if (typeof window.renderHub === "function" && !window.__p1RenderHubHooked) {
+      const origRenderHub = window.renderHub;
+      window.renderHub = function() {
+        const r = origRenderHub.apply(this, arguments);
+        try { renderPhase1Data(); } catch (e) { console.error("[Phase1]", e); }
+        return r;
+      };
+      window.__p1RenderHubHooked = true;
+    }
+    window.BTPhase1 = { switchTab: switchP1Tab, refresh: renderPhase1Data };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      ensurePhase1Shell();
+      hookHubRefresh();
+      setTimeout(hookHubRefresh, 250);
+    });
+  } else {
+    ensurePhase1Shell();
+    hookHubRefresh();
+    setTimeout(hookHubRefresh, 250);
+  }
+})();
