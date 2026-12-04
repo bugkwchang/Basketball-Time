@@ -588,32 +588,53 @@ window.BTUI = (() => {
     const stats = pl.stats || {};
     const statDefs = (db.origins && db.origins.statDefs) || [];
     const defMap = Object.fromEntries(statDefs.map(d => [d.k, d.l]));
-    const offAvg = Math.round(["threePt", "midRange", "inside", "playmaking"].reduce((s, k) => s + (stats[k] || 70), 0) / 4);
-    const defAvg = Math.round(["perimDef", "intDef", "rebound"].reduce((s, k) => s + (stats[k] || 70), 0) / 3);
-    const phyAvg = Math.round(["speed", "vertical", "strength", "iq", "grit"].reduce((s, k) => s + (stats[k] || 70), 0) / 5);
-    const all12Keys = ["threePt", "rebound", "midRange", "speed", "inside", "vertical", "playmaking", "strength", "perimDef", "iq", "intDef", "grit"];
+
+    // v19.6: Position-specific manga hero banner illustration
+    const heroEl = modal.querySelector(".pdetail-hero");
+    if (heroEl) {
+      const rawPos = String(pl.pos || "SG").toLowerCase();
+      const posKey = ["pg", "sg", "sf", "pf", "c"].includes(rawPos) ? rawPos : "sg";
+      heroEl.dataset.pos = posKey;
+      heroEl.style.setProperty("--pd-pos-bg", `url("assets/images/pos_bg_${posKey}.webp?v=20261204v19p6")`);
+    }
+
+    const offKeys = ["threePt", "midRange", "inside", "playmaking"];
+    const defKeys = ["perimDef", "intDef", "rebound"];
+    const phyKeys = ["speed", "vertical", "strength", "iq", "grit"];
+    const avgOf = (keys) => Math.round(keys.reduce((a, k) => a + (stats[k] || 70), 0) / keys.length);
+    const offAvg = avgOf(offKeys), defAvg = avgOf(defKeys), phyAvg = avgOf(phyKeys);
+
+    // Interleaved 2-column order grouped cleanly by category with matching color coding:
+    // Left column: 4 Offense (crimson) + 2 Defense (cobalt)
+    // Right column: 1 Defense (cobalt) + 5 Physical/Mental (emerald)
+    const ordered12 = [
+      { k: "threePt",    cat: "off" }, { k: "rebound",  cat: "def" },
+      { k: "midRange",   cat: "off" }, { k: "speed",    cat: "phy" },
+      { k: "inside",     cat: "off" }, { k: "vertical", cat: "phy" },
+      { k: "playmaking", cat: "off" }, { k: "strength", cat: "phy" },
+      { k: "perimDef",   cat: "def" }, { k: "iq",       cat: "phy" },
+      { k: "intDef",     cat: "def" }, { k: "grit",     cat: "phy" }
+    ];
     const gradeOf = (v) => v >= 90 ? { g: "S", cls: "tier-s" } : (v >= 80 ? { g: "A", cls: "tier-a" } : (v >= 70 ? { g: "B", cls: "tier-b" } : (v >= 60 ? { g: "C", cls: "tier-c" } : (v >= 50 ? { g: "D", cls: "tier-d" } : { g: "E", cls: "tier-e" }))));
+
     document.getElementById("pdStatsGrid").innerHTML = `
       <div class="pd-v195-summary">
-        <span>進攻 <strong>${offAvg}</strong></span>
-        <span class="pd-v195-sep">｜</span>
-        <span>防守 <strong>${defAvg}</strong></span>
-        <span class="pd-v195-sep">｜</span>
-        <span>體能心智 <strong>${phyAvg}</strong></span>
+        <span class="pd-cat-pill cat-off"><i class="pd-cat-dot"></i>進攻 <strong>${offAvg}</strong></span>
+        <span class="pd-cat-pill cat-def"><i class="pd-cat-dot"></i>防守 <strong>${defAvg}</strong></span>
+        <span class="pd-cat-pill cat-phy"><i class="pd-cat-dot"></i>體能心智 <strong>${phyAvg}</strong></span>
       </div>
       <div class="pd-v195-grid2">
-        ${all12Keys.map(k => {
-          const v = Math.round(stats[k] || 70);
+        ${ordered12.map(item => {
+          const v = Math.round(stats[item.k] || 70);
           const pct = Math.max(8, Math.min(100, v));
           const gr = gradeOf(v);
-          const barCls = v >= 90 ? "elite" : (v >= 80 ? "high" : (v >= 70 ? "good" : ""));
           return `
-            <div class="pd-v195-cell">
+            <div class="pd-v195-cell cat-${item.cat}">
               <div class="pd-v195-top">
-                <span class="pd-v195-lbl">${defMap[k] || k}</span>
+                <span class="pd-v195-lbl">${defMap[item.k] || item.k}</span>
                 <span class="pd-v195-right"><span class="stat-grade-pill ${gr.cls}">${gr.g}</span><strong>${v}</strong></span>
               </div>
-              <div class="pd-v195-track"><div class="pdetail-bar-fill ${barCls}" style="width:${pct}%;"></div></div>
+              <div class="pd-v195-track"><div class="pd-v195-fill cat-${item.cat}" style="width:${pct}%;"></div></div>
             </div>`;
         }).join("")}
       </div>`;

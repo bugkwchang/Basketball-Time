@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p5" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p6" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261204v19p5"></script>
+  <script src="./ui-refactor.js?v=20261204v19p6"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -7673,9 +7673,12 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "./assets/images/court_25d_vertical.webp";
-    const _p5SpriteImg = new Image();
-    _p5SpriteImg.src = "./assets/images/chibi_sprites.webp";
+    _p5CourtImg.src = "assets/images/court_25d_vertical.webp?v=20261204v19p6";
+    const _p5HomeSheet = new Image();
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261204v19p6";
+    const _p5AwaySheet = new Image();
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261204v19p6";
+    const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
       ctx.save();
@@ -7765,57 +7768,137 @@
         }
       }
 
-      const spReady = _p5SpriteImg.complete && _p5SpriteImg.naturalWidth > 0;
-      const baseSpriteH = Math.max(36, Math.min(62, h * 0.165));
+      const homeReady = _p5HomeSheet.complete && _p5HomeSheet.naturalWidth > 0;
+      const awayReady = _p5AwaySheet.complete && _p5AwaySheet.naturalWidth > 0;
+      const baseSpriteH = Math.max(40, Math.min(66, h * 0.175));
+
+      // Assign unique 0..4 visual archetypes per team so no two teammates look like clones
+      const assignUniqueCols = (roster) => {
+        const used = new Set();
+        roster.forEach((pl, idx) => {
+          let c = _p5PosColMap[pl.pos];
+          if (c === undefined || used.has(c)) {
+            for (let k = 0; k < 5; k++) { if (!used.has(k)) { c = k; break; } }
+          }
+          if (c === undefined) c = idx % 5;
+          used.add(c);
+          pl._archCol = c;
+        });
+      };
+      assignUniqueCols(activeLineup(Match.homeTeam));
+      assignUniqueCols(activeLineup(Match.awayTeam));
 
       const _projectedPlayers = [];
       let _userPt = null;
       for (const p of activePlayers) {
         const pt = proj(p.x, p.y);
         const px = pt.x, py = pt.y, sc = pt.sc;
-        const sprH = baseSpriteH * sc;
+        // Subtle height scaling so Centers visibly tower over Point Guards
+        const hScale = p.heightCm ? Math.max(0.91, Math.min(1.10, 0.92 + ((p.heightCm - 175) / 30) * 0.16)) : (0.93 + (p._archCol || 0) * 0.035);
+        const sprH = baseSpriteH * sc * hScale;
         const sprW = sprH;
-        const isMoving = Match.phase === "PLAYING";
-        const bob = isMoving ? Math.abs(Math.sin(_nowMs * 0.014 + (p.num || 1))) * (sprH * 0.06) : 0;
+
+        const dvx = (p.tx !== undefined ? (p.tx - p.x) : 0);
+        const dvy = (p.ty !== undefined ? (p.ty - p.y) : 0);
+        const moveSpd = Math.hypot(dvx, dvy);
+        const isMoving = Match.phase === "PLAYING" && moveSpd > 0.004;
+        const stridePhase = _nowMs * 0.015 + (p.num || 1) * 1.7;
+        const bob = isMoving ? Math.abs(Math.sin(stridePhase)) * (sprH * 0.075) : Math.sin(_nowMs * 0.005 + (p.num || 1)) * (sprH * 0.014);
+        const isJumping = !!(Match.shotAnim && Match.ballHolder === p);
+        const jumpLift = isJumping ? Math.sin(Math.min(1, Match.shotAnim.t / Math.max(0.1, Match.shotAnim.dur)) * Math.PI) * (sprH * 0.34) : 0;
+
+        // Remember natural horizontal facing direction (dvy < 0 means moving left on screen)
+        if (Math.abs(dvy) > 0.006) p._faceLeft = dvy < 0;
+        else if (p._faceLeft === undefined) p._faceLeft = (p.y > 0.52);
+
+        // Emit subtle sneaker dust puff on sharp cuts
+        if (isMoving && moveSpd > 0.035 && Math.random() < 0.14 && Match._vfx.particles.length < 28) {
+          Match._vfx.particles.push({ x: px, y: py, vx: (Math.random() - 0.5) * 18, vy: -8 - Math.random() * 10, r: 2.2 + Math.random() * 2, life: 0.28, maxLife: 0.28 });
+        }
+
         _projectedPlayers.push({ p, px, py, sc, sprH, sprW });
         if (p.isUser) _userPt = { px, py, sprH };
 
-        // Soft Oval Contact Shadow on Maple Floor
-        ctx.fillStyle = "rgba(28,16,6,0.34)";
-        ctx.beginPath(); ctx.ellipse(px, py + sprH * 0.02, sprW * 0.28, sprH * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+        // Ground Contact Shadow (shrinks & softens dynamically when jumping!)
+        const shScale = Math.max(0.55, 1 - (jumpLift / (sprH * 0.65)));
+        ctx.fillStyle = `rgba(24,14,6,${(0.36 * shScale).toFixed(2)})`;
+        ctx.beginPath(); ctx.ellipse(px, py + sprH * 0.02, sprW * 0.27 * shScale, sprH * 0.085 * shScale, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Sleek Translucent Tactical Floor Ring (Cyan Ball Handler / Gold Protagonist / Red Defender)
+        // Translucent Perspective Floor Ring (Cyan Ball Handler / Gold Protagonist / Red Defender)
         if (p.isUser || Match.ballHolder === p || (p === closestDef && Match.phase === "BULLET")) {
           ctx.save();
           const ringCol = p.isUser ? (Match.isZone ? "#FACC15" : "#38BDF8") : (Match.ballHolder === p ? "#38BDF8" : "#EF4444");
           ctx.strokeStyle = ringCol;
           ctx.lineWidth = p.isUser ? 2.6 : 2.1;
           ctx.beginPath();
-          ctx.ellipse(px, py + sprH * 0.01, sprW * (0.38 + _pulse * 0.05), sprH * (0.14 + _pulse * 0.02), 0, 0, Math.PI * 2);
+          ctx.ellipse(px, py + sprH * 0.01, sprW * (0.37 + _pulse * 0.05), sprH * (0.135 + _pulse * 0.02), 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
-        // Draw Transparent Anime Chibi Sprite from 4x2 Sheet (256x256 per cell)
-        if (spReady) {
-          const row = p.team === "HOME" ? 0 : 1;
-          let col = 1; // default sprinting/running
-          if (Match.shotAnim && Match.ballHolder === p) col = 3; // jump shot
-          else if (Match.ballHolder === p) col = 0; // dribbling
-          else if (Match.ballHolder && Match.ballHolder.team !== p.team) col = 2; // defensive stance
+        // Draw Unique Diverse Anime Chibi Sprite (5 distinct archetypes per team x 2 poses)
+        const isHome = p.team === "HOME";
+        const sheet = isHome ? _p5HomeSheet : _p5AwaySheet;
+        const sheetOk = isHome ? homeReady : awayReady;
+        if (sheetOk) {
+          const col = (p._archCol !== undefined) ? p._archCol : 0;
+          // Row 0 = Offense/Running/Dribbling; Row 1 = Defense/Contest/Action
+          const isDefending = !!(Match.ballHolder && Match.ballHolder.team !== p.team);
+          const row = (isDefending || isJumping) ? 1 : 0;
 
-          const faceLeft = (p.ty !== undefined && p.ty < p.y - 0.004) || (p.y > 0.55 && p.team === "HOME");
+          // Subtle athletic lean + squash-and-stretch during stride so sprites feel alive, not stiff cardboard
+          const lean = isMoving ? (p._faceLeft ? -0.075 : 0.075) : 0;
+          const stretchY = isMoving ? (1 + Math.sin(stridePhase * 2) * 0.035) : (isJumping ? 1.06 : 1);
+          const stretchX = isMoving ? (1 - Math.sin(stridePhase * 2) * 0.025) : (isJumping ? 0.95 : 1);
+
           ctx.save();
-          ctx.translate(px, py - bob);
-          if (faceLeft && col !== 2) ctx.scale(-1, 1);
-          ctx.drawImage(_p5SpriteImg, col * 256, row * 256, 256, 256, -sprW * 0.5, -sprH * 0.92, sprW, sprH);
+          ctx.translate(px, py - bob - jumpLift);
+          if (lean) ctx.rotate(lean);
+          ctx.scale((p._faceLeft ? -1 : 1) * stretchX, stretchY);
+          ctx.drawImage(sheet, col * 256, row * 256, 256, 256, -sprW * 0.5, -sprH * 0.94, sprW, sprH);
           ctx.restore();
         } else {
-          // Minimal fallback circle while sprite sheet loads
-          ctx.fillStyle = p.team === "HOME" ? "#C81E1E" : "#FAF7F0";
+          ctx.fillStyle = isHome ? "#C81E1E" : "#FAF7F0";
           ctx.strokeStyle = "#111"; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(px, py - sprH * 0.35, sprW * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
+
+        // Animated Bouncing Manga Basketball beside Ball-Handler's Dribbling Hand
+        if (Match.ballHolder === p && !Match.shotAnim) {
+          const dribPhase = Math.abs(Math.sin(_nowMs * 0.013));
+          const handSide = p._faceLeft ? -1 : 1;
+          const bx = px + handSide * sprW * 0.30;
+          const byFloor = py + sprH * 0.01;
+          const byBall = byFloor - sprH * (0.10 + dribPhase * 0.26);
+          const br = Math.max(4.5, sprW * 0.115);
+          // Mini ball shadow
+          ctx.fillStyle = "rgba(20,10,4,0.34)";
+          ctx.beginPath(); ctx.ellipse(bx, byFloor, br * (0.95 - dribPhase * 0.35), br * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+          // Crisp orange manga basketball with black seams
+          ctx.save();
+          ctx.fillStyle = "#F97316";
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(bx, byBall, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx - br * 0.85, byBall); ctx.lineTo(bx + br * 0.85, byBall); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx, byBall - br * 0.85); ctx.lineTo(bx, byBall + br * 0.85); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Render subtle sneaker dust puffs
+      if (Match._vfx.particles.length) {
+        ctx.save();
+        for (let i = Match._vfx.particles.length - 1; i >= 0; i--) {
+          const pt = Match._vfx.particles[i];
+          pt.life -= (dt || 0.016);
+          if (pt.life <= 0) { Match._vfx.particles.splice(i, 1); continue; }
+          pt.x += pt.vx * (dt || 0.016);
+          pt.y += pt.vy * (dt || 0.016);
+          ctx.fillStyle = `rgba(255,250,240,${(pt.life / pt.maxLife * 0.55).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
       }
 
       // Pass 2: Draw Jersey Pills & Nameplates on top of all sprites (anti-collision placement)
