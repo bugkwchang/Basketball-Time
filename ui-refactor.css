@@ -3448,3 +3448,136 @@ body.bt-v19-p1 #viewTitle #titleModStatus {
   line-height: 1.38;
   color: #FFFFFF;
 }
+
+/* ============================================================================
+   v19.5: Zero-Scroll Single-Screen Manga Player Scouting Card (#playerDetailModal)
+   ============================================================================ */
+body.bt-v19-p1 #playerDetailModal .pdetail-sheet {
+  max-width: 420px !important;
+  max-height: 92dvh !important;
+  overflow: hidden !important;
+  background: #FAF7F0 !important;
+  border: 3px solid #111111 !important;
+  border-radius: 4px !important;
+  box-shadow: 5px 5px 0 #111111 !important;
+  padding: 10px 12px 12px !important;
+}
+
+body.bt-v19-p1 #playerDetailModal .pdetail-hero {
+  background: #111111 !important;
+  color: #FAF7F0 !important;
+  border: 2px solid #111111 !important;
+  border-radius: 3px !important;
+  padding: 8px 10px !important;
+  margin-bottom: 8px !important;
+}
+
+body.bt-v19-p1 #playerDetailModal .pdetail-name {
+  font-size: 18px !important;
+}
+
+body.bt-v19-p1 #playerDetailModal .pdetail-meta-chips {
+  gap: 4px !important;
+  margin-top: 4px !important;
+}
+
+body.bt-v19-p1 #playerDetailModal .pd-meta-chip {
+  font-size: 11.5px !important;
+  padding: 1px 6px !important;
+}
+
+body.bt-v19-p1 #playerDetailModal .pdetail-ovr-pill {
+  padding: 3px 8px !important;
+  background: #FACC15 !important;
+  color: #111111 !important;
+  border: 2px solid #111111 !important;
+  transform: skewX(-6deg);
+}
+
+body.bt-v19-p1 #playerDetailModal .pdetail-ovr-num {
+  font-size: 22px !important;
+  line-height: 1 !important;
+}
+
+body.bt-v19-p1 #playerDetailModal .pdetail-ovr-cmp {
+  display: none !important;
+}
+
+/* Hide redundant section heading lines inside compact scouting card */
+body.bt-v19-p1 #playerDetailModal .pdetail-sheet > div[style*="font-size:11.5px"] {
+  display: none !important;
+}
+
+.pd-v195-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #F4EFE4;
+  border: 2px solid #111111;
+  border-radius: 2px;
+  padding: 5px 8px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #111111;
+}
+
+.pd-v195-summary strong {
+  color: #C81E1E;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.pd-v195-sep { color: #A8A29E; }
+
+.pd-v195-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 14px;
+  margin-bottom: 10px;
+}
+
+.pd-v195-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pd-v195-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.pd-v195-lbl {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #111111;
+}
+
+.pd-v195-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-v195-track {
+  height: 7px;
+  background: #E2D9C5;
+  border: 1.5px solid #111111;
+  overflow: hidden;
+}
+
+body.bt-v19-p1 #playerDetailModal #pdSkillsBox {
+  margin-bottom: 0 !important;
+  padding-top: 7px;
+  border-top: 1.5px dashed #A8A29E;
+  max-height: 66px;
+  overflow: hidden;
+}

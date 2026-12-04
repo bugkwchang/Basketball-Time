@@ -588,34 +588,35 @@ window.BTUI = (() => {
     const stats = pl.stats || {};
     const statDefs = (db.origins && db.origins.statDefs) || [];
     const defMap = Object.fromEntries(statDefs.map(d => [d.k, d.l]));
-    const pillars = [
-      { title: "🔥 進攻火力", keys: ["threePt", "midRange", "inside", "playmaking"] },
-      { title: "🛡️ 防守籃板", keys: ["perimDef", "intDef", "rebound"] },
-      { title: "⚡ 體能心智", keys: ["speed", "vertical", "strength", "iq", "grit"] }
-    ];
+    const offAvg = Math.round(["threePt", "midRange", "inside", "playmaking"].reduce((s, k) => s + (stats[k] || 70), 0) / 4);
+    const defAvg = Math.round(["perimDef", "intDef", "rebound"].reduce((s, k) => s + (stats[k] || 70), 0) / 3);
+    const phyAvg = Math.round(["speed", "vertical", "strength", "iq", "grit"].reduce((s, k) => s + (stats[k] || 70), 0) / 5);
+    const all12Keys = ["threePt", "rebound", "midRange", "speed", "inside", "vertical", "playmaking", "strength", "perimDef", "iq", "intDef", "grit"];
     const gradeOf = (v) => v >= 90 ? { g: "S", cls: "tier-s" } : (v >= 80 ? { g: "A", cls: "tier-a" } : (v >= 70 ? { g: "B", cls: "tier-b" } : (v >= 60 ? { g: "C", cls: "tier-c" } : (v >= 50 ? { g: "D", cls: "tier-d" } : { g: "E", cls: "tier-e" }))));
-    document.getElementById("pdStatsGrid").innerHTML = pillars.map(pil => {
-      const avg = Math.round(pil.keys.reduce((s, k) => s + (stats[k] || 70), 0) / pil.keys.length);
-      const rows = pil.keys.map(k => {
-        const v = stats[k] || 70;
-        const pct = Math.max(8, Math.min(100, v));
-        const gr = gradeOf(v);
-        const barCls = v >= 90 ? "elite" : (v >= 80 ? "high" : (v >= 70 ? "good" : ""));
-        return `
-          <div class="pdetail-stat-row">
-            <div class="pdetail-stat-top">
-              <span class="pdetail-stat-lbl">${defMap[k] || k}</span>
-              <span class="pdetail-stat-val"><span class="stat-grade-pill ${gr.cls}">${gr.g}</span>${v}</span>
-            </div>
-            <div class="pdetail-bar-track"><div class="pdetail-bar-fill ${barCls}" style="width:${pct}%;"></div></div>
-          </div>`;
-      }).join("");
-      return `
-        <div class="pdetail-pillar">
-          <div class="pdetail-pillar-head"><span>${pil.title}</span><span class="pdetail-pillar-avg">均 ${avg}</span></div>
-          <div class="pdetail-pillar-grid">${rows}</div>
-        </div>`;
-    }).join("");
+    document.getElementById("pdStatsGrid").innerHTML = `
+      <div class="pd-v195-summary">
+        <span>進攻 <strong>${offAvg}</strong></span>
+        <span class="pd-v195-sep">｜</span>
+        <span>防守 <strong>${defAvg}</strong></span>
+        <span class="pd-v195-sep">｜</span>
+        <span>體能心智 <strong>${phyAvg}</strong></span>
+      </div>
+      <div class="pd-v195-grid2">
+        ${all12Keys.map(k => {
+          const v = Math.round(stats[k] || 70);
+          const pct = Math.max(8, Math.min(100, v));
+          const gr = gradeOf(v);
+          const barCls = v >= 90 ? "elite" : (v >= 80 ? "high" : (v >= 70 ? "good" : ""));
+          return `
+            <div class="pd-v195-cell">
+              <div class="pd-v195-top">
+                <span class="pd-v195-lbl">${defMap[k] || k}</span>
+                <span class="pd-v195-right"><span class="stat-grade-pill ${gr.cls}">${gr.g}</span><strong>${v}</strong></span>
+              </div>
+              <div class="pd-v195-track"><div class="pdetail-bar-fill ${barCls}" style="width:${pct}%;"></div></div>
+            </div>`;
+        }).join("")}
+      </div>`;
 
     const skills = Array.isArray(pl.skills) ? pl.skills : [];
     document.getElementById("pdSkillsBox").innerHTML = skills.length
