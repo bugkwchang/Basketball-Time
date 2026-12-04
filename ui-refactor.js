@@ -559,7 +559,7 @@ window.BTUI = (() => {
     const sDeltaStr = sDelta > 0 ? ` · 本季▲+${sDelta}` : (sDelta < 0 ? ` · 本季▼${sDelta}` : "");
     const nameEl = document.getElementById("pdHeroName");
     if (nameEl) {
-      const numStr = pl.num !== undefined ? `#${pl.num}` : "#--";
+      const _resolvedNum = (typeof pl.num === "number") ? pl.num : ((typeof pl.jerseyNum === "number") ? pl.jerseyNum : ((pl.isUser && getSeason() && Array.isArray(getSeason().userRoster)) ? ((getSeason().userRoster.find(x => x && x.isUser) || {}).num) : undefined)); const numStr = (_resolvedNum !== undefined && _resolvedNum !== null) ? `#${_resolvedNum}` : "#--";
       const rawName = String(pl.name || "球員");
       const nameLen = Array.from(rawName).length;
       nameEl.classList.toggle("is-long-name", nameLen >= 7 && nameLen <= 9);
@@ -2398,7 +2398,7 @@ window.BTUI = (() => {
     // Jersey number watermark
     ctx.fillStyle = "rgba(255,255,255,0.16)";
     ctx.font = "900 175px sans-serif";
-    ctx.fillText(`#${p.num || 10}`, W - 295, 360);
+    ctx.fillText(`#${(typeof p.jerseyNum === "number" ? p.jerseyNum : (typeof p.num === "number" ? p.num : 10))}`, W - 295, 360);
 
     ctx.fillStyle = "#FACC15";
     ctx.font = "900 22px sans-serif";
@@ -3439,7 +3439,9 @@ window.BTUI = (() => {
       if (typeof Season !== "undefined" && Season && Season.player && window.BTUI && window.BTUI.openPlayerCard) {
         const userTeam = (Season.standings || []).find(t => t.isUserTeam);
         track("bt_player_card_open", { ovr: Season.player.ovr || 74, pos: Season.player.pos || "SG" });
-        window.BTUI.openPlayerCard(Season.player, userTeam ? userTeam.name : "我方球隊");
+        const _uSlot = Array.isArray(Season.userRoster) ? Season.userRoster.find(x => x && x.isUser) : null;
+        const _cardPl = Object.assign({}, Season.player, { isUser: true, num: typeof Season.player.jerseyNum === "number" ? Season.player.jerseyNum : (_uSlot ? _uSlot.num : Season.player.num) });
+        window.BTUI.openPlayerCard(_cardPl, userTeam ? userTeam.name : "我方球隊");
       }
     };
     document.getElementById("btP1OvrBtn").addEventListener("click", openMyScoutCard);
@@ -3614,7 +3616,7 @@ window.BTUI = (() => {
     const league = (DB.leagues && DB.leagues.leagues || []).find(l => l.id === Season.leagueId) || { name: "聯賽" };
     const userTeam = (Season.standings || []).find(t => t.isUserTeam) || { name: "我方球隊", w: 0, l: 0 };
     const apLeft = typeof p.ap === "number" ? p.ap : 0;
-    const stamina = typeof p.stamina === "number" ? Math.round(p.stamina) : (typeof p.energy === "number" ? Math.round(p.energy) : 100);
+    const stamina = typeof p.condition === "number" ? Math.round(p.condition) : (typeof p.stamina === "number" ? Math.round(p.stamina) : (typeof p.energy === "number" ? Math.round(p.energy) : 100));
 
     // Top bar identity
     const numEl = document.getElementById("btP1Num");
@@ -3622,7 +3624,9 @@ window.BTUI = (() => {
     const subEl = document.getElementById("btP1Sub");
     const ovrEl = document.getElementById("btP1OvrVal");
     const tagEl = document.getElementById("btP1PanelTag");
-    if (numEl) numEl.textContent = p.num !== undefined ? `#${p.num}` : "#7";
+    const _uRosterSlot = Array.isArray(Season.userRoster) ? Season.userRoster.find(x => x && x.isUser) : null;
+    const _realJersey = (typeof p.jerseyNum === "number") ? p.jerseyNum : ((_uRosterSlot && typeof _uRosterSlot.num === "number") ? _uRosterSlot.num : (typeof p.num === "number" ? p.num : "--"));
+    if (numEl) numEl.textContent = `#${_realJersey}`;
     if (nameEl) nameEl.textContent = p.name || "主角球員";
     if (subEl) subEl.textContent = `${userTeam.name} · ${p.pos || "SG"} · ${league.name} (${userTeam.w}勝${userTeam.l}負)`;
     if (ovrEl) ovrEl.textContent = p.ovr || 74;
@@ -3764,7 +3768,7 @@ window.BTUI = (() => {
 
   function maybeStartFtue() {
     const viewHub = document.getElementById("viewHub");
-    if (!viewHub || viewHub.classList.contains("hidden") || getComputedStyle(viewHub).display === "none") return;
+    if (!viewHub || !viewHub.classList.contains("active")) return;
     let done = false;
     try { done = localStorage.getItem(FTUE_KEY) === "1"; } catch (e) {}
     if (done) return;

@@ -1776,11 +1776,18 @@ body[data-league="fiba_world"] .hub-hero-banner img { filter: saturate(0.95) hue
 }
 
 /* ============================================================================
-   PHASE 1 (v19.1): Authentic Hot-Blooded Manga Zero-Scroll Hub, >=13px Floor,
-   5-Tab Ink Bottom Dock, Unified Scouting Panel, 2-Col Training Grid & FTUE
+   PHASE 1 (v19.1) + PHASE 2 (v19.2) — BUG-FREE HOT-BLOODED MANGA ZERO-SCROLL UI
+   Strict .view-section.active isolation (NEVER shows inactive #viewMatch/#viewHub)
    ============================================================================ */
 
-body.bt-v19-p1 #viewHub {
+/* STRICT VIEW ISOLATION: Only .active view-section is EVER displayed */
+body.bt-v19-p1 .view-section:not(.active) {
+  display: none !important;
+}
+
+body.bt-v19-p1 #viewHub.active {
+  display: flex;
+  flex-direction: column;
   background-color: #F4EFE4;
   background-image: radial-gradient(rgba(17, 17, 17, 0.10) 1px, transparent 0);
   background-size: 12px 12px;
@@ -1789,11 +1796,12 @@ body.bt-v19-p1 #viewHub {
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Hide legacy crowded top bar & old 3-tab strip on Hub */
+/* Hide legacy Hub chrome & un-docked legacy tabs inside .hub-wrap */
 body.bt-v19-p1 #viewHub > .top-bar.refactored-top,
 body.bt-v19-p1 #viewHub > .hub-nav.three-tabs,
 body.bt-v19-p1 #viewHub > .hub-wrap > #htab-match,
-body.bt-v19-p1 #viewHub > .hub-wrap > #htab-me {
+body.bt-v19-p1 #viewHub > .hub-wrap > #htab-me,
+body.bt-v19-p1 #viewHub > .hub-wrap > #htab-team {
   display: none !important;
 }
 
@@ -1803,6 +1811,7 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
   padding: 8px 10px 10px;
   width: 100%;
   overflow-x: hidden;
+  flex: 1 0 auto;
 }
 
 /* Compact Manga Ink Top Bar */
@@ -1929,14 +1938,14 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
 .bt-p1-view {
   display: none;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .bt-p1-view.active {
   display: flex;
 }
 
-/* Unified Manga Comic Panel (Zero-Scroll Compact Scouting Card) */
+/* Unified Manga Comic Panel */
 .bt-p1-manga-panel {
   background: #FAF7F0;
   color: #111111;
@@ -1957,7 +1966,7 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
 }
 
 .bt-p1-panel-title {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 900;
   letter-spacing: 0.03em;
 }
@@ -1965,42 +1974,78 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
 .bt-p1-panel-tag {
   background: #FACC15;
   color: #111111;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 900;
   padding: 1px 7px;
   transform: skewX(-8deg);
   white-space: nowrap;
 }
 
-/* Compact 2-Column Stat Grid so all 6 core stats fit in ~150px height */
-.bt-p1-stat-grid2 {
+/* 3 Bold Manga Pillar Totals (進攻 / 防守 / 體能心智) */
+.bt-p1-pillar3 {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   padding: 10px;
+  cursor: pointer;
 }
 
-.bt-p1-stat-cell {
+.bt-p1-pillar-box {
+  background: #F4EFE4;
+  border: 2px solid #111111;
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 #111111;
+  padding: 9px 6px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.bt-p1-stat-top {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+  gap: 5px;
+  text-align: center;
 }
 
-.bt-p1-stat-lbl {
+.bt-p1-pillar-box:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #111111;
+}
+
+.bt-p1-pillar-name {
   font-size: 14px;
   font-weight: 900;
   color: #111111;
+  line-height: 1.1;
+}
+
+.bt-p1-pillar-score-row {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  white-space: nowrap;
+}
+
+.bt-p1-pillar-num {
+  font-size: 22px;
+  font-weight: 900;
+  color: #111111;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-p1-pillar-bar {
+  width: 100%;
+  height: 7px;
+  background: #E2D9C5;
+  border: 1.5px solid #111111;
+  overflow: hidden;
+}
+
+.bt-p1-pillar-hint {
+  border-top: 1.5px dashed #C7BDA8;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #57534E;
+  text-align: center;
+  background: #F8F4EA;
+  cursor: pointer;
 }
 
 .bt-p1-grade {
@@ -2023,25 +2068,7 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
 .bt-p1-grade.tier-d { background: #B45309; }
 .bt-p1-grade.tier-e { background: #475569; }
 
-.bt-p1-stat-val {
-  font-size: 15px;
-  font-weight: 900;
-  color: #111111;
-  font-variant-numeric: tabular-nums;
-}
-
-.bt-p1-bar-track {
-  height: 8px;
-  background: #E6DECC;
-  border: 1.5px solid #111111;
-  overflow: hidden;
-}
-
-.bt-p1-bar-fill {
-  height: 100%;
-  background: #334155;
-}
-
+.bt-p1-bar-fill { height: 100%; background: #334155; }
 .bt-p1-bar-fill.elite { background: #B91C1C; }
 .bt-p1-bar-fill.high  { background: #C81E1E; }
 .bt-p1-bar-fill.good  { background: #15803D; }
@@ -2068,7 +2095,7 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
 .bt-p1-next-stage {
   background: #111111;
   color: #FACC15;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 900;
   padding: 2px 8px;
   transform: skewX(-8deg);
@@ -2181,7 +2208,7 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
   box-shadow: 1px 1px 0 #111111;
 }
 
-/* Phase 1 Training Header & Compact 2-Column Manga Action Grid */
+/* Training Header & Compact 2-Column Manga Action Grid */
 .bt-p1-train-status {
   background: #111111;
   color: #FAF7F0;
@@ -2195,10 +2222,7 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
   gap: 10px;
 }
 
-.bt-p1-stamina-wrap {
-  flex: 1;
-  min-width: 0;
-}
+.bt-p1-stamina-wrap { flex: 1; min-width: 0; }
 
 .bt-p1-stamina-lbl {
   display: flex;
@@ -2216,10 +2240,7 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
   overflow: hidden;
 }
 
-.bt-p1-stamina-fill {
-  height: 100%;
-  background: #22C55E;
-}
+.bt-p1-stamina-fill { height: 100%; background: #22C55E; }
 
 .bt-p1-ap-pill {
   background: #FACC15;
@@ -2232,15 +2253,14 @@ body.bt-v19-p1 #viewHub > .hub-wrap {
   white-space: nowrap;
 }
 
-/* Docked sections visibility & manga styling */
 body.bt-v19-p1 #btP1TrainHost #drawerSecTrain,
 body.bt-v19-p1 #btP1SchedHost #drawerSecSched,
 body.bt-v19-p1 #btP1RankHost #drawerSecStandings,
-body.bt-v19-p1 #btP1RankHost #drawerSecLeaders {
+body.bt-v19-p1 #btP1RankHost #drawerSecLeaders,
+body.bt-v19-p1 #btP1TeamsHost #htab-team {
   display: block !important;
 }
 
-/* Compact 2-column training grid to minimize scrolling */
 body.bt-v19-p1 #btP1TrainHost #apActionsGrid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -2248,8 +2268,7 @@ body.bt-v19-p1 #btP1TrainHost #apActionsGrid {
 }
 
 body.bt-v19-p1 #btP1TrainHost #apActionsGrid button,
-body.bt-v19-p1 #btP1TrainHost .ap-card,
-body.bt-v19-p1 #btP1TrainHost .action-card {
+body.bt-v19-p1 #btP1TrainHost .ap-card {
   background: #FAF7F0 !important;
   color: #111111 !important;
   border: 2.5px solid #111111 !important;
@@ -2298,7 +2317,7 @@ body.bt-v19-p1 #btP1TeamsHost .hub-drawer-btn {
   box-shadow: 2px 2px 0 #C81E1E;
 }
 
-/* Fixed 5-Tab Manga Ink Bottom Navigation Bar */
+/* Fixed 5-Tab Manga Ink Bottom Navigation Bar (only rendered when #viewHub.active) */
 .bt-bottom-nav {
   position: fixed;
   left: 0;
@@ -2335,23 +2354,9 @@ body.bt-v19-p1 #btP1TeamsHost .hub-drawer-btn {
   gap: 2px;
 }
 
-.bt-bnav-btn .bnav-ico {
-  font-size: 18px;
-  line-height: 1;
-}
-
-.bt-bnav-btn .bnav-lbl {
-  font-size: 13px;
-  font-weight: 900;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.bt-bnav-btn.active {
-  background: #C81E1E;
-  color: #FFFFFF;
-  border-color: #FACC15;
-}
+.bt-bnav-btn .bnav-ico { font-size: 18px; line-height: 1; }
+.bt-bnav-btn .bnav-lbl { font-size: 13px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.bt-bnav-btn.active { background: #C81E1E; color: #FFFFFF; border-color: #FACC15; }
 
 .bt-bnav-badge {
   position: absolute;
@@ -2371,7 +2376,7 @@ body.bt-v19-p1 #btP1TeamsHost .hub-drawer-btn {
   justify-content: center;
 }
 
-/* Upgraded Phase 1 Manga Player Detail Modal (>=13.5px floor) */
+/* Upgraded Player Detail Modal (>=13.5px floor) */
 body.bt-v19-p1 #playerDetailModal .pdetail-pillar {
   background: #FAF7F0 !important;
   color: #111111 !important;
@@ -2406,9 +2411,7 @@ body.bt-v19-p1 #playerDetailModal .pdetail-pillar-head {
   gap: 8px;
 }
 
-.bt-ftue-banner.show {
-  display: flex;
-}
+.bt-ftue-banner.show { display: flex; }
 
 .bt-ftue-step-tag {
   display: inline-block;
@@ -2421,181 +2424,89 @@ body.bt-v19-p1 #playerDetailModal .pdetail-pillar-head {
   transform: skewX(-8deg);
 }
 
-.bt-ftue-text {
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.45;
-  color: #111111;
-}
-
-.bt-ftue-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.bt-ftue-skip {
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: #57534E;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 800;
-  padding: 5px 6px;
-  cursor: pointer;
-}
-
-.bt-ftue-next {
-  appearance: none;
-  border: 2px solid #111111;
-  background: #C81E1E;
-  color: #FFFFFF;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 900;
-  padding: 6px 16px;
-  border-radius: 2px;
-  box-shadow: 2px 2px 0 #111111;
-  cursor: pointer;
-}
+.bt-ftue-text { font-size: 14.5px; font-weight: 700; line-height: 1.45; color: #111111; }
+.bt-ftue-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bt-ftue-skip { appearance: none; border: none; background: transparent; color: #57534E; font-family: inherit; font-size: 13.5px; font-weight: 800; padding: 5px 6px; cursor: pointer; }
+.bt-ftue-next { appearance: none; border: 2px solid #111111; background: #C81E1E; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 900; padding: 6px 16px; border-radius: 2px; box-shadow: 2px 2px 0 #111111; cursor: pointer; }
 
 @keyframes btFtuePulse {
   0%, 100% { outline-color: #FACC15; }
   50% { outline-color: #C81E1E; }
 }
-
-.bt-ftue-highlight {
-  animation: btFtuePulse 1s infinite !important;
-  outline: 3px solid #FACC15 !important;
-  outline-offset: 2px !important;
-}
+.bt-ftue-highlight { animation: btFtuePulse 1s infinite !important; outline: 3px solid #FACC15 !important; outline-offset: 2px !important; }
 
 /* ============================================================================
-   PHASE 2 (v19.2): 3-Pillar Home Totals + Live Match Zero-Scroll Manga
-   Tactical Command Card Deck (2x2 + Fiery ZONE Card) & Single-Line Ticker
+   PHASE 2 (v19.2): Live Match Zero-Scroll 9:16 Manga Frame (STRICTLY #viewMatch.active!)
    ============================================================================ */
-
-/* Phase 1 Refined Home: 3 Bold Manga Pillar Totals (進攻 / 防守 / 體能心智) */
-.bt-p1-pillar3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 10px;
-  cursor: pointer;
-}
-
-.bt-p1-pillar-box {
-  background: #F4EFE4;
-  border: 2px solid #111111;
-  border-radius: 2px;
-  box-shadow: 2px 2px 0 #111111;
-  padding: 8px 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  text-align: center;
-}
-
-.bt-p1-pillar-box:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 #111111;
-}
-
-.bt-p1-pillar-name {
-  font-size: 14px;
-  font-weight: 900;
-  color: #111111;
-  line-height: 1.1;
-}
-
-.bt-p1-pillar-score-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.bt-p1-pillar-num {
-  font-size: 22px;
-  font-weight: 900;
-  color: #111111;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.bt-p1-pillar-bar {
-  width: 100%;
-  height: 7px;
-  background: #E2D9C5;
-  border: 1.5px solid #111111;
-  overflow: hidden;
-}
-
-.bt-p1-pillar-hint {
-  border-top: 1.5px dashed #C7BDA8;
-  padding: 5px 10px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #57534E;
-  text-align: center;
-  background: #F8F4EA;
-  cursor: pointer;
-}
-
-/* Phase 2: Live Match Zero-Scroll 9:16 Manga Frame */
-body.bt-v19-p1 #viewMatch {
+body.bt-v19-p1 #viewMatch.active {
   background-color: #F4EFE4;
   background-image: radial-gradient(rgba(17, 17, 17, 0.09) 1px, transparent 0);
   background-size: 12px 12px;
 }
 
 @media (max-width: 640px) {
-  body.bt-v19-p1 #viewMatch:not(.hidden) {
+  body.bt-v19-p1 #viewMatch.active {
     height: 100dvh;
     max-height: 100dvh;
     overflow: hidden;
-    display: flex;
+    display: flex !important;
     flex-direction: column;
   }
 
-  body.bt-v19-p1 #viewMatch .match-hud-bar {
+  body.bt-v19-p1 #viewMatch.active .match-hud-bar {
     padding: 5px 8px !important;
     background: #111111 !important;
     border-bottom: 3px solid #C81E1E !important;
     flex-shrink: 0;
   }
 
-  body.bt-v19-p1 #viewMatch .match-hud-bar .top-inner {
+  /* Clean 2-row compact mobile match header (never clips horizontally on 390px!) */
+  body.bt-v19-p1 #viewMatch.active .match-hud-bar .top-inner {
+    flex-direction: column !important;
+    align-items: stretch !important;
     gap: 5px !important;
+  }
+
+  body.bt-v19-p1 #viewMatch.active .match-hud-bar .btn-row {
+    justify-content: space-between !important;
     flex-wrap: nowrap !important;
+    width: 100%;
+    gap: 4px !important;
   }
 
-  body.bt-v19-p1 #viewMatch .team-score {
-    font-size: 13.5px !important;
+  body.bt-v19-p1 #viewMatch.active .team-score {
+    font-size: 13px !important;
     padding: 2px 6px !important;
+    white-space: nowrap;
   }
 
-  body.bt-v19-p1 #viewMatch .team-score .t-pts {
-    font-size: 17px !important;
+  body.bt-v19-p1 #viewMatch.active .team-score .t-pts {
+    font-size: 16px !important;
   }
 
-  body.bt-v19-p1 #viewMatch .clock-pill {
+  body.bt-v19-p1 #viewMatch.active .clock-pill {
     font-size: 13px !important;
     padding: 2px 7px !important;
+    white-space: nowrap;
   }
 
-  body.bt-v19-p1 #viewMatch .micro-ribbon {
+  body.bt-v19-p1 #viewMatch.active .match-hud-bar .manga-btn {
+    min-height: 32px !important;
+    padding: 3px 8px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap;
+  }
+
+  body.bt-v19-p1 #viewMatch.active .micro-ribbon {
     padding: 4px 8px !important;
     flex-shrink: 0;
   }
 
-  body.bt-v19-p1 #viewMatch .live-core-stats {
-    font-size: 13px !important;
+  body.bt-v19-p1 #viewMatch.active .live-core-stats {
+    font-size: 12.5px !important;
   }
 
-  body.bt-v19-p1 #viewMatch .arena-wrap {
+  body.bt-v19-p1 #viewMatch.active .arena-wrap {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
@@ -2605,29 +2516,28 @@ body.bt-v19-p1 #viewMatch {
     overflow: hidden;
   }
 
-  body.bt-v19-p1 #viewMatch .stage-shell {
+  body.bt-v19-p1 #viewMatch.active .stage-shell {
     flex: 1 1 auto;
-    min-height: 155px;
-    max-height: 44dvh;
+    min-height: 140px;
+    max-height: 45dvh;
     border: 2.5px solid #111111 !important;
     box-shadow: 3px 3px 0 #111111 !important;
     border-radius: 3px !important;
     overflow: hidden;
   }
 
-  /* Single-line crisp broadcast commentary ticker (hide tall scrolling log on live screen) */
-  body.bt-v19-p1 #viewMatch #commentaryBox {
+  body.bt-v19-p1 #viewMatch.active #commentaryBox {
     flex-shrink: 0;
     background: #111111 !important;
     color: #FAF7F0 !important;
     border: 2px solid #111111 !important;
     border-radius: 3px !important;
-    padding: 6px 8px !important;
+    padding: 5px 8px !important;
     box-shadow: 2px 2px 0 #C81E1E !important;
   }
 
-  body.bt-v19-p1 #viewMatch #commentaryBox .comm-live-line {
-    font-size: 13.5px !important;
+  body.bt-v19-p1 #viewMatch.active #commentaryBox .comm-live-line {
+    font-size: 13px !important;
     font-weight: 800 !important;
     color: #FAF7F0 !important;
     display: flex;
@@ -2638,7 +2548,7 @@ body.bt-v19-p1 #viewMatch {
     text-overflow: ellipsis;
   }
 
-  body.bt-v19-p1 #viewMatch #commentaryBox .live-pill {
+  body.bt-v19-p1 #viewMatch.active #commentaryBox .live-pill {
     background: #C81E1E !important;
     color: #FFFFFF !important;
     font-size: 12px !important;
@@ -2647,11 +2557,11 @@ body.bt-v19-p1 #viewMatch {
     flex-shrink: 0;
   }
 
-  body.bt-v19-p1 #viewMatch #commentaryBox #pbpLog {
+  body.bt-v19-p1 #viewMatch.active #commentaryBox #pbpLog {
     display: none !important;
   }
 
-  body.bt-v19-p1 #viewMatch #commandDock {
+  body.bt-v19-p1 #viewMatch.active #commandDock {
     flex-shrink: 0;
     padding: 0 !important;
     background: transparent !important;
@@ -2660,14 +2570,14 @@ body.bt-v19-p1 #viewMatch {
   }
 }
 
-/* Phase 2: Manga Tactical Command Card Deck (#bulletPanel & #bulletCardGrid) */
+/* Phase 2: Manga Tactical Command Card Deck */
 body.bt-v19-p1 #bulletPanel .dock-head {
   background: #111111;
   color: #FAF7F0;
   border: 2.5px solid #111111;
   border-radius: 3px;
   padding: 5px 9px;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2698,7 +2608,7 @@ body.bt-v19-p1 #bulletPanel #bulletSub {
 body.bt-v19-p1 #bulletCardGrid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
+  gap: 7px !important;
 }
 
 body.bt-v19-p1 #bulletCardGrid .action-card {
@@ -2708,14 +2618,13 @@ body.bt-v19-p1 #bulletCardGrid .action-card {
   border: 2.5px solid #111111 !important;
   border-radius: 3px !important;
   box-shadow: 3px 3px 0 #111111 !important;
-  padding: 9px 10px !important;
-  min-height: 76px;
+  padding: 8px 9px !important;
+  min-height: 70px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 5px;
+  gap: 4px;
   text-align: left;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
 body.bt-v19-p1 #bulletCardGrid .action-card:active {
@@ -2728,13 +2637,13 @@ body.bt-v19-p1 #bulletCardGrid .action-card .ac-top {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   font-weight: 900 !important;
   color: #1E3A8A;
 }
 
 body.bt-v19-p1 #bulletCardGrid .action-card .ac-title {
-  font-size: 16px !important;
+  font-size: 15.5px !important;
   font-weight: 900 !important;
   color: #111111 !important;
   line-height: 1.2 !important;
@@ -2743,28 +2652,26 @@ body.bt-v19-p1 #bulletCardGrid .action-card .ac-title {
 body.bt-v19-p1 #bulletCardGrid .action-card .ac-meta {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
 body.bt-v19-p1 #bulletCardGrid .action-card .risk-pill,
 body.bt-v19-p1 #bulletCardGrid .action-card .grit-pill {
-  font-size: 12.5px !important;
+  font-size: 12px !important;
   font-weight: 900 !important;
-  padding: 1px 6px !important;
+  padding: 1px 5px !important;
   border: 1.5px solid #111111 !important;
   border-radius: 2px !important;
 }
 
-/* Hide verbose reward/risk prose on compact mobile cards to guarantee zero-scroll */
 body.bt-v19-p1 #bulletCardGrid .action-card .ac-rr {
   display: none !important;
 }
 
-/* Fiery Manga ZONE Ultimate Card spans full width at bottom */
 body.bt-v19-p1 #bulletCardGrid .action-card.zone-card {
   grid-column: 1 / -1 !important;
-  min-height: 58px;
+  min-height: 54px;
   background: repeating-linear-gradient(
     -55deg,
     #C81E1E,
@@ -2783,8 +2690,15 @@ body.bt-v19-p1 #bulletCardGrid .action-card.zone-card .ac-top {
   text-shadow: 1.5px 1.5px 0 #111111;
 }
 
-/* Brief 0.35s anti-misclick guard state when tactical deck pops up */
 body.bt-v19-p1 #bulletCardGrid.bt-p2-guard {
   pointer-events: none;
   opacity: 0.88;
+}
+
+/* Full-width boss layout for the 7th 2-AP Extreme QTE card in 2-col training grid */
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid [data-ap-act="extreme_qte"] {
+  grid-column: 1 / -1 !important;
+  border-color: #C81E1E !important;
+  background: #FFF5F5 !important;
+  box-shadow: 3px 3px 0 #C81E1E !important;
 }
