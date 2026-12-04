@@ -3334,10 +3334,11 @@ window.BTUI = (() => {
       <section id="btP1ViewHome" class="bt-p1-view active" aria-label="主頁">
         <div class="bt-p1-manga-panel" id="btP1ScoutingPanel">
           <div class="bt-p1-panel-head">
-            <span class="bt-p1-panel-title">🔥 核心數值總覽（數值驅動賽果）</span>
+            <span class="bt-p1-panel-title">🔥 能力總覽</span>
             <span class="bt-p1-panel-tag" id="btP1PanelTag">先發主力</span>
           </div>
-          <div class="bt-p1-stat-grid2" id="btP1StatGrid2"></div>
+          <div class="bt-p1-pillar3" id="btP1Pillar3"></div>
+          <div class="bt-p1-pillar-hint" id="btP1PillarHint">點擊查看完整 12 項球探卡 ›</div>
         </div>
         <div class="bt-p1-next-strip" id="btP1NextStrip"></div>
         <button type="button" class="bt-p1-primary-cta" id="btP1BigCta">🏀 開始下一場比賽</button>
@@ -3434,13 +3435,49 @@ window.BTUI = (() => {
       if (orig) orig.click();
     });
 
-    document.getElementById("btP1OvrBtn").addEventListener("click", () => {
+    const openMyScoutCard = () => {
       if (typeof Season !== "undefined" && Season && Season.player && window.BTUI && window.BTUI.openPlayerCard) {
         const userTeam = (Season.standings || []).find(t => t.isUserTeam);
         track("bt_player_card_open", { ovr: Season.player.ovr || 74, pos: Season.player.pos || "SG" });
         window.BTUI.openPlayerCard(Season.player, userTeam ? userTeam.name : "我方球隊");
       }
-    });
+    };
+    document.getElementById("btP1OvrBtn").addEventListener("click", openMyScoutCard);
+    const scoutPanel = document.getElementById("btP1ScoutingPanel");
+    if (scoutPanel) scoutPanel.addEventListener("click", openMyScoutCard);
+
+    // PHASE 2 (v19.2): Live Match Tactical Card Deck Anti-Misclick Guard + Concise Banner + GA4 Tracking
+    const bulletGrid = document.getElementById("bulletCardGrid");
+    if (bulletGrid && !bulletGrid.__p2Bound) {
+      bulletGrid.addEventListener("click", (e) => {
+        const cardBtn = e.target.closest(".action-card");
+        if (!cardBtn) return;
+        const idx = Number(cardBtn.dataset.cardIdx);
+        const card = bulletGrid._cards && bulletGrid._cards[idx];
+        track("bt_tactical_card_pick", {
+          card_id: card ? card.id : "unknown",
+          risk: card ? card.riskLevel : "MID",
+          is_zone: Boolean(card && card.isZoneCard)
+        });
+      }, true);
+      if (typeof MutationObserver !== "undefined") {
+        const mo = new MutationObserver(() => {
+          if (bulletGrid.children.length > 0) {
+            // Brief 0.35s anti-misclick guard when new tactical cards appear
+            bulletGrid.classList.add("bt-p2-guard");
+            setTimeout(() => bulletGrid.classList.remove("bt-p2-guard"), 350);
+            // Condense verbose #bulletSub to crisp high-signal matchup status
+            const sub = document.getElementById("bulletSub");
+            if (sub && sub.textContent && sub.textContent.includes("｜")) {
+              const parts = sub.textContent.split("｜").map(s => s.trim());
+              sub.textContent = parts.slice(0, 2).join(" · ");
+            }
+          }
+        });
+        mo.observe(bulletGrid, { childList: true });
+      }
+      bulletGrid.__p2Bound = true;
+    }
 
     const clickProxy = (id, targetId) => {
       const el = document.getElementById(id);
@@ -3598,24 +3635,26 @@ window.BTUI = (() => {
       apDot.style.display = apLeft > 0 ? "inline-flex" : "none";
     }
 
-    // Compact 2-Column x 3-Row Unified Manga Scouting Grid (Zero-Scroll!)
-    const grid2 = document.getElementById("btP1StatGrid2");
-    if (grid2) {
-      const defList = (DB.origins && DB.origins.statDefs) || [];
-      const defMap = Object.fromEntries(defList.map(d => [d.k, d.l]));
-      const coreKeys = ["threePt", "inside", "perimDef", "playmaking", "speed", "iq"];
-      grid2.innerHTML = coreKeys.map(k => {
-        const val = Math.round(stats[k] || 70);
-        const gr = gradeOf(val);
-        const pct = Math.max(10, Math.min(100, val));
-        const lbl = (defMap[k] || k).slice(0, 4);
+    // Clean 3-Pillar Manga Totals (進攻 / 防守 / 體能心智) -> Click opens full 12-stat Player Card
+    const pillar3 = document.getElementById("btP1Pillar3");
+    if (pillar3) {
+      const pillars = [
+        { name: "進攻", keys: ["threePt", "midRange", "inside", "playmaking"] },
+        { name: "防守", keys: ["perimDef", "intDef", "rebound"] },
+        { name: "體能心智", keys: ["speed", "vertical", "strength", "iq", "grit"] }
+      ];
+      pillar3.innerHTML = pillars.map(pil => {
+        const avg = Math.round(pil.keys.reduce((s, k) => s + (stats[k] || 70), 0) / pil.keys.length);
+        const gr = gradeOf(avg);
+        const pct = Math.max(10, Math.min(100, avg));
         return `
-          <div class="bt-p1-stat-cell">
-            <div class="bt-p1-stat-top">
-              <span class="bt-p1-stat-lbl"><span class="bt-p1-grade ${gr.cls}">${gr.g}</span>${_esc(lbl)}</span>
-              <span class="bt-p1-stat-val">${val}</span>
+          <div class="bt-p1-pillar-box">
+            <span class="bt-p1-pillar-name">${pil.name}</span>
+            <div class="bt-p1-pillar-score-row">
+              <span class="bt-p1-grade ${gr.cls}">${gr.g}</span>
+              <span class="bt-p1-pillar-num">${avg}</span>
             </div>
-            <div class="bt-p1-bar-track"><div class="bt-p1-bar-fill ${gr.bar}" style="width:${pct}%"></div></div>
+            <div class="bt-p1-pillar-bar"><div class="bt-p1-bar-fill ${gr.bar}" style="width:${pct}%"></div></div>
           </div>`;
       }).join("");
     }

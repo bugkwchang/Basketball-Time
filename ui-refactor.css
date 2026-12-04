@@ -2471,3 +2471,320 @@ body.bt-v19-p1 #playerDetailModal .pdetail-pillar-head {
   outline: 3px solid #FACC15 !important;
   outline-offset: 2px !important;
 }
+
+/* ============================================================================
+   PHASE 2 (v19.2): 3-Pillar Home Totals + Live Match Zero-Scroll Manga
+   Tactical Command Card Deck (2x2 + Fiery ZONE Card) & Single-Line Ticker
+   ============================================================================ */
+
+/* Phase 1 Refined Home: 3 Bold Manga Pillar Totals (進攻 / 防守 / 體能心智) */
+.bt-p1-pillar3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.bt-p1-pillar-box {
+  background: #F4EFE4;
+  border: 2px solid #111111;
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 #111111;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.bt-p1-pillar-box:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #111111;
+}
+
+.bt-p1-pillar-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: #111111;
+  line-height: 1.1;
+}
+
+.bt-p1-pillar-score-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bt-p1-pillar-num {
+  font-size: 22px;
+  font-weight: 900;
+  color: #111111;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-p1-pillar-bar {
+  width: 100%;
+  height: 7px;
+  background: #E2D9C5;
+  border: 1.5px solid #111111;
+  overflow: hidden;
+}
+
+.bt-p1-pillar-hint {
+  border-top: 1.5px dashed #C7BDA8;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #57534E;
+  text-align: center;
+  background: #F8F4EA;
+  cursor: pointer;
+}
+
+/* Phase 2: Live Match Zero-Scroll 9:16 Manga Frame */
+body.bt-v19-p1 #viewMatch {
+  background-color: #F4EFE4;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.09) 1px, transparent 0);
+  background-size: 12px 12px;
+}
+
+@media (max-width: 640px) {
+  body.bt-v19-p1 #viewMatch:not(.hidden) {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.bt-v19-p1 #viewMatch .match-hud-bar {
+    padding: 5px 8px !important;
+    background: #111111 !important;
+    border-bottom: 3px solid #C81E1E !important;
+    flex-shrink: 0;
+  }
+
+  body.bt-v19-p1 #viewMatch .match-hud-bar .top-inner {
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  body.bt-v19-p1 #viewMatch .team-score {
+    font-size: 13.5px !important;
+    padding: 2px 6px !important;
+  }
+
+  body.bt-v19-p1 #viewMatch .team-score .t-pts {
+    font-size: 17px !important;
+  }
+
+  body.bt-v19-p1 #viewMatch .clock-pill {
+    font-size: 13px !important;
+    padding: 2px 7px !important;
+  }
+
+  body.bt-v19-p1 #viewMatch .micro-ribbon {
+    padding: 4px 8px !important;
+    flex-shrink: 0;
+  }
+
+  body.bt-v19-p1 #viewMatch .live-core-stats {
+    font-size: 13px !important;
+  }
+
+  body.bt-v19-p1 #viewMatch .arena-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px !important;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow: hidden;
+  }
+
+  body.bt-v19-p1 #viewMatch .stage-shell {
+    flex: 1 1 auto;
+    min-height: 155px;
+    max-height: 44dvh;
+    border: 2.5px solid #111111 !important;
+    box-shadow: 3px 3px 0 #111111 !important;
+    border-radius: 3px !important;
+    overflow: hidden;
+  }
+
+  /* Single-line crisp broadcast commentary ticker (hide tall scrolling log on live screen) */
+  body.bt-v19-p1 #viewMatch #commentaryBox {
+    flex-shrink: 0;
+    background: #111111 !important;
+    color: #FAF7F0 !important;
+    border: 2px solid #111111 !important;
+    border-radius: 3px !important;
+    padding: 6px 8px !important;
+    box-shadow: 2px 2px 0 #C81E1E !important;
+  }
+
+  body.bt-v19-p1 #viewMatch #commentaryBox .comm-live-line {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    color: #FAF7F0 !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.bt-v19-p1 #viewMatch #commentaryBox .live-pill {
+    background: #C81E1E !important;
+    color: #FFFFFF !important;
+    font-size: 12px !important;
+    padding: 1px 6px !important;
+    transform: skewX(-8deg);
+    flex-shrink: 0;
+  }
+
+  body.bt-v19-p1 #viewMatch #commentaryBox #pbpLog {
+    display: none !important;
+  }
+
+  body.bt-v19-p1 #viewMatch #commandDock {
+    flex-shrink: 0;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Phase 2: Manga Tactical Command Card Deck (#bulletPanel & #bulletCardGrid) */
+body.bt-v19-p1 #bulletPanel .dock-head {
+  background: #111111;
+  color: #FAF7F0;
+  border: 2.5px solid #111111;
+  border-radius: 3px;
+  padding: 5px 9px;
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 2px 2px 0 #C81E1E;
+}
+
+body.bt-v19-p1 #bulletPanel .sit-stamp {
+  background: #FACC15 !important;
+  color: #111111 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  padding: 2px 8px !important;
+  border: 1.5px solid #111111 !important;
+  transform: skewX(-8deg);
+  white-space: nowrap;
+}
+
+body.bt-v19-p1 #bulletPanel #bulletSub {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #FAF7F0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.bt-v19-p1 #bulletCardGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card {
+  position: relative;
+  background: #FAF7F0 !important;
+  color: #111111 !important;
+  border: 2.5px solid #111111 !important;
+  border-radius: 3px !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+  padding: 9px 10px !important;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  text-align: left;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #111111 !important;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card .ac-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  color: #1E3A8A;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card .ac-title {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #111111 !important;
+  line-height: 1.2 !important;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card .ac-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card .risk-pill,
+body.bt-v19-p1 #bulletCardGrid .action-card .grit-pill {
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  padding: 1px 6px !important;
+  border: 1.5px solid #111111 !important;
+  border-radius: 2px !important;
+}
+
+/* Hide verbose reward/risk prose on compact mobile cards to guarantee zero-scroll */
+body.bt-v19-p1 #bulletCardGrid .action-card .ac-rr {
+  display: none !important;
+}
+
+/* Fiery Manga ZONE Ultimate Card spans full width at bottom */
+body.bt-v19-p1 #bulletCardGrid .action-card.zone-card {
+  grid-column: 1 / -1 !important;
+  min-height: 58px;
+  background: repeating-linear-gradient(
+    -55deg,
+    #C81E1E,
+    #C81E1E 12px,
+    #B91C1C 12px,
+    #B91C1C 24px
+  ) !important;
+  color: #FFFFFF !important;
+  border: 3px solid #111111 !important;
+  box-shadow: 4px 4px 0 #FACC15 !important;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card.zone-card .ac-title,
+body.bt-v19-p1 #bulletCardGrid .action-card.zone-card .ac-top {
+  color: #FFFFFF !important;
+  text-shadow: 1.5px 1.5px 0 #111111;
+}
+
+/* Brief 0.35s anti-misclick guard state when tactical deck pops up */
+body.bt-v19-p1 #bulletCardGrid.bt-p2-guard {
+  pointer-events: none;
+  opacity: 0.88;
+}
