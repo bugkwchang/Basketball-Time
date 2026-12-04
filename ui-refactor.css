@@ -2269,8 +2269,8 @@ body.bt-v19-p1 #btP1TrainHost #apActionsGrid {
 
 body.bt-v19-p1 #btP1TrainHost #apActionsGrid button,
 body.bt-v19-p1 #btP1TrainHost .ap-card {
-  background: #FAF7F0 !important;
-  color: #111111 !important;
+  background-color: #181614 !important;
+  color: #FAF7F0 !important;
   border: 2.5px solid #111111 !important;
   border-radius: 3px !important;
   padding: 9px 10px !important;
@@ -4074,6 +4074,7 @@ body.bt-v19-p1 #viewMatch.active #qtePanel .qte-dir-btn {
 }
 
 /* 3. Manga-Illustrated Training Cards (#apActionsGrid .ap-card) */
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card,
 body.bt-v19-p1 #apActionsGrid .ap-card {
   position: relative !important;
   background-color: #181614 !important;
@@ -4090,10 +4091,12 @@ body.bt-v19-p1 #apActionsGrid .ap-card {
   overflow: hidden !important;
 }
 
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card > div:first-child,
 body.bt-v19-p1 #apActionsGrid .ap-card > div:first-child {
   color: #FACC15 !important;
 }
 
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card > div:first-child span:last-child,
 body.bt-v19-p1 #apActionsGrid .ap-card > div:first-child span:last-child {
   background: rgba(17,17,17,0.82) !important;
   color: #FACC15 !important;
@@ -4102,11 +4105,13 @@ body.bt-v19-p1 #apActionsGrid .ap-card > div:first-child span:last-child {
   border-radius: 2px !important;
 }
 
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card > div:nth-child(2),
 body.bt-v19-p1 #apActionsGrid .ap-card > div:nth-child(2) {
   color: #FFFFFF !important;
   font-size: 14px !important;
 }
 
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card > div:nth-child(3),
 body.bt-v19-p1 #apActionsGrid .ap-card > div:nth-child(3) {
   color: #E7E5E4 !important;
 }
@@ -4116,13 +4121,23 @@ body.bt-v19-p1 #apActionsGrid .ap-card:active {
   box-shadow: 1px 1px 0 #111111 !important;
 }
 
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="train_shoot"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_shoot"] { --tr-bg: url("assets/images/train_bg_shoot.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="train_finish"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_finish"] { --tr-bg: url("assets/images/train_bg_finish.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="train_def"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_def"] { --tr-bg: url("assets/images/train_bg_def.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="train_iq"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_iq"] { --tr-bg: url("assets/images/train_bg_iq.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="recover"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="recover"] { --tr-bg: url("assets/images/train_bg_recover.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="social"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="social"] { --tr-bg: url("assets/images/train_bg_playmake.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="special"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="special"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="train_phys"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_phys"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="team_bond"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="team_bond"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="extreme_qte"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="extreme_qte"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
