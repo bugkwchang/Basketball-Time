@@ -1700,30 +1700,29 @@ window.BTUI = (() => {
       if (s.empty || !s.meta) {
         return `
           <div class="save-slot-card empty ${isAct ? "active-slot" : ""}">
-            <div class="save-slot-head">
-              <span class="save-slot-badge">存檔槽 ${s.slot}</span>
-              <span style="font-size:11px; color:var(--ink-soft);">空白存檔位</span>
+            <div class="bt-slot-empty-row">
+              <span class="save-slot-badge">存檔 ${s.slot}</span>
+              <button type="button" class="manga-btn primary bt-slot-cta" data-slot-new="${s.slot}">🏀 開始新遊戲</button>
             </div>
-            <button type="button" class="manga-btn primary" data-slot-new="${s.slot}" style="width:100%; margin-top:6px; padding:8px 10px; font-size:13px;">🏀 在槽位 ${s.slot} 開啟新旅程</button>
           </div>`;
       }
       const m = s.meta;
       return `
         <div class="save-slot-card ${isAct ? "active-slot" : ""}">
-          <div class="save-slot-head">
-            <span class="save-slot-badge ${isAct ? "gold" : ""}">存檔槽 ${s.slot}${isAct ? " · 上次遊玩" : ""}</span>
-            <span style="font-size:10.5px; color:var(--ink-soft);">${fmtDate(m.updatedAt)}</span>
-          </div>
-          <div class="save-slot-main">
-            <div>
-              <div style="font-size:14.5px; font-weight:900;">${m.name} <span class="tag">${m.pos}</span> <span style="color:var(--crimson);">評級 ${m.ovr}</span></div>
-              <div style="font-size:11.5px; color:var(--ink-soft); margin-top:2px;">第 ${m.careerYear} 季 · ${m.leagueName} · ${m.teamName}（${m.wl}）${m.retired ? " · 🏛️已退役" : ""}</div>
+          <div class="bt-slot-filled-row">
+            <div class="bt-slot-info">
+              <div class="bt-slot-title">
+                <span class="save-slot-badge ${isAct ? "gold" : ""}">存檔 ${s.slot}</span>
+                <span>${_esc(m.name)}</span>
+                <span class="bt-slot-ovr">OVR ${m.ovr}</span>
+              </div>
+              <div class="bt-slot-sub">第 ${m.careerYear} 季 · ${_esc(m.teamName)} (${_esc(m.wl)})${m.retired ? " · 名人堂" : ""}</div>
             </div>
-          </div>
-          <div class="save-slot-actions">
-            <button type="button" class="manga-btn primary" data-slot-load="${s.slot}" style="flex:1; padding:7px 10px; font-size:12.5px;">🏀 繼續生涯</button>
-            <button type="button" class="manga-btn" data-slot-export="${s.slot}" style="padding:7px 9px; font-size:11.5px;" title="匯出 JSON 備份">📤 備份</button>
-            <button type="button" class="manga-btn" data-slot-delete="${s.slot}" style="padding:7px 9px; font-size:11.5px; color:#B91C1C;" title="清空此存檔槽">🗑️</button>
+            <div class="bt-slot-btns">
+              <button type="button" class="manga-btn primary bt-slot-cta" data-slot-load="${s.slot}">▶ 繼續</button>
+              <button type="button" class="manga-btn bt-slot-mini" data-slot-export="${s.slot}" title="備份存檔">📤</button>
+              <button type="button" class="manga-btn bt-slot-mini bt-slot-del" data-slot-delete="${s.slot}" title="刪除存檔">🗑️</button>
+            </div>
           </div>
         </div>`;
     }).join("");
@@ -3342,19 +3341,17 @@ window.BTUI = (() => {
         </div>
         <div class="bt-p1-next-strip" id="btP1NextStrip"></div>
         <button type="button" class="bt-p1-primary-cta" id="btP1BigCta">🏀 開始下一場比賽</button>
-        <div class="bt-p1-home-links">
-          <button type="button" class="bt-p1-soft-btn" id="btP1QuickStats">📊 12 項能力</button>
-          <button type="button" class="bt-p1-soft-btn" id="btP1QuickCodex">📖 技能圖鑑</button>
+        <div class="bt-p1-home-links-4">
+          <button type="button" class="bt-p1-soft-btn" id="btP1QuickStats">📊 能力</button>
+          <button type="button" class="bt-p1-soft-btn" id="btP1QuickCodex">📖 技能</button>
+          <button type="button" class="bt-p1-soft-btn" id="btP1TrainRival">🔥 宿敵</button>
+          <button type="button" class="bt-p1-soft-btn" id="btP1TrainCareer">🏛️ 生涯</button>
         </div>
       </section>
 
       <section id="btP1ViewTrain" class="bt-p1-view" aria-label="培育">
         <div class="bt-p1-train-status" id="btP1TrainStatus"></div>
         <div id="btP1TrainHost"></div>
-        <div class="bt-p1-home-links">
-          <button type="button" class="bt-p1-soft-btn" id="btP1TrainRival">🔥 宿敵檔案</button>
-          <button type="button" class="bt-p1-soft-btn" id="btP1TrainCareer">🏛️ 生涯履歷</button>
-        </div>
       </section>
 
       <section id="btP1ViewSchedule" class="bt-p1-view" aria-label="賽程">

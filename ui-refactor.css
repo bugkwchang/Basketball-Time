@@ -2837,3 +2837,223 @@ body.bt-v19-p1 #btP1TrainHost #apActionsGrid .ap-card > div:last-child {
   grid-template-columns: 1fr 1.3fr;
   gap: 8px;
 }
+
+/* === v19.2 FIX4: Zero-Scroll Training (No Redundant Top Banner/Subtext) + 4-Btn Home Strip === */
+.bt-p1-home-links-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bt-p1-home-links-4 .bt-p1-soft-btn {
+  padding: 6px 4px;
+  font-size: 13px;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+/* Hide redundant outcome banner & risk text banner at top of Training (results already pop up in modal; stamina is in top bar) */
+body.bt-v19-p1 #btP1TrainHost #trainOutcomeBanner,
+body.bt-v19-p1 #btP1TrainHost #trainRiskBanner {
+  display: none !important;
+}
+
+/* Hide verbose 3rd-line descriptions inside training cards for instant scannability & zero-scroll even on 667px screens */
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid .ap-card > div:nth-child(3) {
+  display: none !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid .ap-card {
+  padding: 10px 10px !important;
+  gap: 4px !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid .ap-card > div:nth-child(1) {
+  font-size: 13px !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid .ap-card > div:nth-child(2) {
+  font-size: 14.5px !important;
+  line-height: 1.25 !important;
+}
+
+/* === v19.2 FIX5: Zero-Scroll Hot-Blooded Manga Title & Save Slots Screen === */
+body.bt-v19-p1 #viewTitle.active {
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background-color: #F4EFE4;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.10) 1px, transparent 0);
+  background-size: 12px 12px;
+}
+
+body.bt-v19-p1 #viewTitle .title-shell {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  border: 3px solid #111111;
+  border-radius: 3px;
+  box-shadow: 4px 4px 0 #111111;
+  background: #FAF7F0;
+  overflow: hidden;
+}
+
+body.bt-v19-p1 #viewTitle .title-hero {
+  height: 112px !important;
+  min-height: 112px !important;
+  max-height: 112px !important;
+  border-bottom: 3px solid #C81E1E;
+}
+
+body.bt-v19-p1 #viewTitle .title-hero-content {
+  padding: 10px 12px !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-logo-main {
+  font-size: 28px !important;
+  line-height: 1.05 !important;
+}
+
+/* Hide redundant marketing subtitle & 3 feature pills so player focuses directly on Save Slots */
+body.bt-v19-p1 #viewTitle .title-logo-sub,
+body.bt-v19-p1 #viewTitle .title-features {
+  display: none !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-body {
+  padding: 10px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px !important;
+}
+
+body.bt-v19-p1 #viewTitle .save-slots-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px !important;
+}
+
+body.bt-v19-p1 #viewTitle .save-slot-card {
+  background: #FAF7F0 !important;
+  border: 2.5px solid #111111 !important;
+  border-radius: 3px !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+}
+
+body.bt-v19-p1 #viewTitle .save-slot-card.active-slot {
+  border-color: #C81E1E !important;
+  box-shadow: 3px 3px 0 #C81E1E !important;
+}
+
+body.bt-v19-p1 #viewTitle .save-slot-card.empty {
+  background: #F4EFE4 !important;
+  border-style: dashed !important;
+}
+
+.bt-slot-empty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bt-slot-filled-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bt-slot-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.bt-slot-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #111111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bt-slot-ovr {
+  color: #C81E1E;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.bt-slot-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #44403C;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bt-slot-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.bt-slot-cta {
+  min-height: 40px !important;
+  padding: 6px 14px !important;
+  font-size: 14.5px !important;
+  font-weight: 900 !important;
+  background: #C81E1E !important;
+  color: #FFFFFF !important;
+  border: 2px solid #111111 !important;
+  border-radius: 2px !important;
+  box-shadow: 2px 2px 0 #111111 !important;
+  white-space: nowrap;
+}
+
+.bt-slot-mini {
+  min-height: 40px !important;
+  min-width: 36px !important;
+  padding: 6px !important;
+  font-size: 14px !important;
+  border-radius: 2px !important;
+}
+
+.bt-slot-del {
+  color: #B91C1C !important;
+}
+
+/* Compact bottom Import / Mod bar */
+body.bt-v19-p1 #viewTitle .save-backup-bar {
+  margin: 0 !important;
+}
+
+body.bt-v19-p1 #viewTitle .save-backup-bar button {
+  min-height: 38px !important;
+  font-size: 13.5px !important;
+  border-radius: 2px !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-mod-bar {
+  border-radius: 3px !important;
+  padding: 7px 9px !important;
+  margin-top: 0 !important;
+  gap: 5px !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-mod-bar button {
+  min-height: 36px !important;
+  font-size: 13px !important;
+}
