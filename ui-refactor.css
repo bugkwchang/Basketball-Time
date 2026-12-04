@@ -3678,3 +3678,166 @@ body.bt-v19-p1 #playerDetailModal #pdSkillsBox {
   max-height: 62px;
   overflow: hidden;
 }
+
+/* ============================================================================
+   v19.7: Horizontal 16:9 Broadcast Court + Zero-Scroll Pre-Match & Settlement Modals
+   ============================================================================ */
+body.bt-v19-p1 #viewMatch.active .stage-shell {
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
+  max-height: 214px !important;
+  min-height: 185px !important;
+  flex: 0 0 auto !important;
+  background: #161922 !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #matchCanvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+
+/* Zero-Scroll Pre-Match Coach Directive Modal (#preMatchFocusModal) */
+body.bt-v19-p1 #preMatchFocusModal .modal-sheet {
+  width: min(94vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 92dvh !important;
+  overflow: hidden !important;
+  padding: 10px 12px 11px !important;
+  box-sizing: border-box !important;
+}
+
+body.bt-v19-p1 #preMatchFocusModal .card-head {
+  margin-bottom: 4px !important;
+  padding-bottom: 5px !important;
+}
+
+body.bt-v19-p1 #preMatchFocusModal .focus-reason-box {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  padding: 6px 8px !important;
+  margin: 5px 0 7px !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #preMatchFocusModal .focus-grid {
+  gap: 7px !important;
+  margin: 6px 0 8px !important;
+}
+
+body.bt-v19-p1 #preMatchFocusModal .focus-card {
+  padding: 8px 10px !important;
+  gap: 3px !important;
+}
+
+body.bt-v19-p1 #preMatchFocusModal .focus-card-title {
+  font-size: 14px !important;
+}
+
+body.bt-v19-p1 #preMatchFocusModal .focus-card-fx {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+body.bt-v19-p1 #preMatchFocusModal .focus-card-reward {
+  font-size: 11.5px !important;
+  line-height: 1.3 !important;
+  padding-top: 2px !important;
+}
+
+body.bt-v19-p1 #preMatchFocusModal #btnPmFocusCancel {
+  min-height: 36px !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+}
+
+/* Zero-Scroll Post-Match / Training Unified Settlement Modal (#unifiedSettlementModal) */
+body.bt-v19-p1 #unifiedSettlementModal .settlement-sheet {
+  width: min(94vw, 410px) !important;
+  max-width: 410px !important;
+  max-height: 92dvh !important;
+  overflow: hidden !important;
+  padding: 10px 12px 11px !important;
+  box-sizing: border-box !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .settlement-kicker {
+  margin-bottom: 7px !important;
+  padding-bottom: 6px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .mvp-moment-card {
+  padding: 9px 10px !important;
+  margin-bottom: 8px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .mvp-moment-title {
+  font-size: 16px !important;
+  line-height: 1.25 !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .mvp-moment-sub {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  margin-top: 3px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .settlement-sheet > div[style*="font-size:12px"] {
+  display: none !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .progress-3-grid {
+  gap: 6px !important;
+  margin-bottom: 8px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .progress-item-card {
+  padding: 7px 5px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .progress-item-label {
+  font-size: 11px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .progress-item-val {
+  font-size: 15px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .progress-item-note {
+  font-size: 10.5px !important;
+  line-height: 1.2 !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .next-goal-box {
+  padding: 7px 9px !important;
+  margin-bottom: 9px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .next-goal-head {
+  font-size: 11.5px !important;
+  margin-bottom: 2px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .next-goal-text {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .settlement-actions {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+  gap: 7px !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .settlement-actions .manga-btn {
+  min-height: 42px !important;
+  padding: 7px 8px !important;
+  font-size: 13px !important;
+}

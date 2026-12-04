@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p6" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p7" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261204v19p6"></script>
+  <script src="./ui-refactor.js?v=20261204v19p7"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -7673,51 +7673,51 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_vertical.webp?v=20261204v19p6";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261204v19p7";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261204v19p6";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261204v19p7";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261204v19p6";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261204v19p7";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
       ctx.save();
-      ctx.fillStyle = "#1B1612";
+      ctx.fillStyle = "#161922";
       ctx.fillRect(0, 0, w, h);
 
-      // Compute exact aspect-preserving cover rect for 4:5 (720x900) vertical court backdrop
+      // Fit 16:9 horizontal TV-broadcast court cleanly so BOTH left & right hoops are 100% visible!
       const imgReady = _p5CourtImg.complete && _p5CourtImg.naturalWidth > 0;
       let dx = 0, dy = 0, dw = w, dh = h;
       if (imgReady) {
         const imgR = _p5CourtImg.naturalWidth / _p5CourtImg.naturalHeight;
         const viewR = w / h;
         if (viewR > imgR) {
-          // Canvas slightly wider than 4:5 -> fit width, center vertically with slight top bias to keep shot-clock visible
-          dw = w; dh = w / imgR; dx = 0; dy = (h - dh) * 0.42;
-        } else {
+          // Wider than 16:9 -> fit height or gentle cover while keeping both rims inside frame
           dh = h; dw = h * imgR; dy = 0; dx = (w - dw) * 0.5;
+        } else {
+          // Taller than 16:9 -> fit width cleanly so left/right hoops are never cropped!
+          dw = w; dh = w / imgR; dx = 0; dy = (h - dh) * 0.5;
         }
         ctx.drawImage(_p5CourtImg, dx, dy, dw, dh);
       } else {
-        // Minimal warm maple fallback while WebP decodes (first ~20ms)
-        ctx.fillStyle = "#D8AE7A"; ctx.fillRect(w * 0.06, h * 0.14, w * 0.88, h * 0.80);
+        ctx.fillStyle = "#D8AE7A"; ctx.fillRect(w * 0.06, h * 0.48, w * 0.88, h * 0.44);
       }
 
-      // Vertical 55-deg Broadcast Perspective Projection:
-      // RC2 nx in [0..1] (left->right) maps to vertical depth (1->0: defending bottom hoop -> attacking top hoop)
-      // RC2 ny in [0..1] (top->bottom) maps to lateral left->right across the trapezoidal maple court
+      // Horizontal 40-deg TV Broadcast Perspective Projection:
+      // RC2 native nx in [0..1] (left baseline -> right baseline) maps directly left->right!
+      // RC2 native ny in [0..1] (far sideline -> near sideline) maps top->bottom across the maple trapezoid!
       function proj(nx, ny) {
-        const depth = Math.max(0.03, Math.min(0.97, 1 - nx)); // 0 = far top baseline, 1 = near bottom baseline
-        const lat = Math.max(0.04, Math.min(0.96, ny));
-        const topCourtY = dy + dh * 0.175;
-        const botCourtY = dy + dh * 0.945;
+        const lat = Math.max(0.03, Math.min(0.97, nx));
+        const depth = Math.max(0.04, Math.min(0.96, ny));
+        const topCourtY = dy + dh * 0.520;
+        const botCourtY = dy + dh * 0.925;
         const py = topCourtY + depth * (botCourtY - topCourtY);
-        const farLeft = dx + dw * 0.195, farRight = dx + dw * 0.805;
-        const nearLeft = dx + dw * 0.038, nearRight = dx + dw * 0.962;
+        const farLeft = dx + dw * 0.165, farRight = dx + dw * 0.835;
+        const nearLeft = dx + dw * 0.020, nearRight = dx + dw * 0.980;
         const leftX = farLeft + depth * (nearLeft - farLeft);
         const rightX = farRight + depth * (nearRight - farRight);
         const px = leftX + lat * (rightX - leftX);
-        const sc = 0.72 + depth * 0.36;
+        const sc = 0.78 + depth * 0.30;
         return { x: px, y: py, sc, depth };
       }
 
@@ -7758,7 +7758,7 @@
         p.y += (p.ty - p.y) * _pLerp;
       }
       // Sort back-to-front by vertical depth (far top baseline drawn first, near bottom baseline drawn last)
-      activePlayers.sort((a, b) => (1 - a.x) - (1 - b.x));
+      activePlayers.sort((a, b) => a.y - b.y);
 
       let closestDef = null, closestDist = 99;
       if (Match.userPlayer) {
@@ -7770,7 +7770,7 @@
 
       const homeReady = _p5HomeSheet.complete && _p5HomeSheet.naturalWidth > 0;
       const awayReady = _p5AwaySheet.complete && _p5AwaySheet.naturalWidth > 0;
-      const baseSpriteH = Math.max(40, Math.min(66, h * 0.175));
+      const baseSpriteH = Math.max(36, Math.min(54, dh * 0.245));
 
       // Assign unique 0..4 visual archetypes per team so no two teammates look like clones
       const assignUniqueCols = (roster) => {
@@ -7808,8 +7808,8 @@
         const jumpLift = isJumping ? Math.sin(Math.min(1, Match.shotAnim.t / Math.max(0.1, Match.shotAnim.dur)) * Math.PI) * (sprH * 0.34) : 0;
 
         // Remember natural horizontal facing direction (dvy < 0 means moving left on screen)
-        if (Math.abs(dvy) > 0.006) p._faceLeft = dvy < 0;
-        else if (p._faceLeft === undefined) p._faceLeft = (p.y > 0.52);
+        if (Math.abs(dvx) > 0.005) p._faceLeft = dvx < 0;
+        else if (p._faceLeft === undefined) p._faceLeft = (p.team !== 'HOME');
 
         // Emit subtle sneaker dust puff on sharp cuts
         if (isMoving && moveSpd > 0.035 && Math.random() < 0.14 && Match._vfx.particles.length < 28) {
@@ -7964,7 +7964,10 @@
         const s = Match.shotAnim; s.t += dt;
         const t = Math.min(1, s.t / s.dur);
         const lift = Math.sin(t * Math.PI) * (s.blocked ? h * 0.16 : h * 0.28);
-        const sp = proj(s.sx, s.sy), ep = proj(s.ex, s.ey);
+        const sp = proj(s.sx, s.sy);
+        const ep = (s.ex > 0.5)
+          ? { x: dx + dw * 0.895, y: dy + dh * 0.382 }
+          : { x: dx + dw * 0.105, y: dy + dh * 0.382 };
         const bx = sp.x + (ep.x - sp.x) * t;
         const by = (sp.y + (ep.y - sp.y) * t) - baseSpriteH * 0.45 - lift;
         ctx.strokeStyle = s.made ? "#FACC15" : "#EF4444"; ctx.lineWidth = 2.6;

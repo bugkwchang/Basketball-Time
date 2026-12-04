@@ -1192,15 +1192,12 @@ window.BTUI = (() => {
         <button type="button" class="focus-card ${isDirective ? "recommended" : ""}" data-focus-id="${opt.id}">
           <div class="focus-card-top">
             <span class="focus-card-title">${opt.icon} ${opt.title}</span>
-            <span style="display:inline-flex; gap:4px; align-items:center;">
-              ${isDirective ? `<span class="focus-rec-badge">🎯 教練欽點指令</span>` : `<span class="tag loss">非指示方向</span>`}
-              <span class="focus-card-tag">${opt.tag}</span>
+            <span style="display:inline-flex; gap:4px; align-items:center; flex-shrink:0;">
+              ${isDirective ? `<span class="focus-rec-badge">🎯 教練欽點</span>` : `<span class="tag loss">違背 信任-2</span>`}
             </span>
           </div>
-          <div class="focus-card-quote">${opt.quote}</div>
           <div class="focus-card-fx">${opt.fx}</div>
-          ${!isDirective ? `<div class="focus-defy-warn">${defyProf.warnText}</div>` : ""}
-          <div class="focus-card-reward">🎯 達標：${goal.label} ｜ ${goal.rewardText}</div>
+          <div class="focus-card-reward">🎯 ${goal.label} → ${goal.rewardText}</div>
         </button>`;
     }).join("");
 
