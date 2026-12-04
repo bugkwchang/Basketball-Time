@@ -61,9 +61,10 @@ window.BTUI = (() => {
       tag: "組織專注",
       quote: "「多看空檔，用傳球撕開防線！」",
       fx: "失誤率 -2.5% · 隊友命中 +3% · 助攻權重↑",
-      buildGoal: (rotKey, uOvr = 72) => {
+      buildGoal: (rotKey, uOvr = 72, pos = "SG") => {
         const roleBase = (rotKey === "ACE" || rotKey === "STAR") ? 6 : (rotKey === "STARTER" ? 5 : (rotKey === "ROTATION" ? 3 : 2));
-        const target = Math.max(2, roleBase);
+        const posAdj = (pos === "C") ? -2 : ((pos === "PF") ? -1 : 0);
+        const target = Math.max(2, roleBase + posAdj);
         return {
           target,
           label: `本場助攻 ≥ ${target} 次且失誤 ≤ 3`,
@@ -86,9 +87,10 @@ window.BTUI = (() => {
       tag: "防守專注",
       quote: "「貼死對方王牌，拚下每個籃板！」",
       fx: "對手命中 -3.5% · 抄截／封阻／籃板權重↑",
-      buildGoal: (rotKey, uOvr = 72) => {
+      buildGoal: (rotKey, uOvr = 72, pos = "SG") => {
         const roleBase = (rotKey === "ACE" || rotKey === "STAR") ? 9 : (rotKey === "STARTER" ? 7 : (rotKey === "ROTATION" ? 5 : 4));
-        const target = Math.max(4, roleBase);
+        const posAdj = (pos === "PG" || pos === "SG") ? -2 : ((pos === "SF") ? -1 : 0);
+        const target = Math.max(3, roleBase + posAdj);
         return {
           target,
           label: `防守貢獻（板 + 抄×2 + 帽×2）≥ ${target}`,
@@ -595,7 +597,7 @@ window.BTUI = (() => {
       const rawPos = String(pl.pos || "SG").toLowerCase();
       const posKey = ["pg", "sg", "sf", "pf", "c"].includes(rawPos) ? rawPos : "sg";
       heroEl.dataset.pos = posKey;
-      heroEl.style.setProperty("--pd-pos-bg", `url("assets/images/pos_bg_${posKey}.webp?v=20261204v19p6")`);
+      heroEl.style.setProperty("--pd-pos-bg", `url("assets/images/pos_bg_${posKey}.webp?v=20261204v19p8")`);
     }
 
     const offKeys = ["threePt", "midRange", "inside", "playmaking"];
@@ -856,7 +858,7 @@ window.BTUI = (() => {
     const standBtnSub = document.getElementById("btnOpenStandingsSub");
     if (standBtnSub) standBtnSub.textContent = `目前第 #${bm.standingRank} / ${bm.teamCount} 名`;
 
-    // --- 【我】Tab: One-Page KPI + Compact Avg + Train CTA Button + 3 Drawer Buttons ---
+    // --- 【培育】Tab: One-Page KPI + Compact Avg + Train CTA Button + 3 Drawer Buttons ---
     const strip = document.getElementById("meOvrCompareStrip");
     if (strip) {
       const ovrDiffTxt = bm.playerOvrDiff >= 0 ? `+${bm.playerOvrDiff}` : `${bm.playerOvrDiff}`;
@@ -910,7 +912,7 @@ window.BTUI = (() => {
     }
     const trainBtnTitle = document.getElementById("btnOpenTrainTitle");
     const trainBtnSub = document.getElementById("btnOpenTrainSub");
-    if (trainBtnTitle) trainBtnTitle.textContent = `🏋️ 場外養成（剩餘 ${p.ap} 行動力）`;
+    if (trainBtnTitle) trainBtnTitle.textContent = `🏋️ 培育特訓（剩餘 ${p.ap} 行動力）`;
     if (trainBtnSub) {
       trainBtnSub.textContent = p.ap > 0
         ? (p.injured ? "⚠️ 輕微拉傷中，點擊理療或特訓" : "點開選擇特訓、恢復與極限 QTE")
@@ -1186,7 +1188,7 @@ window.BTUI = (() => {
     const grid = document.getElementById("pmFocusGrid");
     grid.dataset.directiveId = directiveId;
     grid.innerHTML = COACH_FOCUS_OPTIONS.map(opt => {
-      const goal = opt.buildGoal(rotKey, uOvrNow);
+      const goal = opt.buildGoal(rotKey, uOvrNow, season && season.player ? season.player.pos : 'SG');
       const isDirective = opt.id === directiveId;
       return `
         <button type="button" class="focus-card ${isDirective ? "recommended" : ""}" data-focus-id="${opt.id}">
@@ -1212,7 +1214,7 @@ window.BTUI = (() => {
     const opt = COACH_FOCUS_OPTIONS.find(x => x.id === focusId) || COACH_FOCUS_OPTIONS[0];
     const rotKey = (season && season.rotationKey) || "ROOKIE";
     const uOvrNow = (season && season.player) ? calcOVR(season.player.stats, season.player.pos, season.equippedTraits) : 72;
-    const goal = opt.buildGoal(rotKey, uOvrNow);
+    const goal = opt.buildGoal(rotKey, uOvrNow, season && season.player ? season.player.pos : 'SG');
     const defied = opt.id !== directiveId;
 
     const trust = (season && season.player && typeof season.player.coachTrust === "number") ? season.player.coachTrust : 35;
@@ -1264,7 +1266,7 @@ window.BTUI = (() => {
     const opt = COACH_FOCUS_OPTIONS.find(x => x.id === f.id);
     if (!opt) return null;
     const uOvrNow = (season && season.player) ? calcOVR(season.player.stats, season.player.pos, season.equippedTraits) : 72;
-    const goal = opt.buildGoal(season.rotationKey || "ROOKIE", uOvrNow);
+    const goal = opt.buildGoal(season.rotationKey || "ROOKIE", uOvrNow, season && season.player ? season.player.pos : 'SG');
     const met = goal.check(userBox || {});
     let rewardApplied = "";
     let penaltyApplied = f.tipPenaltyNote || "";
@@ -1338,8 +1340,8 @@ window.BTUI = (() => {
     const p = season.player;
     if (p && p.ap > 0) {
       return p.condition < 65
-        ? `下一戰對決 ${g.oppName}（王牌：${g.oppAce}）· 尚餘 ${p.ap} AP，建議先去【我】→ 場外養成做冰浴恢復。`
-        : `下一戰對決 ${g.oppName}（王牌：${g.oppAce}）· 尚餘 ${p.ap} AP，可先去【我】→ 場外養成提升能力！`;
+        ? `下一戰對決 ${g.oppName}（王牌：${g.oppAce}）· 尚餘 ${p.ap} AP，建議先去【培育】做冰浴恢復。`
+        : `下一戰對決 ${g.oppName}（王牌：${g.oppAce}）· 尚餘 ${p.ap} AP，可先去【培育】提升能力！`;
     }
     const trust = (p && p.coachTrust) || 35;
     const trustGoal = trust < 65 ? "並衝刺教練信任至 65 搶佔先發" : "穩固主力地位衝擊季後賽";
@@ -1468,7 +1470,7 @@ window.BTUI = (() => {
     const extras = [
       { label: "本場個人表現", value: `${opts.userPts}分 ${opts.userReb}板 ${opts.userAst}助`, dir: opts.won ? "up" : "flat", note: opts.won ? "率隊取勝" : "吸取經驗" },
       { label: "總評 OVR 對比", value: `${bm ? bm.userOvr : after.ovr}（均${bm ? bm.playerAvgOvr : "--"}）`, dir: (bm && bm.playerOvrDiff >= 0) ? "up" : "flat", note: bm ? `全聯盟 #${bm.playerOvrRank}/${bm.totalPlayers}` : "" },
-      { label: "本週行動點", value: `已補滿 2 AP↑`, dir: "up", note: "可回【我】養成" }
+      { label: "本週行動點", value: `已補滿 2 AP↑`, dir: "up", note: "可回【培育】養成" }
     ];
     const gains = buildGainsFromSnapshots(preMatchSnapshot, after, extras);
     preMatchSnapshot = null;
@@ -1882,7 +1884,7 @@ window.BTUI = (() => {
         { label: "完美判定次數", value: `${(match && match.perfectsTotal) || 0} 次`, dir: (match && match.perfectsTotal) > 0 ? "up" : "flat", note: "QTE 精準鎖定" },
         { label: "正式球季 AP", value: "2 / 2 AP↑", dir: "up", note: "已解鎖場外特訓" }
       ],
-      nextGoal: "正式踏入日本全國高校大賽！點頂部「開始下一場比賽」或去【我】→ 場外養成。",
+      nextGoal: "正式踏入日本全國高校大賽！點頂部「開始下一場比賽」或去【培育】。",
       continueLabel: "🏀 進入球季大廳 ▶"
     });
   }
@@ -2641,7 +2643,7 @@ window.BTUI = (() => {
 
     // One-Page Hub Drill-Down Modal Launchers
     const drawerBindings = [
-      ["btnOpenTrainModal", "🏋️ 本週場外養成", "每輪 2 點行動力", "drawerSecTrain"],
+      ["btnOpenTrainModal", "🏋️ 本週培育特訓", "每輪 2 點行動力", "drawerSecTrain"],
       ["btnOpenStatsModal", "📊 12 項能力與技能徽章", "附聯盟對比", "drawerSecStats"],
       ["btnOpenRivalModal", "🔥 宿敵檔案與人生經歷", "自動時間軸", "drawerSecRival"],
       ["btnOpenCareerModal", "🏛️ 生涯履歷與名人堂", "獎盃、海報與履歷", "drawerSecCareer"],

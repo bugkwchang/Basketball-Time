@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p7" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p8" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -883,7 +883,7 @@
         <div class="hub-action-stack" style="margin-top:0;">
           <button type="button" class="hub-drawer-btn accent-gold" id="btnOpenTrainModal">
             <span>
-              <span id="btnOpenTrainTitle">🏋️ 場外養成（剩餘 2 行動力）</span>
+              <span id="btnOpenTrainTitle">🏋️ 【培育】（剩餘 2 行動力）</span>
               <span class="hub-drawer-btn-sub" id="btnOpenTrainSub">點擊展開特訓、冰浴恢復與極限特訓判定</span>
             </span>
             <span class="hub-drawer-arrow">▶</span>
@@ -1076,7 +1076,7 @@
     <div class="modal-sheet" style="max-width:440px;">
       <div class="modal-x-anchor"><button type="button" class="modal-x-btn" id="btnTopCloseApRem" aria-label="關閉">✕</button></div>
       <div class="card-head">
-        <span class="stamp" style="background:var(--gold-bright); color:var(--ink);">⚠️ 場外養成提醒</span>
+        <span class="stamp" style="background:var(--gold-bright); color:var(--ink);">⚠️ 【培育】提醒</span>
         <span class="tag" id="apRemCountTag">尚餘 2 AP</span>
       </div>
       <div style="font-size:17px; font-weight:900; margin-bottom:6px;">本週尚未完成場外訓練！</div>
@@ -1085,7 +1085,7 @@
       </div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button type="button" class="manga-btn" id="btnApRemCancel">取消</button>
-        <button type="button" class="manga-btn gold" id="btnApRemGoTrain">🏋️ 先去場外養成</button>
+        <button type="button" class="manga-btn gold" id="btnApRemGoTrain">🏋️ 先去【培育】</button>
         <button type="button" class="manga-btn primary" id="btnApRemProceed">🏀 照常直接出賽</button>
       </div>
     </div>
@@ -1451,7 +1451,7 @@
         <div class="next-goal-text" id="settleNextGoalText"></div>
       </div>
       <div class="settlement-actions">
-        <button type="button" class="manga-btn" id="btnSettleViewBoxScore" style="display:none; width:100%;">📊 查看完整 12 人比賽數據表</button>
+        <button type="button" class="manga-btn" id="btnSettleViewBoxScore" style="display:none; width:100%;">📊 比賽數據</button>
         <button type="button" class="manga-btn primary settlement-continue-btn" id="btnSettleContinue">
           <span class="cont-txt">繼續 ▶</span>
           <span class="unlock-progress-bar" id="settleUnlockBar"></span>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261204v19p7"></script>
+  <script src="./ui-refactor.js?v=20261204v19p8"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -5919,7 +5919,7 @@
       if (Season.player) {
         const injLv = getInjuryLevel(Season.player);
         if (injLv >= 3) {
-          showToast("🏥 隊醫強制休戰中！請先至場外養成進行理療降級，或使用「快速模擬本輪」由隊友代打。");
+          showToast("🏥 隊醫強制休戰中！請先至【培育】進行理療降級，或使用「快速模擬本輪」由隊友代打。");
           return;
         }
         if (!bypassInjChoice && (injLv === 1 || injLv === 2)) {
@@ -6610,7 +6610,10 @@
           SaveManager.save(Season);
           renderHub();
           if (window.BTUI) {
-            const hlEntry = Match.commHistory.find(e => e.hl) || Match.commHistory[0];
+            const _isMvpLog = (e) => !e || !e.msg || /本場\s*MVP\s*出爐|榮膺本場\s*MVP/.test(e.msg);
+            const hlEntry = Match.commHistory.find(e => e.hl && !_isMvpLog(e) && e.msg.includes(bestP.name))
+              || Match.commHistory.find(e => e.hl && !_isMvpLog(e))
+              || Match.commHistory.find(e => !_isMvpLog(e));
             BTUI.showPostMatchSettlement({
               won: homeWon,
               scoreLine: `${Match.homeName} ${Match.homeScore} - ${Match.awayScore} ${Match.awayName}`,
@@ -7673,11 +7676,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261204v19p7";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261204v19p8";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261204v19p7";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261204v19p8";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261204v19p7";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261204v19p8";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
@@ -7685,27 +7688,48 @@
       ctx.fillStyle = "#161922";
       ctx.fillRect(0, 0, w, h);
 
-      // Fit 16:9 horizontal TV-broadcast court cleanly so BOTH left & right hoops are 100% visible!
+      // Dynamic Broadcast Follow Camera:
+      // Fill stage height so players & rims are ~1.5x larger and crystal clear, panning smoothly left<->right to follow the ball!
       const imgReady = _p5CourtImg.complete && _p5CourtImg.naturalWidth > 0;
-      let dx = 0, dy = 0, dw = w, dh = h;
-      if (imgReady) {
-        const imgR = _p5CourtImg.naturalWidth / _p5CourtImg.naturalHeight;
-        const viewR = w / h;
-        if (viewR > imgR) {
-          // Wider than 16:9 -> fit height or gentle cover while keeping both rims inside frame
-          dh = h; dw = h * imgR; dy = 0; dx = (w - dw) * 0.5;
-        } else {
-          // Taller than 16:9 -> fit width cleanly so left/right hoops are never cropped!
-          dw = w; dh = w / imgR; dx = 0; dy = (h - dh) * 0.5;
-        }
-        ctx.drawImage(_p5CourtImg, dx, dy, dw, dh);
-      } else {
-        ctx.fillStyle = "#D8AE7A"; ctx.fillRect(w * 0.06, h * 0.48, w * 0.88, h * 0.44);
+      const imgR = imgReady ? (_p5CourtImg.naturalWidth / _p5CourtImg.naturalHeight) : (16 / 9);
+      const isBullet = (Match.phase === "BULLET" || Match.phase === "QTE");
+      const targetZoom = isBullet ? 1.07 : 1.0;
+      if (typeof Match._camZoom !== "number") Match._camZoom = 1.0;
+      Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, (dt || 0.016) * 6);
+
+      const baseDh = h * Match._camZoom;
+      const dw = Math.max(w * Match._camZoom, baseDh * imgR);
+      const dh = dw / imgR;
+      const maxPan = Math.max(0, dw - w);
+
+      // Determine normalized focus X (0 = left hoop/baseline, 1 = right hoop/baseline)
+      let focusNx = 0.5;
+      if (Match.shotAnim) {
+        focusNx = Match.shotAnim.ex > 0.5 ? 0.88 : 0.12;
+      } else if (isBullet && Match.userPlayer) {
+        focusNx = Match.userPlayer.x * 0.72 + (Match.userPlayer.x > 0.5 ? 0.28 : 0.0);
+      } else if (Match.ballHolder) {
+        // Bias slightly toward attacking hoop so the target basket is always framed clearly
+        const atkBias = Match.ballHolder.team === "HOME" ? 0.14 : -0.14;
+        focusNx = Math.max(0.05, Math.min(0.95, Match.ballHolder.x + atkBias));
+      } else if (Match.userPlayer) {
+        focusNx = Match.userPlayer.x;
       }
 
-      // Horizontal 40-deg TV Broadcast Perspective Projection:
-      // RC2 native nx in [0..1] (left baseline -> right baseline) maps directly left->right!
-      // RC2 native ny in [0..1] (far sideline -> near sideline) maps top->bottom across the maple trapezoid!
+      if (typeof Match._camNx !== "number") Match._camNx = focusNx;
+      const panLerp = 1 - Math.pow(1 - 0.09, Math.min(2.5, (dt || 0.016) * 60));
+      Match._camNx += (focusNx - Match._camNx) * panLerp;
+
+      const dx = -maxPan * Math.max(0, Math.min(1, Match._camNx));
+      const dy = (h - dh) * 0.58; // Slight bottom bias keeps hardwood + both glass backboards framed cleanly
+
+      if (imgReady) {
+        ctx.drawImage(_p5CourtImg, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = "#D8AE7A"; ctx.fillRect(dx + dw * 0.05, dy + dh * 0.48, dw * 0.90, dh * 0.44);
+      }
+
+      // Horizontal 40-deg TV Broadcast Perspective Projection (tracks dynamic camera dx, dy, dw, dh automatically!)
       function proj(nx, ny) {
         const lat = Math.max(0.03, Math.min(0.97, nx));
         const depth = Math.max(0.04, Math.min(0.96, ny));
@@ -7717,7 +7741,7 @@
         const leftX = farLeft + depth * (nearLeft - farLeft);
         const rightX = farRight + depth * (nearRight - farRight);
         const px = leftX + lat * (rightX - leftX);
-        const sc = 0.78 + depth * 0.30;
+        const sc = 0.82 + depth * 0.28;
         return { x: px, y: py, sc, depth };
       }
 
@@ -7770,7 +7794,7 @@
 
       const homeReady = _p5HomeSheet.complete && _p5HomeSheet.naturalWidth > 0;
       const awayReady = _p5AwaySheet.complete && _p5AwaySheet.naturalWidth > 0;
-      const baseSpriteH = Math.max(36, Math.min(54, dh * 0.245));
+      const baseSpriteH = Math.max(46, Math.min(68, dh * 0.225));
 
       // Assign unique 0..4 visual archetypes per team so no two teammates look like clones
       const assignUniqueCols = (roster) => {

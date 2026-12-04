@@ -3841,3 +3841,162 @@ body.bt-v19-p1 #unifiedSettlementModal .settlement-actions .manga-btn {
   padding: 7px 8px !important;
   font-size: 13px !important;
 }
+
+/* ============================================================================
+   v19.8: Dynamic Broadcast Camera Court + Zero-Void Playing Feed + Big Thumb QTE
+   ============================================================================ */
+body.bt-v19-p1 #viewMatch.active {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .arena-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  gap: 6px !important;
+  padding: 6px 8px 8px !important;
+  overflow: hidden !important;
+}
+
+/* Tall Immersive Broadcast Camera Stage (players & hoops ~1.5x larger!) */
+body.bt-v19-p1 #viewMatch.active .stage-shell {
+  aspect-ratio: auto !important;
+  flex: 0 0 auto !important;
+  height: clamp(250px, 41dvh, 330px) !important;
+  min-height: 245px !important;
+  max-height: 335px !important;
+  width: 100% !important;
+  border: 2.5px solid #111111 !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+  overflow: hidden !important;
+  background: #161922 !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #matchCanvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+
+/* Zero Empty Void: When no decision/QTE dock is open, Commentary + Play-by-Play fills remaining height cleanly! */
+body.bt-v19-p1 #viewMatch.active .commentary-box {
+  flex: 1 1 auto !important;
+  min-height: 44px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .commentary-box .pbp-log {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  display: block !important;
+  padding-top: 6px !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+
+/* When CommandDock (Bullet Cards or QTE) is active, compact commentary to 1 crisp headline so Dock gets big touch targets */
+body.bt-v19-p1 #viewMatch.active .arena-wrap:has(#commandDock.active) .commentary-box {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .arena-wrap:has(#commandDock.active) .commentary-box .pbp-log {
+  display: none !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #commandDock.active {
+  flex: 1 1 auto !important;
+  min-height: 188px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+
+/* Oversized Thumb-Friendly QTE Panel (respects inline display:none on fire-btn vs dir-row!) */
+body.bt-v19-p1 #viewMatch.active #qtePanel.qte-wrap {
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  padding: 8px 10px !important;
+  background: #FAF7F0 !important;
+  border: 2.5px solid #111111 !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+  box-sizing: border-box !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-arena {
+  width: 100% !important;
+  height: 58px !important;
+  min-height: 54px !important;
+  border: 2.5px solid #111111 !important;
+  background: #181614 !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-fire-btn {
+  width: 100% !important;
+  min-height: 70px !important;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+  background: #C81E1E !important;
+  color: #FFFFFF !important;
+  border: 3px solid #111111 !important;
+  box-shadow: 4px 4px 0 #111111 !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-fire-btn:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #111111 !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-dir-row {
+  width: 100% !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-dir-btn {
+  min-height: 66px !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  border: 2.5px solid #111111 !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+  touch-action: manipulation !important;
+}
+
+/* Settlement Action Buttons: Strict Zero-Overflow Guard */
+body.bt-v19-p1 #unifiedSettlementModal .settlement-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .settlement-actions .manga-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 44px !important;
+  padding: 6px 8px !important;
+  font-size: 13.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
