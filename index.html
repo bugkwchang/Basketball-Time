@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p9b" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261204v19p9b"></script>
+  <script src="./ui-refactor.js?v=20261205v20"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1899,10 +1899,17 @@
       }
     };
 
+    function clearToast() {
+      const b = document.getElementById("toastBox");
+      if (!b) return;
+      clearTimeout(b._t);
+      b.classList.remove("show");
+    }
     function showToast(msg) {
       const b = document.getElementById("toastBox");
+      if (!b) return;
       b.textContent = msg; b.classList.add("show");
-      clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("show"), 2300);
+      clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("show"), 2100);
     }
 
     // ---------- 1. INDEXEDDB PERSISTENCE MANAGER ----------
@@ -1913,6 +1920,21 @@
       const SLOT_COUNT = 3;
       let dbPromise = null;
       let activeSlot = 1;
+      const _tabId = "tab_" + Math.random().toString(36).slice(2, 10);
+      let _conflictLocked = false;
+      let _syncCh = null;
+      try {
+        if (typeof BroadcastChannel !== "undefined") {
+          _syncCh = new BroadcastChannel("bt_save_sync_v1");
+          _syncCh.onmessage = (ev) => {
+            const d = ev && ev.data;
+            if (d && d.type === "SAVED" && d.tabId !== _tabId && Number(d.slot) === Number(activeSlot)) {
+              _conflictLocked = true;
+              if (typeof showToast === "function") showToast("⚠️ 另一分頁已更新存檔，本頁已鎖定寫入以防覆蓋，請重新整理！");
+            }
+          };
+        }
+      } catch (_) {}
       try {
         const stored = Number(localStorage.getItem(SLOT_PREF_KEY));
         if (stored >= 1 && stored <= SLOT_COUNT) activeSlot = stored;
@@ -1972,7 +1994,12 @@
           try { localStorage.setItem(SLOT_PREF_KEY, String(s)); } catch (_) {}
           return activeSlot;
         },
+        isConflictLocked() { return _conflictLocked; },
+        _simulateExternalTabSave(slotNum) {
+          if (Number(slotNum) === Number(activeSlot)) _conflictLocked = true;
+        },
         async save(stateObj, slot = null) {
+          if (_conflictLocked) return false;
           // 防護：絕不把尚未完成創角的空狀態（player === null）寫入存檔槽覆蓋既有進度！
           if (!isValidCareerState(stateObj)) return false;
           const targetSlot = slot ? Math.max(1, Math.min(SLOT_COUNT, Number(slot))) : activeSlot;
@@ -1987,6 +2014,7 @@
           let lsOk = false;
           try {
             localStorage.setItem(mirrorKey(targetSlot), JSON.stringify(cleanCopy));
+            try { if (_syncCh) _syncCh.postMessage({ type: "SAVED", slot: targetSlot, ts: stateObj._savedAt, tabId: _tabId }); } catch (_) {}
             lsOk = true;
           } catch (_) {}
 
@@ -5915,6 +5943,8 @@
     }
 
     function launchSeasonMatch(bypassInjChoice = false) {
+      const _fsReset = document.getElementById("btnFastSim"); if (_fsReset) _fsReset.disabled = false;
+      clearToast();
       if (Season.currentRoundIdx >= Season.schedule.length || Season.retired) return;
       if (Season.player) {
         const injLv = getInjuryLevel(Season.player);
@@ -6908,7 +6938,8 @@
       q.readyAt = performance.now() + 120;
       const btn = document.getElementById("btnQteAction");
       const dirRow = document.getElementById("qteDirRow");
-      document.getElementById("qteSub").textContent = q.activeSub || "立即執行判定！";
+      const _wHint = (q._wMul >= 1.12) ? " · 能力優勢（黃金區擴大）" : ((q._wMul <= 0.88) ? " · 能力劣勢（極窄窗口）" : "");
+      document.getElementById("qteSub").textContent = (q.activeSub || "立即執行判定！") + _wHint;
       if (q.type === "DIRECTION_SNAP") {
         btn.style.display = "none";
         if (dirRow) dirRow.classList.add("active");
@@ -6979,7 +7010,7 @@
       }
 
       // 統一進入「預備停頓說明」狀態，待玩家看完玩法並點擊後才開始計時／移動
-      Match.qte.awaitingStart = true;
+      Match.qte.awaitingStart = true; Match.qte._wMul = wMul;
       Match.qte.readyAt = now + 180;
       const guide = QTE_PREP_GUIDE[Match.qte.type] || { title: "🎯 動作判定", tip: "準備好後點擊開始！" };
       document.getElementById("qteSub").textContent = `⏸ 預備中 · ${guide.title}`;
@@ -7086,6 +7117,16 @@
         const cx = w * 0.5, cy = h * 0.90, rx = w * 0.38, ry = h * 0.72, ang = t => Math.PI + t * Math.PI;
         qCtx.lineCap = "round";
         qCtx.strokeStyle = "#44403C"; qCtx.lineWidth = 12; qCtx.beginPath(); qCtx.ellipse(cx, cy, rx, ry, 0, Math.PI, Math.PI * 2); qCtx.stroke();
+        // QA-08: Color-blind accessible white end-ticks on Perfect zone
+        qCtx.save(); qCtx.strokeStyle = "#FFFFFF"; qCtx.lineWidth = 2.5;
+        [q.perfStart, q.perfEnd].forEach(tPos => {
+          const ang = Math.PI + tPos * Math.PI;
+          qCtx.beginPath();
+          qCtx.moveTo(cx + Math.cos(ang) * (rad - 11), cy + Math.sin(ang) * (rad - 11));
+          qCtx.lineTo(cx + Math.cos(ang) * (rad + 11), cy + Math.sin(ang) * (rad + 11));
+          qCtx.stroke();
+        });
+        qCtx.restore();
         qCtx.strokeStyle = "#16A34A"; qCtx.beginPath(); qCtx.ellipse(cx, cy, rx, ry, 0, ang(q.goodStart), ang(q.goodEnd)); qCtx.stroke();
         qCtx.strokeStyle = "#FACC15"; qCtx.lineWidth = 14; qCtx.beginPath(); qCtx.ellipse(cx, cy, rx, ry, 0, ang(q.perfStart), ang(q.perfEnd)); qCtx.stroke();
         const a = ang(q.pos); qCtx.fillStyle = "#EA580C"; qCtx.strokeStyle = "#FFF"; qCtx.lineWidth = 3;
@@ -7521,6 +7562,10 @@
 
     function fastSimMatchToEnd() {
       if (Match.phase === "IDLE" || Match.phase === "ENDED") return;
+      clearToast();
+      const _fsBtn = document.getElementById("btnFastSim");
+      if (_fsBtn) { _fsBtn.disabled = true; _fsBtn.blur(); }
+      if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
       document.getElementById("boxScoreModal").classList.add("hidden");
       setDockMode("NONE");
       Match.activeScenario = null;
@@ -7555,6 +7600,7 @@
       }
     }
     function returnToHub() {
+      clearToast();
       const wasCompleted = Match.phase === "ENDED";
       Match.phase = "IDLE";
       document.getElementById("boxScoreModal").classList.add("hidden");
@@ -7676,11 +7722,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261204v19p9b";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261204v19p9b";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261204v19p9b";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
@@ -8723,9 +8769,9 @@
           perimDef: 0.05, threePt: 0.04, speed: 0.04, playmaking: 0.02
         },
         C: {
-          intDef: 0.17, rebound: 0.17, inside: 0.15, strength: 0.14,
-          vertical: 0.08, grit: 0.08, iq: 0.07, midRange: 0.05,
-          perimDef: 0.03, speed: 0.03, playmaking: 0.02, threePt: 0.01
+          intDef: 0.14, rebound: 0.14, inside: 0.13, strength: 0.12,
+          vertical: 0.08, grit: 0.08, iq: 0.08, midRange: 0.07,
+          perimDef: 0.05, speed: 0.05, playmaking: 0.04, threePt: 0.02
         }
       },
       // 技能 / 特質對 OVR 的加減權
@@ -9039,7 +9085,7 @@
         document.getElementById("viewHub").classList.add("active");
         renderHub();
       }
-      showToast(`🏀 15 歲高一新秀建立完成！準備進入教學賽！`);
+      /* v19.10: removed lingering create toast */
     }
 
     function ensureCareerPlayerObj() {
@@ -9300,7 +9346,7 @@
       const _trainBeforeSnap = window.BTUI ? BTUI.takePlayerSnapshot() : null;
       p.ap -= 1;
 
-      const batchDelta = {};
+      const batchDelta = {}; const _condBeforeTrain = Math.round(p.condition || 0);
       const batchXpNotes = [];
       const addSt = (k, d) => { const prev = p.stats[k]; p.stats[k] = Math.min(cap, Math.max(40, prev + d)); if (p.stats[k] !== prev) batchDelta[k] = (batchDelta[k] || 0) + (p.stats[k] - prev); };
       // 統一採用「區間遞減 × 年齡曲線 × 單季軟上限 × 累積熟練度」成長引擎
@@ -9408,7 +9454,22 @@
         }
       }
 
-      if (Object.keys(batchDelta).length) p.lastDelta = batchDelta;
+      if (Object.keys(batchDelta).length) p.lastDelta = { ...batchDelta };
+      if (!p.seasonStatsStart) p.seasonStatsStart = { ...p.stats };
+      const _uSlotDelta = (Season.userRoster || []).find(x => x && x.isUser);
+      if (_uSlotDelta && Object.keys(batchDelta).length) _uSlotDelta.lastDelta = { ...batchDelta };
+      if (window.BTUI && typeof BTUI.spawnTrainFloatFX === "function") {
+        const _cDiff = Math.round(p.condition || 0) - _condBeforeTrain;
+        const _pills = Object.entries(batchDelta).map(([k, v]) => {
+          const lbl = (DB.origins.statDefs.find(d => d.k === k) || { l: k }).l;
+          return { text: `${lbl} ${v > 0 ? "+" + v : v}`, kind: v > 0 ? "up" : "down" };
+        });
+        if (!_pills.length && batchXpNotes.length) {
+          batchXpNotes.slice(0, 2).forEach(n => _pills.push({ text: n, kind: "xp" }));
+        }
+        if (_cDiff !== 0) _pills.push({ text: `體力 ${_cDiff > 0 ? "+" + _cDiff : _cDiff}`, kind: _cDiff > 0 ? "heal" : "cost" });
+        if (_pills.length) BTUI.spawnTrainFloatFX(_pills);
+      }
       syncUserTeamRole(false);
       SaveManager.save(Season); renderHub();
       const tbEl = document.getElementById("trainOutcomeBanner");
@@ -10571,6 +10632,30 @@
 
     function normalizeLoadedSeason(targetSeason) {
       if (!targetSeason || !targetSeason.player) return targetSeason;
+      // QA-01 v20.0: Strict clamping on imported/loaded stats & resources to prevent tampered/corrupt saves
+      const _clampNum = (v, lo, hi, fb) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.round(n))) : fb;
+      };
+      const _statKeys12 = ["threePt","midRange","inside","playmaking","perimDef","intDef","rebound","speed","vertical","strength","iq","grit"];
+      const _clampStatsObj = (st) => {
+        if (!st || typeof st !== "object") return;
+        for (const k of _statKeys12) {
+          if (st[k] !== undefined) st[k] = _clampNum(st[k], 30, 99, 65);
+        }
+      };
+      const _pl = targetSeason.player;
+      _clampStatsObj(_pl.stats);
+      if (_pl.ap !== undefined) _pl.ap = _clampNum(_pl.ap, 0, 2, 2);
+      if (_pl.condition !== undefined) _pl.condition = _clampNum(_pl.condition, 0, 100, 100);
+      if (_pl.coachTrust !== undefined) _pl.coachTrust = _clampNum(_pl.coachTrust, 0, 100, 35);
+      if (_pl.reputation !== undefined) _pl.reputation = _clampNum(_pl.reputation, 0, 100, 45);
+      if (_pl.age !== undefined) _pl.age = _clampNum(_pl.age, 15, 45, 16);
+      if (_pl.heightCm !== undefined) _pl.heightCm = _clampNum(_pl.heightCm, 160, 230, 185);
+      if (Array.isArray(targetSeason.userRoster)) targetSeason.userRoster.forEach(r => r && _clampStatsObj(r.stats));
+      if (targetSeason.leagueRosters && typeof targetSeason.leagueRosters === "object") {
+        Object.values(targetSeason.leagueRosters).forEach(arr => Array.isArray(arr) && arr.forEach(r => r && _clampStatsObj(r.stats)));
+      }
       if (!targetSeason.seasonTotals || typeof targetSeason.seasonTotals !== "object") {
         targetSeason.seasonTotals = { gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, mvps: 0 };
       }

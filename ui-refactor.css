@@ -4141,3 +4141,169 @@ body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="team_bo
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="team_bond"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
 body.bt-v19-p1 #btP1TrainHost #apActionsGrid button.ap-card[data-ap-act="extreme_qte"],
 body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="extreme_qte"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
+
+/* ============================================================================
+   v19.10: Modal Focus Lock + Cleanup Legacy Overlays + Training Float FX + Stat Deltas
+   ============================================================================ */
+#btFtueBanner,
+.bt-ftue-banner {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+body.bt-modal-open #viewTitle,
+body.bt-modal-open #viewCreate,
+body.bt-modal-open #viewHub,
+body.bt-modal-open #viewMatch {
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+body.bt-modal-open #toastBox {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#unifiedSettlementModal {
+  z-index: 10050 !important;
+  background: rgba(10, 10, 10, 0.78) !important;
+}
+
+#unifiedSettlementModal .settlement-sheet {
+  position: relative !important;
+  z-index: 10051 !important;
+}
+
+.bt-train-float-host {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  z-index: 10200;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.bt-train-float-pill {
+  padding: 5px 14px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+  border-radius: 3px;
+  white-space: nowrap;
+  opacity: 0;
+  animation: btTrainFloatUp 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bt-train-float-pill.kind-up   { background: #FACC15; color: #111111; }
+.bt-train-float-pill.kind-xp   { background: #FAF7F0; color: #1D4ED8; }
+.bt-train-float-pill.kind-heal { background: #10B981; color: #FFFFFF; }
+.bt-train-float-pill.kind-cost { background: #181614; color: #FCA5A5; }
+.bt-train-float-pill.kind-down { background: #C81E1E; color: #FFFFFF; }
+
+@keyframes btTrainFloatUp {
+  0%   { opacity: 0; transform: translateY(18px) scale(0.86); }
+  18%  { opacity: 1; transform: translateY(0px) scale(1.06); }
+  75%  { opacity: 1; transform: translateY(-28px) scale(1.0); }
+  100% { opacity: 0; transform: translateY(-54px) scale(0.94); }
+}
+
+.pd-v195-track {
+  display: flex !important;
+  align-items: stretch !important;
+}
+
+.pd-v195-delta-seg {
+  height: 100%;
+  background: linear-gradient(90deg, #FACC15 0%, #4ADE80 100%);
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.85);
+  flex-shrink: 0;
+}
+
+.pd-delta-up {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  color: #047857;
+  background: #D1FAE5;
+  border: 1px solid #059669;
+  border-radius: 2px;
+  padding: 0 3px;
+  line-height: 1.25;
+}
+
+.pd-delta-dn {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  color: #B91C1C;
+  background: #FEE2E2;
+  border: 1px solid #DC2626;
+  border-radius: 2px;
+  padding: 0 3px;
+  line-height: 1.25;
+}
+
+/* ============================================================================
+   v20.0 Release Candidate: 44px Touch Targets (QA-05) + Landscape 2-Col (QA-04) + Reduced Motion (QA-08)
+   ============================================================================ */
+/* QA-05: Guarantee >= 44x44px touch targets on all 6 Hub header & quick buttons */
+body.bt-v19-p1 #btP1SaveBtn,
+body.bt-v19-p1 #btP1GearBtn {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+
+body.bt-v19-p1 #btP1QuickStats,
+body.bt-v19-p1 #btP1QuickCodex,
+body.bt-v19-p1 #btP1TrainRival,
+body.bt-v19-p1 #btP1TrainCareer,
+body.bt-v19-p1 #btP1SimRoundBtn {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+
+/* QA-04: Zero-Scroll Mobile Landscape 2-Column Hub Layout (e.g., 740x360) */
+@media (orientation: landscape) and (max-height: 460px) {
+  body.bt-v19-p1 #viewHub.active {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  body.bt-v19-p1 .bt-p1-header {
+    padding: 4px 10px !important;
+    min-height: 48px !important;
+  }
+  body.bt-v19-p1 #btP1HomeHost {
+    display: grid !important;
+    grid-template-columns: 1fr 1.15fr !important;
+    gap: 8px !important;
+    align-items: start !important;
+    padding: 6px 10px !important;
+  }
+  body.bt-v19-p1 #btP1HomeHost .bt-p1-card {
+    margin-bottom: 0 !important;
+    padding: 7px 9px !important;
+  }
+  body.bt-v19-p1 .bt-p1-dock {
+    height: 50px !important;
+    min-height: 50px !important;
+  }
+}
+
+/* QA-08: Respect OS Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

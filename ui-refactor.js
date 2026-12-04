@@ -38,7 +38,7 @@ window.BTUI = (() => {
       quote: "「拉開空間，這場你負責終結！」",
       fx: "出手權重↑ · 命中 +3.5% · 張力 +15%（體力消耗 +6%）",
       buildGoal: (rotKey, uOvr = 72) => {
-        const roleBase = rotKey === "ACE" ? 18 : (rotKey === "STAR" ? 16 : (rotKey === "STARTER" ? 14 : (rotKey === "ROTATION" ? 10 : 8)));
+        const roleBase = rotKey === "ACE" ? 18 : (rotKey === "STAR" ? 15 : (rotKey === "STARTER" ? 12 : (rotKey === "ROTATION" ? 8 : 5)));
         const target = Math.max(6, Math.round(roleBase + Math.max(-2, Math.min(4, (uOvr - 72) * 0.2))));
         return {
           target,
@@ -88,7 +88,7 @@ window.BTUI = (() => {
       quote: "「貼死對方王牌，拚下每個籃板！」",
       fx: "對手命中 -3.5% · 抄截／封阻／籃板權重↑",
       buildGoal: (rotKey, uOvr = 72, pos = "SG") => {
-        const roleBase = (rotKey === "ACE" || rotKey === "STAR") ? 9 : (rotKey === "STARTER" ? 7 : (rotKey === "ROTATION" ? 5 : 4));
+        const roleBase = (rotKey === "ACE" || rotKey === "STAR") ? 9 : (rotKey === "STARTER" ? 7 : (rotKey === "ROTATION" ? 5 : 3));
         const posAdj = (pos === "PG" || pos === "SG") ? -2 : ((pos === "SF") ? -1 : 0);
         const target = Math.max(3, roleBase + posAdj);
         return {
@@ -123,7 +123,7 @@ window.BTUI = (() => {
   }
 
   function playerNameLinkHtml(name, teamHint = "", extraLabel = "") {
-    const display = extraLabel || name;
+    const display = _esc(extraLabel || name);
     return `<button type="button" class="player-name-link" data-player-name="${escAttr(name)}" data-player-team="${escAttr(teamHint)}">${display}</button>`;
   }
 
@@ -597,7 +597,7 @@ window.BTUI = (() => {
       const rawPos = String(pl.pos || "SG").toLowerCase();
       const posKey = ["pg", "sg", "sf", "pf", "c"].includes(rawPos) ? rawPos : "sg";
       heroEl.dataset.pos = posKey;
-      heroEl.style.setProperty("--pd-pos-bg", `url("assets/images/pos_bg_${posKey}.webp?v=20261204v19p8")`);
+      heroEl.style.setProperty("--pd-pos-bg", `url("assets/images/pos_bg_${posKey}.webp?v=20261205v20")`);
     }
 
     const offKeys = ["threePt", "midRange", "inside", "playmaking"];
@@ -630,13 +630,27 @@ window.BTUI = (() => {
           const v = Math.round(stats[item.k] || 70);
           const pct = Math.max(8, Math.min(100, v));
           const gr = gradeOf(v);
+          const seasonObj = getSeason();
+          const ldMap = (pl.isUser && seasonObj && seasonObj.player && seasonObj.player.lastDelta) ? seasonObj.player.lastDelta : (pl.lastDelta || null);
+          const startMap = (pl.isUser && seasonObj && seasonObj.player && seasonObj.player.seasonStatsStart) ? seasonObj.player.seasonStatsStart : (pl.seasonStatsStart || null);
+          let delta = (ldMap && typeof ldMap[item.k] === "number" && ldMap[item.k] !== 0) ? Math.round(ldMap[item.k]) : 0;
+          if (!delta && startMap && typeof startMap[item.k] === "number") {
+            delta = Math.round(v - startMap[item.k]);
+          }
+          const deltaHtml = delta > 0
+            ? `<span class="pd-delta-up">+${delta}</span>`
+            : (delta < 0 ? `<span class="pd-delta-dn">${delta}</span>` : "");
+          const basePct = delta > 0 ? Math.max(4, pct - Math.min(pct - 4, delta * 2.5)) : pct;
+          const gainPct = delta > 0 ? Math.max(0, pct - basePct) : 0;
           return `
             <div class="pd-v195-cell cat-${item.cat}">
               <div class="pd-v195-top">
                 <span class="pd-v195-lbl">${defMap[item.k] || item.k}</span>
-                <span class="pd-v195-right"><span class="stat-grade-pill ${gr.cls}">${gr.g}</span><strong>${v}</strong></span>
+                <span class="pd-v195-right">${deltaHtml}<span class="stat-grade-pill ${gr.cls}">${gr.g}</span><strong>${v}</strong></span>
               </div>
-              <div class="pd-v195-track"><div class="pd-v195-fill cat-${item.cat}" style="width:${pct}%;"></div></div>
+              <div class="pd-v195-track">
+                <div class="pd-v195-fill cat-${item.cat}" style="width:${basePct}%;"></div>${gainPct > 0 ? `<div class="pd-v195-delta-seg" style="width:${gainPct}%;"></div>` : ""}
+              </div>
             </div>`;
         }).join("")}
       </div>`;
@@ -1267,16 +1281,22 @@ window.BTUI = (() => {
     if (!opt) return null;
     const uOvrNow = (season && season.player) ? calcOVR(season.player.stats, season.player.pos, season.equippedTraits) : 72;
     const goal = opt.buildGoal(season.rotationKey || "ROOKIE", uOvrNow, season && season.player ? season.player.pos : 'SG');
-    const met = goal.check(userBox || {});
+    const minPlayed = Number((userBox && userBox.min) || 0);
+    const rawMet = goal.check(userBox || {});
+    const lowMinProtected = !rawMet && minPlayed < 10;
+    const met = rawMet || lowMinProtected;
     let rewardApplied = "";
     let penaltyApplied = f.tipPenaltyNote || "";
 
-    if (met) {
+    if (rawMet) {
       rewardApplied = goal.applyReward(season.player, season);
       if (f.defied && f.defyProf && f.defyProf.tier === "HIGH") {
         season.player.coachTrust = Math.min(100, (season.player.coachTrust || 35) + 2);
         rewardApplied += "、王牌正名信任 +2";
       }
+    } else if (lowMinProtected) {
+      penaltyApplied = "";
+      rewardApplied = `本場僅出賽 ${minPlayed} 分鐘，教練免責（不扣信任）`;
     } else if (f.defied && f.defyProf && f.defyProf.failExtraTrust) {
       season.player.coachTrust = Math.max(5, (season.player.coachTrust || 35) + f.defyProf.failExtraTrust);
       penaltyApplied = penaltyApplied
@@ -3010,10 +3030,56 @@ window.BTUI = (() => {
     if (btnRefPoster) btnRefPoster.addEventListener("click", () => { SoundFX.tap(); renderCareerPosterCanvas(); });
   }
 
+
+  /* -------------------- v19.10: TRAINING FLOAT FX & MODAL FOCUS LOCK -------------------- */
+  function spawnTrainFloatFX(pills) {
+    if (!Array.isArray(pills) || !pills.length || !document.body) return;
+    let host = document.getElementById("btTrainFloatHost");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "btTrainFloatHost";
+      host.className = "bt-train-float-host";
+      document.body.appendChild(host);
+    }
+    pills.forEach((p, idx) => {
+      const el = document.createElement("div");
+      el.className = `bt-train-float-pill kind-${p.kind || "up"}`;
+      el.textContent = p.text;
+      el.style.animationDelay = `${idx * 90}ms`;
+      host.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1650 + idx * 90);
+    });
+  }
+
+  function syncModalBodyLock() {
+    const anyOpen = !!document.querySelector(".modal-backdrop:not(.hidden)");
+    document.body.classList.toggle("bt-modal-open", anyOpen);
+    if (anyOpen) {
+      const ae = document.activeElement;
+      if (ae && typeof ae.blur === "function" && !ae.closest(".modal-backdrop:not(.hidden)")) {
+        ae.blur();
+      }
+      const tb = document.getElementById("toastBox");
+      if (tb) tb.classList.remove("show");
+    }
+  }
+
+  if (typeof MutationObserver !== "undefined" && document.body) {
+    const _mObs = new MutationObserver(() => syncModalBodyLock());
+    document.querySelectorAll(".modal-backdrop").forEach(m => _mObs.observe(m, { attributes: true, attributeFilter: ["class"] }));
+    setTimeout(() => {
+      document.querySelectorAll(".modal-backdrop").forEach(m => _mObs.observe(m, { attributes: true, attributeFilter: ["class"] }));
+      syncModalBodyLock();
+    }, 600);
+  }
+
+
   return {
     computeLeagueBenchmarks,
     playerNameLinkHtml,
     openPlayerCard,
+    spawnTrainFloatFX,
+    syncModalBodyLock,
     openPlayerCardByName,
     openSectionModal,
     closeSectionModal,
@@ -4011,7 +4077,7 @@ window.BTUI = (() => {
     document.getElementById("btFtueStepTag").textContent = cfg.tag;
     document.getElementById("btFtueText").textContent = cfg.text;
     document.getElementById("btFtueNext").textContent = ftueStep === FTUE_STEPS.length - 1 ? "開始體驗" : "下一步";
-    banner.classList.add("show");
+    /* v19.10: disabled overlapping FTUE banner */
     const target = document.querySelector(cfg.targetSelector);
     if (target) target.classList.add("bt-ftue-highlight");
     track("bt_ftue_step", { step: ftueStep + 1 });
