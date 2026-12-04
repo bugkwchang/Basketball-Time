@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p8" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p9" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261204v19p8"></script>
+  <script src="./ui-refactor.js?v=20261204v19p9"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -6921,7 +6921,7 @@
     }
 
     function startQTE() {
-      Match.phase = "QTE"; setDockMode("QTE"); resizeQteCanvas();
+      Match.phase = "QTE"; setDockMode("QTE"); resizeQteCanvas(); requestAnimationFrame(resizeQteCanvas);
       const card = Match.selectedAction, wMul = card.qteWidthMul || 1, spdMul = card.qteSpeedMul || 1, now = performance.now();
       const tierMul = (1 + (((Match.league && Match.league.difficultyTier) || 1) - 1) * 0.10) * spdMul;
       document.getElementById("qteTitle").textContent = card.name;
@@ -7676,11 +7676,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261204v19p8";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261204v19p9";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261204v19p8";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261204v19p9";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261204v19p8";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261204v19p9";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {

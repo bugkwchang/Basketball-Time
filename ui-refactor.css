@@ -4000,3 +4000,129 @@ body.bt-v19-p1 #unifiedSettlementModal .settlement-actions .manga-btn {
   text-overflow: ellipsis !important;
   box-sizing: border-box !important;
 }
+
+/* ============================================================================
+   v19.9: Adaptive Match Immersion (Big Play Court + 124px Proportional QTE)
+          & Manga-Illustrated Training Action Cards
+   ============================================================================ */
+/* 1. Normal / Fast-Forward Play: Enlarged Cinematic Broadcast Court + Rich Live Commentary Feed */
+body.bt-v19-p1 #viewMatch.active .stage-shell {
+  height: clamp(305px, 48dvh, 385px) !important;
+  min-height: 295px !important;
+  max-height: 395px !important;
+  transition: height 0.18s ease !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .commentary-box {
+  background: #1A1715 !important;
+  border: 2.5px solid #111111 !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+  padding: 7px 9px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .commentary-box .pbp-log {
+  color: #E7E5E4 !important;
+  padding-top: 6px !important;
+  margin-top: 5px !important;
+  border-top: 1px dashed rgba(250, 247, 240, 0.22) !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+}
+
+/* 2. Decision / QTE Mode: Adapt Court to ~31dvh so QTE Visual Arena Gets FULL Native 124px Proportions! */
+body.bt-v19-p1 #viewMatch.active .arena-wrap:has(#commandDock.active) .stage-shell {
+  height: clamp(192px, 30dvh, 236px) !important;
+  min-height: 186px !important;
+  max-height: 240px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #commandDock.active {
+  flex: 1 1 auto !important;
+  min-height: 240px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel.qte-wrap {
+  padding: 8px 10px 9px !important;
+  gap: 8px !important;
+  justify-content: space-between !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-arena {
+  height: 124px !important;
+  min-height: 118px !important;
+  max-height: 140px !important;
+  border: 2.5px solid #111111 !important;
+  border-radius: 3px !important;
+  background: #141210 !important;
+  box-shadow: inset 0 0 18px rgba(0,0,0,0.65) !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel #qteCanvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-fire-btn {
+  min-height: 66px !important;
+  font-size: 18px !important;
+  letter-spacing: 0.05em !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-dir-btn {
+  min-height: 66px !important;
+}
+
+/* 3. Manga-Illustrated Training Cards (#apActionsGrid .ap-card) */
+body.bt-v19-p1 #apActionsGrid .ap-card {
+  position: relative !important;
+  background-color: #181614 !important;
+  background-image:
+    linear-gradient(96deg, rgba(16,14,12,0.92) 0%, rgba(16,14,12,0.78) 54%, rgba(16,14,12,0.28) 84%, rgba(16,14,12,0.12) 100%),
+    var(--tr-bg, none) !important;
+  background-size: cover !important;
+  background-position: right center !important;
+  background-repeat: no-repeat !important;
+  color: #FAF7F0 !important;
+  border: 2.5px solid #111111 !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.92) !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #apActionsGrid .ap-card > div:first-child {
+  color: #FACC15 !important;
+}
+
+body.bt-v19-p1 #apActionsGrid .ap-card > div:first-child span:last-child {
+  background: rgba(17,17,17,0.82) !important;
+  color: #FACC15 !important;
+  border: 1px solid rgba(250,204,21,0.55) !important;
+  padding: 0 5px !important;
+  border-radius: 2px !important;
+}
+
+body.bt-v19-p1 #apActionsGrid .ap-card > div:nth-child(2) {
+  color: #FFFFFF !important;
+  font-size: 14px !important;
+}
+
+body.bt-v19-p1 #apActionsGrid .ap-card > div:nth-child(3) {
+  color: #E7E5E4 !important;
+}
+
+body.bt-v19-p1 #apActionsGrid .ap-card:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #111111 !important;
+}
+
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_shoot"] { --tr-bg: url("assets/images/train_bg_shoot.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_finish"] { --tr-bg: url("assets/images/train_bg_finish.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_def"] { --tr-bg: url("assets/images/train_bg_def.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_iq"] { --tr-bg: url("assets/images/train_bg_iq.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="recover"] { --tr-bg: url("assets/images/train_bg_recover.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="social"] { --tr-bg: url("assets/images/train_bg_playmake.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="special"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="train_phys"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="team_bond"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
+body.bt-v19-p1 #apActionsGrid .ap-card[data-ap-act="extreme_qte"] { --tr-bg: url("assets/images/train_bg_phys.webp?v=20261204v19p9"); }
