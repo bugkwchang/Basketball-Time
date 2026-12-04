@@ -3263,6 +3263,8 @@ window.BTUI = (() => {
   const FTUE_KEY = "bt_v19_p1_ftue_done";
   let currentP1Tab = "home";
   let currentRankSub = "standings";
+  let schedPage = -1;
+  let rosterSubTab = "starters";
   let ftueStep = 0;
   let initialized = false;
 
@@ -3356,7 +3358,17 @@ window.BTUI = (() => {
 
       <section id="btP1ViewSchedule" class="bt-p1-view" aria-label="賽程">
         <div id="btP1PlayoffHost"></div>
-        <div id="btP1SchedHost"></div>
+        <div class="bt-p1-manga-panel" id="btP1SchedPanel">
+          <div class="bt-p1-panel-head">
+            <span class="bt-p1-panel-title" id="btP1SchedTitle">📅 本季賽程</span>
+            <div class="bt-p1-pager">
+              <button type="button" class="bt-p1-pg-btn" id="btP1SchedPrev">◀</button>
+              <span class="bt-p1-pg-lbl" id="btP1SchedPageLbl">1/1</span>
+              <button type="button" class="bt-p1-pg-btn" id="btP1SchedNext">▶</button>
+            </div>
+          </div>
+          <div class="bt-p1-sched-list" id="btP1SchedPagedList"></div>
+        </div>
       </section>
 
       <section id="btP1ViewTeams" class="bt-p1-view" aria-label="球隊">
@@ -3364,7 +3376,16 @@ window.BTUI = (() => {
           <button type="button" class="bt-p1-soft-btn" id="btP1OpenWorld">🌏 海外聯賽</button>
           <button type="button" class="bt-p1-soft-btn" id="btP1OpenOps">🧠 戰術補強</button>
         </div>
-        <div id="btP1TeamsHost"></div>
+        <div class="bt-p1-manga-panel" id="btP1RosterPanel">
+          <div class="bt-p1-panel-head">
+            <span class="bt-p1-panel-title" id="btP1TeamHeader">👥 本隊陣容</span>
+            <div class="bt-p1-roster-tabs" id="btP1RosterTabs">
+              <button type="button" class="bt-p1-rtab active" data-rtab="starters">先發 5 人</button>
+              <button type="button" class="bt-p1-rtab" data-rtab="bench">替補</button>
+            </div>
+          </div>
+          <div class="bt-p1-roster-grid2" id="btP1RosterGrid2"></div>
+        </div>
       </section>
 
       <section id="btP1ViewRankings" class="bt-p1-view" aria-label="排行">
@@ -3525,6 +3546,22 @@ window.BTUI = (() => {
       syncRankingsMount();
     });
 
+    document.getElementById("btP1SchedPrev").addEventListener("click", () => {
+      if (schedPage > 0) { schedPage -= 1; renderZeroScrollSchedule(); }
+    });
+    document.getElementById("btP1SchedNext").addEventListener("click", () => {
+      const total = (typeof Season !== "undefined" && Array.isArray(Season.schedule)) ? Season.schedule.length : 0;
+      const maxPg = Math.max(0, Math.ceil(total / 6) - 1);
+      if (schedPage < maxPg) { schedPage += 1; renderZeroScrollSchedule(); }
+    });
+    document.getElementById("btP1RosterTabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-rtab]");
+      if (!b) return;
+      rosterSubTab = b.dataset.rtab;
+      document.querySelectorAll("#btP1RosterTabs .bt-p1-rtab").forEach(x => x.classList.toggle("active", x.dataset.rtab === rosterSubTab));
+      renderZeroScrollRoster();
+    });
+
     document.getElementById("btFtueSkip").addEventListener("click", () => finishFtue(true));
     document.getElementById("btFtueNext").addEventListener("click", () => {
       if (ftueStep < 2) {
@@ -3680,6 +3717,75 @@ window.BTUI = (() => {
     }
   }
 
+  function renderZeroScrollSchedule() {
+    const listEl = document.getElementById("btP1SchedPagedList");
+    const lblEl = document.getElementById("btP1SchedPageLbl");
+    const titleEl = document.getElementById("btP1SchedTitle");
+    if (!listEl || typeof Season === "undefined" || !Array.isArray(Season.schedule)) return;
+    const sched = Season.schedule;
+    const perPage = 6;
+    const totalPages = Math.max(1, Math.ceil(sched.length / perPage));
+    if (schedPage < 0 || schedPage >= totalPages) {
+      schedPage = Math.min(totalPages - 1, Math.floor((Season.currentRoundIdx || 0) / perPage));
+    }
+    if (lblEl) lblEl.textContent = `${schedPage + 1} / ${totalPages}`;
+    if (titleEl) titleEl.textContent = `📅 本季賽程 (${Math.min(Season.currentRoundIdx || 0, sched.length)}/${sched.length})`;
+    const prevBtn = document.getElementById("btP1SchedPrev");
+    const nextBtn = document.getElementById("btP1SchedNext");
+    if (prevBtn) prevBtn.disabled = schedPage <= 0;
+    if (nextBtn) nextBtn.disabled = schedPage >= totalPages - 1;
+
+    const start = schedPage * perPage;
+    const slice = sched.slice(start, start + perPage);
+    listEl.innerHTML = slice.map((g, offset) => {
+      const i = start + offset;
+      const isCur = !g.played && i === Season.currentRoundIdx;
+      const rdTag = g.stage === "PLAYOFF_FINALS" ? "總決賽" : (g.stage === "PLAYOFF_SF" ? "準決賽" : `R${g.round}`);
+      const badge = g.played
+        ? `<span class="bt-sched-tag ${g.userScore > g.oppScore ? "win" : "loss"}">${g.userScore > g.oppScore ? "勝" : "負"} ${g.userScore}:${g.oppScore}</span>`
+        : (isCur ? `<span class="bt-sched-tag cur">下一場</span>` : `<span class="bt-sched-tag">未賽</span>`);
+      return `
+        <div class="bt-sched-row ${g.played ? "done clickable-match" : (isCur ? "current" : "")}" ${g.played ? `data-past-match-idx="${i}"` : ""}>
+          <div class="bt-sched-left">
+            <span class="bt-sched-rd">${rdTag}</span>
+            <span class="bt-sched-opp">${g.isHome ? "主" : "客"} vs <a href="javascript:void(0)" class="team-scout-link" data-team-id="${_esc(g.oppId || "")}" data-team-name="${_esc(g.oppName)}">${_esc(g.oppName)}</a></span>
+          </div>
+          ${badge}
+        </div>`;
+    }).join("");
+  }
+
+  function renderZeroScrollRoster() {
+    const gridEl = document.getElementById("btP1RosterGrid2");
+    const headEl = document.getElementById("btP1TeamHeader");
+    if (!gridEl || typeof Season === "undefined" || !Array.isArray(Season.userRoster)) return;
+    const userTeam = (Season.standings || []).find(t => t.isUserTeam) || { name: "本隊", ovr: 78 };
+    const roster = Season.userRoster;
+    const starters = roster.filter(p => p && p.role === "STARTER").slice(0, 5);
+    const bench = roster.filter(p => p && p.role !== "STARTER").slice(0, 8);
+    const list = rosterSubTab === "bench" ? bench : (starters.length ? starters : roster.slice(0, 5));
+    const benchTabBtn = document.querySelector('#btP1RosterTabs [data-rtab="bench"]');
+    if (benchTabBtn) benchTabBtn.textContent = `替補 ${bench.length} 人`;
+    if (headEl) headEl.textContent = `👥 ${userTeam.name} · OVR ${userTeam.ovr || 78}`;
+
+    gridEl.innerHTML = list.map(pl => {
+      const isU = Boolean(pl.isUser);
+      const ovr = isU && typeof calcOVR === "function" && Season.player
+        ? calcOVR(Season.player.stats, Season.player.pos, Season.equippedTraits || [])
+        : (pl.ovr || 72);
+      const num = isU && Season.player && typeof Season.player.jerseyNum === "number" ? Season.player.jerseyNum : (pl.num ?? "--");
+      const gr = gradeOf(ovr);
+      return `
+        <button type="button" class="bt-roster-mini-card ${isU ? "is-user" : ""}" data-player-name="${_esc(pl.name)}" data-player-team="${_esc(userTeam.name)}">
+          <div class="bt-rmc-top">
+            <span class="bt-rmc-pos">${_esc(pl.pos || "SG")}</span>
+            <span class="bt-rmc-ovr"><span class="bt-p1-grade ${gr.cls}">${gr.g}</span> ${ovr}</span>
+          </div>
+          <div class="bt-rmc-name">#${num} ${_esc(pl.name)}${isU ? " ★" : ""}</div>
+        </button>`;
+    }).join("");
+  }
+
   function switchP1Tab(tab) {
     ensurePhase1Shell();
     const valid = ["home", "train", "schedule", "teams", "rankings"];
@@ -3720,14 +3826,9 @@ window.BTUI = (() => {
       const pb = document.getElementById("playoffBracketBox");
       const pbHost = document.getElementById("btP1PlayoffHost");
       if (pb && pbHost && pb.parentElement !== pbHost) pbHost.appendChild(pb);
-      dockSection("drawerSecSched", "btP1SchedHost");
+      renderZeroScrollSchedule();
     } else if (currentP1Tab === "teams") {
-      const htabTeam = document.getElementById("htab-team");
-      const tHost = document.getElementById("btP1TeamsHost");
-      if (htabTeam && tHost) {
-        if (htabTeam.parentElement !== tHost) tHost.appendChild(htabTeam);
-        htabTeam.style.display = "block";
-      }
+      renderZeroScrollRoster();
     } else if (currentP1Tab === "rankings") {
       syncRankingsMount();
     }
@@ -3851,7 +3952,8 @@ window.BTUI = (() => {
 
     // Keep current tab's docked section mounted cleanly
     if (currentP1Tab === "train") dockSection("drawerSecTrain", "btP1TrainHost");
-    else if (currentP1Tab === "schedule") dockSection("drawerSecSched", "btP1SchedHost");
+    else if (currentP1Tab === "schedule") renderZeroScrollSchedule();
+    else if (currentP1Tab === "teams") renderZeroScrollRoster();
     else if (currentP1Tab === "rankings") syncRankingsMount();
 
     maybeStartFtue();
@@ -3951,7 +4053,8 @@ window.BTUI = (() => {
           const r = origClose.apply(this, arguments);
           try {
             if (currentP1Tab === "train") dockSection("drawerSecTrain", "btP1TrainHost");
-            else if (currentP1Tab === "schedule") dockSection("drawerSecSched", "btP1SchedHost");
+            else if (currentP1Tab === "schedule") renderZeroScrollSchedule();
+    else if (currentP1Tab === "teams") renderZeroScrollRoster();
             else if (currentP1Tab === "rankings") syncRankingsMount();
           } catch (e) {}
           return r;

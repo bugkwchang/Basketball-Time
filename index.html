@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p2fix5" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261204v19p3" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261204v19p2fix5"></script>
+  <script src="./ui-refactor.js?v=20261204v19p3"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -7636,119 +7636,322 @@
 
     function drawCourt(w, h, dt) {
       ctx.save();
-      // Stage 11: 捨棄突兀全畫面黑白濾鏡，改於球場尾段疊加漫畫燃魂邊緣暗角與速度線
-      ctx.fillStyle = "#1B1917"; ctx.fillRect(0, 0, w, h);
+      // PHASE 3 (v19.3): 2.5D Perspective Hardwood Court + Y-Sorted Chibi Manga Players
+      // 1. Atmospheric dark gymnasium & upper bleachers backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, "#141210");
+      bgGrad.addColorStop(0.22, "#231E1A");
+      bgGrad.addColorStop(1, "#12100E");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
 
-      const COURT_RATIO = 28 / 15, pad = Math.min(w, h) * 0.045;
-      let cw = w - pad * 2, ch = cw / COURT_RATIO;
-      if (ch > h - pad * 2) { ch = h - pad * 2; cw = ch * COURT_RATIO; }
-      const ox = (w - cw) / 2, oy = (h - ch) / 2;
+      // Subtle bleacher rows behind far sideline
+      const topY = h * 0.14;
+      const botY = h * 0.93;
+      ctx.fillStyle = "rgba(255,248,232,0.06)";
+      for (let b = 0; b < 3; b++) {
+        ctx.fillRect(w * 0.04, h * (0.03 + b * 0.032), w * 0.92, Math.max(2, h * 0.012));
+      }
 
-      if (woodPatternCanvas) { ctx.save(); ctx.translate(ox, oy); ctx.fillStyle = ctx.createPattern(woodPatternCanvas, "repeat"); ctx.fillRect(0, 0, cw, ch); ctx.restore(); }
-      const grad = ctx.createRadialGradient(w / 2, h / 2, ch * 0.15, w / 2, h / 2, cw * 0.65);
-      grad.addColorStop(0, "rgba(255,246,224,0.14)"); grad.addColorStop(1, "rgba(30,18,8,0.22)");
-      ctx.fillStyle = grad; ctx.fillRect(ox, oy, cw, ch);
+      // 2.5D Trapezoidal Perspective Projection: nx,ny in [0..1]
+      const nearPadX = w * 0.035;
+      const farPadX = w * 0.115;
+      function proj(nx, ny) {
+        const py = topY + ny * (botY - topY);
+        const leftX = farPadX + ny * (nearPadX - farPadX);
+        const rightX = (w - farPadX) + ny * ((w - nearPadX) - (w - farPadX));
+        const px = leftX + nx * (rightX - leftX);
+        const sc = 0.82 + ny * 0.28;
+        return { x: px, y: py, sc };
+      }
 
-      // Stage C: 6-League Exclusive Court Color Themes & Center Emblem
+      // 6-League Exclusive Court Color Themes & Center Emblem
       const _lgId = (Match.league && Match.league.id) || (Season && Season.leagueId) || "hs_nationals";
       const _cThemes = {
-        hs_nationals: { paint: "rgba(185,28,28,0.30)", center: "rgba(185,28,28,0.24)", rim: "#EA580C", tag: "HS", homeJersey: "#C81E1E", homeTrim: "#FAF7F0", badgeInk: "#FAF7F0" },
-        ncaa_madness: { paint: "rgba(29,78,216,0.30)", center: "rgba(29,78,216,0.24)", rim: "#EA580C", tag: "UCAA", homeJersey: "#1D4ED8", homeTrim: "#DBEAFE", badgeInk: "#EFF6FF" },
-        asia_pro:     { paint: "rgba(180,83,9,0.30)",  center: "rgba(217,119,6,0.26)", rim: "#F59E0B", tag: "APBL", homeJersey: "#B91C1C", homeTrim: "#FDE047", badgeInk: "#FEF3C7" },
-        euro_elite:   { paint: "rgba(15,23,42,0.34)",  center: "rgba(30,58,138,0.28)", rim: "#F97316", tag: "EBL",  homeJersey: "#1E3A8A", homeTrim: "#F8FAFC", badgeInk: "#F1F5F9" },
-        nba_prime:    { paint: "rgba(24,24,27,0.40)",  center: "rgba(202,138,4,0.30)", rim: "#FACC15", tag: "PBA",  homeJersey: "#18181B", homeTrim: "#FACC15", badgeInk: "#FACC15" },
-        fiba_world:   { paint: "rgba(3,105,161,0.34)", center: "rgba(2,132,199,0.28)", rim: "#F97316", tag: "WBC",  homeJersey: "#0369A1", homeTrim: "#FDE047", badgeInk: "#E0F2FE" }
+        hs_nationals: { paint: "rgba(200,30,30,0.34)", center: "rgba(200,30,30,0.24)", rim: "#EA580C", tag: "HS",   homeJersey: "#C81E1E", homeTrim: "#FAF7F0", badgeInk: "#FAF7F0" },
+        ncaa_madness: { paint: "rgba(29,78,216,0.34)", center: "rgba(29,78,216,0.24)", rim: "#EA580C", tag: "UCAA", homeJersey: "#1D4ED8", homeTrim: "#DBEAFE", badgeInk: "#EFF6FF" },
+        asia_pro:     { paint: "rgba(180,83,9,0.34)",  center: "rgba(217,119,6,0.26)", rim: "#F59E0B", tag: "APBL", homeJersey: "#B91C1C", homeTrim: "#FDE047", badgeInk: "#FEF3C7" },
+        euro_elite:   { paint: "rgba(15,23,42,0.38)",  center: "rgba(30,58,138,0.28)", rim: "#F97316", tag: "EBL",  homeJersey: "#1E3A8A", homeTrim: "#F8FAFC", badgeInk: "#F1F5F9" },
+        nba_prime:    { paint: "rgba(24,24,27,0.44)",  center: "rgba(202,138,4,0.30)", rim: "#FACC15", tag: "PBA",  homeJersey: "#18181B", homeTrim: "#FACC15", badgeInk: "#FACC15" },
+        fiba_world:   { paint: "rgba(3,105,161,0.36)", center: "rgba(2,132,199,0.28)", rim: "#F97316", tag: "WBC",  homeJersey: "#0369A1", homeTrim: "#FDE047", badgeInk: "#E0F2FE" }
       };
       const _ct = _cThemes[_lgId] || _cThemes.hs_nationals;
-      const keyW = cw * 0.207, keyH = ch * 0.326, keyY = oy + (ch - keyH) / 2, cRad = ch * 0.12;
-      ctx.fillStyle = _ct.paint; ctx.fillRect(ox, keyY, keyW, keyH); ctx.fillRect(ox + cw - keyW, keyY, keyW, keyH);
-      ctx.beginPath(); ctx.arc(ox + cw / 2, oy + ch / 2, cRad, 0, Math.PI * 2); ctx.fillStyle = _ct.center; ctx.fill();
+
+      // 2. Trapezoidal Polished Maple Hardwood Floor
+      const tl = proj(0, 0), tr = proj(1, 0), br = proj(1, 1), bl = proj(0, 1);
       ctx.save();
-      ctx.fillStyle = _ct.badgeInk; ctx.globalAlpha = 0.42;
-      ctx.font = `900 ${Math.max(10, Math.round(cRad * 0.56))}px "Plus Jakarta Sans", sans-serif`;
+      ctx.beginPath();
+      ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y); ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y);
+      ctx.closePath();
+      const woodGrad = ctx.createLinearGradient(0, topY, 0, botY);
+      woodGrad.addColorStop(0, "#C79355");
+      woodGrad.addColorStop(0.45, "#DFB072");
+      woodGrad.addColorStop(1, "#C99453");
+      ctx.fillStyle = woodGrad;
+      ctx.fill();
+      ctx.clip();
+
+      // Subtle perspective maple plank strips
+      ctx.strokeStyle = "rgba(92,54,18,0.16)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 12; i++) {
+        const ny = i / 12;
+        const pL = proj(0, ny), pR = proj(1, ny);
+        ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
+      }
+      // Overhead arena spotlight sheen
+      const spot = ctx.createRadialGradient(w * 0.5, (topY + botY) * 0.45, h * 0.06, w * 0.5, (topY + botY) * 0.48, w * 0.56);
+      spot.addColorStop(0, "rgba(255,250,235,0.24)");
+      spot.addColorStop(1, "rgba(20,12,6,0.20)");
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, topY, w, botY - topY);
+
+      // Painted keys (left & right) in perspective
+      function fillQuad(x1, y1, x2, y2, color) {
+        const a = proj(x1, y1), b = proj(x2, y1), c = proj(x2, y2), d = proj(x1, y2);
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); ctx.fill();
+      }
+      fillQuad(0, 0.33, 0.205, 0.67, _ct.paint);
+      fillQuad(0.795, 0.33, 1, 0.67, _ct.paint);
+
+      // Center circle + League emblem
+      const mid = proj(0.5, 0.5);
+      const midRx = (proj(0.58, 0.5).x - mid.x);
+      const midRy = (proj(0.5, 0.63).y - mid.y);
+      ctx.beginPath(); ctx.ellipse(mid.x, mid.y, midRx, midRy, 0, 0, Math.PI * 2);
+      ctx.fillStyle = _ct.center; ctx.fill();
+      ctx.strokeStyle = "#FAF7F0"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = _ct.badgeInk; ctx.globalAlpha = 0.55;
+      ctx.font = `900 ${Math.max(10, Math.round(midRy * 0.58))}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(_ct.tag, ox + cw / 2, oy + ch / 2);
+      ctx.fillText(_ct.tag, mid.x, mid.y);
+      ctx.globalAlpha = 1;
+
+      // Crisp perspective court lines (half-court, keys, 3-point arcs)
+      const lw = Math.max(1.8, w / 300);
+      ctx.strokeStyle = "#FAF7F0"; ctx.lineWidth = lw;
+      const mTop = proj(0.5, 0), mBot = proj(0.5, 1);
+      ctx.beginPath(); ctx.moveTo(mTop.x, mTop.y); ctx.lineTo(mBot.x, mBot.y); ctx.stroke();
+
+      function strokeQuad(x1, y1, x2, y2) {
+        const a = proj(x1, y1), b = proj(x2, y1), c = proj(x2, y2), d = proj(x1, y2);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); ctx.stroke();
+      }
+      strokeQuad(0, 0.33, 0.205, 0.67);
+      strokeQuad(0.795, 0.33, 1, 0.67);
+
+      // 3-point arcs in perspective via polyline sampling
+      function draw3PtArc(isRight) {
+        const hx = isRight ? 0.945 : 0.055, hy = 0.5, rx = 0.24, ry = 0.43;
+        ctx.beginPath();
+        const steps = 22;
+        for (let s = 0; s <= steps; s++) {
+          const ang = isRight
+            ? (Math.PI * 0.54 + (s / steps) * (Math.PI * 0.92))
+            : (-Math.PI * 0.46 + (s / steps) * (Math.PI * 0.92));
+          const nx = Math.max(0, Math.min(1, hx + Math.cos(ang) * rx));
+          const ny = Math.max(0.06, Math.min(0.94, hy + Math.sin(ang) * ry));
+          const pt = proj(nx, ny);
+          if (s === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+      draw3PtArc(false);
+      draw3PtArc(true);
       ctx.restore();
 
-      const lw = Math.max(1.8, cw / 360);
-      ctx.strokeStyle = "#FAF7F0"; ctx.lineWidth = lw + 1.4; ctx.strokeRect(ox, oy, cw, ch);
-      ctx.strokeStyle = "#181512"; ctx.lineWidth = lw; ctx.strokeRect(ox, oy, cw, ch);
-      ctx.beginPath(); ctx.moveTo(ox + cw / 2, oy); ctx.lineTo(ox + cw / 2, oy + ch); ctx.stroke();
-      ctx.beginPath(); ctx.arc(ox + cw / 2, oy + ch / 2, cRad, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(ox + cw / 2, oy + ch / 2, cRad * 0.32, 0, Math.PI * 2); ctx.stroke();
+      // Bold comic ink outer court border
+      ctx.strokeStyle = "#FAF7F0"; ctx.lineWidth = lw + 1.5;
+      ctx.beginPath(); ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y); ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = "#111111"; ctx.lineWidth = lw;
+      ctx.stroke();
 
-      const ftR = keyH / 2, hoopOff = cw * 0.056, cornerInset = ch * 0.06, straightLen = cw * 0.105;
-      function drawHalf(isRight) {
-        const kx = isRight ? (ox + cw - keyW) : ox, ftX = isRight ? (ox + cw - keyW) : (ox + keyW);
-        const hx = isRight ? (ox + cw - hoopOff) : (ox + hoopOff), hy = oy + ch / 2, dir = isRight ? -1 : 1;
-        ctx.strokeRect(kx, keyY, keyW, keyH);
-        ctx.beginPath(); ctx.arc(ftX, hy, ftR, isRight ? Math.PI * 0.5 : -Math.PI * 0.5, isRight ? Math.PI * 1.5 : Math.PI * 0.5); ctx.stroke();
-        ctx.save(); ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(ftX, hy, ftR, isRight ? -Math.PI * 0.5 : Math.PI * 0.5, isRight ? Math.PI * 0.5 : Math.PI * 1.5); ctx.stroke(); ctx.restore();
-        const baseX = isRight ? (ox + cw) : ox, joinX = baseX + dir * straightLen, dy = (ch / 2) - cornerInset, dx = joinX - hx, r3 = Math.hypot(dx, dy);
-        ctx.beginPath(); ctx.moveTo(baseX, oy + cornerInset); ctx.lineTo(joinX, oy + cornerInset);
-        ctx.arc(hx, hy, r3, Math.atan2(-dy, dx), Math.atan2(dy, dx), isRight); ctx.lineTo(baseX, oy + ch - cornerInset); ctx.stroke();
-        const bbX = isRight ? (ox + cw - cw * 0.043) : (ox + cw * 0.043);
-        ctx.strokeStyle = "#FAF7F0"; ctx.lineWidth = lw * 1.5; ctx.beginPath(); ctx.moveTo(bbX, hy - ch * 0.065); ctx.lineTo(bbX, hy + ch * 0.065); ctx.stroke();
-        ctx.strokeStyle = "#EA580C"; ctx.lineWidth = lw * 1.3; ctx.beginPath(); ctx.arc(hx, hy, ch * 0.025, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "#181512"; ctx.lineWidth = lw;
+      // Elevated 2.5D Hoops & Backboards (Left & Right)
+      function drawHoop25D(isRight) {
+        const base = proj(isRight ? 0.96 : 0.04, 0.5);
+        const hoopY = base.y - h * 0.095;
+        const rimX = isRight ? base.x - w * 0.014 : base.x + w * 0.014;
+        // Stanchion post
+        ctx.strokeStyle = "#111111"; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(base.x, hoopY - 12); ctx.stroke();
+        // Backboard
+        ctx.fillStyle = "rgba(250,247,240,0.88)"; ctx.strokeStyle = "#111111"; ctx.lineWidth = 2;
+        ctx.fillRect(base.x - 3, hoopY - 14, 6, 22);
+        ctx.strokeRect(base.x - 3, hoopY - 14, 6, 22);
+        // Orange Rim
+        ctx.strokeStyle = _ct.rim; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(rimX, hoopY, 8, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
       }
-      drawHalf(false); drawHalf(true);
+      drawHoop25D(false);
+      drawHoop25D(true);
 
-      if (Match.phase === "BULLET" && Match.activeScenario && Match.userPlayer) {
-        const u = Match.userPlayer, bh = Match.ballHolder;
-        ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = Match.activeScenario.side === "OFFENSE" ? "#FACC15" : "#EF4444"; ctx.lineWidth = 3.5; ctx.beginPath();
-        if (Match.activeScenario.arrow === "PG_TO_USER" && bh) { ctx.moveTo(ox + bh.x * cw, oy + bh.y * ch); ctx.lineTo(ox + u.x * cw, oy + u.y * ch); }
-        else if (Match.activeScenario.arrow === "USER_TO_RIM") { ctx.moveTo(ox + u.x * cw, oy + u.y * ch); ctx.lineTo(ox + cw - hoopOff, oy + ch / 2); }
-        else if (bh) { ctx.moveTo(ox + bh.x * cw, oy + bh.y * ch); ctx.lineTo(ox + hoopOff, oy + ch / 2); }
-        ctx.stroke(); ctx.restore();
-      }
-
-      // Stage C: Pooled 3-Phase Court VFX (capped at 48 particles for 60fps zero-GC smoothness)
-      if (!Match._vfx) Match._vfx = { particles: [], rings: [] };
+      // Animated Glowing Dashed Tactical Pass / Drive Trajectory on Floor
       const _nowMs = performance.now();
       const _pulse = 0.5 + 0.5 * Math.sin(_nowMs * 0.008);
-      const r = Math.max(10, ch * 0.046);
-      for (const p of [...activeLineup(Match.homeTeam), ...activeLineup(Match.awayTeam)]) {
-        const _pLerp = 1 - Math.pow(1 - 0.16, Math.min(2.5, (dt || 0.016) * 60)); p.x += (p.tx - p.x) * _pLerp; p.y += (p.ty - p.y) * _pLerp;
-        const px = ox + p.x * cw, py = oy + p.y * ch;
-        ctx.fillStyle = "rgba(18,12,8,0.34)"; ctx.beginPath(); ctx.ellipse(px, py + r * 0.88, r * 0.96, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
-        const lookX = Match.ballHolder && Match.ballHolder !== p ? (ox + Match.ballHolder.x * cw) : (p.team === "HOME" ? ox + cw - hoopOff : ox + hoopOff);
-        const lookY = Match.ballHolder && Match.ballHolder !== p ? (oy + Match.ballHolder.y * ch) : (oy + ch / 2);
-        const ang = Math.atan2(lookY - py, lookX - px);
-        ctx.save();
-        ctx.translate(px + Math.cos(ang) * (r * 1.15), py + Math.sin(ang) * (r * 1.15));
-        ctx.rotate(ang);
-        ctx.fillStyle = p.isUser ? "#FACC15" : (p.team === "HOME" ? _ct.homeTrim : "#111");
-        ctx.beginPath(); ctx.moveTo(r * 0.42, 0); ctx.lineTo(-r * 0.22, -r * 0.28); ctx.lineTo(-r * 0.22, r * 0.28); ctx.closePath(); ctx.fill();
-        ctx.restore();
-        if (p.isUser) {
-          const auraR = r * (Match.isZone ? (1.42 + _pulse * 0.26) : (Match.phase === "BULLET" ? (1.36 + _pulse * 0.22) : 1.35));
+      if (Match.phase === "BULLET" && Match.activeScenario && Match.userPlayer) {
+        const u = Match.userPlayer, bh = Match.ballHolder;
+        let pA = null, pB = null;
+        if (Match.activeScenario.arrow === "PG_TO_USER" && bh) { pA = proj(bh.x, bh.y); pB = proj(u.x, u.y); }
+        else if (Match.activeScenario.arrow === "USER_TO_RIM") { pA = proj(u.x, u.y); pB = proj(0.945, 0.5); }
+        else if (bh) { pA = proj(bh.x, bh.y); pB = proj(0.055, 0.5); }
+        if (pA && pB) {
           ctx.save();
-          ctx.strokeStyle = Match.isZone ? "#FACC15" : (Match.phase === "BULLET" ? "#FDE047" : "#FFF");
-          ctx.lineWidth = Match.isZone ? 3.5 : 2.6;
-          ctx.globalAlpha = Match.isZone ? (0.72 + _pulse * 0.28) : 0.85;
-          ctx.beginPath(); ctx.arc(px, py, auraR, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([7, 5]);
+          ctx.lineDashOffset = -(_nowMs * 0.035);
+          ctx.strokeStyle = Match.activeScenario.side === "OFFENSE" ? "#38BDF8" : "#EF4444";
+          ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+          // Arrowhead
+          const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+          ctx.setLineDash([]);
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.beginPath();
+          ctx.moveTo(pB.x, pB.y);
+          ctx.lineTo(pB.x - Math.cos(ang - 0.45) * 10, pB.y - Math.sin(ang - 0.45) * 10);
+          ctx.lineTo(pB.x - Math.cos(ang + 0.45) * 10, pB.y - Math.sin(ang + 0.45) * 10);
+          ctx.closePath(); ctx.fill();
           ctx.restore();
-        } else if (Match.ballHolder === p) {
-          ctx.strokeStyle = "rgba(250,204,21,0.75)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, r * (1.22 + _pulse * 0.12), 0, Math.PI * 2); ctx.stroke();
         }
-        ctx.fillStyle = p.team === "HOME" ? (p.isUser ? _ct.homeJersey : "#1F2937") : (p.isRival ? "#FACC15" : "#FAF7F0");
-        ctx.strokeStyle = "#111"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = p.team === "HOME" ? _ct.homeTrim : (p.isRival ? "#991B1B" : "#9CA3AF");
-        ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px, py, r * 0.78, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = p.team === "HOME" ? "#FFF" : "#111"; ctx.font = `900 ${Math.round(r * 0.88)}px "Plus Jakarta Sans", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(p.num), px, py + 0.5);
       }
 
-      let bx = ox + Match.ball.x * cw, by = oy + Match.ball.y * ch, br = r * 0.50;
+      // 3. Y-Sorted Chibi Manga Players with Contact Shadows, Tactical Rings & Nameplates
+      if (!Match._vfx) Match._vfx = { particles: [], rings: [] };
+      const activePlayers = [...activeLineup(Match.homeTeam), ...activeLineup(Match.awayTeam)];
+      const _pLerp = 1 - Math.pow(1 - 0.16, Math.min(2.5, (dt || 0.016) * 60));
+      for (const p of activePlayers) {
+        p.x += (p.tx - p.x) * _pLerp;
+        p.y += (p.ty - p.y) * _pLerp;
+      }
+      activePlayers.sort((a, b) => a.y - b.y);
+
+      const baseR = Math.max(9, h * 0.044);
+      let closestDef = null, closestDist = 99;
+      if (Match.userPlayer) {
+        for (const p of activeLineup(Match.awayTeam)) {
+          const d = Math.hypot(p.x - Match.userPlayer.x, p.y - Match.userPlayer.y);
+          if (d < closestDist) { closestDist = d; closestDef = p; }
+        }
+      }
+
+      for (const p of activePlayers) {
+        const pt = proj(p.x, p.y);
+        const px = pt.x, py = pt.y, sc = pt.sc;
+        const r = baseR * sc;
+        const bob = (Match.phase === "PLAYING") ? Math.abs(Math.sin(_nowMs * 0.011 + (p.num || 1))) * (r * 0.16) : 0;
+
+        // Ground contact shadow
+        ctx.fillStyle = "rgba(17,12,8,0.38)";
+        ctx.beginPath(); ctx.ellipse(px, py + r * 0.16, r * 0.92, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Tactical Floor Rings (Cyan for Ball Handler, Gold for Protagonist/ZONE, Crimson for Primary Defender)
+        if (p.isUser) {
+          ctx.save();
+          ctx.strokeStyle = Match.isZone ? "#FACC15" : "#38BDF8";
+          ctx.lineWidth = Match.isZone ? 3.2 : 2.5;
+          ctx.beginPath(); ctx.ellipse(px, py + r * 0.12, r * (1.35 + _pulse * 0.16), r * (0.52 + _pulse * 0.08), 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else if (Match.ballHolder === p) {
+          ctx.save();
+          ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.ellipse(px, py + r * 0.12, r * (1.22 + _pulse * 0.1), r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else if (p === closestDef && Match.phase === "BULLET") {
+          ctx.save();
+          ctx.strokeStyle = "#EF4444"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.ellipse(px, py + r * 0.12, r * (1.24 + _pulse * 0.1), r * 0.46, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+
+        // Chibi Manga Body (Jersey Torso + Shorts + Head + Hair + Ink Outline)
+        const jerseyCol = p.team === "HOME" ? (p.isUser ? _ct.homeJersey : "#991B1B") : (p.isRival ? "#1D4ED8" : "#FAF7F0");
+        const numCol = (p.team === "HOME" || p.isRival) ? "#FFFFFF" : "#111111";
+        const bodyY = py - r * 0.65 - bob;
+
+        // Legs / Sneakers
+        ctx.fillStyle = "#111111";
+        ctx.fillRect(px - r * 0.34, py - r * 0.22 - bob * 0.4, r * 0.24, r * 0.26);
+        ctx.fillRect(px + r * 0.10, py - r * 0.22 - bob * 0.4, r * 0.24, r * 0.26);
+
+        // Jersey Torso
+        ctx.fillStyle = jerseyCol;
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(px - r * 0.56, bodyY - r * 0.46, r * 1.12, r * 0.96, 3) : ctx.rect(px - r * 0.56, bodyY - r * 0.46, r * 1.12, r * 0.96);
+        ctx.fill(); ctx.stroke();
+
+        // Jersey Number on chest
+        ctx.fillStyle = numCol;
+        ctx.font = `900 ${Math.max(8, Math.round(r * 0.68))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(p.num ?? ""), px, bodyY + r * 0.04);
+
+        // Chibi Manga Head + Hair Cap
+        const headY = bodyY - r * 0.86;
+        const headR = r * 0.54;
+        ctx.fillStyle = "#F5D0B0";
+        ctx.strokeStyle = "#111111"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(px, headY, headR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Stylized Hair Cap (varied cleanly by player number)
+        ctx.fillStyle = p.isUser ? "#18181B" : ((p.num || 0) % 5 === 0 ? "#991B1B" : "#1E293B");
+        ctx.beginPath();
+        ctx.arc(px, headY - headR * 0.12, headR * 1.04, Math.PI * 0.98, Math.PI * 2.02);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Compact Nameplate beneath Protagonist / Rival / Ball Holder
+        if (p.isUser || p === Match.ballHolder || p.isRival) {
+          const lbl = p.isUser ? `#${p.num} ${p.name}` : p.name;
+          ctx.font = `900 ${Math.max(9, Math.round(9.5 * sc))}px "Noto Sans TC", sans-serif`;
+          const tw = Math.min(78, ctx.measureText(lbl).width + 8);
+          const ny = py + r * 0.52;
+          ctx.fillStyle = p.isUser ? "#111111" : "rgba(17,17,17,0.82)";
+          ctx.fillRect(px - tw / 2, ny - 6, tw, 13);
+          ctx.strokeStyle = p.isUser ? "#FACC15" : "#FAF7F0"; ctx.lineWidth = 1;
+          ctx.strokeRect(px - tw / 2, ny - 6, tw, 13);
+          ctx.fillStyle = p.isUser ? "#FACC15" : "#FAF7F0";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(lbl.slice(0, 7), px, ny + 0.5);
+        }
+      }
+
+      // Floating Live Stat Matchup Pill during BULLET clutch turn (reinforces stats-driven core!)
+      if (Match.phase === "BULLET" && Match.userPlayer && closestDef) {
+        const up = proj(Match.userPlayer.x, Match.userPlayer.y);
+        const uOvr = Match.userPlayer.ovr || 78;
+        const dOvr = closestDef.ovr || 76;
+        const mTxt = `對位 ${uOvr} vs ${dOvr}`;
+        ctx.save();
+        ctx.font = `900 11px "Noto Sans TC", sans-serif`;
+        const mw = ctx.measureText(mTxt).width + 14;
+        const mx = Math.max(8, Math.min(w - mw - 8, up.x - mw / 2));
+        const my = Math.max(topY + 4, up.y - baseR * 3.1);
+        ctx.fillStyle = "#111111"; ctx.fillRect(mx, my, mw, 18);
+        ctx.strokeStyle = uOvr >= dOvr ? "#38BDF8" : "#EF4444"; ctx.lineWidth = 1.8; ctx.strokeRect(mx, my, mw, 18);
+        ctx.fillStyle = uOvr >= dOvr ? "#7DD3FC" : "#FCA5A5";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(mTxt, mx + mw / 2, my + 9.5);
+        ctx.restore();
+      }
+
+      // 4. 2.5D Basketball & Shot Arc Trajectory
+      let bpt = proj(Match.ball.x, Match.ball.y);
+      let bx = bpt.x, by = bpt.y - baseR * 0.9, ballR = Math.max(4.5, baseR * 0.44 * bpt.sc);
       if (Match.shotAnim) {
-        const s = Match.shotAnim; s.t += dt; const p = Math.min(1, s.t / s.dur), lift = Math.sin(p * Math.PI) * (s.blocked ? 0.12 : 0.24);
-        bx = ox + (s.sx + (s.ex - s.sx) * p) * cw; by = oy + (s.sy + (s.ey - s.sy) * p - lift) * ch;
-        ctx.strokeStyle = s.made ? "#FACC15" : "#EF4444"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ox + s.sx * cw, oy + s.sy * ch);
-        ctx.quadraticCurveTo(ox + ((s.sx + s.ex) / 2) * cw, oy + ((s.sy + s.ey) / 2 - 0.24) * ch, bx, by); ctx.stroke();
-        if (p >= 1) {
+        const s = Match.shotAnim; s.t += dt;
+        const t = Math.min(1, s.t / s.dur);
+        const lift = Math.sin(t * Math.PI) * (s.blocked ? h * 0.16 : h * 0.28);
+        const sp = proj(s.sx, s.sy), ep = proj(s.ex, s.ey);
+        bx = sp.x + (ep.x - sp.x) * t;
+        by = (sp.y + (ep.y - sp.y) * t) - baseR * 0.9 - lift;
+        ctx.strokeStyle = s.made ? "#FACC15" : "#EF4444"; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(sp.x, sp.y - baseR * 0.9);
+        ctx.quadraticCurveTo((sp.x + ep.x) / 2, (sp.y + ep.y) / 2 - h * 0.32, bx, by); ctx.stroke();
+        if (t >= 1) {
           if (Match._vfx) {
             const burstColor = s.blocked ? "#FFFFFF" : (s.made ? "#FACC15" : "#FB923C");
-            Match._vfx.rings.push({ x: bx, y: by, r: r * 0.4, maxR: r * (s.made ? 3.2 : 2.3), color: burstColor, t: 0, dur: 0.36 });
+            Match._vfx.rings.push({ x: bx, y: by, r: baseR * 0.4, maxR: baseR * (s.made ? 3.2 : 2.3), color: burstColor, t: 0, dur: 0.36 });
             const cnt = s.made ? 14 : 7;
             for (let k = 0; k < cnt && Match._vfx.particles.length < 48; k++) {
               const a = (Math.PI * 2 * k / cnt) + Math.random() * 0.4;
@@ -7759,23 +7962,28 @@
           Match.shotAnim = null;
         }
       } else if (Match.ballHolder) {
-        const _bLerp = 1 - Math.pow(1 - 0.25, Math.min(2.5, (dt || 0.016) * 60)); Match.ball.x += (Match.ballHolder.x + 0.018 - Match.ball.x) * _bLerp; Match.ball.y += (Match.ballHolder.y - 0.018 - Match.ball.y) * _bLerp;
-        bx = ox + Match.ball.x * cw; by = oy + Match.ball.y * ch;
+        const _bLerp = 1 - Math.pow(1 - 0.25, Math.min(2.5, (dt || 0.016) * 60));
+        Match.ball.x += (Match.ballHolder.x + 0.018 - Match.ball.x) * _bLerp;
+        Match.ball.y += (Match.ballHolder.y - 0.012 - Match.ball.y) * _bLerp;
+        bpt = proj(Match.ball.x, Match.ball.y);
+        bx = bpt.x + baseR * 0.45;
+        by = bpt.y - baseR * 0.72 + Math.abs(Math.sin(_nowMs * 0.016)) * (baseR * 0.38);
       }
-      ctx.fillStyle = "#EA580C"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#EA580C"; ctx.strokeStyle = "#111111"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(bx, by, ballR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Pooled VFX Rings & Particles
       if (Match._vfx) {
         const stepDt = Math.min(0.05, dt || 0.016);
         Match._vfx.rings = Match._vfx.rings.filter(rg => {
-          rg.t += stepDt;
-          const k = rg.t / rg.dur;
+          rg.t += stepDt; const k = rg.t / rg.dur;
           if (k >= 1) return false;
           ctx.save(); ctx.strokeStyle = rg.color; ctx.lineWidth = Math.max(1, 3.2 * (1 - k)); ctx.globalAlpha = 1 - k;
           ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * k, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
           return true;
         });
         Match._vfx.particles = Match._vfx.particles.filter(pt => {
-          pt.t += stepDt;
-          const k = pt.t / pt.dur;
+          pt.t += stepDt; const k = pt.t / pt.dur;
           if (k >= 1) return false;
           pt.x += pt.vx * stepDt; pt.y += pt.vy * stepDt; pt.vx *= 0.92; pt.vy *= 0.92;
           ctx.save(); ctx.fillStyle = pt.color; ctx.globalAlpha = 1 - k;
@@ -7785,6 +7993,7 @@
       }
       ctx.restore();
 
+      const ox = w * 0.04, oy = h * 0.14, cw = w * 0.92, ch = h * 0.79;
       if (Match.phase === "BULLET" && Match.activeScenario) {
         const tagTxt = `📍 ${Match.activeScenario.label}`;
         const tagFontPx = Math.max(11, Math.round(ch * 0.052));

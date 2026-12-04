@@ -2965,9 +2965,14 @@ body.bt-v19-p1 #viewTitle .save-slot-card.empty {
 
 .bt-slot-filled-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+}
+.bt-slot-filled-row .bt-slot-btns {
+  width: 100%;
+}
+.bt-slot-filled-row .bt-slot-cta {
+  flex: 1;
 }
 
 .bt-slot-info {
@@ -3056,4 +3061,254 @@ body.bt-v19-p1 #viewTitle .title-mod-bar {
 body.bt-v19-p1 #viewTitle .title-mod-bar button {
   min-height: 36px !important;
   font-size: 13px !important;
+}
+
+/* === v19.2 FIX6: Strict Zero-Clipping Hardening across Title, Hub, Create & Live Match (360px+ Safe) === */
+
+body.bt-v19-p1 #viewTitle .title-hero {
+  position: relative !important;
+  height: auto !important;
+  min-height: 118px !important;
+  max-height: none !important;
+  display: flex !important;
+  align-items: center !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-hero > img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-hero-content {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  padding: 14px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background: linear-gradient(90deg, rgba(17,17,17,0.78) 0%, rgba(17,17,17,0.42) 100%) !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-hero-content .stamp {
+  margin: 0 !important;
+  font-size: 11.5px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-logo-main {
+  margin: 0 !important;
+  font-size: clamp(22px, 6.4vw, 28px) !important;
+  line-height: 1.08 !important;
+  white-space: nowrap !important;
+}
+
+/* Prevent awkward 2-line wrap on "社群聯賽 Mod" header */
+body.bt-v19-p1 #viewTitle .title-mod-bar > div:first-child {
+  flex-wrap: nowrap !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-mod-bar > div:first-child > span:first-child {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+body.bt-v19-p1 #viewTitle #titleModStatus {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+
+/* Live Match QTE & Bullet Panel 360x740 Zero-Clip Guard */
+@media (max-width: 640px) {
+  body.bt-v19-p1 #viewMatch.active .qte-arena {
+    height: 92px !important;
+  }
+  body.bt-v19-p1 #viewMatch.active .qte-fire-btn {
+    min-height: 42px !important;
+    padding: 6px 10px !important;
+  }
+  body.bt-v19-p1 #viewMatch.active .stage-shell {
+    min-height: 120px !important;
+  }
+  body.bt-v19-p1 #viewMatch.active .match-hud-bar .manga-btn {
+    font-size: 12px !important;
+    padding: 3px 6px !important;
+  }
+}
+
+/* === PHASE 3 (v19.3): Zero-Scroll Paginated Schedule & Zero-Scroll 2-Col Team Roster === */
+.bt-p1-pager, .bt-p1-roster-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bt-p1-pg-btn, .bt-p1-rtab {
+  appearance: none;
+  border: 1.5px solid #FAF7F0;
+  background: #262320;
+  color: #FAF7F0;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bt-p1-pg-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bt-p1-rtab.active {
+  background: #FACC15;
+  color: #111111;
+  border-color: #111111;
+}
+
+.bt-p1-pg-lbl {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #FACC15;
+  min-width: 36px;
+  text-align: center;
+}
+
+.bt-p1-sched-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.bt-sched-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-bottom: 1.5px solid #E2D9C5;
+  font-size: 14px;
+  font-weight: 800;
+  color: #111111;
+}
+
+.bt-sched-row:last-child { border-bottom: none; }
+.bt-sched-row.current { background: #FEF9C3; }
+.bt-sched-row.done { cursor: pointer; }
+
+.bt-sched-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bt-sched-rd {
+  background: #111111;
+  color: #FAF7F0;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.bt-sched-opp {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bt-sched-opp a {
+  color: #111111;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bt-sched-tag {
+  font-size: 12.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border: 1.5px solid #111111;
+  border-radius: 2px;
+  background: #E7E0D0;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.bt-sched-tag.win { background: #15803D; color: #FFFFFF; }
+.bt-sched-tag.loss { background: #C81E1E; color: #FFFFFF; }
+.bt-sched-tag.cur { background: #FACC15; color: #111111; }
+
+.bt-p1-roster-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+}
+
+.bt-roster-mini-card {
+  appearance: none;
+  background: #F4EFE4;
+  border: 2px solid #111111;
+  border-radius: 3px;
+  box-shadow: 2px 2px 0 #111111;
+  padding: 8px 9px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bt-roster-mini-card.is-user {
+  background: #FEF9C3;
+  border-color: #C81E1E;
+  box-shadow: 2px 2px 0 #C81E1E;
+}
+
+.bt-rmc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.bt-rmc-pos {
+  background: #111111;
+  color: #FACC15;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+.bt-rmc-ovr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #111111;
+}
+
+.bt-rmc-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: #111111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
