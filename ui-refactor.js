@@ -4077,3 +4077,112 @@ window.BTUI = (() => {
     setTimeout(hookHubRefresh, 200);
   }
 })();
+
+
+/* ============================================================================
+   PHASE 4 (v19.4): Full-Screen Hot-Blooded Manga Cut-In Controller + 3-Mode
+   Settings Toggle (完整 / 僅關鍵球 / 關閉) + Mod Portrait Support
+   ============================================================================ */
+(function initBasketballTimePhase4() {
+  const MODE_KEY = "bt_v19_cutin_mode"; // "ALL" | "CLUTCH" | "OFF"
+  let cutInTimer = null;
+
+  function getCutInMode() {
+    try { return localStorage.getItem(MODE_KEY) || "ALL"; } catch (_) { return "ALL"; }
+  }
+  function setCutInMode(m) {
+    try { localStorage.setItem(MODE_KEY, m); } catch (_) {}
+    document.querySelectorAll("#btP4CutInModeGroup [data-cmode]").forEach(b => {
+      b.classList.toggle("active", b.dataset.cmode === m);
+    });
+  }
+
+  function ensureCutInOverlay() {
+    let el = document.getElementById("btP4CutInOverlay");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "btP4CutInOverlay";
+    el.className = "bt-p4-cutin-overlay";
+    el.innerHTML = `
+      <div class="bt-p4-cutin-stage">
+        <img id="btP4CutInImg" class="bt-p4-cutin-art" alt="必殺漫畫特寫" />
+        <div id="btP4Kanji" class="bt-p4-kanji">斷!!</div>
+        <div class="bt-p4-stat-badge">
+          <div id="btP4StatTag" class="bt-p4-stat-tag">冷靜球商</div>
+          <div id="btP4StatCheck" class="bt-p4-stat-check">判定 85 vs 74 · 成功！</div>
+        </div>
+      </div>
+      <div class="bt-p4-ticker">
+        <div class="bt-p4-ticker-top">
+          <span class="bt-p4-pill">🎙️ 實況旁述</span>
+          <span class="bt-p4-skip-hint">點擊畫面略過</span>
+        </div>
+        <div id="btP4CommText" class="bt-p4-comm-text"></div>
+      </div>`;
+    el.addEventListener("click", hideMangaCutIn);
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function hideMangaCutIn() {
+    if (cutInTimer) { clearTimeout(cutInTimer); cutInTimer = null; }
+    const el = document.getElementById("btP4CutInOverlay");
+    if (el) el.classList.remove("show");
+  }
+
+  function triggerMangaCutIn(cfg) {
+    const mode = getCutInMode();
+    if (mode === "OFF") return;
+    if (mode === "CLUTCH" && (!cfg || !cfg.isClutch)) return;
+    const el = ensureCutInOverlay();
+    const img = document.getElementById("btP4CutInImg");
+    const kanji = document.getElementById("btP4Kanji");
+    const tag = document.getElementById("btP4StatTag");
+    const check = document.getElementById("btP4StatCheck");
+    const comm = document.getElementById("btP4CommText");
+
+    if (img && cfg.artUrl) img.src = cfg.artUrl;
+    if (kanji) kanji.textContent = cfg.kanji || "燃!!";
+    if (tag) tag.textContent = cfg.tag || "關鍵時刻";
+    if (check) check.textContent = cfg.statCheck || "數值判定成功！";
+    if (comm) comm.textContent = cfg.commentary || "";
+
+    el.classList.add("show");
+    if (typeof window.btTrack === "function") {
+      window.btTrack("bt_manga_cutin_show", { kanji: cfg.kanji || "", tag: cfg.tag || "" });
+    }
+    if (cutInTimer) clearTimeout(cutInTimer);
+    cutInTimer = setTimeout(hideMangaCutIn, 1280);
+  }
+
+  function injectCutInSettingRow() {
+    const list = document.querySelector("#settingsModal .settings-list");
+    if (!list || document.getElementById("btP4CutInModeGroup")) return;
+    const row = document.createElement("div");
+    row.className = "setting-row";
+    row.style.cssText = "flex-direction:column; align-items:stretch; gap:8px;";
+    row.innerHTML = `
+      <div>
+        <div class="setting-title">💥 熱血漫畫 Cut-In 特寫演出</div>
+        <div class="setting-sub">高光抄截、封阻與關鍵球觸發全螢幕漫畫特寫（快轉自動略過）</div>
+      </div>
+      <div class="pace-seg-group" id="btP4CutInModeGroup">
+        <button type="button" class="pace-seg-btn" data-cmode="ALL">完整演出</button>
+        <button type="button" class="pace-seg-btn" data-cmode="CLUTCH">僅關鍵球</button>
+        <button type="button" class="pace-seg-btn" data-cmode="OFF">關閉</button>
+      </div>`;
+    list.insertBefore(row, list.firstChild);
+    row.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cmode]");
+      if (b) setCutInMode(b.dataset.cmode);
+    });
+    setCutInMode(getCutInMode());
+  }
+
+  window.BTPhase4 = { triggerMangaCutIn, hideMangaCutIn, getCutInMode, setCutInMode };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectCutInSettingRow);
+  } else {
+    injectCutInSettingRow();
+  }
+})();

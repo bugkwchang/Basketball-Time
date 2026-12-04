@@ -3312,3 +3312,139 @@ body.bt-v19-p1 #viewTitle #titleModStatus {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ============================================================================
+   PHASE 4 (v19.4): Full-Screen Hot-Blooded Manga Cut-In Overlay (Video-Matched)
+   ============================================================================ */
+.bt-p4-cutin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  background: #FAF7F0;
+  background-image:
+    repeating-conic-gradient(from 0deg at 50% 44%, rgba(17,17,17,0.92) 0deg 2deg, transparent 2deg 9deg),
+    radial-gradient(rgba(17,17,17,0.16) 1.2px, transparent 0);
+  background-size: 100% 100%, 10px 10px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.bt-p4-cutin-overlay.show {
+  display: flex;
+  animation: btP4ImpactIn 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.18) both;
+}
+
+@keyframes btP4ImpactIn {
+  0% { opacity: 0; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.bt-p4-cutin-stage {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bt-p4-cutin-art {
+  width: 100%;
+  max-height: 66dvh;
+  object-fit: cover;
+  border: 4px solid #111111;
+  box-shadow: 6px 6px 0 #111111;
+  background: #181614;
+}
+
+.bt-p4-kanji {
+  position: absolute;
+  left: 8px;
+  bottom: 18px;
+  font-size: clamp(54px, 16vw, 76px);
+  font-weight: 900;
+  line-height: 0.95;
+  color: #FF5511;
+  -webkit-text-stroke: 3px #FFFFFF;
+  text-shadow: 4px 4px 0 #111111, -2px -2px 0 #111111;
+  transform: skewX(-10deg) rotate(-4deg);
+  pointer-events: none;
+}
+
+.bt-p4-stat-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 16px;
+  background: #111111;
+  color: #FAF7F0;
+  border: 3px solid #FACC15;
+  box-shadow: 4px 4px 0 #C81E1E;
+  padding: 8px 11px;
+  max-width: 56%;
+  text-align: right;
+}
+
+.bt-p4-stat-tag {
+  font-size: 13px;
+  font-weight: 900;
+  color: #FACC15;
+  letter-spacing: 0.04em;
+}
+
+.bt-p4-stat-check {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+
+.bt-p4-ticker {
+  width: 100%;
+  max-width: 440px;
+  background: #111111;
+  color: #FAF7F0;
+  border: 3px solid #111111;
+  box-shadow: 4px 4px 0 #C81E1E;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.bt-p4-ticker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bt-p4-pill {
+  background: #C81E1E;
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 900;
+  padding: 2px 9px;
+  transform: skewX(-8deg);
+}
+
+.bt-p4-skip-hint {
+  font-size: 12px;
+  font-weight: 800;
+  color: #FACC15;
+}
+
+.bt-p4-comm-text {
+  font-size: 15.5px;
+  font-weight: 900;
+  line-height: 1.38;
+  color: #FFFFFF;
+}

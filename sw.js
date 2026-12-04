@@ -1,10 +1,10 @@
 /* Basketball Time Offline Service Worker (PWA Stage 14 — 3D Papercraft Intro) */
-const CACHE_NAME = "bt-offline-v19-3-phase3-20261204";
+const CACHE_NAME = "bt-offline-v19-4-phase4-20261204";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261204v19p3",
-  "./ui-refactor.js?v=20261204v19p3",
+  "./ui-refactor.css?v=20261204v19p4",
+  "./ui-refactor.js?v=20261204v19p4",
   "./intro-papercraft.js?v=20261202v19intro",
   "./assets/video/intro_poster.jpg",
   "./manifest.json",
