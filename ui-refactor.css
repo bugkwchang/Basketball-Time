@@ -2702,3 +2702,138 @@ body.bt-v19-p1 #btP1TrainHost #apActionsGrid [data-ap-act="extreme_qte"] {
   background: #FFF5F5 !important;
   box-shadow: 3px 3px 0 #C81E1E !important;
 }
+
+/* === v19.2 FIX3: Zero-Scroll Create Roll Modal, Compact Training & Inline Records Wall === */
+
+/* Remove duplicate AP header inside docked #drawerSecTrain so all 7 cards fit zero-scroll */
+body.bt-v19-p1 #btP1TrainHost #drawerSecTrain > div:first-child {
+  display: none !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #trainRiskBanner {
+  margin-bottom: 6px !important;
+  font-size: 13px !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid {
+  gap: 6px !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid .ap-card {
+  padding: 7px 9px !important;
+  min-height: 0 !important;
+}
+
+body.bt-v19-p1 #btP1TrainHost #apActionsGrid .ap-card > div:last-child {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Inline League Records Wall inside Rankings tab */
+.bt-p1-inline-records {
+  background: #FAF7F0;
+  border: 2.5px solid #111111;
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 #111111;
+  padding: 10px;
+}
+
+.bt-p1-inline-rec-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.bt-p1-inline-rec-btn {
+  appearance: none;
+  border: 2px solid #111111;
+  background: #F4EFE4;
+  color: #111111;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 6px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.bt-p1-inline-rec-btn.active {
+  background: #111111;
+  color: #FACC15;
+}
+
+/* Zero-Scroll Create Character Step 2: hide inline bottom preview card, show in floating modal */
+@media (max-width: 640px) {
+  body.bt-v19-p1 #viewCreate #createStep2 .c-7 {
+    display: none !important;
+  }
+}
+
+.bt-create-roll-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9950;
+  background: rgba(17, 17, 17, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.bt-create-roll-modal.show {
+  display: flex;
+}
+
+.bt-create-roll-sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: #FAF7F0;
+  color: #111111;
+  border: 3px solid #111111;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 #C81E1E;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bt-create-roll-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 2.5px solid #111111;
+  padding-bottom: 6px;
+}
+
+.bt-create-roll-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #111111;
+}
+
+.bt-create-roll-close {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #111111;
+  background: #111111;
+  color: #FAF7F0;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.bt-create-roll-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 8px;
+}

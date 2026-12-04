@@ -3435,13 +3435,36 @@ window.BTUI = (() => {
       if (orig) orig.click();
     });
 
+    function getCanonicalUserPlayer() {
+      if (typeof Season === "undefined" || !Season || !Season.player) return null;
+      const p = Season.player;
+      const uSlot = Array.isArray(Season.userRoster) ? Season.userRoster.find(x => x && x.isUser) : null;
+      const traits = Array.isArray(Season.equippedTraits) ? Season.equippedTraits : [];
+      const realOvr = (typeof calcOVR === "function" && p.stats)
+        ? calcOVR(p.stats, p.pos || "SG", traits)
+        : ((uSlot && typeof uSlot.ovr === "number") ? uSlot.ovr : (typeof p.initialOvr === "number" ? p.initialOvr : 74));
+      const realNum = (typeof p.jerseyNum === "number")
+        ? p.jerseyNum
+        : ((uSlot && typeof uSlot.num === "number") ? uSlot.num : (typeof p.num === "number" ? p.num : "--"));
+      const realRole = (uSlot && uSlot.role) ? uSlot.role : (p.role || "STARTER");
+      return Object.assign({}, uSlot || {}, p, {
+        isUser: true,
+        num: realNum,
+        ovr: realOvr,
+        role: realRole,
+        stats: p.stats || {},
+        skills: traits,
+        heightCm: p.heightCm || (uSlot ? uSlot.heightCm : 185),
+        age: p.age || 15
+      });
+    }
+
     const openMyScoutCard = () => {
-      if (typeof Season !== "undefined" && Season && Season.player && window.BTUI && window.BTUI.openPlayerCard) {
+      const realPl = getCanonicalUserPlayer();
+      if (realPl && window.BTUI && window.BTUI.openPlayerCard) {
         const userTeam = (Season.standings || []).find(t => t.isUserTeam);
-        track("bt_player_card_open", { ovr: Season.player.ovr || 74, pos: Season.player.pos || "SG" });
-        const _uSlot = Array.isArray(Season.userRoster) ? Season.userRoster.find(x => x && x.isUser) : null;
-        const _cardPl = Object.assign({}, Season.player, { isUser: true, num: typeof Season.player.jerseyNum === "number" ? Season.player.jerseyNum : (_uSlot ? _uSlot.num : Season.player.num) });
-        window.BTUI.openPlayerCard(_cardPl, userTeam ? userTeam.name : "我方球隊");
+        track("bt_player_card_open", { ovr: realPl.ovr, pos: realPl.pos || "SG" });
+        window.BTUI.openPlayerCard(realPl, userTeam ? userTeam.name : "我方球隊");
       }
     };
     document.getElementById("btP1OvrBtn").addEventListener("click", openMyScoutCard);
@@ -3498,11 +3521,6 @@ window.BTUI = (() => {
     document.getElementById("btP1RankSubtabs").addEventListener("click", (e) => {
       const b = e.target.closest("[data-rsub]");
       if (!b) return;
-      if (b.dataset.rsub === "records") {
-        const recBtn = document.getElementById("btnOpenLeagueRecords");
-        if (recBtn) recBtn.click();
-        return;
-      }
       currentRankSub = b.dataset.rsub;
       document.querySelectorAll("#btP1RankSubtabs .bt-p1-subtab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.rsub === currentRankSub);
@@ -3535,18 +3553,131 @@ window.BTUI = (() => {
       if (btn) track("bt_training_click", { label: (btn.textContent || "").trim().slice(0, 24) });
     });
 
+    initCreateRollFloatingModal();
     initialized = true;
     return true;
+  }
+
+  function initCreateRollFloatingModal() {
+    if (document.getElementById("btCreateRollModal")) return;
+    const step2 = document.getElementById("createStep2");
+    const previewCard = document.getElementById("createPreviewCard");
+    if (!step2 || !previewCard) return;
+
+    const modal = document.createElement("div");
+    modal.id = "btCreateRollModal";
+    modal.className = "bt-create-roll-modal";
+    modal.innerHTML = `
+      <div class="bt-create-roll-sheet">
+        <div class="bt-create-roll-head">
+          <span class="bt-create-roll-title">⚡ 天賦與出身鑑定結果</span>
+          <button type="button" class="bt-create-roll-close" id="btCloseRollModal" aria-label="關閉">✕</button>
+        </div>
+        <div id="btCreateRollModalBody"></div>
+        <div class="bt-create-roll-actions">
+          <button type="button" class="manga-btn gold" id="btModalRerollBtn" style="min-height:46px;">🎲 再抽一次</button>
+          <button type="button" class="manga-btn primary" id="btModalConfirmBtn" style="min-height:46px;">🏀 確定開局 →</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    const openRollModal = () => {
+      const body = document.getElementById("btCreateRollModalBody");
+      if (body && previewCard) body.innerHTML = previewCard.innerHTML;
+      const rerollBtn = document.getElementById("btModalRerollBtn");
+      const origRoll = document.getElementById("btnCreateRoll");
+      if (rerollBtn && origRoll) {
+        rerollBtn.disabled = Boolean(origRoll.disabled);
+        rerollBtn.textContent = origRoll.disabled ? "🎲 重骰已用完" : "🎲 再抽一次";
+      }
+      modal.classList.add("show");
+    };
+    const closeRollModal = () => modal.classList.remove("show");
+
+    document.getElementById("btCloseRollModal").addEventListener("click", closeRollModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeRollModal(); });
+    document.getElementById("btModalRerollBtn").addEventListener("click", () => {
+      const origRoll = document.getElementById("btnCreateRoll");
+      if (origRoll && !origRoll.disabled) {
+        origRoll.click();
+        setTimeout(openRollModal, 40);
+      }
+    });
+    document.getElementById("btModalConfirmBtn").addEventListener("click", () => {
+      closeRollModal();
+      const origConfirm = document.getElementById("btnConfirmCareer");
+      if (origConfirm) origConfirm.click();
+    });
+
+    const origRollBtn = document.getElementById("btnCreateRoll");
+    if (origRollBtn && !origRollBtn.__p1ModalBound) {
+      origRollBtn.addEventListener("click", () => {
+        if (window.innerWidth <= 640) setTimeout(openRollModal, 40);
+      });
+      origRollBtn.__p1ModalBound = true;
+    }
+
+    // Add a clean "⚡ 查看目前天賦鑑定書" trigger right above roll button for instant viewing anytime
+    if (!document.getElementById("btViewRollCardBtn") && origRollBtn && origRollBtn.parentElement) {
+      const viewBtn = document.createElement("button");
+      viewBtn.id = "btViewRollCardBtn";
+      viewBtn.type = "button";
+      viewBtn.className = "manga-btn";
+      viewBtn.style.cssText = "width:100%; min-height:42px;";
+      viewBtn.textContent = "⚡ 查看目前天賦與出身鑑定書";
+      viewBtn.addEventListener("click", openRollModal);
+      origRollBtn.parentElement.insertBefore(viewBtn, origRollBtn);
+    }
+
+    window.BTCreateModal = { open: openRollModal, close: closeRollModal };
+  }
+
+
+  let currentRecSub = "champions";
+  function renderInlineRecordsWall() {
+    const host = document.getElementById("btP1RankHost");
+    if (!host) return;
+    let box = document.getElementById("btP1InlineRecords");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "btP1InlineRecords";
+      box.className = "bt-p1-inline-records";
+      box.innerHTML = `
+        <div class="bt-p1-inline-rec-tabs" id="btP1RecSubTabs">
+          <button type="button" class="bt-p1-inline-rec-btn active" data-recsub="champions">🏆 歷屆冠軍與 FMVP</button>
+          <button type="button" class="bt-p1-inline-rec-btn" data-recsub="single">🔥 單場最高紀錄</button>
+        </div>
+        <div id="btP1InlineRecBody"></div>`;
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-recsub]");
+        if (!b) return;
+        currentRecSub = b.dataset.recsub;
+        renderInlineRecordsWall();
+      });
+    }
+    if (box.parentElement !== host) host.appendChild(box);
+    box.style.display = "block";
+    box.querySelectorAll("[data-recsub]").forEach(b => b.classList.toggle("active", b.dataset.recsub === currentRecSub));
+    if (window.BTUI && typeof window.BTUI.renderLeagueRecordsModal === "function") {
+      window.BTUI.renderLeagueRecordsModal(currentRecSub);
+    }
+    const srcBody = document.getElementById("leagueRecordsBody");
+    const dstBody = document.getElementById("btP1InlineRecBody");
+    if (srcBody && dstBody) dstBody.innerHTML = srcBody.innerHTML;
   }
 
   function syncRankingsMount() {
     returnDockedToShelf("drawerSecStandings");
     returnDockedToShelf("drawerSecLeaders");
+    const inlineRec = document.getElementById("btP1InlineRecords");
+    if (inlineRec) inlineRec.style.display = "none";
     if (currentRankSub === "leaders") {
       if (window.BTUI && typeof window.BTUI.renderLeagueLeadersTab === "function") {
         window.BTUI.renderLeagueLeadersTab();
       }
       dockSection("drawerSecLeaders", "btP1RankHost");
+    } else if (currentRankSub === "records") {
+      renderInlineRecordsWall();
     } else {
       dockSection("drawerSecStandings", "btP1RankHost");
     }
@@ -3618,19 +3749,27 @@ window.BTUI = (() => {
     const apLeft = typeof p.ap === "number" ? p.ap : 0;
     const stamina = typeof p.condition === "number" ? Math.round(p.condition) : (typeof p.stamina === "number" ? Math.round(p.stamina) : (typeof p.energy === "number" ? Math.round(p.energy) : 100));
 
-    // Top bar identity
+    // Top bar identity (strictly using canonical real OVR, jerseyNum & role)
+    const uSlot = Array.isArray(Season.userRoster) ? Season.userRoster.find(x => x && x.isUser) : null;
+    const traits = Array.isArray(Season.equippedTraits) ? Season.equippedTraits : [];
+    const realOvr = (typeof calcOVR === "function" && p.stats)
+      ? calcOVR(p.stats, p.pos || "SG", traits)
+      : ((uSlot && typeof uSlot.ovr === "number") ? uSlot.ovr : (typeof p.initialOvr === "number" ? p.initialOvr : 74));
+    const realJersey = (typeof p.jerseyNum === "number")
+      ? p.jerseyNum
+      : ((uSlot && typeof uSlot.num === "number") ? uSlot.num : (typeof p.num === "number" ? p.num : "--"));
+    const realRole = (uSlot && uSlot.role) ? uSlot.role : (p.role || "STARTER");
+
     const numEl = document.getElementById("btP1Num");
     const nameEl = document.getElementById("btP1Name");
     const subEl = document.getElementById("btP1Sub");
     const ovrEl = document.getElementById("btP1OvrVal");
     const tagEl = document.getElementById("btP1PanelTag");
-    const _uRosterSlot = Array.isArray(Season.userRoster) ? Season.userRoster.find(x => x && x.isUser) : null;
-    const _realJersey = (typeof p.jerseyNum === "number") ? p.jerseyNum : ((_uRosterSlot && typeof _uRosterSlot.num === "number") ? _uRosterSlot.num : (typeof p.num === "number" ? p.num : "--"));
-    if (numEl) numEl.textContent = `#${_realJersey}`;
+    if (numEl) numEl.textContent = `#${realJersey}`;
     if (nameEl) nameEl.textContent = p.name || "主角球員";
     if (subEl) subEl.textContent = `${userTeam.name} · ${p.pos || "SG"} · ${league.name} (${userTeam.w}勝${userTeam.l}負)`;
-    if (ovrEl) ovrEl.textContent = p.ovr || 74;
-    if (tagEl) tagEl.textContent = p.role === "STARTER" ? "先發主力" : (p.role === "ACE" ? "球隊王牌" : "輪換球員");
+    if (ovrEl) ovrEl.textContent = realOvr;
+    if (tagEl) tagEl.textContent = realRole === "STARTER" ? "先發主力" : (realRole === "ACE" ? "球隊王牌" : "替補輪換");
 
     // AP badge on bottom nav
     const apDot = document.getElementById("btP1ApDot");
