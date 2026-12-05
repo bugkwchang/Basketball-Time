@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20p10" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20p20" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261205v20p10"></script>
+  <script src="./ui-refactor.js?v=20261205v20p20"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1782,27 +1782,55 @@
         if (curLg) {
           const teamById = Object.fromEntries(curLg.teams.map(t => [t.id, t]));
           if (Array.isArray(targetSeason.standings)) {
+            const _yr1 = (targetSeason.careerYear || 1) <= 1;
+            const _curLgRosters = (targetSeason.leagueRosters && targetSeason.leagueRosters[targetSeason.leagueId]) || {};
+            const _liveAceOf = (tid, fallbackAce) => {
+              if (_yr1) return fallbackAce;
+              const rl = _curLgRosters[tid];
+              if (Array.isArray(rl) && rl.length) {
+                const top = [...rl].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))[0];
+                if (top && top.name) return top.name;
+              }
+              return fallbackAce;
+            };
             targetSeason.standings.forEach(st => {
               const t = teamById[st.id];
-              if (t) { st.name = t.name; st.ace = t.ace; if (t.coach) st.coach = t.coach; }
+              if (t) { st.name = t.name; st.ace = _liveAceOf(st.id, t.ace); if (t.coach) st.coach = t.coach; }
             });
           }
           if (Array.isArray(targetSeason.schedule)) {
+            const _yr1s = (targetSeason.careerYear || 1) <= 1;
+            const _curLgRs = (targetSeason.leagueRosters && targetSeason.leagueRosters[targetSeason.leagueId]) || {};
             targetSeason.schedule.forEach(g => {
               const t = teamById[g.oppId];
-              if (t) { g.oppName = t.name; g.oppAce = t.ace; }
+              if (t) {
+                g.oppName = t.name;
+                if (_yr1s) g.oppAce = t.ace;
+                else {
+                  const rl = _curLgRs[g.oppId];
+                  const top = Array.isArray(rl) && rl.length ? [...rl].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))[0] : null;
+                  if (top && top.name) g.oppAce = top.name;
+                }
+              }
             });
           }
           const userTeamStand = (targetSeason.standings || []).find(t => t.isUserTeam);
           const userTm = userTeamStand ? teamById[userTeamStand.id] : (curLg.teams.find(t => t.isUserTeam) || curLg.teams[0]);
+          const _isYear2Plus = (targetSeason.careerYear || 1) >= 2;
+          const _departedNames = new Set();
+          if (targetSeason.offseasonReport && Array.isArray(targetSeason.offseasonReport.departed)) {
+            targetSeason.offseasonReport.departed.forEach(d => { if (d && d.name) _departedNames.add(d.name); });
+          }
           if (userTm && Array.isArray(userTm.roster) && Array.isArray(targetSeason.userRoster)) {
             const nonUserSrc = userTm.roster.filter(x => x && !x.isUser && !String(x.name || "").includes("主角"));
             let idx = 0;
             targetSeason.userRoster.forEach(pl => {
-              if (!pl.isUser && nonUserSrc[idx]) {
+              if (pl.isUser) return;
+              const isNewRookie = Boolean(pl.isProceduralRookie) || (_isYear2Plus && typeof pl.age === "number" && pl.age <= 15);
+              if (!isNewRookie && nonUserSrc[idx] && !_departedNames.has(nonUserSrc[idx].name)) {
                 pl.name = nonUserSrc[idx].name;
-                idx++;
               }
+              idx++;
             });
           }
         }
@@ -1815,8 +1843,11 @@
             for (const [tid, rList] of Object.entries(lr)) {
               const t = tMap[tid];
               if (t && Array.isArray(t.roster) && Array.isArray(rList)) {
+                const _yr2p = (targetSeason.careerYear || 1) >= 2;
                 rList.forEach((pl, i) => {
-                  if (!pl.isUser && t.roster[i]) pl.name = t.roster[i].name;
+                  if (!pl || pl.isUser) return;
+                  const isNewRk = Boolean(pl.isProceduralRookie) || (_yr2p && typeof pl.age === "number" && pl.age <= 15);
+                  if (!isNewRk && t.roster[i]) pl.name = t.roster[i].name;
                 });
               }
             }
@@ -3789,7 +3820,7 @@
     }
 
     function ensureLeagueRosters(targetSeason = Season, targetLeagueId = null) {
-      if (!targetSeason || !DB || !DB.leagues) return {};
+      if (!targetSeason || !DB || !DB.leagues) return { isProceduralRookie: true,};
       if (!targetSeason.leagueRosters || typeof targetSeason.leagueRosters !== "object") {
         targetSeason.leagueRosters = {};
       }
@@ -4853,7 +4884,8 @@
         honor: rank === 1 ? "🏆 聯賽總冠軍" : (rank <= 2 ? "🥈 亞軍" : "常規賽完成")
       };
       const nextArchive = [record, ...Season.archive];
-      createNewCareer(Season.leagueId, nextArchive, Season.careerYear + 1, Season.userRoster);
+      const _nextPl = Season.player ? { ...Season.player, age: (Season.player.age || 15) + 1, stats: { ...(Season.player.stats || {}) } } : null;
+      createNewCareer(Season.leagueId, nextArchive, Season.careerYear + 1, Season.userRoster, _nextPl, Season.equippedTraits, Season.history, Season.teamOps, Season.leagueRosters);
       showToast(`本季戰績已封存！邁入第 ${Season.careerYear} 年（臨場判斷更精準）`);
     }
 
@@ -7794,11 +7826,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20p10";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20p20";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20p10";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20p20";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20p10";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20p20";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
