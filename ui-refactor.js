@@ -624,6 +624,7 @@ window.BTUI = (() => {
         <span class="pd-cat-pill cat-off"><i class="pd-cat-dot"></i>進攻 <strong>${offAvg}</strong></span>
         <span class="pd-cat-pill cat-def"><i class="pd-cat-dot"></i>防守 <strong>${defAvg}</strong></span>
         <span class="pd-cat-pill cat-phy"><i class="pd-cat-dot"></i>體能心智 <strong>${phyAvg}</strong></span>
+        <span style="margin-left:auto; font-size:10px; font-weight:800; color:var(--ink-soft);">± 本季累積</span>
       </div>
       <div class="pd-v195-grid2">
         ${ordered12.map(item => {
@@ -633,9 +634,12 @@ window.BTUI = (() => {
           const seasonObj = getSeason();
           const ldMap = (pl.isUser && seasonObj && seasonObj.player && seasonObj.player.lastDelta) ? seasonObj.player.lastDelta : (pl.lastDelta || null);
           const startMap = (pl.isUser && seasonObj && seasonObj.player && seasonObj.player.seasonStatsStart) ? seasonObj.player.seasonStatsStart : (pl.seasonStatsStart || null);
-          let delta = (ldMap && typeof ldMap[item.k] === "number" && ldMap[item.k] !== 0) ? Math.round(ldMap[item.k]) : 0;
-          if (!delta && startMap && typeof startMap[item.k] === "number") {
+          // v20.3: Always display cumulative seasonal delta (current - seasonStatsStart), resetting cleanly each new season
+          let delta = 0;
+          if (startMap && typeof startMap[item.k] === "number") {
             delta = Math.round(v - startMap[item.k]);
+          } else if (ldMap && typeof ldMap[item.k] === "number" && ldMap[item.k] !== 0) {
+            delta = Math.round(ldMap[item.k]);
           }
           const deltaHtml = delta > 0
             ? `<span class="pd-delta-up">+${delta}</span>`

@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261205v20p20"></script>
+  <script src="./ui-refactor.js?v=20261205v20p30"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -2949,6 +2949,7 @@
 
       for (const pl of Season.userRoster) {
         if (!pl || pl.isUser || !pl.stats) continue;
+        if (!pl.seasonStatsStart) pl.seasonStatsStart = { ...pl.stats };
         ensureNpcGrowthDNA(pl);
         const age = typeof pl.age === "number" ? pl.age : 17;
         const pot = pl.potential || 3;
@@ -2978,13 +2979,15 @@
           else if (rpg >= 6.5 && Math.random() < 0.5) k1 = "rebound";
 
           const prevOvr = pl.ovr || calcOVR(pl.stats, pl.pos, pl.skills);
-          const cap = Math.min(97, 74 + pot * 4 + (pl.isRival ? 3 : 0));
+          const _lgCapMap = { hs_nationals: 80, ncaa_madness: 85, asia_pro: 88, euro_elite: 92, nba_prime: 97, fiba_world: 97 };
+          const _lgCeil = _lgCapMap[Season.leagueId] || 95;
+          const cap = Math.min(_lgCeil, 72 + pot * 4 + (pl.isRival ? 2 : 0));
           const gains = [];
-          if (pl.stats[k1] !== undefined && pl.stats[k1] < cap) {
+          if (prevOvr < _lgCeil && pl.stats[k1] !== undefined && pl.stats[k1] < cap) {
             pl.stats[k1] = Math.min(cap, pl.stats[k1] + 1);
             gains.push(k1);
           }
-          if (pot >= 4 && age <= 23 && Math.random() < 0.45) {
+          if (prevOvr < (_lgCeil - 2) && pot >= 4 && age <= 23 && Math.random() < 0.32) {
             const k2 = focusList.find(x => x !== k1 && pl.stats[x] < cap) || "iq";
             if (pl.stats[k2] !== undefined && pl.stats[k2] < cap) {
               pl.stats[k2] = Math.min(cap, pl.stats[k2] + 1);
@@ -2992,6 +2995,8 @@
             }
           }
           if (gains.length) {
+            pl.lastDelta = pl.lastDelta || {};
+            gains.forEach(gk => { pl.lastDelta[gk] = (pl.lastDelta[gk] || 0) + 1; });
             pl.ovr = calcOVR(pl.stats, pl.pos, pl.skills);
             const statDefs = (DB.origins && DB.origins.statDefs) || [];
             const lbl = (k) => (statDefs.find(d => d.k === k) || { l: k }).l;
@@ -3037,8 +3042,10 @@
             if (gt === "LATE" && age >= 21 && age <= 27) pGrow += 0.08;
             if (Math.random() < Math.max(0.05, Math.min(0.68, pGrow))) {
               const k = statPool[Math.floor(Math.random() * statPool.length)];
-              const cap = Math.min(97, 74 + pot * 4 + (age <= 22 ? 3 : 0));
-              if ((npc.stats[k] || 65) < cap) {
+              const _oppLgCapMap = { hs_nationals: 80, ncaa_madness: 85, asia_pro: 88, euro_elite: 92, nba_prime: 97, fiba_world: 97 };
+              const _oppLgCeil = _oppLgCapMap[Season.leagueId] || 95;
+              const cap = Math.min(_oppLgCeil, 72 + pot * 4 + (age <= 22 ? 2 : 0));
+              if ((npc.ovr || 70) < _oppLgCeil && (npc.stats[k] || 65) < cap) {
                 npc.stats[k] = Math.min(cap, (npc.stats[k] || 65) + 1);
                 npc.lastDelta = npc.lastDelta || {};
                 npc.lastDelta[k] = (npc.lastDelta[k] || 0) + 1;
@@ -3059,11 +3066,15 @@
       return notes;
     }
 
-    function evolveRosterAgesAndRatings(roster, leagueId) {
+    function evolveRosterAgesAndRatings(roster, leagueId, nextCareerYear = null) {
       if (!Array.isArray(roster)) return [];
       const logs = [];
       const isHs = leagueId === "hs_nationals";
       const isNcaa = leagueId === "ncaa_madness";
+      const lgCapMap = { hs_nationals: 80, ncaa_madness: 85, asia_pro: 88, euro_elite: 92, nba_prime: 97, fiba_world: 97 };
+      const lgCeil = lgCapMap[leagueId] || 95;
+      const lgObjPre = DB.leagues.leagues.find(l => l.id === leagueId) || DB.leagues.leagues[0];
+      const lgAvgBase = Math.round(lgObjPre.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, lgObjPre.teams.length));
       const rookieNamePools = {
         hs_nationals: ["佐佐木 健", "高橋 翔太", "小林 翼", "渡邊 陸", "中村 陽斗", "伊藤 隼人", "加藤 悠馬", "山本 大輝", "森田 颯", "井上 蓮"],
         ncaa_madness: ["J. Carter", "M. Brooks", "T. Harper", "D. Coleman", "K. Foster", "R. Jenkins", "A. Morales", "C. Bennett"],
@@ -3084,34 +3095,56 @@
       const statDefs = (DB.origins && DB.origins.statDefs) || [];
       const lblOf = (k) => (statDefs.find(d => d.k === k) || { l: k }).l;
 
+      // v20.3: Step 1 — Age all non-user players first & determine departing set BEFORE logging growth (prevents departed players appearing in growth logs!)
       for (const pl of roster) {
         if (!pl || pl.isUser) continue;
         ensureNpcGrowthDNA(pl);
         pl.age = (typeof pl.age === "number" ? pl.age : (isHs ? 16 : (isNcaa ? 20 : 25))) + 1;
+      }
+
+      const nonUsers = roster.filter(p => p && !p.isUser);
+      let departing = [];
+      if (isHs) {
+        const mustGrad = nonUsers.filter(p => p.age >= 19);
+        const senGrad = nonUsers.filter(p => p.age === 18).sort((a, b) => b.ovr - a.ovr);
+        departing = [...mustGrad, ...senGrad.slice(0, Math.max(0, 4 - mustGrad.length))];
+      } else if (isNcaa) {
+        const mustGrad = nonUsers.filter(p => p.age >= 23);
+        const senGrad = nonUsers.filter(p => p.age === 22).sort((a, b) => b.ovr - a.ovr);
+        departing = [...mustGrad, ...senGrad.slice(0, Math.max(0, 4 - mustGrad.length))];
+      } else {
+        const retirees = nonUsers.filter(p => p.age >= 35).slice(0, 2);
+        const transfers = nonUsers.filter(p => !retirees.includes(p)).sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(1, 2 - retirees.length));
+        departing = [...retirees, ...transfers].slice(0, 3);
+      }
+      const departingSet = new Set(departing);
+
+      // v20.3: Step 2 — Evolve only STAYING players with inflation-damped growth curves
+      for (const pl of roster) {
+        if (!pl || pl.isUser || departingSet.has(pl)) continue;
         const prevOvr = pl.ovr || 72;
         const pot = pl.potential || 3;
         const gt = pl.growthType || "NORMAL";
-        const cap = Math.min(97, 74 + pot * 4 + (pl.isRival ? 3 : 0));
+        const cap = Math.min(lgCeil, 72 + pot * 4 + (pl.isRival ? 2 : 0));
+        const aboveAvg = prevOvr >= (lgAvgBase + 2);
         const focus = POS_GROWTH_FOCUS[pl.pos] || POS_GROWTH_FOCUS.SG;
         let skillAwakened = null;
 
         if (pl.stats) {
           if (pl.age <= 22) {
-            // 成長期：讓年輕隊友每季有感成長（高潛力 +2~+5 OVR，一般年輕球員 +1~+3 OVR）
-            const isBreakout = pot >= 4 && Math.random() < (gt === "EARLY" ? 0.52 : 0.36);
-            const primaryGain = isBreakout ? 4 : (pot >= 4 ? 3 : 2);
-            const secGain = isBreakout ? 3 : (pot >= 3 ? 2 : 1);
+            const isBreakout = !aboveAvg && pot >= 4 && Math.random() < (gt === "EARLY" ? 0.36 : 0.24);
+            const primaryGain = aboveAvg ? (Math.random() < 0.45 ? 1 : 0) : (isBreakout ? 3 : (pot >= 4 ? 2 : 1));
+            const secGain = aboveAvg ? (Math.random() < 0.25 ? 1 : 0) : (isBreakout ? 2 : (pot >= 3 ? 1 : 0));
             focus.forEach((k, idx) => {
-              const g = idx < 2 ? primaryGain : (Math.random() < 0.80 ? secGain : 1);
+              const g = idx < 2 ? primaryGain : (Math.random() < 0.65 ? secGain : 0);
               if (g > 0 && pl.stats[k] !== undefined) pl.stats[k] = Math.min(cap, pl.stats[k] + g);
             });
-            if (pl.age <= 20) {
+            if (pl.age <= 20 && !aboveAvg) {
               ["speed", "vertical", "strength", "iq", "grit"].forEach(k => {
-                if (Math.random() < (isBreakout ? 0.82 : 0.62) && pl.stats[k] !== undefined) pl.stats[k] = Math.min(cap, pl.stats[k] + (isBreakout ? 2 : 1));
+                if (Math.random() < (isBreakout ? 0.55 : 0.38) && pl.stats[k] !== undefined) pl.stats[k] = Math.min(cap, pl.stats[k] + 1);
               });
             }
-            // 高潛力年輕球員有機會領悟新技能
-            if (isBreakout && Array.isArray(pl.skills) && pl.skills.length < 3 && Math.random() < 0.35) {
+            if (isBreakout && Array.isArray(pl.skills) && pl.skills.length < 3 && Math.random() < 0.28) {
               const pool = (POS_SKILL_POOL[pl.pos] || POS_SKILL_POOL.SG).filter(id => !pl.skills.includes(id));
               if (pool.length) {
                 const newSkId = pool[Math.floor(Math.random() * pool.length)];
@@ -3121,15 +3154,13 @@
               }
             }
           } else if (pl.age <= 29) {
-            // 巔峰期：技術與球商穩步精進（晚熟型在 23-27 仍有爆發）
-            const lateBloom = gt === "LATE" && pl.age <= 27 && pot >= 3;
-            const gBase = lateBloom ? 2 : (Math.random() < 0.55 ? 1 : 0);
+            const lateBloom = !aboveAvg && gt === "LATE" && pl.age <= 27 && pot >= 3;
+            const gBase = aboveAvg ? (Math.random() < 0.25 ? 1 : 0) : (lateBloom ? 2 : (Math.random() < 0.45 ? 1 : 0));
             focus.filter(k => !PHYSICAL_STAT_KEYS.has(k)).slice(0, 2).forEach(k => {
               if (gBase > 0 && pl.stats[k] !== undefined) pl.stats[k] = Math.min(cap, pl.stats[k] + gBase);
             });
-            if (Math.random() < 0.45 && pl.stats.iq !== undefined) pl.stats.iq = Math.min(98, pl.stats.iq + 1);
+            if (Math.random() < 0.35 && pl.stats.iq !== undefined) pl.stats.iq = Math.min(98, pl.stats.iq + 1);
           } else {
-            // 老將期（30+）：爆發體能自然衰退，但球商／投射維持或微幅精進
             const ageDrop = pl.age >= 34 ? 2 : 1;
             ["speed", "vertical"].forEach(k => {
               if (pl.stats[k] !== undefined) pl.stats[k] = Math.max(42, pl.stats[k] - (Math.random() < 0.80 ? ageDrop : 1));
@@ -3137,8 +3168,8 @@
             if (pl.age >= 33 && Math.random() < 0.60 && pl.stats.strength !== undefined) {
               pl.stats.strength = Math.max(45, pl.stats.strength - 1);
             }
-            if (Math.random() < 0.45 && pl.stats.iq !== undefined) pl.stats.iq = Math.min(98, pl.stats.iq + 1);
-            if (Math.random() < 0.30 && pl.stats.grit !== undefined) pl.stats.grit = Math.min(98, pl.stats.grit + 1);
+            if (Math.random() < 0.40 && pl.stats.iq !== undefined) pl.stats.iq = Math.min(98, pl.stats.iq + 1);
+            if (Math.random() < 0.25 && pl.stats.grit !== undefined) pl.stats.grit = Math.min(98, pl.stats.grit + 1);
           }
           pl.ovr = calcOVR(pl.stats, pl.pos, pl.skills);
         }
@@ -3154,20 +3185,8 @@
         }
       }
 
-      const nonUsers = roster.filter(p => p && !p.isUser);
-      let departing = [];
-      if (isHs) {
-        departing = nonUsers.filter(p => p.age >= 18).sort((a, b) => b.age - a.age || b.ovr - a.ovr).slice(0, 4);
-      } else if (isNcaa) {
-        departing = nonUsers.filter(p => p.age >= 22).sort((a, b) => b.age - a.age || b.ovr - a.ovr).slice(0, 4);
-      } else {
-        const retirees = nonUsers.filter(p => p.age >= 35).slice(0, 2);
-        const transfers = nonUsers.filter(p => !retirees.includes(p)).sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(1, 2 - retirees.length));
-        departing = [...retirees, ...transfers].slice(0, 3);
-      }
-
-      const lgObj = DB.leagues.leagues.find(l => l.id === leagueId) || DB.leagues.leagues[0];
-      const lgAvgOvr = Math.round(lgObj.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, lgObj.teams.length));
+      const lgAvgOvr = lgAvgBase;
+      const _uTrustNow = (Season && Season.player && typeof Season.player.coachTrust === "number") ? Season.player.coachTrust : 35;
 
       for (const oldPl of departing) {
         const idx = roster.indexOf(oldPl);
@@ -3175,12 +3194,17 @@
         const reason = isHs ? "🎓畢業離隊" : (isNcaa ? "🎓畢業投身選秀" : (oldPl.age >= 35 ? "🏛️光榮退役" : "✈️約滿轉會離隊"));
         const newPos = oldPl.pos || "SG";
         const incoming = generateProceduralRookie(newPos, leagueId, lgAvgOvr, roster, existingNames);
-        if (!incoming.isSuperRookie) incoming.role = "BENCH";
+        // v20.3: Rookies ALWAYS start on BENCH (earn their spot through play, never jump ahead of established teammates/protagonist on Day 1)
+        incoming.role = "BENCH";
+        incoming.arrivedCareerYear = nextCareerYear || (Season ? (Season.careerYear || 1) + 1 : 2);
         const newLabel = incoming.isSuperRookie ? "🌟天選超級新人" : (isHs ? "🌱新高一生" : (isNcaa ? "🌱大一新秀" : (incoming.age <= 20 ? "🌟選秀新秀" : "🤝自由新援")));
         roster[idx] = incoming;
 
-        if (oldPl.role === "STARTER" && incoming.role !== "STARTER") {
-          const cand = roster.filter(p => p && !p.isUser && p.role !== "STARTER" && p.pos === oldPl.pos).sort((a, b) => b.ovr - a.ovr)[0]
+        if (oldPl.role === "STARTER") {
+          // v20.3: Include protagonist if same position & coachTrust >= 60, otherwise promote strongest veteran teammate before rookies
+          const userCand = roster.find(p => p && p.isUser && p.role !== "STARTER" && p.pos === oldPl.pos && _uTrustNow >= 60);
+          const cand = userCand
+            || roster.filter(p => p && !p.isUser && p.role !== "STARTER" && p.pos === oldPl.pos).sort((a, b) => ((a.arrivedCareerYear === incoming.arrivedCareerYear ? -5 : 0) + (b.arrivedCareerYear === incoming.arrivedCareerYear ? 5 : 0)) + (b.ovr - a.ovr))[0]
             || roster.filter(p => p && !p.isUser && p.role !== "STARTER").sort((a, b) => b.ovr - a.ovr)[0];
           if (cand) cand.role = "STARTER";
         }
@@ -3189,7 +3213,7 @@
       }
 
       const uIsSt = Boolean(Season && (Season.rotationKey === "STARTER" || Season.rotationKey === "STAR"));
-      rebalanceStartingLineup(roster, uIsSt);
+      rebalanceStartingLineup(roster, uIsSt, nextCareerYear || (Season ? (Season.careerYear || 1) + 1 : 2));
       return logs.slice(0, 8);
     }
 
@@ -3530,8 +3554,9 @@
 
       let nextKey = "BENCH_WARMER";
       // 嚴格首季輪換門檻：除非天才級空降，否則須透過出賽資歷＋高信任＋硬實力壓過隊內主力
-      const canBeStar = p.coachTrust >= 90 && ovr >= Math.max(teamTopOvr, Math.round(lgAvg + 6)) && (isVetYear || gpSeason >= 12 || (isGenerational && gpSeason >= 6));
-      const canBeStarter = p.coachTrust >= 72 && ovr >= Math.max(Math.round(lgAvg + 1), posStarterOvr - 1) && (isVetYear || gpSeason >= 7 || (isSuperProdigy && gpSeason >= 4));
+      const canBeStar = p.coachTrust >= 90 && ovr >= Math.max(teamTopOvr, Math.round(lgAvg + 5)) && (isVetYear || gpSeason >= 10 || (isGenerational && gpSeason >= 5));
+      const highTrustStarter = p.coachTrust >= 90 && ovr >= Math.max(55, Math.min(Math.round(lgAvg - 8), posStarterOvr - 10)) && (isVetYear || gpSeason >= 5);
+      const canBeStarter = (p.coachTrust >= 72 && ovr >= Math.max(Math.round(lgAvg + 1), posStarterOvr - 1) && (isVetYear || gpSeason >= 7 || (isSuperProdigy && gpSeason >= 4))) || highTrustStarter;
       if (canBeStar) nextKey = "STAR";
       else if (canBeStarter) nextKey = "STARTER";
       else if (p.coachTrust >= 50 && (gpSeason >= 2 || isVetYear || ovr >= Math.round(lgAvg - 1))) nextKey = "SIXTH_MAN";
@@ -3777,12 +3802,16 @@
       let newOvr;
       if (isHs) {
         newOvr = isSuperRookie
-          ? Math.min(82, lgAvgOvr + 3 + Math.floor(Math.random() * 5))
-          : (isStarterUpside ? Math.max(66, lgAvgOvr - 2 + Math.floor(Math.random() * 6)) : Math.max(60, lgAvgOvr - 7 + Math.floor(Math.random() * 6)));
+          ? Math.min(76, lgAvgOvr + 2 + Math.floor(Math.random() * 4))
+          : (isStarterUpside ? Math.min(72, Math.max(64, lgAvgOvr - 3 + Math.floor(Math.random() * 5))) : Math.min(68, Math.max(59, lgAvgOvr - 8 + Math.floor(Math.random() * 5))));
+      } else if (isNcaa) {
+        newOvr = isSuperRookie
+          ? Math.min(80, lgAvgOvr + 2 + Math.floor(Math.random() * 4))
+          : (isStarterUpside ? Math.min(76, Math.max(69, lgAvgOvr - 3 + Math.floor(Math.random() * 5))) : Math.min(72, Math.max(65, lgAvgOvr - 7 + Math.floor(Math.random() * 4))));
       } else {
         newOvr = isSuperRookie
-          ? Math.min(89, lgAvgOvr + 4 + Math.floor(Math.random() * 5))
-          : (isStarterUpside ? Math.max(70, lgAvgOvr - 2 + Math.floor(Math.random() * 6)) : Math.max(65, lgAvgOvr - 6 + Math.floor(Math.random() * 6)));
+          ? Math.min(86, lgAvgOvr + 2 + Math.floor(Math.random() * 4))
+          : (isStarterUpside ? Math.max(70, lgAvgOvr - 3 + Math.floor(Math.random() * 5)) : Math.max(65, lgAvgOvr - 7 + Math.floor(Math.random() * 5)));
       }
 
       const archList = ROOKIE_ARCHETYPES[pos] || ROOKIE_ARCHETYPES.SG;
@@ -3804,7 +3833,7 @@
       const pot = isSuperRookie ? 5 : (isStarterUpside ? (Math.random() < 0.5 ? 4 : 3) : (2 + Math.floor(Math.random() * 2)));
       const incoming = generateNpcProfile({
         num: newNum, name: newName, pos, age: newAge,
-        role: isSuperRookie ? "STARTER" : "BENCH",
+        role: "BENCH",
         ovr: newOvr,
         statBias: arch.bias,
         skills: Array.from(skSet),
@@ -3840,6 +3869,17 @@
         } else {
           map[tm.id] = map[tm.id].map(p => ensureNpcGrowthDNA(p));
         }
+        // v20.3: Strip any ghost "主角 #10" / isUser placeholder on AI teams
+        const _uTmId = targetSeason && targetSeason.standings ? ((targetSeason.standings.find(s => s.isUserTeam) || {}).id) : null;
+        if (tm.id !== _uTmId) {
+          const _usedTeamNames = new Set(map[tm.id].map(x => x && x.name).filter(Boolean));
+          map[tm.id].forEach(pl => {
+            if (pl && (pl.isUser || /^主角/.test(pl.name || "") || pl.name === "新秀主角")) {
+              pl.isUser = false;
+              pl.name = pickProceduralRookieName(lid, _usedTeamNames);
+            }
+          });
+        }
       }
       return map;
     }
@@ -3860,10 +3900,11 @@
     }
     window.getLiveTeamRoster = getLiveTeamRoster;
 
-    function rebalanceStartingLineup(roster, userIsStarter = false) {
+    function rebalanceStartingLineup(roster, userIsStarter = false, currentCareerYear = null) {
       if (!Array.isArray(roster) || !roster.length) return roster;
       const positions = ["PG", "SG", "SF", "PF", "C"];
       const picked = new Set();
+      const curYr = currentCareerYear || (Season ? Season.careerYear : 1);
       roster.forEach(p => { if (p) p.role = "BENCH"; });
 
       // 若主角已穩居先發／王牌地位，優先鎖定主角在其主打位置先發
@@ -3873,12 +3914,18 @@
         picked.add(userPl);
       }
 
-      // 依序為五個位置挑選該位置 OVR 最高的球員擔任先發（避免同位置重複或低評級新人亂頂先發）
+      // v20.3: 剛入隊第一天的新人（arrivedCareerYear === curYr）優先由替補打起，不隨意空降搶走既有隊友先發
+      const starterScore = (p) => {
+        const isDay1Rookie = Boolean(p.arrivedCareerYear && p.arrivedCareerYear >= curYr);
+        return (p.ovr || 70) - (isDay1Rookie ? 8 : 0);
+      };
+
+      // 依序為五個位置挑選該位置先發分數最高的球員擔任先發（避免同位置重複或新秀空降亂頂先發）
       for (const pos of positions) {
         if (Array.from(picked).some(p => p.pos === pos)) continue;
         const cand = roster
           .filter(p => p && !picked.has(p) && !p.isUser && p.pos === pos)
-          .sort((a, b) => (b.ovr || 70) - (a.ovr || 70))[0];
+          .sort((a, b) => starterScore(b) - starterScore(a))[0];
         if (cand) {
           cand.role = "STARTER";
           picked.add(cand);
@@ -3927,12 +3974,14 @@
       return { name: ace.name, ovr: ace.ovr || 75, pos: ace.pos || "SF", player: ace };
     }
 
-    function evolveAllLeagueTeams(targetSeason, leagueId, userTeamId, userTeamLogs = []) {
+    function evolveAllLeagueTeams(targetSeason, leagueId, userTeamId, userTeamLogs = [], skipEvolution = false) {
       const lg = DB.leagues.leagues.find(l => l.id === leagueId) || DB.leagues.leagues[0];
       const map = ensureLeagueRosters(targetSeason, leagueId);
       const lgAvgOvr = Math.round(lg.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, lg.teams.length));
       const isHs = leagueId === "hs_nationals";
       const isNcaa = leagueId === "ncaa_madness";
+      const lgCapMap = { hs_nationals: 80, ncaa_madness: 85, asia_pro: 88, euro_elite: 92, nba_prime: 97, fiba_world: 97 };
+      const lgCeil = lgCapMap[leagueId] || 95;
 
       // 建立全聯賽已使用姓名表，確保所有球隊新人絕不撞名
       const globalUsedNames = new Set();
@@ -3948,7 +3997,7 @@
       // 先以「實力＋地位＋實戰表現」評定玩家球隊的真實王牌（並同步至開季戰績表！）
       const uTmObj = lg.teams.find(t => t.id === userTeamId) || lg.teams[0];
       const uTeamOvr = calcTeamStrength(targetSeason.userRoster || []);
-      const prevUserAce = (targetSeason.prevUserTeamAce) || uTmObj.ace;
+      const prevUserAce = skipEvolution ? uTmObj.ace : ((targetSeason.prevUserTeamAce) || uTmObj.ace);
       const uAce = resolveTeamAce(targetSeason.userRoster || [], {
         includeUser: true,
         rotationKey: targetSeason.prevRotationKey || (Season && Season.rotationKey) || "ROOKIE",
@@ -3971,74 +4020,95 @@
         const oldAceName = prevAceObj ? prevAceObj.name : tm.ace;
         const teamGrowths = [];
 
-        // 1) 年齡 +1 與有感差異化成長／老化
+        // v20.3: Skip aging/graduation when entering a brand-new league for Year 1 (preserve authentic original rosters!)
+        if (skipEvolution) {
+          rebalanceStartingLineup(roster, false);
+          const freshAce = resolveTeamAce(roster);
+          const freshTeamOvr = calcTeamStrength(roster);
+          map[tm.id] = roster;
+          aceBoard.push({
+            teamId: tm.id, teamName: tm.name, isUserTeam: false,
+            teamOvr: freshTeamOvr, aceName: freshAce.name, aceOvr: freshAce.ovr,
+            acePos: freshAce.player ? freshAce.player.pos : "SF",
+            aceChanged: false, oldAce: freshAce.name
+          });
+          continue;
+        }
+
+        // 1) 年齡 +1 與離隊判定（先決定離隊名單，避免剛畢業離隊的球員仍出現在成長榜！）
         for (const pl of roster) {
           if (!pl) continue;
           ensureNpcGrowthDNA(pl);
-          const prevOvr = pl.ovr || 72;
           pl.age = (typeof pl.age === "number" ? pl.age : (isHs ? 16 : (isNcaa ? 20 : 25))) + 1;
+        }
+
+        let departing = [];
+        if (isHs) {
+          const mustGrad = roster.filter(p => p && p.age >= 19);
+          const senGrad = roster.filter(p => p && p.age === 18).sort((a, b) => b.ovr - a.ovr);
+          departing = [...mustGrad, ...senGrad.slice(0, Math.max(0, 4 - mustGrad.length))];
+        } else if (isNcaa) {
+          const mustGrad = roster.filter(p => p && p.age >= 23);
+          const senGrad = roster.filter(p => p && p.age === 22).sort((a, b) => b.ovr - a.ovr);
+          departing = [...mustGrad, ...senGrad.slice(0, Math.max(0, 4 - mustGrad.length))];
+        } else {
+          const retirees = roster.filter(p => p && p.age >= 35).slice(0, 2);
+          const pool = roster.filter(p => p && !retirees.includes(p));
+          const starLeft = Math.random() < 0.25
+            ? [pool.sort((a, b) => b.ovr - a.ovr)[0]].filter(Boolean)
+            : [];
+          const lowLeft = pool.filter(p => !starLeft.includes(p)).sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(1, 2 - retirees.length));
+          departing = [...retirees, ...starLeft, ...lowLeft].slice(0, 3);
+        }
+        const departingSet = new Set(departing);
+
+        // 2) 僅對留隊球員套用抗通膨阻尼的成長／老化曲線
+        for (const pl of roster) {
+          if (!pl || departingSet.has(pl)) continue;
+          const prevOvr = pl.ovr || 72;
           const pot = pl.potential || 3;
           const gt = pl.growthType || "NORMAL";
-          const cap = Math.min(97, 74 + pot * 4 + (pl.isRival ? 3 : 0));
+          const cap = Math.min(lgCeil, 72 + pot * 4 + (pl.isRival ? 2 : 0));
+          const aboveAvg = prevOvr >= (lgAvgOvr + 2);
           const focus = POS_GROWTH_FOCUS[pl.pos] || POS_GROWTH_FOCUS.SG;
           if (pl.stats) {
             if (pl.age <= 22) {
-              const isBreakout = pot >= 4 && Math.random() < (gt === "EARLY" ? 0.52 : 0.36);
-              const pGain = isBreakout ? 4 : (pot >= 4 ? 3 : 2);
-              const sGain = isBreakout ? 3 : (pot >= 3 ? 2 : 1);
+              const isBreakout = !aboveAvg && pot >= 4 && Math.random() < (gt === "EARLY" ? 0.36 : 0.24);
+              const pGain = aboveAvg ? (Math.random() < 0.45 ? 1 : 0) : (isBreakout ? 3 : (pot >= 4 ? 2 : 1));
+              const sGain = aboveAvg ? (Math.random() < 0.25 ? 1 : 0) : (isBreakout ? 2 : (pot >= 3 ? 1 : 0));
               focus.forEach((k, idx) => {
-                const g = idx < 2 ? pGain : (Math.random() < 0.78 ? sGain : 1);
+                const g = idx < 2 ? pGain : (Math.random() < 0.65 ? sGain : 0);
                 if (g > 0 && pl.stats[k] !== undefined) pl.stats[k] = Math.min(cap, pl.stats[k] + g);
               });
-              if (pl.age <= 20) {
+              if (pl.age <= 20 && !aboveAvg) {
                 ["speed", "vertical", "strength", "iq"].forEach(k => {
-                  if (Math.random() < (isBreakout ? 0.80 : 0.58) && pl.stats[k] !== undefined) pl.stats[k] = Math.min(cap, pl.stats[k] + (isBreakout ? 2 : 1));
+                  if (Math.random() < (isBreakout ? 0.55 : 0.38) && pl.stats[k] !== undefined) pl.stats[k] = Math.min(cap, pl.stats[k] + 1);
                 });
               }
-              if (isBreakout && Array.isArray(pl.skills) && pl.skills.length < 3 && Math.random() < 0.35) {
+              if (isBreakout && Array.isArray(pl.skills) && pl.skills.length < 3 && Math.random() < 0.28) {
                 const sp = (POS_SKILL_POOL[pl.pos] || POS_SKILL_POOL.SG).filter(id => !pl.skills.includes(id));
                 if (sp.length) pl.skills.push(sp[Math.floor(Math.random() * sp.length)]);
               }
             } else if (pl.age <= 29) {
-              // 20季長線平衡阻尼：已高於聯盟均線 +3 的巔峰球星放緩成長，防止長期通膨
-              const aboveAvg = (pl.ovr || 75) >= (lgAvgOvr + 3);
               const gBase = aboveAvg
-                ? (Math.random() < 0.32 ? 1 : 0)
-                : ((gt === "LATE" && pl.age <= 27 && pot >= 3) ? 2 : (Math.random() < 0.55 ? 1 : 0));
+                ? (Math.random() < 0.25 ? 1 : 0)
+                : ((gt === "LATE" && pl.age <= 27 && pot >= 3) ? 2 : (Math.random() < 0.45 ? 1 : 0));
               focus.filter(k => !PHYSICAL_STAT_KEYS.has(k)).slice(0, 2).forEach(k => {
                 if (gBase > 0 && pl.stats[k] !== undefined) pl.stats[k] = Math.min(cap, pl.stats[k] + gBase);
               });
             } else {
-              // 30+ 歲自然老化（31歲起逐步衰退，維持 20 季聯盟均線穩定）
               const drop = pl.age >= 34 ? 3 : (pl.age >= 32 ? 2 : 1);
               ["speed", "vertical", "strength"].forEach((k, i) => {
                 if (pl.stats[k] !== undefined && (i < 2 || pl.age >= 32)) pl.stats[k] = Math.max(42, pl.stats[k] - drop);
               });
               if (pl.age >= 33 && Math.random() < 0.45 && pl.stats.perimDef !== undefined) pl.stats.perimDef = Math.max(45, pl.stats.perimDef - 1);
-              if (Math.random() < 0.40 && pl.stats.iq !== undefined) pl.stats.iq = Math.min(98, pl.stats.iq + 1);
+              if (Math.random() < 0.35 && pl.stats.iq !== undefined) pl.stats.iq = Math.min(98, pl.stats.iq + 1);
             }
             pl.ovr = calcOVR(pl.stats, pl.pos, pl.skills);
             pl.seasonOvrStart = pl.ovr;
             const dOvr = pl.ovr - prevOvr;
             if (dOvr >= 2) teamGrowths.push({ name: pl.name, pos: pl.pos, age: pl.age, delta: dOvr, ovr: pl.ovr });
           }
-        }
-
-        // 2) 離隊名單（高中高三畢業 / 大學大四選秀 / 職業退役＋轉會流動）
-        let departing = [];
-        if (isHs) {
-          departing = roster.filter(p => p.age >= 18).sort((a, b) => b.age - a.age || b.ovr - a.ovr).slice(0, 4);
-        } else if (isNcaa) {
-          departing = roster.filter(p => p.age >= 22).sort((a, b) => b.age - a.age || b.ovr - a.ovr).slice(0, 4);
-        } else {
-          const retirees = roster.filter(p => p.age >= 35).slice(0, 2);
-          // 職業聯賽除底層輪換外，也有 25% 機率出現主力球星自由轉會離隊，製造聯盟洗牌
-          const pool = roster.filter(p => !retirees.includes(p));
-          const starLeft = Math.random() < 0.25
-            ? [pool.sort((a, b) => b.ovr - a.ovr)[0]].filter(Boolean)
-            : [];
-          const lowLeft = pool.filter(p => !starLeft.includes(p)).sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(1, 2 - retirees.length));
-          departing = [...retirees, ...starLeft, ...lowLeft].slice(0, 3);
         }
 
         const depLogs = [];
@@ -4048,6 +4118,7 @@
           if (idx < 0) continue;
           const reason = isHs ? "畢業" : (isNcaa ? "參選" : (oldPl.age >= 35 ? "退役" : "轉會離隊"));
           const incoming = generateProceduralRookie(oldPl.pos || "SG", leagueId, lgAvgOvr, roster, globalUsedNames);
+          incoming.arrivedCareerYear = targetSeason.careerYear || 2;
           roster[idx] = incoming;
           depLogs.push({ name: oldPl.name, pos: oldPl.pos, ovr: oldPl.ovr, reason, wasAce: oldPl.name === oldAceName });
           arrLogs.push({
@@ -4081,9 +4152,9 @@
         });
       }
 
-      // 同時把本隊焦點新人也納入全聯賽焦點新人榜
+      // 同時把本隊「本季新加盟」焦點新人納入全聯賽焦點新人榜（排除去年舊新人重複上榜）
       (targetSeason.userRoster || []).forEach(pl => {
-        if (pl && !pl.isUser && pl.isSuperRookie) {
+        if (pl && !pl.isUser && pl.isSuperRookie && (!pl.arrivedCareerYear || pl.arrivedCareerYear === targetSeason.careerYear) && !skipEvolution) {
           allRookies.push({
             teamId: uTmObj.id, teamName: uTmObj.name,
             name: pl.name, pos: pl.pos, ovr: pl.ovr, age: pl.age,
@@ -4357,6 +4428,37 @@
       return roster;
     }
 
+    function resetSeasonStatBaselines(targetSeason = Season) {
+      if (!targetSeason) return;
+      if (targetSeason.player && targetSeason.player.stats) {
+        targetSeason.player.seasonStatsStart = { ...targetSeason.player.stats };
+        targetSeason.player.lastDelta = {};
+      }
+      if (Array.isArray(targetSeason.userRoster)) {
+        targetSeason.userRoster.forEach(pl => {
+          if (pl && pl.stats) {
+            pl.seasonStatsStart = { ...pl.stats };
+            pl.lastDelta = {};
+            pl.seasonOvrStart = pl.ovr || calcOVR(pl.stats, pl.pos || "SG", pl.skills || []);
+          }
+        });
+      }
+      const lr = targetSeason.leagueRosters && targetSeason.leagueRosters[targetSeason.leagueId];
+      if (lr && typeof lr === "object") {
+        Object.values(lr).forEach(raw => {
+          const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.roster) ? raw.roster : null);
+          if (!arr) return;
+          arr.forEach(npc => {
+            if (npc && npc.stats) {
+              npc.seasonStatsStart = { ...npc.stats };
+              npc.lastDelta = {};
+              npc.seasonOvrStart = npc.ovr || calcOVR(npc.stats, npc.pos || "SG", npc.skills || []);
+            }
+          });
+        });
+      }
+    }
+
     function createNewCareer(leagueId = "hs_nationals", keepArchive = [], yearNum = 1, customRoster = null, preservedPlayer = null, preservedTraits = null, keepHistory = null, keepTeamOps = null, keepLeagueRosters = null, keepOffseasonReport = null, chosenUserTeamId = null) {
       const league = DB.leagues.leagues.find(l => l.id === leagueId) || DB.leagues.leagues[0];
       const persistedRosters = keepLeagueRosters ? JSON.parse(JSON.stringify(keepLeagueRosters)) : {};
@@ -4413,6 +4515,8 @@
       ensureLeagueRosters(Season, league.id);
       ensureCareerHistory(Season);
       ensureTeamOps(Season);
+      // v20.3: Snapshot fresh seasonStatsStart & clear lastDelta for protagonist, teammates & all league NPCs
+      resetSeasonStatBaselines(Season);
       if (Season.player) { syncUserTeamRole(false); }
       syncAllStandingsOvr(Season);
       if (Season.player) { SaveManager.save(Season); }
@@ -9193,6 +9297,9 @@
     }
 
     function ensureCareerPlayerObj() {
+      if (Season && Season.player && Season.player.stats && !Season.player.seasonStatsStart) {
+        Season.player.seasonStatsStart = { ...Season.player.stats };
+      }
       if (!Season.player || !Season.player.stats || Season.player.stats.threePt === undefined) {
         const tpl = DB.origins.posTemplates.SG;
         Season.player = {
@@ -10097,6 +10204,19 @@
         const gainStr = Object.entries(seasonBreakDeltas).map(([k, v]) => `${lblOf(k)} +${v}`).join("、");
         if (gainStr) msgParts.push(`🔥 實戰突破：${gainStr}`);
         growthMsg = msgParts.join(" ｜ ") + "！";
+        // v20.3: Ensure every completed season records a league champion in leagueHistory (even when user missed playoffs!)
+        const _lhCheck = ensureLeagueHistory(Season);
+        const _hasChampThisYr = _lhCheck.champions.some(c => c.seasonYear === (Season.careerYear || 1) && c.leagueId === Season.leagueId);
+        if (!_hasChampThisYr && sorted.length >= 2) {
+          const _top2 = sorted.slice(0, 2);
+          const _winIdx = (Math.random() < (0.58 + ((_top2[0].ovr || 75) - (_top2[1].ovr || 75)) * 0.02)) ? 0 : 1;
+          const _champT = _top2[_winIdx];
+          const _runT = _top2[1 - _winIdx];
+          const _champFmvp = _champT.ace || `${_champT.name}王牌`;
+          recordSeasonChampionHistory(Season, _champT.name, _champFmvp, _runT.name, Boolean(_champT.isUserTeam));
+        }
+        // v20.3: Persist immediately so refreshing on crossroadsModal never rolls back age/growth!
+        SaveManager.save(Season);
       } else {
         growthMsg = `目前 ${p.age} 歲，大賽經驗持續累積！`;
       }
@@ -10120,6 +10240,7 @@
           ? `<div style="background:#FEFCE8; border:2px solid var(--ink); padding:7px 10px; font-size:12px; font-weight:800; margin-bottom:4px;">🏅 本季國家隊紀錄：${Season._fibaLastSummary}</div>`
           : "");
 
+      const isNcaaGrad = (Season.leagueId === "ncaa_madness" && ((Season.leagueYear || 1) >= 4 || p.age >= 22));
       if (p.age === 18 && Season.leagueId === "hs_nationals") {
         document.getElementById("crStamp").textContent = "🎓 18 歲畢業選秀大會";
         document.getElementById("crTitle").textContent = `高三畢業！球探評級 ${"★".repeat(p.stars)}（評級 ${curOvr}）— 選擇目標聯賽`;
@@ -10130,6 +10251,17 @@
           <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 歐洲王者聯賽 EBL（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 3★ 或評級 77"}</span></button>
           <button type="button" class="choice-btn" data-cr-league="ncaa_madness"><span>🎓 遠赴全美大學聯賽 UCAA（查看 3 校獎學金邀約）</span><span class="tag win">3 校邀約</span></button>
           <button type="button" class="choice-btn" data-cr-league="asia_pro"><span>🌏 簽約亞洲職業聯賽（查看 3 隊合約邀約）</span><span class="tag win">3 隊邀約</span></button>
+        `;
+      } else if (isNcaaGrad) {
+        document.getElementById("crStamp").textContent = "🎓 大四畢業・正式投入職籃選秀";
+        document.getElementById("crTitle").textContent = `UCAA 四年圓滿畢業！球探評級 ${"★".repeat(p.stars)}（評級 ${curOvr}）— 邁向職業舞台`;
+        document.getElementById("crDesc").textContent = `${growthMsg} 本季榮譽：${rec.honor}。📋 全球球探選秀預測：【${draftPickLabel}】！（完成大學學業，請選擇職業聯賽展開下一章）`;
+        optsBox.innerHTML = `
+          ${natBanner}
+          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 北美職籃 PBA（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 4★ 或評級 82"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 歐洲王者聯賽 EBL（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 3★ 或評級 77"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="asia_pro"><span>🌏 簽約亞洲職業聯賽（查看 3 隊合約邀約）</span><span class="tag win">3 隊邀約</span></button>
+          <button type="button" class="choice-btn" data-cr-league="RETIRE"><span>🏛️ 功成身退・進入名人堂結算</span><span class="tag loss">退役結算</span></button>
         `;
       } else {
         document.getElementById("crStamp").textContent = `第 ${Season.careerYear} 季結束 · 休賽季動向`;
@@ -10377,7 +10509,7 @@
           ? JSON.parse(JSON.stringify(Season.userRoster))
           : buildLeagueUserRoster(target, savedP, chosenTeamId);
         const growthLogs = sameLeagueStay
-          ? evolveRosterAgesAndRatings(nextRoster, target)
+          ? evolveRosterAgesAndRatings(nextRoster, target, Season.careerYear + 1)
           : [`簽約加盟新球隊！全員重新展開季前磨合。`];
         if (!sameLeagueStay) rebalanceStartingLineup(nextRoster, ovrGapNewLg > 5);
 
@@ -10398,7 +10530,8 @@
           prevRotationKey: prevRotKey, prevPpg, prevCoachTrust: prevTrust,
           prevUserTeamAce: uStandNow ? uStandNow.ace : null
         };
-        const osReport = evolveAllLeagueTeams(tempSeasonCtx, target, targetUserTeam, growthLogs);
+        const isFreshLeagueEntry = (target !== Season.leagueId);
+        const osReport = evolveAllLeagueTeams(tempSeasonCtx, target, targetUserTeam, growthLogs, isFreshLeagueEntry);
         createNewCareer(target, nextArc, Season.careerYear + 1, nextRoster, savedP, savedTraits, prevHist, nextOps, tempSeasonCtx.leagueRosters, osReport, targetUserTeam);
         Season.leagueYear = sameLeagueStay ? ((prevLeagueYear || 1) + 1) : 1;
         Season.leagueFreeAgentPool = prevFaPool;
