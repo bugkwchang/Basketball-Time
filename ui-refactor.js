@@ -3052,11 +3052,15 @@ window.BTUI = (() => {
   }
 
   function syncModalBodyLock() {
-    const anyOpen = !!document.querySelector(".modal-backdrop:not(.hidden)");
+    const anyOpen = Array.from(document.querySelectorAll(".modal-backdrop, #teamScoutModal")).some(m => {
+      if (!m || m.classList.contains("hidden")) return false;
+      const cs = typeof getComputedStyle === "function" ? getComputedStyle(m) : null;
+      return !cs || (cs.display !== "none" && cs.visibility !== "hidden");
+    });
     document.body.classList.toggle("bt-modal-open", anyOpen);
     if (anyOpen) {
       const ae = document.activeElement;
-      if (ae && typeof ae.blur === "function" && !ae.closest(".modal-backdrop:not(.hidden)")) {
+      if (ae && typeof ae.blur === "function" && !ae.closest(".modal-backdrop:not(.hidden), #teamScoutModal:not(.hidden)")) {
         ae.blur();
       }
       const tb = document.getElementById("toastBox");
@@ -3065,12 +3069,14 @@ window.BTUI = (() => {
   }
 
   if (typeof MutationObserver !== "undefined" && document.body) {
-    const _mObs = new MutationObserver(() => syncModalBodyLock());
-    document.querySelectorAll(".modal-backdrop").forEach(m => _mObs.observe(m, { attributes: true, attributeFilter: ["class"] }));
-    setTimeout(() => {
-      document.querySelectorAll(".modal-backdrop").forEach(m => _mObs.observe(m, { attributes: true, attributeFilter: ["class"] }));
-      syncModalBodyLock();
-    }, 600);
+    let _lockRaf = 0;
+    const _schedLock = () => {
+      if (_lockRaf) return;
+      _lockRaf = requestAnimationFrame(() => { _lockRaf = 0; syncModalBodyLock(); });
+    };
+    const _mObs = new MutationObserver(_schedLock);
+    _mObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+    document.addEventListener("click", () => setTimeout(syncModalBodyLock, 40), true);
   }
 
 

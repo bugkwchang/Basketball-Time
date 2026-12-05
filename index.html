@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20p3" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20p10" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261205v20p3"></script>
+  <script src="./ui-refactor.js?v=20261205v20p10"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -2908,7 +2908,7 @@
       if (!Season || !Array.isArray(Season.userRoster) || !Season.seasonTotals) return [];
       const gp = Season.seasonTotals.gp || 0;
       // 每 3 場或季後賽開打節點結算一次隊友季中成長
-      if (gp < 3 || gp % 3 !== 0) return [];
+      if (gp < 2 || gp % 2 !== 0) return [];
       const ops = ensureTeamOps(Season);
       const chem = (ops && ops.chemistry) || 65;
       const chemBonus = chem >= 75 ? 0.16 : (chem < 45 ? -0.10 : 0);
@@ -2980,6 +2980,50 @@
         if (uTeam) uTeam.ovr = calcTeamStrength(Season.userRoster);
         if (!Array.isArray(ops.midseasonLog)) ops.midseasonLog = [];
         ops.midseasonLog = [...notes.slice(0, 3), ...ops.midseasonLog].slice(0, 8);
+      }
+      
+      // v20.1: Full-League Mid-Season NPC Growth (sync userRoster to leagueRosters + grow all AI opponent teams!)
+      if (Season.leagueRosters && typeof Season.leagueRosters === "object") {
+        const _curLeagueMap = (Season.leagueRosters[Season.leagueId] && !Array.isArray(Season.leagueRosters[Season.leagueId]) && typeof Season.leagueRosters[Season.leagueId] === "object")
+          ? Season.leagueRosters[Season.leagueId]
+          : Season.leagueRosters;
+        if (uTeam && Array.isArray(_curLeagueMap[uTeam.id])) {
+          _curLeagueMap[uTeam.id] = Season.userRoster.map(x => ({ ...x, stats: { ...(x.stats || {}) }, lastDelta: x.lastDelta ? { ...x.lastDelta } : undefined }));
+        }
+        const statPool = ["threePt","midRange","inside","playmaking","perimDef","intDef","rebound","speed","vertical","strength","iq","grit"];
+        for (const [tid, rawVal] of Object.entries(_curLeagueMap)) {
+          const roster = Array.isArray(rawVal) ? rawVal : (rawVal && Array.isArray(rawVal.players) ? rawVal.players : null);
+          if (!roster || (uTeam && tid === uTeam.id)) continue;
+          for (const npc of roster) {
+            if (!npc || npc.isUser || !npc.stats) continue;
+            if (!npc.seasonStatsStart) npc.seasonStatsStart = { ...npc.stats };
+            ensureNpcGrowthDNA(npc);
+            const age = typeof npc.age === "number" ? npc.age : 18;
+            const pot = npc.potential || 3;
+            const gt = npc.growthType || "NORMAL";
+            let pGrow = 0.22 + (pot - 3) * 0.08 + (age <= 20 ? 0.14 : (age <= 25 ? 0.06 : -0.14));
+            if (gt === "EARLY" && age <= 20) pGrow += 0.08;
+            if (gt === "LATE" && age >= 21 && age <= 27) pGrow += 0.08;
+            if (Math.random() < Math.max(0.05, Math.min(0.68, pGrow))) {
+              const k = statPool[Math.floor(Math.random() * statPool.length)];
+              const cap = Math.min(97, 74 + pot * 4 + (age <= 22 ? 3 : 0));
+              if ((npc.stats[k] || 65) < cap) {
+                npc.stats[k] = Math.min(cap, (npc.stats[k] || 65) + 1);
+                npc.lastDelta = npc.lastDelta || {};
+                npc.lastDelta[k] = (npc.lastDelta[k] || 0) + 1;
+                npc.ovr = calcOVR(npc.stats, npc.pos || "SG", npc.skills || []);
+              }
+            } else if (age >= 32 && Math.random() < 0.16) {
+              const k = ["speed", "vertical", "strength"][Math.floor(Math.random() * 3)];
+              if ((npc.stats[k] || 60) > 45) {
+                npc.stats[k] -= 1;
+                npc.lastDelta = npc.lastDelta || {};
+                npc.lastDelta[k] = (npc.lastDelta[k] || 0) - 1;
+                npc.ovr = calcOVR(npc.stats, npc.pos || "SG", npc.skills || []);
+              }
+            }
+          }
+        }
       }
       return notes;
     }
@@ -6754,11 +6798,34 @@
       const rankedPool = pool.map(a => ({ a, s: scoreActionFit(a) })).sort((x, y) => y.s - x.s);
       let picked = [];
       let threePicked = 0;
+      const usedKeys = new Set();
+      const dedupKeyOf = (a) => side === "DEFENSE"
+        ? String(a.statType || a.id)
+        : `${a.statType || "SHOT"}|${a.zone || "MID"}`;
       for (const item of rankedPool) {
         if (picked.length >= 3) break;
         if (side === "OFFENSE" && item.a.zone === "THREE" && threePicked >= 1) continue;
+        const dk = dedupKeyOf(item.a);
+        if (usedKeys.has(dk)) continue;
+        usedKeys.add(dk);
         picked.push(item.a);
         if (item.a.zone === "THREE") threePicked++;
+      }
+      if (picked.length < 3) {
+        const sideScIds = new Set(DB.actions.scenarios.filter(s => s.side === side).map(s => s.id));
+        const fallbackRanked = DB.actions.actions
+          .filter(a => !picked.some(p0 => p0.id === a.id) && a.scenarios.some(sid => sideScIds.has(sid)))
+          .map(a => ({ a, s: scoreActionFit(a) }))
+          .sort((x, y) => y.s - x.s);
+        for (const item of fallbackRanked) {
+          if (picked.length >= 3) break;
+          if (side === "OFFENSE" && item.a.zone === "THREE" && threePicked >= 1) continue;
+          const dk = dedupKeyOf(item.a);
+          if (usedKeys.has(dk)) continue;
+          usedKeys.add(dk);
+          picked.push(item.a);
+          if (item.a.zone === "THREE") threePicked++;
+        }
       }
       for (const item of rankedPool) {
         if (picked.length >= 3) break;
@@ -7727,11 +7794,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20p3";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20p10";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20p3";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20p10";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20p3";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20p10";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
