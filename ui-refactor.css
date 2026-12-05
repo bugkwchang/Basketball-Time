@@ -4307,3 +4307,48 @@ body.bt-v19-p1 #btP1SimRoundBtn {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================================
+   v20.0.3 Hotfix: Enlarged MVP Stat Line + Full Long Team Name in Match Scoreboard
+   ============================================================================ */
+body.bt-v19-p1 #unifiedSettlementModal .mvp-moment-title {
+  font-size: 18px !important;
+  letter-spacing: 0.02em !important;
+}
+
+body.bt-v19-p1 #unifiedSettlementModal .mvp-moment-sub {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #FACC15 !important;
+  letter-spacing: 0.03em !important;
+  margin-top: 5px !important;
+  line-height: 1.35 !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .match-hud-bar .btn-row:first-child {
+  gap: 4px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .match-hud-bar .team-score {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 3px 6px !important;
+  gap: 4px !important;
+  justify-content: space-between !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .match-hud-bar .t-name {
+  font-size: clamp(11px, 3.05vw, 13px) !important;
+  letter-spacing: -0.02em !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .match-hud-bar .clock-pill {
+  padding: 3px 7px !important;
+  font-size: 12px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}

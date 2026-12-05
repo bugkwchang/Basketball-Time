@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20p2" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20p3" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261205v20p2"></script>
+  <script src="./ui-refactor.js?v=20261205v20p3"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -4766,7 +4766,7 @@
         const tmNotes = stepMidSeasonTeammateGrowth();
         if (tmNotes.length) showToast(`🌱 隊友實戰成長：${tmNotes[0]}`);
       }
-      const focusResult = window.BTUI ? BTUI.evaluateCoachFocusPostMatch({ pts, oreb: Math.floor(reb * 0.3), dreb: Math.ceil(reb * 0.7), ast, stl, blk, tov: Math.floor(Math.random() * 3) }) : null;
+      const focusResult = window.BTUI ? BTUI.evaluateCoachFocusPostMatch({ secPlayed: Math.round((typeof rotEst !== "undefined" && rotEst && rotEst.targetPct ? rotEst.targetPct : 0.45) * 40 * 60), pts, oreb: Math.floor(reb * 0.3), dreb: Math.ceil(reb * 0.7), ast, stl, blk, tov: Math.floor(Math.random() * 3) }) : null;
       SaveManager.save(Season);
       renderHub();
       if (window.BTUI) {
@@ -6652,7 +6652,7 @@
               won: homeWon,
               scoreLine: `${Match.homeName} ${Match.homeScore} - ${Match.awayScore} ${Match.awayName}`,
               mvpTitle: `#${bestP.num} ${bestP.name}（${mvpTeamName}）${bestP.isUser ? " ⭐ 榮膺本場 MVP！" : ""}`,
-              mvpSub: `MVP 數據：${mvpLine}${hlEntry ? ` ｜ 高光：${hlEntry.msg}` : ""}`,
+              mvpSub: `${mvpLine}`,
               userPts: u.pts, userReb: u.oreb + u.dreb, userAst: u.ast,
               focusResult,
               onViewBoxScore: () => openPauseCenter(true),
@@ -7727,11 +7727,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20p2";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20p3";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20p2";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20p3";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20p2";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20p3";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {

@@ -1281,7 +1281,7 @@ window.BTUI = (() => {
     if (!opt) return null;
     const uOvrNow = (season && season.player) ? calcOVR(season.player.stats, season.player.pos, season.equippedTraits) : 72;
     const goal = opt.buildGoal(season.rotationKey || "ROOKIE", uOvrNow, season && season.player ? season.player.pos : 'SG');
-    const minPlayed = (userBox && typeof userBox.secPlayed === "number") ? Math.round(userBox.secPlayed / 60) : Number((userBox && userBox.min) || 0);
+    const minPlayed = (userBox && typeof userBox.secPlayed === "number") ? Math.round(userBox.secPlayed / 60) : ((userBox && typeof userBox.min === "number") ? userBox.min : 18);
     const rawMet = goal.check(userBox || {});
     const lowMinProtected = !rawMet && minPlayed < 10;
     const met = rawMet || lowMinProtected;
@@ -1305,8 +1305,8 @@ window.BTUI = (() => {
     }
 
     const result = {
-      id: f.id, icon: f.icon, title: f.title, label: goal.label,
-      met, defied: Boolean(f.defied),
+      id: f.id, icon: f.icon || opt.icon, title: f.title || opt.title, label: goal.label,
+      met: rawMet, lowMinProtected, minPlayed, defied: Boolean(f.defied),
       progress: goal.progressText(userBox || {}),
       rewardApplied, penaltyApplied
     };
