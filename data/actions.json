@@ -1094,6 +1094,261 @@
       "perfectBonus": 26,
       "desc": "假意撲防實則封鎖回傳路線，鬼手搶斷一條龍快攻！",
       "cutinId": "glove_steal"
+    },
+    {
+      "id": "on_drive_kick_corner",
+      "name": "突分底角空檔",
+      "scenarios": [
+        "OFF_ONBALL_ISO",
+        "OFF_PICK_ROLL"
+      ],
+      "zone": "PASS",
+      "qteType": "DUAL_SNAP",
+      "cutinReq": "magic_pass",
+      "baseRate": 71,
+      "pts": 3,
+      "statType": "ASSIST",
+      "cutinId": "magic_pass"
+    },
+    {
+      "id": "on_hesi_pullup",
+      "name": "猶豫步急停中投",
+      "scenarios": [
+        "OFF_ONBALL_ISO",
+        "OFF_FASTBREAK"
+      ],
+      "zone": "MID",
+      "qteType": "SHOT_ARC",
+      "cutinReq": "fadeaway_phantom",
+      "baseRate": 58,
+      "pts": 2,
+      "statType": "SHOT",
+      "cutinId": "fadeaway_phantom"
+    },
+    {
+      "id": "on_eurostep_finish",
+      "name": "歐洲步閃躲上籃",
+      "scenarios": [
+        "OFF_ONBALL_ISO",
+        "OFF_FASTBREAK"
+      ],
+      "zone": "PAINT",
+      "qteType": "DUAL_SNAP",
+      "cutinReq": "paint_poster",
+      "baseRate": 59,
+      "pts": 2,
+      "statType": "AND1",
+      "cutinId": "paint_poster"
+    },
+    {
+      "id": "pnr_snake_floater",
+      "name": "蛇形繞掩護拋投",
+      "scenarios": [
+        "OFF_PICK_ROLL",
+        "OFF_HORNS_SET"
+      ],
+      "zone": "MID",
+      "qteType": "SHOT_ARC",
+      "cutinReq": "fadeaway_phantom",
+      "baseRate": 59,
+      "pts": 2,
+      "statType": "SHOT",
+      "cutinId": "fadeaway_phantom"
+    },
+    {
+      "id": "post_dream_shake",
+      "name": "夢幻腳步晃飛勾手",
+      "scenarios": [
+        "OFF_POST_MISMATCH",
+        "OFF_BASELINE_CUT"
+      ],
+      "zone": "PAINT",
+      "qteType": "DUAL_SNAP",
+      "cutinReq": "paint_poster",
+      "baseRate": 60,
+      "pts": 2,
+      "statType": "SHOT",
+      "cutinId": "paint_poster"
+    },
+    {
+      "id": "post_skip_weakside",
+      "name": "低位轉移弱側大空檔",
+      "scenarios": [
+        "OFF_POST_MISMATCH",
+        "OFF_DOUBLE_TEAM"
+      ],
+      "zone": "PASS",
+      "qteType": "RING_TIMING",
+      "cutinReq": "magic_pass",
+      "baseRate": 72,
+      "pts": 3,
+      "statType": "ASSIST",
+      "cutinId": "magic_pass"
+    },
+    {
+      "id": "off_give_and_go",
+      "name": "傳切反跑空切籃下",
+      "scenarios": [
+        "OFF_OFFBALL_SCREEN",
+        "OFF_SLOB_INBOUND"
+      ],
+      "zone": "PAINT",
+      "qteType": "RING_TIMING",
+      "cutinReq": "paint_poster",
+      "baseRate": 62,
+      "pts": 2,
+      "statType": "SHOT",
+      "cutinId": "paint_poster"
+    },
+    {
+      "id": "trail_fake_drive",
+      "name": "拖車假投真突分球",
+      "scenarios": [
+        "OFF_TRAILER_3",
+        "OFF_FULLCOURT_PRESS"
+      ],
+      "zone": "PASS",
+      "qteType": "DUAL_SNAP",
+      "cutinReq": "magic_pass",
+      "baseRate": 69,
+      "pts": 2,
+      "statType": "ASSIST",
+      "cutinId": "magic_pass"
+    },
+    {
+      "id": "slob_alley_oop",
+      "name": "發球戰術空中接力",
+      "scenarios": [
+        "OFF_SLOB_INBOUND",
+        "OFF_SHOTCLOCK_3S"
+      ],
+      "zone": "PAINT",
+      "qteType": "RING_TIMING",
+      "cutinReq": "paint_poster",
+      "baseRate": 56,
+      "pts": 2,
+      "statType": "AND1",
+      "cutinId": "paint_poster"
+    },
+    {
+      "id": "def_pnr_hedge_recover",
+      "name": "延誤包夾快速還原",
+      "scenarios": [
+        "DEF_PNR_DROP",
+        "DEF_ONBALL_ISO"
+      ],
+      "zone": "DEFENSE",
+      "qteType": "DUAL_SNAP",
+      "cutinReq": "perimeter_closeout",
+      "baseRate": 66,
+      "pts": 0,
+      "statType": "CONTEST",
+      "cutinId": "perimeter_closeout"
+    },
+    {
+      "id": "def_pnr_lob_steal",
+      "name": "識破高吊抄截傳球",
+      "scenarios": [
+        "DEF_PNR_DROP",
+        "DEF_OFFBALL_GLASS"
+      ],
+      "zone": "DEFENSE",
+      "qteType": "RING_TIMING",
+      "cutinReq": "glove_steal",
+      "baseRate": 57,
+      "pts": 0,
+      "statType": "STEAL",
+      "cutinId": "glove_steal"
+    },
+    {
+      "id": "def_pnr_vertical_wall",
+      "name": "垂直起跳高舉護框",
+      "scenarios": [
+        "DEF_PNR_DROP",
+        "DEF_SWITCH_BIG"
+      ],
+      "zone": "DEFENSE",
+      "qteType": "MASH_CLASH",
+      "cutinReq": "rim_reject",
+      "baseRate": 61,
+      "pts": 0,
+      "statType": "BLOCK",
+      "cutinId": "rim_reject"
+    },
+    {
+      "id": "def_weakside_charge",
+      "name": "弱側協防造進攻犯規",
+      "scenarios": [
+        "DEF_OFFBALL_GLASS",
+        "DEF_CORNER_CLOSEOUT"
+      ],
+      "zone": "DEFENSE",
+      "qteType": "RING_TIMING",
+      "cutinReq": "perimeter_closeout",
+      "baseRate": 56,
+      "pts": 0,
+      "statType": "CHARGE",
+      "cutinId": "perimeter_closeout"
+    },
+    {
+      "id": "def_closeout_chop",
+      "name": "碎步撲防封鎖三分視線",
+      "scenarios": [
+        "DEF_CORNER_CLOSEOUT",
+        "DEF_LAST_SHOT"
+      ],
+      "zone": "DEFENSE",
+      "qteType": "SHOT_ARC",
+      "cutinReq": "perimeter_closeout",
+      "baseRate": 67,
+      "pts": 0,
+      "statType": "CONTEST",
+      "cutinId": "perimeter_closeout"
+    },
+    {
+      "id": "def_inbound_trap",
+      "name": "底線夾擊逼迫五秒違例",
+      "scenarios": [
+        "DEF_INBOUND_DENY",
+        "DEF_ONBALL_ISO"
+      ],
+      "zone": "DEFENSE",
+      "qteType": "MASH_CLASH",
+      "cutinReq": "glove_steal",
+      "baseRate": 58,
+      "pts": 0,
+      "statType": "STEAL",
+      "cutinId": "glove_steal"
+    },
+    {
+      "id": "def_front_post_deny",
+      "name": "繞前卡位切斷低位供球",
+      "scenarios": [
+        "DEF_SWITCH_BIG",
+        "DEF_INBOUND_DENY"
+      ],
+      "zone": "DEFENSE",
+      "qteType": "DUAL_SNAP",
+      "cutinReq": "glove_steal",
+      "baseRate": 59,
+      "pts": 0,
+      "statType": "STEAL",
+      "cutinId": "glove_steal"
+    },
+    {
+      "id": "def_glass_outlet_contest",
+      "name": "干擾二次起跳護框",
+      "scenarios": [
+        "DEF_OFFBALL_GLASS",
+        "DEF_LAST_SHOT"
+      ],
+      "zone": "DEFENSE",
+      "qteType": "MASH_CLASH",
+      "cutinReq": "perimeter_closeout",
+      "baseRate": 65,
+      "pts": 0,
+      "statType": "CONTEST",
+      "cutinId": "perimeter_closeout"
     }
   ]
 }
