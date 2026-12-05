@@ -1281,7 +1281,7 @@ window.BTUI = (() => {
     if (!opt) return null;
     const uOvrNow = (season && season.player) ? calcOVR(season.player.stats, season.player.pos, season.equippedTraits) : 72;
     const goal = opt.buildGoal(season.rotationKey || "ROOKIE", uOvrNow, season && season.player ? season.player.pos : 'SG');
-    const minPlayed = Number((userBox && userBox.min) || 0);
+    const minPlayed = (userBox && typeof userBox.secPlayed === "number") ? Math.round(userBox.secPlayed / 60) : Number((userBox && userBox.min) || 0);
     const rawMet = goal.check(userBox || {});
     const lowMinProtected = !rawMet && minPlayed < 10;
     const met = rawMet || lowMinProtected;
@@ -3952,7 +3952,7 @@ window.BTUI = (() => {
     const tagEl = document.getElementById("btP1PanelTag");
     if (numEl) numEl.textContent = `#${realJersey}`;
     if (nameEl) nameEl.textContent = p.name || "主角球員";
-    if (subEl) subEl.textContent = `${userTeam.name} · ${p.pos || "SG"} · ${league.name} (${userTeam.w}勝${userTeam.l}負)`;
+    if (subEl) subEl.textContent = `${userTeam.name} · ${p.pos || "SG"} · ${userTeam.w}勝${userTeam.l}負`;
     if (ovrEl) ovrEl.textContent = realOvr;
     if (tagEl) tagEl.textContent = realRole === "STARTER" ? "先發主力" : (realRole === "ACE" ? "球隊王牌" : "替補輪換");
 
