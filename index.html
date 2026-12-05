@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20p1" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261205v20"></script>
+  <script src="./ui-refactor.js?v=20261205v20p1"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -3375,10 +3375,14 @@
       const clampedNext = Math.max(-5, Math.min(3, curLive + delta));
       const actualDelta = clampedNext - curLive;
       if (actualDelta === 0) return;
-      Match.liveTrustDelta = clampedNext;
-      p.coachTrust = Math.max(5, Math.min(100, p.coachTrust + actualDelta));
+      const prevTrust = p.coachTrust;
+      const nextTrust = Math.max(5, Math.min(100, prevTrust + actualDelta));
+      const realDelta = nextTrust - prevTrust;
+      if (realDelta === 0) return;
+      Match.liveTrustDelta = curLive + realDelta;
+      p.coachTrust = nextTrust;
       if (reason && !Match.fastSimming) {
-        const sign = actualDelta > 0 ? `+${actualDelta}` : `${actualDelta}`;
+        const sign = realDelta > 0 ? `+${realDelta}` : `${realDelta}`;
         broadcast(`📋 教練反應（信任 ${sign} → ${p.coachTrust}）：${reason}`);
       }
     }
@@ -3602,7 +3606,7 @@
       syncUserTeamRole(true);
 
       if (comebackNote) {
-        showToast(`📋 教練賽後談話：${comebackNote}（信任 ${delta >= 0 ? "+" : ""}${delta} → ${p.coachTrust}）`);
+        const _realPmD = p.coachTrust - prevTrust; if (!window.BTUI && _realPmD !== 0) showToast(`📋 教練賽後談話：${comebackNote}（信任 ${_realPmD > 0 ? "+" : ""}${_realPmD} → ${p.coachTrust}）`);
       }
     }
 
@@ -7113,17 +7117,18 @@
       }
 
       if (q.type === "SHOT_ARC") {
+        q.elapsed = (q.elapsed || 0) + dt; if (q.elapsed >= 6.0) { finishQTE("MISS", "⏱️ 出手逾時"); return; }
         q.pos += q.dir * q.speed * dt; if (q.pos >= 1) { q.pos = 1; q.dir = -1; } else if (q.pos <= 0) { q.pos = 0; q.dir = 1; }
         const cx = w * 0.5, cy = h * 0.90, rx = w * 0.38, ry = h * 0.72, ang = t => Math.PI + t * Math.PI;
         qCtx.lineCap = "round";
         qCtx.strokeStyle = "#44403C"; qCtx.lineWidth = 12; qCtx.beginPath(); qCtx.ellipse(cx, cy, rx, ry, 0, Math.PI, Math.PI * 2); qCtx.stroke();
-        // QA-08: Color-blind accessible white end-ticks on Perfect zone
+        // QA-08: Color-blind accessible white end-ticks on Perfect zone (using ellipse rx, ry!)
         qCtx.save(); qCtx.strokeStyle = "#FFFFFF"; qCtx.lineWidth = 2.5;
         [q.perfStart, q.perfEnd].forEach(tPos => {
-          const ang = Math.PI + tPos * Math.PI;
+          const aTick = Math.PI + tPos * Math.PI;
           qCtx.beginPath();
-          qCtx.moveTo(cx + Math.cos(ang) * (rad - 11), cy + Math.sin(ang) * (rad - 11));
-          qCtx.lineTo(cx + Math.cos(ang) * (rad + 11), cy + Math.sin(ang) * (rad + 11));
+          qCtx.moveTo(cx + Math.cos(aTick) * (rx - 10), cy + Math.sin(aTick) * (ry - 10));
+          qCtx.lineTo(cx + Math.cos(aTick) * (rx + 10), cy + Math.sin(aTick) * (ry + 10));
           qCtx.stroke();
         });
         qCtx.restore();
@@ -7722,11 +7727,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20p1";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20p1";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20p1";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
