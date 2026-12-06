@@ -271,7 +271,8 @@
       "qteType": "MASH_CLASH",
       "baseRate": 56,
       "pts": 2,
-      "statType": "OREB_PUTBACK"
+      "statType": "OREB_PUTBACK",
+      "cutinId": "putback_beast"
     },
     {
       "id": "off_touch_pass",
@@ -395,7 +396,8 @@
       "qteType": "MASH_CLASH",
       "baseRate": 52,
       "pts": 2,
-      "statType": "AND1"
+      "statType": "AND1",
+      "cutinId": "ankle_crossover"
     },
     {
       "id": "dt_logo_3",
@@ -1165,7 +1167,7 @@
       ],
       "zone": "MID",
       "qteType": "SHOT_ARC",
-      "cutinReq": "fadeaway_phantom",
+      "cutinReq": "floater_touch",
       "baseRate": 59,
       "pts": 2,
       "statType": "SHOT",
