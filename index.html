@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261206v20p5" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261206v20p6" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1145,17 +1145,19 @@
         </div>
 
         <div id="qtePanel" class="qte-wrap" style="display:none;">
-          <div class="dock-head" style="width:100%; max-width:540px; margin-bottom:0;">
-            <span class="sit-stamp" id="qteTitle">🎯 動作判定</span>
-            <span style="font-size:11.5px; font-weight:900;" id="qteSub">按 [SPACE] 或點擊鎖定</span>
-            <span id="qteFeedbackPill" class="qte-feedback-pill" style="display:none;"></span>
-          </div>
-          <div class="qte-arena" id="qteArena"><canvas id="qteCanvas"></canvas></div>
-          <button class="qte-fire-btn" id="btnQteAction" type="button">🔥 鎖定 (SPACE)</button>
-          <div class="qte-dir-row" id="qteDirRow">
-            <button type="button" class="qte-dir-btn" data-qdir="0">◀ 左路 (A / ←)</button>
-            <button type="button" class="qte-dir-btn" data-qdir="1">▲ 中路 (W / ↑)</button>
-            <button type="button" class="qte-dir-btn" data-qdir="2">▶ 右路 (D / →)</button>
+          <div class="qte-modal-sheet">
+            <div class="dock-head" style="width:100%; margin-bottom:0;">
+              <span class="sit-stamp" id="qteTitle">🎯 動作判定</span>
+              <span style="font-size:12px; font-weight:900;" id="qteSub">按 [SPACE] 或點擊鎖定</span>
+              <span id="qteFeedbackPill" class="qte-feedback-pill" style="display:none;"></span>
+            </div>
+            <div class="qte-arena" id="qteArena"><canvas id="qteCanvas"></canvas></div>
+            <button class="qte-fire-btn" id="btnQteAction" type="button">🔥 鎖定 (SPACE)</button>
+            <div class="qte-dir-row" id="qteDirRow">
+              <button type="button" class="qte-dir-btn" data-qdir="0">◀ 左路 (A / ←)</button>
+              <button type="button" class="qte-dir-btn" data-qdir="1">▲ 中路 (W / ↑)</button>
+              <button type="button" class="qte-dir-btn" data-qdir="2">▶ 右路 (D / →)</button>
+            </div>
           </div>
         </div>
       </section>
@@ -5865,10 +5867,24 @@
     function setDockMode(mode) {
       const dock = document.getElementById("commandDock"), comm = document.getElementById("commentaryBox");
       const bp = document.getElementById("bulletPanel"), qp = document.getElementById("qtePanel");
-      if (mode === "NONE") { dock.classList.remove("active"); bp.style.display = "none"; qp.style.display = "none"; comm.classList.remove("compact"); }
-      else if (mode === "BULLET") { comm.classList.add("compact"); dock.classList.add("active"); bp.style.display = "block"; qp.style.display = "none"; }
-      else if (mode === "QTE") { comm.classList.add("compact"); dock.classList.add("active"); bp.style.display = "none"; qp.style.display = "flex"; }
-      // 選項或 QTE 面板開關會改變 .stage-shell 高度，立即於下一幀同步 Canvas 解析度防止球場拉扁變形
+      dock.classList.remove("mode-bullet", "mode-qte");
+      if (mode === "NONE") {
+        dock.classList.remove("active");
+        bp.style.display = "none";
+        qp.style.display = "none";
+        comm.classList.remove("compact");
+      } else if (mode === "BULLET") {
+        comm.classList.add("compact");
+        dock.classList.add("active", "mode-bullet");
+        bp.style.display = "flex";
+        qp.style.display = "none";
+      } else if (mode === "QTE") {
+        comm.classList.add("compact");
+        dock.classList.add("active", "mode-qte");
+        bp.style.display = "none";
+        qp.style.display = "flex";
+      }
+      // 選項面板開關會改變 .stage-shell 高度，立即於下一幀同步 Canvas 解析度防止球場拉扁變形
       requestAnimationFrame(() => {
         resizeCanvas();
         if (mode === "QTE") resizeQteCanvas();
@@ -7308,14 +7324,16 @@
       const w = qteCanvas.width, h = qteCanvas.height;
       qCtx.fillStyle = "#181614"; qCtx.fillRect(0, 0, w, h);
 
-      // 預備停頓畫面：清楚告知本回合 QTE 玩法，自動換行絕不出界
+      // 預備停頓畫面：清楚告知本回合 QTE 玩法，自動換行絕不出界（適配大彈窗尺寸）
       if (q.awaitingStart) {
         const guide = QTE_PREP_GUIDE[q.type] || { title: "🎯 動作判定", tip: "準備好後點擊開始！" };
-        qCtx.strokeStyle = "#FACC15"; qCtx.lineWidth = Math.max(2, h * 0.025);
-        qCtx.strokeRect(8, 8, w - 16, h - 16);
+        qCtx.strokeStyle = "#FACC15"; qCtx.lineWidth = Math.max(3, Math.min(8, h * 0.018));
+        qCtx.strokeRect(12, 12, w - 24, h - 24);
         qCtx.textAlign = "center"; qCtx.textBaseline = "middle";
-        drawFittedText(qCtx, guide.title, w * 0.5, h * 0.27, w - 32, 900, Math.max(14, h * 0.17), "#FACC15");
-        drawWrappedText(qCtx, guide.tip, w * 0.5, h * 0.65, w - 34, Math.max(16, h * 0.19), 800, Math.max(12, h * 0.135), "#FAF7F0", 2);
+        const titleSz = Math.min(48, Math.max(22, h * 0.125));
+        const tipSz = Math.min(34, Math.max(18, h * 0.095));
+        drawFittedText(qCtx, guide.title, w * 0.5, h * 0.30, w - 48, 900, titleSz, "#FACC15");
+        drawWrappedText(qCtx, guide.tip, w * 0.5, h * 0.62, w - 52, tipSz * 1.45, 800, tipSz, "#FAF7F0", 3);
         return;
       }
 
