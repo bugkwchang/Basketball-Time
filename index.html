@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261205v20p20" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261206v20p5" />
   <script src="./intro-papercraft.js?v=20261202v19intro" defer></script>
 </head>
 <body>
@@ -1575,7 +1575,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261205v20p30"></script>
+  <script src="./ui-refactor.js?v=20261206v20p5"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1595,71 +1595,71 @@
     window.escapeHtml = escapeHtml;
 
     const CUTIN_ART_REGISTRY = {
-      default: "./assets/images/cover_season_hub.webp",
-      fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp",
-      corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp",
-      tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp",
-      chasedown_reject: "./assets/images/cutin_chasedown_reject_p2.webp",
-      zone_awakening: "./assets/images/cutin_zone_awakening_p2.webp",
-      result_swish: "./assets/images/splash_swish.webp",
-      result_steal: "./assets/images/splash_steal.webp",
-      result_assist: "./assets/images/splash_assist.webp",
-      result_rebound: "./assets/images/splash_rebound.webp",
-      def_perimeter_contest: "./assets/images/cutin_perimeter_closeout_p2.webp",
-      result_charge: "./assets/images/splash_charge.webp",
-      result_clank: "./assets/images/splash_clank.webp",
-      cutin_tomahawk_poster_p1: "./assets/images/cutin_tomahawk_poster_p1.webp",
-      cutin_tomahawk_poster_p2: "./assets/images/cutin_tomahawk_poster_p2.webp",
-      cutin_corner_sniper_p1: "./assets/images/cutin_corner_sniper_p1.webp",
-      cutin_corner_sniper_p2: "./assets/images/cutin_corner_sniper_p2.webp",
-      cutin_logo_deadeye_p1: "./assets/images/cutin_logo_deadeye_p1.webp",
-      cutin_logo_deadeye_p2: "./assets/images/cutin_logo_deadeye_p2.webp",
-      cutin_fadeaway_phantom_p1: "./assets/images/cutin_fadeaway_phantom_p1.webp",
-      cutin_fadeaway_phantom_p2: "./assets/images/cutin_fadeaway_phantom_p2.webp",
-      cutin_dream_shake_p1: "./assets/images/cutin_dream_shake_p1.webp",
-      cutin_dream_shake_p2: "./assets/images/cutin_dream_shake_p2.webp",
-      cutin_magic_pass_p1: "./assets/images/cutin_magic_pass_p1.webp",
-      cutin_magic_pass_p2: "./assets/images/cutin_magic_pass_p2.webp",
-      cutin_chasedown_reject_p1: "./assets/images/cutin_chasedown_reject_p1.webp",
-      cutin_chasedown_reject_p2: "./assets/images/cutin_chasedown_reject_p2.webp",
-      cutin_perimeter_closeout_p1: "./assets/images/cutin_perimeter_closeout_p1.webp",
-      cutin_perimeter_closeout_p2: "./assets/images/cutin_perimeter_closeout_p2.webp",
-      cutin_glove_steal_p1: "./assets/images/cutin_glove_steal_p1.webp",
-      cutin_glove_steal_p2: "./assets/images/cutin_glove_steal_p2.webp",
-      cutin_putback_beast_p1: "./assets/images/cutin_putback_beast_p1.webp",
-      cutin_putback_beast_p2: "./assets/images/cutin_putback_beast_p2.webp",
-      cutin_zone_awakening_p1: "./assets/images/cutin_zone_awakening_p1.webp",
-      cutin_zone_awakening_p2: "./assets/images/cutin_zone_awakening_p2.webp",
-      cutin_stamina_motor_p1: "./assets/images/cutin_stamina_motor_p1.webp",
-      cutin_stamina_motor_p2: "./assets/images/cutin_stamina_motor_p2.webp",
-      cutin_home_roar_p1: "./assets/images/cutin_home_roar_p1.webp",
-      cutin_home_roar_p2: "./assets/images/cutin_home_roar_p2.webp",
-      cutin_ice_clutch_p1: "./assets/images/cutin_ice_clutch_p1.webp",
-      cutin_ice_clutch_p2: "./assets/images/cutin_ice_clutch_p2.webp",
-      cutin_ankle_crossover_p1: "./assets/images/cutin_ankle_crossover_p1.webp",
-      cutin_ankle_crossover_p2: "./assets/images/cutin_ankle_crossover_p2.webp",
-      cutin_floater_touch_p1: "./assets/images/cutin_floater_touch_p1.webp",
-      cutin_floater_touch_p2: "./assets/images/cutin_floater_touch_p2.webp",
-      cutin_rebound_boxout_p1: "./assets/images/cutin_rebound_boxout_p1.webp",
-      cutin_rebound_boxout_p2: "./assets/images/cutin_rebound_boxout_p2.webp",
-      cutin_foul_craft_p1: "./assets/images/cutin_foul_craft_p1.webp",
-      cutin_foul_craft_p2: "./assets/images/cutin_foul_craft_p2.webp",
-      cutin_court_general_p1: "./assets/images/cutin_court_general_p1.webp",
-      cutin_court_general_p2: "./assets/images/cutin_court_general_p2.webp",
-      cutin_grit_willpower_p1: "./assets/images/cutin_grit_willpower_p1.webp",
-      cutin_grit_willpower_p2: "./assets/images/cutin_grit_willpower_p2.webp",
-      cutin_physical_aura_p1: "./assets/images/cutin_physical_aura_p1.webp",
-      cutin_physical_aura_p2: "./assets/images/cutin_physical_aura_p2.webp",
-      cutin_neg_brick_cold_p1: "./assets/images/cutin_neg_brick_cold_p1.webp",
-      cutin_neg_brick_cold_p2: "./assets/images/cutin_neg_brick_cold_p2.webp",
-      cutin_neg_foul_tilt_p1: "./assets/images/cutin_neg_foul_tilt_p1.webp",
-      cutin_neg_foul_tilt_p2: "./assets/images/cutin_neg_foul_tilt_p2.webp",
-      cutin_neg_fatigue_pain_p1: "./assets/images/cutin_neg_fatigue_pain_p1.webp",
-      cutin_neg_fatigue_pain_p2: "./assets/images/cutin_neg_fatigue_pain_p2.webp",
-      cutin_neg_turnover_tunnel_p1: "./assets/images/cutin_neg_turnover_tunnel_p1.webp",
-      cutin_neg_turnover_tunnel_p2: "./assets/images/cutin_neg_turnover_tunnel_p2.webp",
-      cutin_neg_def_blown_p1: "./assets/images/cutin_neg_def_blown_p1.webp",
-      cutin_neg_def_blown_p2: "./assets/images/cutin_neg_def_blown_p2.webp"
+      default: "./assets/images/cover_season_hub.webp?v=20261206v20p5",
+      fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=20261206v20p5",
+      corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp?v=20261206v20p5",
+      tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp?v=20261206v20p5",
+      chasedown_reject: "./assets/images/cutin_chasedown_reject_p2.webp?v=20261206v20p5",
+      zone_awakening: "./assets/images/cutin_zone_awakening_p2.webp?v=20261206v20p5",
+      result_swish: "./assets/images/splash_swish.webp?v=20261206v20p5",
+      result_steal: "./assets/images/splash_steal.webp?v=20261206v20p5",
+      result_assist: "./assets/images/splash_assist.webp?v=20261206v20p5",
+      result_rebound: "./assets/images/splash_rebound.webp?v=20261206v20p5",
+      def_perimeter_contest: "./assets/images/cutin_perimeter_closeout_p2.webp?v=20261206v20p5",
+      result_charge: "./assets/images/splash_charge.webp?v=20261206v20p5",
+      result_clank: "./assets/images/splash_clank.webp?v=20261206v20p5",
+      cutin_tomahawk_poster_p1: "./assets/images/cutin_tomahawk_poster_p1.webp?v=20261206v20p5",
+      cutin_tomahawk_poster_p2: "./assets/images/cutin_tomahawk_poster_p2.webp?v=20261206v20p5",
+      cutin_corner_sniper_p1: "./assets/images/cutin_corner_sniper_p1.webp?v=20261206v20p5",
+      cutin_corner_sniper_p2: "./assets/images/cutin_corner_sniper_p2.webp?v=20261206v20p5",
+      cutin_logo_deadeye_p1: "./assets/images/cutin_logo_deadeye_p1.webp?v=20261206v20p5",
+      cutin_logo_deadeye_p2: "./assets/images/cutin_logo_deadeye_p2.webp?v=20261206v20p5",
+      cutin_fadeaway_phantom_p1: "./assets/images/cutin_fadeaway_phantom_p1.webp?v=20261206v20p5",
+      cutin_fadeaway_phantom_p2: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=20261206v20p5",
+      cutin_dream_shake_p1: "./assets/images/cutin_dream_shake_p1.webp?v=20261206v20p5",
+      cutin_dream_shake_p2: "./assets/images/cutin_dream_shake_p2.webp?v=20261206v20p5",
+      cutin_magic_pass_p1: "./assets/images/cutin_magic_pass_p1.webp?v=20261206v20p5",
+      cutin_magic_pass_p2: "./assets/images/cutin_magic_pass_p2.webp?v=20261206v20p5",
+      cutin_chasedown_reject_p1: "./assets/images/cutin_chasedown_reject_p1.webp?v=20261206v20p5",
+      cutin_chasedown_reject_p2: "./assets/images/cutin_chasedown_reject_p2.webp?v=20261206v20p5",
+      cutin_perimeter_closeout_p1: "./assets/images/cutin_perimeter_closeout_p1.webp?v=20261206v20p5",
+      cutin_perimeter_closeout_p2: "./assets/images/cutin_perimeter_closeout_p2.webp?v=20261206v20p5",
+      cutin_glove_steal_p1: "./assets/images/cutin_glove_steal_p1.webp?v=20261206v20p5",
+      cutin_glove_steal_p2: "./assets/images/cutin_glove_steal_p2.webp?v=20261206v20p5",
+      cutin_putback_beast_p1: "./assets/images/cutin_putback_beast_p1.webp?v=20261206v20p5",
+      cutin_putback_beast_p2: "./assets/images/cutin_putback_beast_p2.webp?v=20261206v20p5",
+      cutin_zone_awakening_p1: "./assets/images/cutin_zone_awakening_p1.webp?v=20261206v20p5",
+      cutin_zone_awakening_p2: "./assets/images/cutin_zone_awakening_p2.webp?v=20261206v20p5",
+      cutin_stamina_motor_p1: "./assets/images/cutin_stamina_motor_p1.webp?v=20261206v20p5",
+      cutin_stamina_motor_p2: "./assets/images/cutin_stamina_motor_p2.webp?v=20261206v20p5",
+      cutin_home_roar_p1: "./assets/images/cutin_home_roar_p1.webp?v=20261206v20p5",
+      cutin_home_roar_p2: "./assets/images/cutin_home_roar_p2.webp?v=20261206v20p5",
+      cutin_ice_clutch_p1: "./assets/images/cutin_ice_clutch_p1.webp?v=20261206v20p5",
+      cutin_ice_clutch_p2: "./assets/images/cutin_ice_clutch_p2.webp?v=20261206v20p5",
+      cutin_ankle_crossover_p1: "./assets/images/cutin_ankle_crossover_p1.webp?v=20261206v20p5",
+      cutin_ankle_crossover_p2: "./assets/images/cutin_ankle_crossover_p2.webp?v=20261206v20p5",
+      cutin_floater_touch_p1: "./assets/images/cutin_floater_touch_p1.webp?v=20261206v20p5",
+      cutin_floater_touch_p2: "./assets/images/cutin_floater_touch_p2.webp?v=20261206v20p5",
+      cutin_rebound_boxout_p1: "./assets/images/cutin_rebound_boxout_p1.webp?v=20261206v20p5",
+      cutin_rebound_boxout_p2: "./assets/images/cutin_rebound_boxout_p2.webp?v=20261206v20p5",
+      cutin_foul_craft_p1: "./assets/images/cutin_foul_craft_p1.webp?v=20261206v20p5",
+      cutin_foul_craft_p2: "./assets/images/cutin_foul_craft_p2.webp?v=20261206v20p5",
+      cutin_court_general_p1: "./assets/images/cutin_court_general_p1.webp?v=20261206v20p5",
+      cutin_court_general_p2: "./assets/images/cutin_court_general_p2.webp?v=20261206v20p5",
+      cutin_grit_willpower_p1: "./assets/images/cutin_grit_willpower_p1.webp?v=20261206v20p5",
+      cutin_grit_willpower_p2: "./assets/images/cutin_grit_willpower_p2.webp?v=20261206v20p5",
+      cutin_physical_aura_p1: "./assets/images/cutin_physical_aura_p1.webp?v=20261206v20p5",
+      cutin_physical_aura_p2: "./assets/images/cutin_physical_aura_p2.webp?v=20261206v20p5",
+      cutin_neg_brick_cold_p1: "./assets/images/cutin_neg_brick_cold_p1.webp?v=20261206v20p5",
+      cutin_neg_brick_cold_p2: "./assets/images/cutin_neg_brick_cold_p2.webp?v=20261206v20p5",
+      cutin_neg_foul_tilt_p1: "./assets/images/cutin_neg_foul_tilt_p1.webp?v=20261206v20p5",
+      cutin_neg_foul_tilt_p2: "./assets/images/cutin_neg_foul_tilt_p2.webp?v=20261206v20p5",
+      cutin_neg_fatigue_pain_p1: "./assets/images/cutin_neg_fatigue_pain_p1.webp?v=20261206v20p5",
+      cutin_neg_fatigue_pain_p2: "./assets/images/cutin_neg_fatigue_pain_p2.webp?v=20261206v20p5",
+      cutin_neg_turnover_tunnel_p1: "./assets/images/cutin_neg_turnover_tunnel_p1.webp?v=20261206v20p5",
+      cutin_neg_turnover_tunnel_p2: "./assets/images/cutin_neg_turnover_tunnel_p2.webp?v=20261206v20p5",
+      cutin_neg_def_blown_p1: "./assets/images/cutin_neg_def_blown_p1.webp?v=20261206v20p5",
+      cutin_neg_def_blown_p2: "./assets/images/cutin_neg_def_blown_p2.webp?v=20261206v20p5"
     };
     const LoadedImages = {};
     function preloadCutinImages() {
@@ -7572,14 +7572,17 @@
             SoundFX.swish(); Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.55, made: true };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`, true);
             splash = { art: "result_swish", head: and1 ? `AND-1! 打成 2+1 (+3)` : `SWISH! 空心入網 +${card.pts}`, sub: `#${u.num} ${u.name} PTS +${and1 ? 3 : card.pts} ｜ 累計 ${u.pts} 分 (${grade})`, good: true };
-            if (!Match.fastSimming && (and1 || card.pts === 3 || Match.isZone) && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
+            if (!Match.fastSimming && !hadCutIn && (and1 || card.pts === 3 || Match.isZone) && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
+              const _p4Cid = card.cutinId || (card.zone === "THREE" ? "corner_sniper" : (card.zone === "MID" ? "fadeaway_phantom" : "floater_touch"));
+              const _p4ArtKey = `cutin_${_p4Cid}_p2`;
+              const _p4Art = CUTIN_ART_REGISTRY[_p4ArtKey] || CUTIN_ART_REGISTRY[_p4Cid] || "./assets/images/cutin_zone_awakening_p2.webp?v=20261206v20p5";
               window.BTPhase4.triggerMangaCutIn({
                 kanji: and1 ? "2+1!!" : (card.pts === 3 ? "穿!!" : "貫!!"),
                 tag: card.name || "關鍵得分",
                 statCheck: `進攻判定 ${u.ovr || 78} vs ${r.ovr || 76} · 成功！`,
                 commentary: and1 ? `全場炸裂！${u.name} 頂著防守強行打成 2+1！` : `空心刷網！${u.name} 施展【${card.name}】精準命中 ${card.pts} 分！`,
-                artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || (card.pts === 3 ? "./assets/images/cutin_corner_sniper_p2.webp" : "./assets/images/cutin_tomahawk_poster_p2.webp"),
-                isClutch: Boolean(Match.isZone || and1 || (Match.quarter >= 4 && Match.clockSec <= 90))
+                artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || _p4Art,
+                isClutch: Boolean(Match.isZone || and1 || (Match.quarter >= 4 && (Match.timeLeftSec || 0) <= 90))
               });
             }
           } else {
@@ -7596,13 +7599,13 @@
             Match.shotAnim = { sx: 0.14, sy: 0.5, ex: 0.36, ey: 0.18, t: 0, dur: 0.42, blocked: true };
             broadcast(`太誇張啦！#${u.num} ${u.name} 騰空釘板大帽封殺 ${r.name}！`, true);
             splash = { art: card.id === "def_close_swat3" ? "def_perimeter_contest" : "chasedown_reject", head: card.id === "def_close_swat3" ? `SWAT! 外線封阻` : `BLOCK! 釘板大帽`, sub: `#${u.num} ${u.name} BLK +1 ｜ 成功封殺 ${r.name} (${grade})`, good: true };
-            if (!Match.fastSimming && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
+            if (!Match.fastSimming && !hadCutIn && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
               window.BTPhase4.triggerMangaCutIn({
                 kanji: "蓋!!",
                 tag: "鐵壁護框",
                 statCheck: `封阻判定 ${u.ovr || 78} vs ${r.ovr || 76} · 成功！`,
                 commentary: `太誇張啦！${u.name} 騰空釘板大帽直接封殺 ${r.name}！`,
-                artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || "./assets/images/cutin_chasedown_reject_p2.webp",
+                artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || CUTIN_ART_REGISTRY.cutin_chasedown_reject_p2,
                 isClutch: true
               });
             }
@@ -7611,13 +7614,13 @@
             Match.shotAnim = { sx: 0.5, sy: 0.45, ex: 0.945, ey: 0.5, t: 0, dur: 0.48, made: true };
             broadcast(`閃電偷球！#${u.num} ${u.name} 斷球成功，一條龍反擊上籃得分！`, true);
             splash = { art: "result_steal", head: `STEAL! 偷球反擊 +2`, sub: `#${u.num} ${u.name} STL +1 · PTS +2 (${grade})`, good: true };
-            if (!Match.fastSimming && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
+            if (!Match.fastSimming && !hadCutIn && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
               window.BTPhase4.triggerMangaCutIn({
                 kanji: "斷!!",
                 tag: "冷靜球商",
                 statCheck: `抄截判定 ${u.ovr || 78} vs ${r.ovr || 76} · 成功！`,
                 commentary: `看穿路線！${u.name} 鬼手一掏生生從 ${r.name} 手中斷下球權！`,
-                artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || "./assets/images/cutin_glove_steal_p2.webp",
+                artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || CUTIN_ART_REGISTRY.cutin_glove_steal_p2,
                 isClutch: true
               });
             }

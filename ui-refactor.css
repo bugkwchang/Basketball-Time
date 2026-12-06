@@ -4352,3 +4352,132 @@ body.bt-v19-p1 #viewMatch.active .match-hud-bar .clock-pill {
   flex-shrink: 0 !important;
   white-space: nowrap !important;
 }
+
+
+/* ============================================================================
+   v20.5: Zero-Scroll, Zero-Clipping Decision (3 & 4-Card ZONE) & QTE Layout
+          Verified across 360x740 and 412x915 viewports
+   ============================================================================ */
+body.bt-v19-p1 #viewMatch.active .arena-wrap:has(#commandDock.active) {
+  gap: 5px !important;
+  padding: 5px 8px 6px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .arena-wrap:has(#commandDock.active) .stage-shell {
+  height: clamp(148px, 24dvh, 210px) !important;
+  min-height: 144px !important;
+  max-height: 215px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active .arena-wrap:has(#commandDock.active) .commentary-box {
+  padding: 4px 8px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #commandDock.active {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #bulletPanel {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #bulletPanel .dock-head {
+  flex-shrink: 0 !important;
+  padding: 4px 8px !important;
+  margin-bottom: 5px !important;
+}
+
+body.bt-v19-p1 #bulletPanel #bulletCardGrid {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  align-content: start !important;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card {
+  min-height: 54px !important;
+  padding: 6px 8px !important;
+  gap: 3px !important;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card .ac-top {
+  font-size: 11.5px !important;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card .ac-title {
+  font-size: 14px !important;
+  line-height: 1.18 !important;
+}
+
+body.bt-v19-p1 #bulletCardGrid .action-card .risk-pill,
+body.bt-v19-p1 #bulletCardGrid .action-card .grit-pill {
+  font-size: 11px !important;
+  padding: 1px 4px !important;
+}
+
+/* 3-card normal mode: 3rd card spans full width cleanly (no awkward empty slot!) */
+body.bt-v19-p1 #bulletCardGrid:has(> .action-card:nth-child(3):last-child) > .action-card:nth-child(3) {
+  grid-column: 1 / -1 !important;
+  min-height: 46px !important;
+}
+
+/* 4-card ZONE mode: clean 2x2 grid (NO 3rd-row overflow!) */
+body.bt-v19-p1 #bulletCardGrid:has(> .action-card:nth-child(4)) > .action-card.zone-card {
+  grid-column: auto !important;
+  min-height: 54px !important;
+  box-shadow: 3px 3px 0 #FACC15 !important;
+}
+
+/* QTE Panel compact fit so all 6 QTE types never overflow 360x740 */
+body.bt-v19-p1 #viewMatch.active #qtePanel.qte-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 6px 9px 7px !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-arena {
+  height: clamp(82px, 14dvh, 118px) !important;
+  min-height: 80px !important;
+  max-height: 120px !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-fire-btn,
+body.bt-v19-p1 #viewMatch.active #qtePanel .qte-dir-btn {
+  min-height: 50px !important;
+  font-size: 16px !important;
+}
+
+@media (max-height: 760px) {
+  body.bt-v19-p1 #viewMatch.active .arena-wrap:has(#commandDock.active) .stage-shell {
+    height: 142px !important;
+    min-height: 138px !important;
+    max-height: 148px !important;
+  }
+  body.bt-v19-p1 #bulletCardGrid .action-card {
+    min-height: 48px !important;
+    padding: 5px 7px !important;
+  }
+  body.bt-v19-p1 #bulletCardGrid .action-card .ac-title {
+    font-size: 13.5px !important;
+  }
+  body.bt-v19-p1 #viewMatch.active #qtePanel .qte-arena {
+    height: 82px !important;
+    min-height: 78px !important;
+  }
+  body.bt-v19-p1 #viewMatch.active #qtePanel .qte-fire-btn,
+  body.bt-v19-p1 #viewMatch.active #qtePanel .qte-dir-btn {
+    min-height: 46px !important;
+    font-size: 15px !important;
+  }
+}
