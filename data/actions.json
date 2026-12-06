@@ -183,7 +183,8 @@
       "qteType": "DUAL_SNAP",
       "baseRate": 58,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "ankle_crossover"
     },
     {
       "id": "on_floater",
@@ -197,7 +198,8 @@
       "qteType": "SHOT_ARC",
       "baseRate": 60,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "floater_touch"
     },
     {
       "id": "on_pumpfake_ft",
@@ -210,7 +212,8 @@
       "qteType": "RING_TIMING",
       "baseRate": 62,
       "pts": 2,
-      "statType": "AND1"
+      "statType": "AND1",
+      "cutinId": "foul_craft"
     },
     {
       "id": "off_corner_catch3",
@@ -254,7 +257,8 @@
       "qteType": "SHOT_ARC",
       "baseRate": 60,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "fadeaway_phantom"
     },
     {
       "id": "off_oreb_crash",
@@ -485,7 +489,8 @@
       "qteType": "SHOT_ARC",
       "baseRate": 62,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "dream_shake"
     },
     {
       "id": "post_bully_and1",
@@ -521,7 +526,8 @@
       "qteType": "SHOT_ARC",
       "baseRate": 63,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "floater_touch"
     },
     {
       "id": "sc_bank_runner",
@@ -533,7 +539,8 @@
       "qteType": "RING_TIMING",
       "baseRate": 50,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "floater_touch"
     },
     {
       "id": "sc_dump_big",
@@ -586,7 +593,8 @@
       "qteType": "RING_TIMING",
       "baseRate": 60,
       "pts": 0,
-      "statType": "CHARGE"
+      "statType": "CHARGE",
+      "cutinId": "foul_craft"
     },
     {
       "id": "def_fb_chaseblock",
@@ -627,7 +635,8 @@
       "qteType": "MASH_CLASH",
       "baseRate": 60,
       "pts": 0,
-      "statType": "CHARGE"
+      "statType": "CHARGE",
+      "cutinId": "foul_craft"
     },
     {
       "id": "def_gl_boxout",
@@ -641,7 +650,8 @@
       "qteType": "MASH_CLASH",
       "baseRate": 72,
       "pts": 0,
-      "statType": "BOXOUT_DREB"
+      "statType": "BOXOUT_DREB",
+      "cutinId": "rebound_boxout"
     },
     {
       "id": "def_gl_helpblock",
@@ -697,7 +707,8 @@
       "qteType": "SHOT_ARC",
       "baseRate": 66,
       "pts": 0,
-      "statType": "CONTEST"
+      "statType": "CONTEST",
+      "cutinId": "perimeter_closeout"
     },
     {
       "id": "def_close_swat3",
@@ -779,7 +790,8 @@
       "cutinReq": null,
       "baseRate": 68,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "ankle_crossover"
     },
     {
       "id": "act_teardrop_float",
@@ -794,7 +806,8 @@
       "cutinReq": null,
       "baseRate": 66,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "floater_touch"
     },
     {
       "id": "act_dream_shake",
@@ -854,7 +867,8 @@
       "cutinReq": null,
       "baseRate": 63,
       "pts": 2,
-      "statType": "SHOT"
+      "statType": "SHOT",
+      "cutinId": "fadeaway_phantom"
     },
     {
       "id": "act_pump_fake_and1",
@@ -1032,7 +1046,8 @@
       "cutinReq": null,
       "baseRate": 70,
       "pts": 0,
-      "statType": "BOXOUT_DREB"
+      "statType": "BOXOUT_DREB",
+      "cutinId": "rebound_boxout"
     },
     {
       "id": "def_deny_pass_lane",
@@ -1077,7 +1092,8 @@
       "pts": 0,
       "baseRate": 72,
       "perfectBonus": 18,
-      "desc": "干擾後迅速沉肩卡位，牢牢鎖死長籃板落點！"
+      "desc": "干擾後迅速沉肩卡位，牢牢鎖死長籃板落點！",
+      "cutinId": "rebound_boxout"
     },
     {
       "id": "def_close_jump_lane",
@@ -1134,11 +1150,11 @@
       ],
       "zone": "PAINT",
       "qteType": "DUAL_SNAP",
-      "cutinReq": "paint_poster",
+      "cutinReq": "ankle_crossover",
       "baseRate": 59,
       "pts": 2,
       "statType": "AND1",
-      "cutinId": "paint_poster"
+      "cutinId": "ankle_crossover"
     },
     {
       "id": "pnr_snake_floater",
@@ -1153,7 +1169,7 @@
       "baseRate": 59,
       "pts": 2,
       "statType": "SHOT",
-      "cutinId": "fadeaway_phantom"
+      "cutinId": "floater_touch"
     },
     {
       "id": "post_dream_shake",
@@ -1164,11 +1180,11 @@
       ],
       "zone": "PAINT",
       "qteType": "DUAL_SNAP",
-      "cutinReq": "paint_poster",
+      "cutinReq": "dream_shake",
       "baseRate": 60,
       "pts": 2,
       "statType": "SHOT",
-      "cutinId": "paint_poster"
+      "cutinId": "dream_shake"
     },
     {
       "id": "post_skip_weakside",
@@ -1194,11 +1210,11 @@
       ],
       "zone": "PAINT",
       "qteType": "RING_TIMING",
-      "cutinReq": "paint_poster",
+      "cutinReq": "tomahawk_poster",
       "baseRate": 62,
       "pts": 2,
       "statType": "SHOT",
-      "cutinId": "paint_poster"
+      "cutinId": "tomahawk_poster"
     },
     {
       "id": "trail_fake_drive",
@@ -1224,11 +1240,11 @@
       ],
       "zone": "PAINT",
       "qteType": "RING_TIMING",
-      "cutinReq": "paint_poster",
+      "cutinReq": "tomahawk_poster",
       "baseRate": 56,
       "pts": 2,
       "statType": "AND1",
-      "cutinId": "paint_poster"
+      "cutinId": "tomahawk_poster"
     },
     {
       "id": "def_pnr_hedge_recover",
@@ -1269,11 +1285,11 @@
       ],
       "zone": "DEFENSE",
       "qteType": "MASH_CLASH",
-      "cutinReq": "rim_reject",
+      "cutinReq": "chasedown_reject",
       "baseRate": 61,
       "pts": 0,
       "statType": "BLOCK",
-      "cutinId": "rim_reject"
+      "cutinId": "chasedown_reject"
     },
     {
       "id": "def_weakside_charge",
@@ -1288,7 +1304,7 @@
       "baseRate": 56,
       "pts": 0,
       "statType": "CHARGE",
-      "cutinId": "perimeter_closeout"
+      "cutinId": "foul_craft"
     },
     {
       "id": "def_closeout_chop",
