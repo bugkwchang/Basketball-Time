@@ -7427,11 +7427,13 @@
         if (act.cutinId && findCutIn(act.cutinId)) return act.cutinId;
         if (act.statType === "ASSIST") return "magic_pass";
         if (act.statType === "STEAL") return "glove_steal";
-        if (act.statType === "CONTEST" || act.statType === "CHARGE") return "perimeter_closeout";
-        if (act.statType === "OREB_PUTBACK" || act.statType === "BOXOUT_DREB") return "putback_beast";
+        if (act.statType === "CHARGE") return "foul_craft";
+        if (act.statType === "CONTEST") return "perimeter_closeout";
+        if (act.statType === "BOXOUT_DREB") return "rebound_boxout";
+        if (act.statType === "OREB_PUTBACK") return "putback_beast";
         if (act.statType === "BLOCK") return act.id === "def_close_swat3" ? "perimeter_closeout" : "chasedown_reject";
         if (act.zone === "THREE") return (act.id && act.id.includes("logo")) ? "logo_deadeye" : "corner_sniper";
-        if (act.zone === "PAINT") return "tomahawk_poster";
+        if (act.zone === "PAINT") return "floater_touch";
         return "fadeaway_phantom";
       };
 
@@ -7450,8 +7452,14 @@
           triggerMatchJuice("GRIT");
           if (p) { p.reputation = Math.min(100, (p.reputation || 50) + 2); adjustCoachTrustLive(2, "帶傷死戰的鋼鐵意志震撼全場！"); }
         } else if (card.isZoneCard || Match.isZone) {
-          const base = findCutIn("zone_awakening") || {};
-          cData = { ...base, name: "無我境界", voiceLine: `「🔥 ZONE 領域全開——${card.name}！」` };
+          // v20.4: Preserve the action's own signature cut-in art (e.g. fadeaway_phantom for ZONE fadeaway!) instead of overwriting with dribble art
+          const moveBase = (card.cutinId && findCutIn(card.cutinId)) || findCutIn(resolveFallbackCutInId(card)) || findCutIn("zone_awakening") || {};
+          cData = {
+            ...moveBase,
+            name: moveBase.name ? `ZONE·${moveBase.name.slice(0, 4)}` : "無我境界",
+            sfx: "ZONE_IGNITE",
+            voiceLine: `「🔥 ZONE 領域全開——${card.name}！」`
+          };
         } else if (card.cutinId && findCutIn(card.cutinId)) {
           cData = { ...findCutIn(card.cutinId) };
         } else if (card.triggeredSkills && card.triggeredSkills.length > 0) {
@@ -8466,7 +8474,7 @@
       const isNeg = Boolean(sk && sk.category === "RED_TRAIT");
       const m = (sk && SKILL_CUTIN_MAP[sk.id]) || { cid: isNeg ? "neg_brick_cold" : fallbackCid, ono: isNeg ? "糟!!" : "發動!!" };
       const base = (DB && DB.cutins && DB.cutins.cutins.find(c => c.id === m.cid))
-        || (DB && DB.cutins && DB.cutins.cutins[0])
+        || (DB && DB.cutins && DB.cutins.cutins.find(c => c.id === "zone_awakening"))
         || { id: "skill_cutin", panel1: "cutin_zone_awakening_p1", panel2: "cutin_zone_awakening_p2", sfx: "ZONE_IGNITE", screenShake: 12, durationMs: 1120 };
       const cleanName = cleanSkillDisplayName(sk ? sk.name : base.name);
       const cleanDesc = (sk && sk.triggerDesc) ? sk.triggerDesc.replace(/（可[^）]*洗走）/g, "").trim() : (isNeg ? "負面狀態影響發揮！" : "能力全面啟動！");
@@ -8726,6 +8734,23 @@
         chars.forEach((ch, idx) => {
           ctx.fillText(ch, bw / 2, stepY * (idx + 0.8));
         });
+        // v20.4: Dynamic protagonist real jersey number badge right beneath the manga title stamp!
+        const _uNum = (typeof Match !== "undefined" && Match && Match.userPlayer && Match.userPlayer.num != null)
+          ? Match.userPlayer.num
+          : ((typeof Season !== "undefined" && Season && Array.isArray(Season.userRoster) && (Season.userRoster.find(x => x && x.isUser) || {}).num) || null);
+        if (_uNum != null) {
+          const nbY = bh + 7, nbH = Math.max(20, bw * 0.72);
+          ctx.fillStyle = "#141210";
+          ctx.fillRect(3, nbY + 3, bw, nbH);
+          ctx.fillStyle = data.isNegative ? "#1F2937" : "#FDE047";
+          ctx.strokeStyle = "#141210";
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(0, nbY, bw, nbH);
+          ctx.strokeRect(0, nbY, bw, nbH);
+          ctx.fillStyle = data.isNegative ? "#F87171" : "#141210";
+          ctx.font = `900 ${Math.round(bw * 0.46)}px sans-serif`;
+          ctx.fillText(`#${_uNum}`, bw / 2, nbY + nbH / 2 + 1);
+        }
         ctx.restore();
       }
 
