@@ -914,6 +914,7 @@
       <!-- TAB 3: 【球隊】一頁精簡主頁（先發 5 人精簡卡＋戰術補強彈窗） -->
       <section id="htab-team" class="hub-panel" style="display:none;">
         <div id="teamBenchmarkStrip" class="ovr-hero-strip"></div>
+        <div id="hubRoleTrustBox" style="margin-bottom:10px; padding:9px 11px; border:2.5px solid var(--ink); background:#FFFDF7; box-shadow:3px 3px 0 #111111; border-radius:3px; font-size:12px;"></div>
 
           <button type="button" class="hub-drawer-btn" id="btnOpenOffseasonReport" style="margin-bottom:8px; display:none;">
             <span class="hub-drawer-btn-left">
@@ -990,7 +991,6 @@
             <span class="tag gold" id="hubExpTag">球齡 1 年</span>
           </div>
           <div id="hubPlayerSummary" style="margin-bottom:8px;"></div>
-          <div id="hubRoleTrustBox" style="margin-bottom:10px; padding:8px 10px; border:2px solid var(--ink); background:#FFFDF7; font-size:11.5px;"></div>
           <div style="margin-bottom:10px; padding-top:8px; border-top:1.5px solid var(--ink);">
             <div style="font-size:11.5px; font-weight:900; margin-bottom:5px;">身高天賦、已持有特質與徽章（點擊查看說明）</div>
             <div id="hubTraitToggles" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
@@ -1577,7 +1577,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261206v20p5"></script>
+  <script src="./ui-refactor.js?v=20261206v20p7"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -2597,8 +2597,10 @@
       if (targetSeason.leagueHistory.champions.length === 0 && Array.isArray(targetSeason.archive) && targetSeason.archive.length > 0) {
         targetSeason.archive.forEach(a => {
           if (a.ring || (a.honor && a.honor.includes("總冠軍"))) {
+            const _bfLg = DB && DB.leagues ? DB.leagues.leagues.find(l => l.name === a.leagueName) : null;
             targetSeason.leagueHistory.champions.push({
               seasonYear: a.year || 1,
+              leagueId: _bfLg ? _bfLg.id : "",
               leagueName: a.leagueName || "",
               champion: a.teamName || "",
               fmvp: a.fmvp ? (targetSeason.player ? targetSeason.player.name : "主角") : `${a.teamName || ""}王牌`,
@@ -2639,7 +2641,7 @@
       const lh = ensureLeagueHistory(targetSeason);
       const yr = targetSeason.careerYear || 1;
       const lgName = DB && DB.leagues ? (DB.leagues.leagues.find(l => l.id === targetSeason.leagueId)?.name || targetSeason.leagueId) : targetSeason.leagueId;
-      const exists = lh.champions.some(c => c.seasonYear === yr && c.leagueName === lgName);
+      const exists = lh.champions.some(c => c.seasonYear === yr && (c.leagueId === targetSeason.leagueId || c.leagueName === lgName));
       if (!exists) {
         lh.champions.push({
           seasonYear: yr,
@@ -2653,6 +2655,83 @@
       }
     }
     window.recordSeasonChampionHistory = recordSeasonChampionHistory;
+
+    // v20.7: Single-source-of-truth playoff bracket champion resolver (NEVER lets SF_EXIT / MISSED user team become Champion or Runner-Up!)
+    function resolveAndRecordSeasonChampion(targetSeason = Season) {
+      if (!targetSeason || !Array.isArray(targetSeason.standings) || targetSeason.standings.length < 2) return null;
+      const po = targetSeason.playoffs || {};
+      const sorted = [...targetSeason.standings].sort((a, b) => (b.w - a.w) || ((b.pf - b.pa) - (a.pf - a.pa)));
+      const uTeam = sorted.find(t => t.isUserTeam) || sorted[0];
+      const findTeam = (id, name) => targetSeason.standings.find(t => (id && t.id === id) || (name && t.name === name)) || null;
+
+      let champName = "", runnerUpName = "", fmvpName = "", userWon = false;
+
+      if (po.resolvedChampion && po.resolvedRunnerUp) {
+        champName = po.resolvedChampion;
+        runnerUpName = po.resolvedRunnerUp;
+        fmvpName = po.resolvedFmvp || `${champName}王牌`;
+        userWon = Boolean(po.result === "CHAMPION");
+      } else if (po.result === "CHAMPION") {
+        champName = uTeam.name;
+        runnerUpName = po.finalsOppName || "";
+        fmvpName = (po.finalsMvp && po.finalsMvp.name) || (targetSeason.player ? targetSeason.player.name : (uTeam.ace || "主角"));
+        userWon = true;
+      } else if (po.result === "RUNNER_UP") {
+        const opp = findTeam(po.finalsOppId, po.finalsOppName);
+        champName = (opp && opp.name) || po.finalsOppName || "聯賽總冠軍";
+        runnerUpName = uTeam.name;
+        fmvpName = (opp && opp.ace) || po.finalsOppAce || `${champName}王牌`;
+        userWon = false;
+      } else if (po.result === "SF_EXIT") {
+        // Protagonist lost in Semifinals -> Finals MUST be sfOpp vs other SF winner (finalsOpp)!
+        const tA = findTeam(po.sfOppId, po.sfOppName) || sorted.find(t => !t.isUserTeam);
+        const tB = findTeam(po.finalsOppId, po.finalsOppName) || sorted.find(t => !t.isUserTeam && (!tA || t.id !== tA.id));
+        if (tA && tB) {
+          const pA = Math.max(0.25, Math.min(0.75, 0.50 + ((tA.ovr || 75) - (tB.ovr || 75)) * 0.028));
+          const winT = Math.random() < pA ? tA : tB;
+          const loseT = winT === tA ? tB : tA;
+          champName = winT.name;
+          runnerUpName = loseT.name;
+          fmvpName = winT.ace || `${winT.name}王牌`;
+          userWon = false;
+        }
+      } else {
+        // MISSED playoffs -> simulate true 4-team bracket strictly among NON-USER teams!
+        const nonUser = sorted.filter(t => !t.isUserTeam);
+        const pickWin = (a, b) => {
+          const pa = Math.max(0.25, Math.min(0.75, 0.50 + ((a.ovr || 75) - (b.ovr || 75)) * 0.028));
+          return Math.random() < pa ? a : b;
+        };
+        if (nonUser.length >= 4) {
+          const f1 = pickWin(nonUser[0], nonUser[3]);
+          const f2 = pickWin(nonUser[1], nonUser[2]);
+          const winT = pickWin(f1, f2);
+          const loseT = winT === f1 ? f2 : f1;
+          champName = winT.name;
+          runnerUpName = loseT.name;
+          fmvpName = winT.ace || `${winT.name}王牌`;
+          userWon = false;
+        } else if (nonUser.length >= 2) {
+          const winT = pickWin(nonUser[0], nonUser[1]);
+          const loseT = winT === nonUser[0] ? nonUser[1] : nonUser[0];
+          champName = winT.name;
+          runnerUpName = loseT.name;
+          fmvpName = winT.ace || `${winT.name}王牌`;
+          userWon = false;
+        }
+      }
+
+      if (champName) {
+        if (targetSeason.playoffs) {
+          targetSeason.playoffs.resolvedChampion = champName;
+          targetSeason.playoffs.resolvedRunnerUp = runnerUpName;
+          targetSeason.playoffs.resolvedFmvp = fmvpName;
+        }
+        recordSeasonChampionHistory(targetSeason, champName, fmvpName, runnerUpName, userWon);
+      }
+      return { champName, runnerUpName, fmvpName, userWon };
+    }
+    window.resolveAndRecordSeasonChampion = resolveAndRecordSeasonChampion;
 
     function collectAllUsedLeagueNames(leagueId) {
       const used = new Set();
@@ -3240,9 +3319,10 @@
       const p = Season.player;
       const trust = (p && typeof p.coachTrust === "number") ? p.coachTrust : 35;
       const rep = (p && typeof p.reputation === "number") ? p.reputation : 45;
-      // 話語權分級：必須先站穩先發主力（教練信任 ≥ 65）才可向管理層提出補強建議
-      if (trust < 65) {
-        showToast("⚠️ 目前尚未站穩先發主力（需教練信任 ≥ 65），無權向管理層提出陣容交易／簽約建議！");
+      // 話語權分級：必須先站穩先發主力（教練信任 ≥ ROLE_TRUST_GATES.STARTER）才可向管理層提出補強建議
+      const reqStartTrust = (window.ROLE_TRUST_GATES && window.ROLE_TRUST_GATES.STARTER) || 70;
+      if (trust < reqStartTrust && Season.rotationKey !== "STARTER" && Season.rotationKey !== "STAR") {
+        showToast(`⚠️ 目前尚未站穩先發主力（需教練信任 ≥ ${reqStartTrust}），無權向管理層提出陣容交易／簽約建議！`);
         return;
       }
       const ops = ensureTeamOps();
@@ -3344,8 +3424,9 @@
       if (!COACH_TACTICS[nextId]) return;
       const p = Season && Season.player;
       const trust = p && typeof p.coachTrust === "number" ? p.coachTrust : 35;
-      if (trust < 65) {
-        showToast("⚠️ 需教練信任度達 65 以上，才能向教練建議調整球隊戰術風格！");
+      const reqTacTrust = (window.ROLE_TRUST_GATES && window.ROLE_TRUST_GATES.STARTER) || 70;
+      if (trust < reqTacTrust && Season.rotationKey !== "STARTER" && Season.rotationKey !== "STAR") {
+        showToast(`⚠️ 需教練信任度達 ${reqTacTrust} 以上（先發主力地位），才能向教練建議調整球隊戰術風格！`);
         return;
       }
       const ops = ensureTeamOps();
@@ -3452,13 +3533,26 @@
       }
     }
 
+    // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
+    const ROLE_TRUST_GATES = {
+      ROOKIE: 28,
+      SIXTH_MAN: 50,
+      STARTER: 70,
+      STAR: 88,
+      STARTER_MIN_GP: 5,
+      STAR_MIN_GP: 8,
+      PRODIGY_STARTER_GP: 3,
+      PRODIGY_STAR_GP: 5
+    };
+    window.ROLE_TRUST_GATES = ROLE_TRUST_GATES;
+
     // ---------- 教練信任影響力配置（上場時間 / 關鍵球權 / 對話回饋） ----------
     const COACH_TRUST_CONFIG = {
       tiers: [
-        { key: "LOW",  min: 0,  max: 29, label: "冷板凳觀察", minAdj: -0.14, crunchBallRate: 0.25, allowCrunch: false, coachSubOut: "教練板起臉提醒：「先從防守、無球走位與減少失誤做起，把信任贏回來！」", coachSubIn: "教練拍拍你肩膀：「給你幾分鐘機會，打得聰明點！」" },
-        { key: "MID",  min: 30, max: 54, label: "輪換考驗",   minAdj:  0.00, crunchBallRate: 0.52, allowCrunch: false, coachSubOut: "教練比出換人手勢：「先下來喘口氣，保持場上紀律。」", coachSubIn: "教練揮手示意：「上吧，照戰術節奏來！」" },
-        { key: "HIGH", min: 55, max: 79, label: "核心信賴",   minAdj:  0.06, crunchBallRate: 0.76, allowCrunch: true,  coachSubOut: "教練點頭致意：「幹得好，先休息一下，關鍵時刻靠你！」", coachSubIn: "教練眼神堅定：「節奏交給你掌控！」" },
-        { key: "ACE",  min: 80, max: 100, label: "絕對王牌",  minAdj:  0.10, crunchBallRate: 0.90, allowCrunch: true,  coachSubOut: "教練為你鼓掌：「保留體力，收官戰全隊等你回來接管！」", coachSubIn: "教練大喊：「清開空間，把球交給我們的王牌！」" }
+        { key: "LOW",  min: 0,  max: 27, label: "冷板凳觀察", minAdj: -0.14, crunchBallRate: 0.25, allowCrunch: false, coachSubOut: "教練板起臉提醒：「先從防守、無球走位與減少失誤做起，把信任贏回來！」", coachSubIn: "教練拍拍你肩膀：「給你幾分鐘機會，打得聰明點！」" },
+        { key: "MID",  min: 28, max: 49, label: "輪換考驗",   minAdj:  0.00, crunchBallRate: 0.52, allowCrunch: false, coachSubOut: "教練比出換人手勢：「先下來喘口氣，保持場上紀律。」", coachSubIn: "教練揮手示意：「上吧，照戰術節奏來！」" },
+        { key: "HIGH", min: 50, max: 87, label: "核心信賴",   minAdj:  0.06, crunchBallRate: 0.76, allowCrunch: true,  coachSubOut: "教練點頭致意：「幹得好，先休息一下，關鍵時刻靠你！」", coachSubIn: "教練眼神堅定：「節奏交給你掌控！」" },
+        { key: "ACE",  min: 88, max: 100, label: "絕對王牌",  minAdj:  0.10, crunchBallRate: 0.90, allowCrunch: true,  coachSubOut: "教練為你鼓掌：「保留體力，收官戰全隊等你回來接管！」", coachSubIn: "教練大喊：「清開空間，把球交給我們的王牌！」" }
       ]
     };
 
@@ -3555,14 +3649,15 @@
       const isGenerational = ovr >= lgTop5Ovr;
 
       let nextKey = "BENCH_WARMER";
-      // 嚴格首季輪換門檻：除非天才級空降，否則須透過出賽資歷＋高信任＋硬實力壓過隊內主力
-      const canBeStar = p.coachTrust >= 90 && ovr >= Math.max(teamTopOvr, Math.round(lgAvg + 5)) && (isVetYear || gpSeason >= 10 || (isGenerational && gpSeason >= 5));
-      const highTrustStarter = p.coachTrust >= 90 && ovr >= Math.max(55, Math.min(Math.round(lgAvg - 8), posStarterOvr - 10)) && (isVetYear || gpSeason >= 5);
-      const canBeStarter = (p.coachTrust >= 72 && ovr >= Math.max(Math.round(lgAvg + 1), posStarterOvr - 1) && (isVetYear || gpSeason >= 7 || (isSuperProdigy && gpSeason >= 4))) || highTrustStarter;
+      // v20.7 統一輪換門檻（讀取 ROLE_TRUST_GATES）：留隊第 2 年起免首季場次限制
+      const G = ROLE_TRUST_GATES;
+      const canBeStar = p.coachTrust >= G.STAR && ovr >= Math.max(teamTopOvr, Math.round(lgAvg + 4)) && (isVetYear || gpSeason >= G.STAR_MIN_GP || (isGenerational && gpSeason >= G.PRODIGY_STAR_GP));
+      const highTrustStarter = p.coachTrust >= G.STAR && ovr >= Math.max(55, Math.min(Math.round(lgAvg - 8), posStarterOvr - 10)) && (isVetYear || gpSeason >= G.STARTER_MIN_GP);
+      const canBeStarter = (p.coachTrust >= G.STARTER && ovr >= Math.max(Math.round(lgAvg), posStarterOvr - 2) && (isVetYear || gpSeason >= G.STARTER_MIN_GP || (isSuperProdigy && gpSeason >= G.PRODIGY_STARTER_GP))) || highTrustStarter;
       if (canBeStar) nextKey = "STAR";
       else if (canBeStarter) nextKey = "STARTER";
-      else if (p.coachTrust >= 50 && (gpSeason >= 2 || isVetYear || ovr >= Math.round(lgAvg - 1))) nextKey = "SIXTH_MAN";
-      else if (p.coachTrust >= 28) nextKey = "ROOKIE";
+      else if (p.coachTrust >= G.SIXTH_MAN && (gpSeason >= 2 || isVetYear || ovr >= Math.round(lgAvg - 1))) nextKey = "SIXTH_MAN";
+      else if (p.coachTrust >= G.ROOKIE) nextKey = "ROOKIE";
       else nextKey = "BENCH_WARMER";
 
       Season.rotationKey = nextKey;
@@ -3611,6 +3706,17 @@
       const uTeam = Season.standings && Season.standings.find(t => t.isUserTeam);
       if (uTeam) uTeam.ovr = calcTeamStrength(Season.userRoster);
 
+      // v20.7: Keep standings "王牌" column in sync with live roster role & performance!
+      if (_uStandSync && Array.isArray(Season.userRoster) && Season.userRoster.length >= 5) {
+        const _curSt = Season.seasonTotals || { gp: 0, pts: 0 };
+        const _liveAce = resolveTeamAce(Season.userRoster, {
+          includeUser: true,
+          rotationKey: nextKey,
+          ppg: _curSt.gp > 0 ? (_curSt.pts / _curSt.gp) : (Season._prevSeasonPpg || 0),
+          coachTrust: p.coachTrust
+        });
+        if (_liveAce && _liveAce.name) _uStandSync.ace = _liveAce.name;
+      }
       if (announce && prevKey && prevKey !== nextKey) {
         const order = ["BENCH_WARMER", "ROOKIE", "SIXTH_MAN", "STARTER", "STAR"];
         const up = order.indexOf(nextKey) > order.indexOf(prevKey);
@@ -3962,8 +4068,9 @@
           const trust = Number(opts.coachTrust || 35);
           if (rot === "STAR") sc += 4;
           else if (rot === "STARTER") sc += 1;
-          else sc -= 9;
-          sc += Math.max(-8, Math.min(6, (ppg - 13) * 0.45));
+          else if (rot === "SIXTH_MAN" && trust >= ((window.ROLE_TRUST_GATES && window.ROLE_TRUST_GATES.STARTER) || 70)) sc -= 1;
+          else sc -= 16;
+          if (ppg > 0) sc += Math.max(-8, Math.min(6, (ppg - 13) * 0.45));
           sc += Math.max(-5, Math.min(4, (trust - 55) * 0.10));
         }
         return sc;
@@ -4461,7 +4568,7 @@
       }
     }
 
-    function createNewCareer(leagueId = "hs_nationals", keepArchive = [], yearNum = 1, customRoster = null, preservedPlayer = null, preservedTraits = null, keepHistory = null, keepTeamOps = null, keepLeagueRosters = null, keepOffseasonReport = null, chosenUserTeamId = null) {
+    function createNewCareer(leagueId = "hs_nationals", keepArchive = [], yearNum = 1, customRoster = null, preservedPlayer = null, preservedTraits = null, keepHistory = null, keepTeamOps = null, keepLeagueRosters = null, keepOffseasonReport = null, chosenUserTeamId = null, leagueYearNum = 1) {
       const league = DB.leagues.leagues.find(l => l.id === leagueId) || DB.leagues.leagues[0];
       const persistedRosters = keepLeagueRosters ? JSON.parse(JSON.stringify(keepLeagueRosters)) : {};
       const liveMap = persistedRosters[league.id] || null;
@@ -4492,7 +4599,7 @@
       });
 
       Season = {
-        careerYear: yearNum, leagueYear: 1,
+        careerYear: yearNum, leagueYear: Math.max(1, Number(leagueYearNum) || 1),
         leagueId: league.id,
         rotationKey: "ROOKIE",
         retired: false,
@@ -4638,6 +4745,7 @@
           showToast(`🔥 恭喜以第 ${userRank} 種子晉級季後賽！準決賽對手：${sfOpp.name}！`);
         } else {
           Season.playoffs = { stage: "DONE", userSeed: userRank, result: "MISSED" };
+          resolveAndRecordSeasonChampion(Season);
           showToast(`例行賽第 ${userRank} 名，無緣四強季後賽，準備進入休賽季！`);
         }
         return;
@@ -4661,6 +4769,7 @@
         } else {
           Season.playoffs.stage = "DONE";
           Season.playoffs.result = "SF_EXIT";
+          resolveAndRecordSeasonChampion(Season);
           showToast(`遺憾止步季後賽四強，準備進入休賽季總結！`);
         }
         return;
@@ -4672,9 +4781,11 @@
         if (lastGame.userScore > lastGame.oppScore) {
           Season.playoffs.result = "CHAMPION";
           Season.playoffs.finalsMvp = lastGame.mvp || null;
+          resolveAndRecordSeasonChampion(Season);
           showToast(`🏆 登頂封王！勇奪聯賽總冠軍！FMVP：${lastGame.mvp ? lastGame.mvp.name : (Season.player?.name || "主角")}！`);
         } else {
           Season.playoffs.result = "RUNNER_UP";
+          resolveAndRecordSeasonChampion(Season);
           showToast(`🥈 總決賽飲恨奪得亞軍，來年捲土重來！`);
         }
       }
@@ -10184,8 +10295,9 @@
       if (isRoy) awards.push("🏅 最佳新秀");
 
       const playedAge = Season._seasonGrowthApplied ? Math.max(15, p.age - 1) : p.age;
+      const seasonEndOvr = calcOVR(p.stats, p.pos, Season.equippedTraits);
       const rec = {
-        year: Season.careerYear, playedAge, leagueName: league.name, teamName: uTeam.name,
+        year: Season.careerYear, playedAge, ovr: seasonEndOvr, leagueName: league.name, teamName: uTeam.name,
         wl: `${uTeam.w}勝${uTeam.l}負 (第${rank}名)`, gp: st.gp,
         ptsTotal: st.pts, rebTotal: st.reb, astTotal: st.ast,
         ppg: ppgNum.toFixed(1), rpg: (st.reb / gp).toFixed(1), apg: (st.ast / gp).toFixed(1),
@@ -10250,17 +10362,8 @@
         const gainStr = Object.entries(seasonBreakDeltas).map(([k, v]) => `${lblOf(k)} +${v}`).join("、");
         if (gainStr) msgParts.push(`🔥 實戰突破：${gainStr}`);
         growthMsg = msgParts.join(" ｜ ") + "！";
-        // v20.3: Ensure every completed season records a league champion in leagueHistory (even when user missed playoffs!)
-        const _lhCheck = ensureLeagueHistory(Season);
-        const _hasChampThisYr = _lhCheck.champions.some(c => c.seasonYear === (Season.careerYear || 1) && c.leagueId === Season.leagueId);
-        if (!_hasChampThisYr && sorted.length >= 2) {
-          const _top2 = sorted.slice(0, 2);
-          const _winIdx = (Math.random() < (0.58 + ((_top2[0].ovr || 75) - (_top2[1].ovr || 75)) * 0.02)) ? 0 : 1;
-          const _champT = _top2[_winIdx];
-          const _runT = _top2[1 - _winIdx];
-          const _champFmvp = _champT.ace || `${_champT.name}王牌`;
-          recordSeasonChampionHistory(Season, _champT.name, _champFmvp, _runT.name, Boolean(_champT.isUserTeam));
-        }
+        // v20.7: Always record champion strictly from true playoff bracket (idempotent)
+        resolveAndRecordSeasonChampion(Season);
         // v20.3: Persist immediately so refreshing on crossroadsModal never rolls back age/growth!
         SaveManager.save(Season);
       } else {
@@ -10576,10 +10679,27 @@
           prevRotationKey: prevRotKey, prevPpg, prevCoachTrust: prevTrust,
           prevUserTeamAce: uStandNow ? uStandNow.ace : null
         };
+        const nextLeagueYear = sameLeagueStay ? ((prevLeagueYear || 1) + 1) : 1;
         const isFreshLeagueEntry = (target !== Season.leagueId);
         const osReport = evolveAllLeagueTeams(tempSeasonCtx, target, targetUserTeam, growthLogs, isFreshLeagueEntry);
-        createNewCareer(target, nextArc, Season.careerYear + 1, nextRoster, savedP, savedTraits, prevHist, nextOps, tempSeasonCtx.leagueRosters, osReport, targetUserTeam);
-        Season.leagueYear = sameLeagueStay ? ((prevLeagueYear || 1) + 1) : 1;
+        // v20.7: If protagonist is crowned team's new Ace on stay, guarantee coach promotes them to Starter (never a bench Ace!)
+        const _uAceRow = osReport && Array.isArray(osReport.aceBoard) ? osReport.aceBoard.find(x => x.isUserTeam) : null;
+        const _userCrownedAce = Boolean(_uAceRow && _uAceRow.aceName === savedP.name);
+        if (sameLeagueStay && _userCrownedAce && (savedP.coachTrust || 35) < ROLE_TRUST_GATES.STARTER + 2) {
+          savedP.coachTrust = ROLE_TRUST_GATES.STARTER + 2;
+        }
+        createNewCareer(target, nextArc, Season.careerYear + 1, nextRoster, savedP, savedTraits, prevHist, nextOps, tempSeasonCtx.leagueRosters, osReport, targetUserTeam, nextLeagueYear);
+        Season._prevSeasonPpg = prevPpg;
+        // Re-sync Ace announcement in myTeamLogs with actual post-sync rotation status
+        if (sameLeagueStay && osReport && Array.isArray(osReport.myTeamLogs)) {
+          const _uSlotNow = (Season.userRoster || []).find(x => x && x.isUser);
+          const _uNumTag = (_uSlotNow && _uSlotNow.num != null) ? `#${_uSlotNow.num} ` : "";
+          if (_userCrownedAce && (Season.rotationKey === "STAR" || Season.rotationKey === "STARTER")) {
+            osReport.myTeamLogs.unshift(`👑 球隊換血交棒：教練團正式扶正 ${_uNumTag}${savedP.name} 成為新季先發核心兼球隊王牌！`);
+          } else if ((Season.rotationKey === "STAR" || Season.rotationKey === "STARTER") && prevRotKey !== "STAR" && prevRotKey !== "STARTER") {
+            osReport.myTeamLogs.unshift(`🔥 季前輪換升級：教練團正式將 ${_uNumTag}${savedP.name} 提拔為新季先發主力！`);
+          }
+        }
         Season.leagueFreeAgentPool = prevFaPool;
         Season.nationalTeamHistory = prevNatHist;
         Season.leagueHistory = prevLeagueHist;

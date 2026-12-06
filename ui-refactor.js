@@ -952,27 +952,36 @@ window.BTUI = (() => {
     }
 
     const rtBox = document.getElementById("hubRoleTrustBox");
-    if (rtBox) {
+    const rtBoxP1 = document.getElementById("btP1RoleTrustCard");
+    if (rtBox || rtBoxP1) {
       const trust = p.coachTrust || 35;
-      const nextGate = trust < 26
-        ? { lbl: "輪換門檻(26)", v: 26, req: "" }
-        : (trust < 46
-          ? { lbl: "第六人門檻(46)", v: 46, req: "" }
-          : (trust < 65
-            ? { lbl: "先發門檻(65)", v: 65, req: "需達 OVR 與 3 場出賽" }
-            : (trust < 85
-              ? { lbl: "王牌門檻(85)", v: 85, req: "需達 OVR 與 6 場出賽" }
-              : { lbl: "絕對王牌(85+)", v: 85, req: "" })));
+      const G = window.ROLE_TRUST_GATES || { ROOKIE: 28, SIXTH_MAN: 50, STARTER: 70, STAR: 88, STARTER_MIN_GP: 5, STAR_MIN_GP: 8 };
+      const isVet = (season.leagueYear || 1) >= 2;
+      const gpReqStart = isVet ? "需達 OVR（留隊免場次）" : `需達 OVR 與 ${G.STARTER_MIN_GP} 場出賽`;
+      const gpReqStar = isVet ? "需達全隊頂尖 OVR" : `需達頂尖 OVR 與 ${G.STAR_MIN_GP} 場出賽`;
+      const nextGate = trust < G.ROOKIE
+        ? { lbl: `輪換門檻(${G.ROOKIE})`, v: G.ROOKIE, req: "" }
+        : (trust < G.SIXTH_MAN
+          ? { lbl: `第六人門檻(${G.SIXTH_MAN})`, v: G.SIXTH_MAN, req: "" }
+          : (trust < G.STARTER
+            ? { lbl: `先發門檻(${G.STARTER})`, v: G.STARTER, req: gpReqStart }
+            : (trust < G.STAR
+              ? { lbl: `王牌門檻(${G.STAR})`, v: G.STAR, req: gpReqStar }
+              : { lbl: `絕對王牌(${G.STAR}+)`, v: G.STAR, req: "" })));
       const gap = Math.max(0, nextGate.v - trust);
-      const gateExtra = (gap === 0 && Season.rotationKey !== "STAR" && trust >= 65) ? " · 尚需 OVR／出賽場次達標" : (nextGate.req ? ` · ${nextGate.req}` : "");
-      rtBox.innerHTML = `
+      const gateExtra = (gap === 0 && season.rotationKey !== "STAR" && trust >= G.STARTER)
+        ? (isVet ? " · 尚需 OVR 達標" : " · 尚需 OVR／出賽場次達標")
+        : (nextGate.req ? ` · ${nextGate.req}` : "");
+      const _rtHtml = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; font-weight:900;">
-          <span>🏅 地位：<strong style="color:var(--crimson);">${rotWin.label}</strong></span>
+          <span>🏅 球隊地位：<strong style="color:var(--crimson);">${rotWin.label}</strong></span>
           <span>教練信任：<strong>${trust}/100</strong> <span class="cmp-badge ${gap === 0 ? "pos" : "gold"}">${gap > 0 ? `距${nextGate.lbl}差 ${gap}` : `已達${nextGate.lbl}`}</span></span>
         </div>
-        ${gateExtra ? `<div style="margin-top:2px; font-size:11px; color:var(--ink-soft);">📌 晉升條件：26 輪換 ／ 46 第六人 ／ 65 先發（3場+OVR） ／ 85 王牌（6場+OVR）${gateExtra}</div>` : ""}
+        <div style="margin-top:3px; font-size:11px; color:var(--ink-soft);">📌 晉升條件：${G.ROOKIE} 輪換 ／ ${G.SIXTH_MAN} 第六人 ／ ${G.STARTER} 先發（${isVet ? "留隊免場次" : `${G.STARTER_MIN_GP}場+OVR`}） ／ ${G.STAR} 王牌（${isVet ? "頂尖OVR" : `${G.STAR_MIN_GP}場+OVR`}）${gateExtra}</div>
         <div style="margin-top:4px; color:var(--ink-soft);">預估上場：<strong>${Math.round(rotWin.minPct * 100)}%–${Math.round(rotWin.maxPct * 100)}%</strong></div>
       `;
+      if (rtBox) rtBox.innerHTML = _rtHtml;
+      if (rtBoxP1) rtBoxP1.innerHTML = _rtHtml;
     }
 
     // --- 【球隊】Tab: 3-KPI + Tactics Drawer Button + Compact Starters 5 ---
@@ -1368,7 +1377,8 @@ window.BTUI = (() => {
         : `下一戰對決 ${g.oppName}（王牌：${g.oppAce}）· 尚餘 ${p.ap} AP，可先去【培育】提升能力！`;
     }
     const trust = (p && p.coachTrust) || 35;
-    const trustGoal = trust < 65 ? "並衝刺教練信任至 65 搶佔先發" : "穩固主力地位衝擊季後賽";
+    const _gStart = (window.ROLE_TRUST_GATES && window.ROLE_TRUST_GATES.STARTER) || 70;
+    const trustGoal = trust < _gStart ? `並衝刺教練信任至 ${_gStart} 搶佔先發` : "穩固主力地位衝擊季後賽";
     return `下一戰 ${g.isHome ? "主場" : "客場"} 迎戰 ${g.oppName}（王牌：${g.oppAce}）：鎖定勝利${trustGoal}！`;
   }
 
@@ -3473,6 +3483,7 @@ window.BTUI = (() => {
           <button type="button" class="bt-p1-soft-btn" id="btP1OpenWorld">🌏 海外聯賽</button>
           <button type="button" class="bt-p1-soft-btn" id="btP1OpenOps">🧠 戰術補強</button>
         </div>
+        <div id="btP1RoleTrustCard" style="padding:8px 10px; border:2.5px solid #111111; background:#FFFDF7; box-shadow:3px 3px 0 #111111; border-radius:3px; font-size:12px;"></div>
         <div class="bt-p1-manga-panel" id="btP1RosterPanel">
           <div class="bt-p1-panel-head">
             <span class="bt-p1-panel-title" id="btP1TeamHeader">👥 本隊陣容</span>
