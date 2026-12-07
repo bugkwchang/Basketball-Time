@@ -1682,12 +1682,24 @@ window.BTUI = (() => {
           : `<div class="osr-empty">本隊維持既有班底，默契持續升溫！</div>`}`;
     } else if (tab === "league") {
       const moves = rep.leagueMoves || [];
-      body.innerHTML = moves.map(m => {
+      const retired = rep.retiredLegends || [];
+      const retBanner = retired.length
+        ? `<div class="osr-team-card" style="background:#FEFCE8; border-color:#CA8A04; margin-bottom:8px;">
+            <div class="osr-team-top"><strong>🏛️ 本季光榮退役名將</strong><span class="tag gold">球衣封存</span></div>
+            <div class="osr-move-line">${retired.map(r => `<span class="tag" style="margin:2px 3px 2px 0; background:#181614; color:#FACC15;">🏛️ ${r.name}(${r.pos}·${r.age}歲·OVR ${r.ovr}·${r.teamName})${r.wasAce ? "👑" : ""}</span>`).join("")}</div>
+          </div>`
+        : "";
+      body.innerHTML = retBanner + (moves.map(m => {
         const depHtml = (m.departures || []).length
           ? m.departures.map(d => `<span class="tag loss" style="margin:2px 3px 2px 0;">${d.reason} ${d.name}(${d.pos}·${d.ovr})${d.wasAce ? "👑" : ""}</span>`).join("")
           : `<span style="font-size:11px; color:var(--ink-soft);">無主力離隊</span>`;
         const arrHtml = (m.arrivals || []).length
-          ? m.arrivals.map(a => `<span class="tag ${a.isSuperRookie ? "gold" : "win"}" style="margin:2px 3px 2px 0;">${a.isSuperRookie ? "🌟" : "+"}${playerNameLinkHtml(a.name, m.teamName, `${a.name}(${a.pos}·${a.ovr})`)}</span>`).join("")
+          ? m.arrivals.map(a => {
+              const prefix = a.isTransfer ? "✈️簽下" : (a.isSuperRookie ? "🌟" : "+");
+              const extra = a.isTransfer && a.fromTeam ? `·前${a.fromTeam}` : "";
+              const cls = a.isTransfer ? "gold" : (a.isSuperRookie ? "gold" : "win");
+              return `<span class="tag ${cls}" style="margin:2px 3px 2px 0;">${prefix}${playerNameLinkHtml(a.name, m.teamName, `${a.name}(${a.pos}·${a.ovr}${extra})`)}</span>`;
+            }).join("")
           : `<span style="font-size:11px; color:var(--ink-soft);">無新援加盟</span>`;
         const aceBadge = m.aceChanged ? `<span class="tag gold">🔥 新王牌：${playerNameLinkHtml(m.newAce, m.teamName)}</span>` : `<span style="font-size:11px; color:var(--ink-soft);">王牌：${playerNameLinkHtml(m.newAce, m.teamName)}</span>`;
         return `
@@ -1700,7 +1712,7 @@ window.BTUI = (() => {
             <div class="osr-move-line"><span class="osr-lbl">加盟：</span>${arrHtml}</div>
             ${(m.growths && m.growths.length) ? `<div class="osr-move-line"><span class="osr-lbl">成長：</span>${m.growths.map(g => `<span class="tag" style="margin:2px 3px 2px 0; background:#EFF6FF; color:#1D4ED8;">▲${playerNameLinkHtml(g.name, m.teamName, `${g.name}+${g.delta}→${g.ovr}`)}</span>`).join("")}</div>` : ""}
           </div>`;
-      }).join("") || `<div class="osr-empty">本季無聯賽異動紀錄。</div>`;
+      }).join("") || `<div class="osr-empty">本季無聯賽異動紀錄。</div>`);
     } else if (tab === "rookies") {
       const rookies = rep.topRookies || [];
       body.innerHTML = `
