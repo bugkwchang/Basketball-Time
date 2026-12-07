@@ -683,7 +683,7 @@
           </div>
           <div style="display:flex; gap:6px;">
             <button type="button" class="manga-btn gold" id="btnTitleImportMod" style="flex:1; font-size:12px; padding:6px 8px;">⬆ 匯入聯賽 Mod (.json)</button>
-            <button type="button" class="manga-btn" id="btnTitleResetMod" style="font-size:12px; padding:6px 10px; display:none;">↺ 還原預設</button>
+            <button type="button" class="manga-btn" id="btnTitleResetMod" style="font-size:12px; padding:6px 10px;">↺ 還原初始名單</button>
           </div>
         </div>
         <button type="button" class="manga-btn primary title-primary-btn" id="btnTitleContinue" style="display:none;">🏀 繼續生涯</button>
@@ -1471,13 +1471,13 @@
       <div class="modal-x-anchor"><button type="button" class="modal-x-btn" id="btnCloseSettings" aria-label="關閉">✕</button></div>
       <div class="card-head" style="margin-bottom:10px; padding-bottom:8px;">
         <div class="card-title">⚙️ 遊戲設定中心</div>
-        <span class="tag gold" id="settingAppVersionBadge">v20.8</span>
+        <span class="tag gold" id="settingAppVersionBadge">v20.10</span>
       </div>
       <div class="settings-list">
         <div class="setting-row" style="background:#FAF7F0;">
           <div>
             <div class="setting-title">ℹ️ 遊戲版本與離線快取</div>
-            <div class="setting-sub" id="settingAppVersionText">v20.8 (2026-12-07) · 快取 bt-cache-v20.8</div>
+            <div class="setting-sub" id="settingAppVersionText">v20.10 (2026-12-07) · 快取 bt-cache-v20.10</div>
           </div>
           <span class="tag" style="font-size:11px;">最新建置</span>
         </div>
@@ -1531,7 +1531,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="manga-btn gold" id="btnSettingImportMod" style="flex:1;">⬆ 匯入聯賽／名單 Mod</button>
-            <button type="button" class="manga-btn" id="btnSettingResetMod" style="flex:1;">↺ 還原原創預設</button>
+            <button type="button" class="manga-btn" id="btnSettingResetMod" style="flex:1;">↺ 還原初始名單</button>
           </div>
         </div>
         <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
@@ -1585,7 +1585,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261206v20p7"></script>
+  <script src="./ui-refactor.js?v=20261207v20p9"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1730,13 +1730,17 @@
       }
       if (DB.leagues) {
         DB._defaultLeagues = JSON.parse(JSON.stringify(DB.leagues));
-        if (window.LeagueModManager) window.LeagueModManager.applyStoredModOnBoot();
+        if (window.LeagueModManager) await window.LeagueModManager.applyStoredModOnBoot();
       }
       return DB;
     }
 
     window.LeagueModManager = {
       STORAGE_KEY: "BT_CUSTOM_LEAGUES_MOD_V1",
+      OPT_OUT_KEY: "BT_MOD_OPT_OUT_DEMO_V1",
+      SAMPLE_MOD_URL: "./data/sample_mod.json",
+      _sampleModCache: null,
+      _activeSource: "default",
       validateLeagueMod(obj) {
         if (!obj || typeof obj !== "object") throw new Error("JSON 格式不正確");
         if (!Array.isArray(obj.leagues) || obj.leagues.length < 1) throw new Error("缺少有效的 leagues 陣列");
@@ -1761,19 +1765,34 @@
       getActiveModName() {
         try {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          return parsed.modName || "社群自訂聯賽 Mod";
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return parsed.modName || "社群自訂聯賽 Mod";
+          }
+          if (this._activeSource === "sample" && this._sampleModCache) {
+            return this._sampleModCache.modName || "經典名校＆全明星試玩範本 Mod";
+          }
+          return null;
         } catch (_) { return null; }
       },
       updateStatusUI() {
         const active = this.getActiveModName();
+        const isDefault = !active;
         const setEl = document.getElementById("settingModStatus");
-        if (setEl) setEl.textContent = active ? `目前資料庫：🧩 ${active}` : "目前資料庫：原創熱血聯賽（預設）";
+        if (setEl) setEl.textContent = active ? `目前資料庫：🧩 ${active}` : "目前資料庫：原創熱血聯賽（初始名單）";
         const titleEl = document.getElementById("titleModStatus");
-        if (titleEl) titleEl.textContent = active ? `🧩 ${active}` : "原創熱血聯賽（預設）";
+        if (titleEl) titleEl.textContent = active ? `🧩 ${active}` : "原創熱血聯賽（初始名單）";
         const titleReset = document.getElementById("btnTitleResetMod");
-        if (titleReset) titleReset.style.display = active ? "inline-flex" : "none";
+        if (titleReset) {
+          titleReset.style.display = "inline-flex";
+          titleReset.textContent = isDefault ? "🌟 載入試玩範本" : "↺ 還原初始名單";
+          titleReset.dataset.mode = isDefault ? "sample" : "default";
+        }
+        const setReset = document.getElementById("btnSettingResetMod");
+        if (setReset) {
+          setReset.textContent = isDefault ? "🌟 載入試玩範本 Mod" : "↺ 還原初始名單";
+          setReset.dataset.mode = isDefault ? "sample" : "default";
+        }
       },
       applyToRuntime(modObj) {
         if (!DB || !DB._defaultLeagues) return;
@@ -1897,18 +1916,41 @@
       syncCurrentSeasonNames() {
         this.syncSeasonWithActiveLeagues(Season, true);
       },
-      applyStoredModOnBoot() {
+      async loadSampleModPayload() {
+        if (this._sampleModCache) return this._sampleModCache;
+        const resp = await fetch(this.SAMPLE_MOD_URL);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const parsed = await resp.json();
+        this.validateLeagueMod(parsed);
+        this._sampleModCache = parsed;
+        return parsed;
+      },
+      async applyStoredModOnBoot() {
         try {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (!raw) { this.updateStatusUI(); return false; }
-          const parsed = JSON.parse(raw);
-          this.validateLeagueMod(parsed);
-          this.applyToRuntime(parsed);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.validateLeagueMod(parsed);
+            this._activeSource = "custom";
+            this.applyToRuntime(parsed);
+            this.updateStatusUI();
+            return true;
+          }
+          // v20.10: Default to built-in sample demo Mod for fresh players unless they explicitly opted out to original roster!
+          if (localStorage.getItem(this.OPT_OUT_KEY) === "1") {
+            this._activeSource = "default";
+            this.updateStatusUI();
+            return false;
+          }
+          const sample = await this.loadSampleModPayload();
+          this._activeSource = "sample";
+          this.applyToRuntime(sample);
           this.updateStatusUI();
           return true;
         } catch (err) {
-          console.warn("Saved league mod invalid, falling back to default:", err);
+          console.warn("League mod boot load failed, falling back to original default:", err);
           localStorage.removeItem(this.STORAGE_KEY);
+          this._activeSource = "default";
           this.updateStatusUI();
           return false;
         }
@@ -1922,21 +1964,43 @@
           leagues: parsed.leagues,
           defaultUserRoster: parsed.defaultUserRoster || null
         };
+        localStorage.removeItem(this.OPT_OUT_KEY);
         localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
+        this._activeSource = "custom";
         this.applyToRuntime(payload);
         this.syncCurrentSeasonNames();
         this.updateStatusUI();
         const teamCnt = payload.leagues.reduce((s, l) => s + l.teams.length, 0);
         showToast(`🧩 已套用社群聯賽 Mod【${payload.modName}】（${payload.leagues.length} 聯賽 / ${teamCnt} 隊）！`);
       },
+      async enableSampleMod() {
+        try {
+          localStorage.removeItem(this.OPT_OUT_KEY);
+          localStorage.removeItem(this.STORAGE_KEY);
+          const sample = await this.loadSampleModPayload();
+          this._activeSource = "sample";
+          this.applyToRuntime(sample);
+          this.syncCurrentSeasonNames();
+          this.updateStatusUI();
+          showToast(`🌟 已載入【${sample.modName || "試玩範本 Mod"}】！`);
+        } catch (err) {
+          showToast("⚠️ 無法載入範本 Mod，維持原創預設名單");
+        }
+      },
       resetToDefault() {
         localStorage.removeItem(this.STORAGE_KEY);
+        localStorage.setItem(this.OPT_OUT_KEY, "1");
+        this._activeSource = "default";
         if (DB && DB._defaultLeagues) {
           DB.leagues = JSON.parse(JSON.stringify(DB._defaultLeagues));
         }
         this.syncCurrentSeasonNames();
         this.updateStatusUI();
-        showToast("↺ 已一鍵還原為「原創熱血聯賽」預設資料庫！");
+        showToast("↺ 已一鍵還原為「原創熱血聯賽」初始名單！");
+      },
+      toggleDefaultOrSample() {
+        if (this.getActiveModName()) this.resetToDefault();
+        else this.enableSampleMod();
       }
     };
 
@@ -2741,31 +2805,93 @@
     }
     window.resolveAndRecordSeasonChampion = resolveAndRecordSeasonChampion;
 
-    function collectAllUsedLeagueNames(leagueId) {
+    // v20.9: Permanent career-wide historical name blocklist (prevents graduated / departed / retired players from ever respawning!)
+    function ensureUsedNameHistory(targetSeason = Season) {
+      if (!targetSeason) return [];
+      if (!Array.isArray(targetSeason.usedNameHistory)) targetSeason.usedNameHistory = [];
+      return targetSeason.usedNameHistory;
+    }
+
+    function collectAllUsedLeagueNames(leagueId, targetSeason = Season) {
       const used = new Set();
-      if (Season && Array.isArray(Season.userRoster)) Season.userRoster.forEach(p => p && p.name && used.add(p.name));
-      if (Season && Season.leagueRosters && Season.leagueRosters[leagueId]) {
-        Object.values(Season.leagueRosters[leagueId]).forEach(r => (r || []).forEach(p => p && p.name && used.add(p.name)));
+      if (targetSeason && Array.isArray(targetSeason.usedNameHistory)) {
+        targetSeason.usedNameHistory.forEach(n => n && used.add(n));
+      }
+      if (targetSeason && Array.isArray(targetSeason.userRoster)) {
+        targetSeason.userRoster.forEach(p => p && p.name && used.add(p.name));
+      }
+      if (targetSeason && targetSeason.leagueRosters) {
+        Object.values(targetSeason.leagueRosters).forEach(lgMap => {
+          Object.values(lgMap || {}).forEach(r => (r || []).forEach(p => p && p.name && used.add(p.name)));
+        });
+      }
+      if (targetSeason && targetSeason.leagueFreeAgentPool) {
+        Object.values(targetSeason.leagueFreeAgentPool).forEach(arr => (arr || []).forEach(p => p && p.name && used.add(p.name)));
       }
       const lg = DB && DB.leagues && DB.leagues.leagues.find(l => l.id === leagueId);
       if (lg) lg.teams.forEach(t => (t.roster || []).forEach(p => p && p.name && used.add(p.name)));
       return used;
     }
 
-    function generateProFreeAgents(leagueId, baseOvr) {
-      const used = collectAllUsedLeagueNames(leagueId);
+    // v20.9: Realistic age + OVR pro retirement curve (superstars can play to 37–39; declining vets retire naturally at 35–36; hard cap 39+)
+    function shouldProPlayerRetire(pl, lgAvgOvr = 78) {
+      if (!pl) return false;
+      const age = Number(pl.age || 25);
+      const ovr = Number(pl.ovr || 72);
+      if (age <= 34) return false;
+      if (age >= 39) return true;
+      let pRetire = 0;
+      if (age === 35) pRetire = ovr < lgAvgOvr - 2 ? 0.65 : (ovr < 82 ? 0.25 : 0.05);
+      else if (age === 36) pRetire = ovr < lgAvgOvr ? 0.78 : (ovr < 84 ? 0.42 : 0.12);
+      else if (age === 37) pRetire = ovr < 85 ? 0.75 : 0.35;
+      else if (age === 38) pRetire = ovr < 88 ? 0.88 : 0.58;
+      return Math.random() < pRetire;
+    }
+
+    function ageAndPruneFreeAgentPool(faList, lgAvgOvr, usedNamesSet, retiredLog = null) {
+      if (!Array.isArray(faList)) return [];
+      const kept = [];
+      const seen = new Set();
+      for (const fa of faList) {
+        if (!fa || !fa.name || seen.has(fa.name)) continue;
+        seen.add(fa.name);
+        if (usedNamesSet) usedNamesSet.add(fa.name);
+        fa.age = (typeof fa.age === "number" ? fa.age : 25) + 1;
+        if (fa.age >= 31) fa.ovr = Math.max(58, (fa.ovr || 72) - (fa.age >= 34 ? 2 : 1));
+        if (shouldProPlayerRetire(fa, lgAvgOvr)) {
+          if (retiredLog && (fa.ovr || 0) >= lgAvgOvr + 1) {
+            retiredLog.push({ name: fa.name, pos: fa.pos || "SG", age: fa.age, ovr: fa.ovr || 72, teamName: fa.prevTeamName || "自由球員", wasAce: false });
+          }
+          continue;
+        }
+        kept.push(fa);
+      }
+      kept.sort((a, b) => (b.ovr || 70) - (a.ovr || 70));
+      return kept.slice(0, 18);
+    }
+
+    function generateProFreeAgents(leagueId, baseOvr, externalPool = null, externalUsedNames = null) {
+      const used = externalUsedNames || collectAllUsedLeagueNames(leagueId);
       const list = [];
-      // 1. 優先吸納本聯賽真實流出（被交易／裁掉）的自由球員，絕不憑空蒸發
-      const pool = (Season && Season.leagueFreeAgentPool && Array.isArray(Season.leagueFreeAgentPool[leagueId]))
-        ? Season.leagueFreeAgentPool[leagueId] : [];
+      // 1. 優先吸納本聯賽真實流出（約滿轉會／被交易／裁掉）的自由球員，絕不憑空蒸發
+      const pool = Array.isArray(externalPool)
+        ? externalPool
+        : ((Season && Season.leagueFreeAgentPool && Array.isArray(Season.leagueFreeAgentPool[leagueId]))
+          ? Season.leagueFreeAgentPool[leagueId] : []);
+      const activeRosterNames = new Set();
+      if (Season && Array.isArray(Season.userRoster)) Season.userRoster.forEach(p => p && p.name && activeRosterNames.add(p.name));
+      if (Season && Season.leagueRosters && Season.leagueRosters[leagueId]) {
+        Object.values(Season.leagueRosters[leagueId]).forEach(r => (r || []).forEach(p => p && p.name && activeRosterNames.add(p.name)));
+      }
       while (list.length < 2 && pool.length > 0) {
         const realFa = pool.shift();
-        if (realFa && realFa.name && !used.has(realFa.name)) {
+        if (realFa && realFa.name && !activeRosterNames.has(realFa.name)) {
           used.add(realFa.name);
+          activeRosterNames.add(realFa.name);
           list.push(realFa);
         }
       }
-      // 2. 補齊至 3 位，使用擴充後的 1,200+ 組合姓名池並與全聯賽去重
+      // 2. 補齊至 3 位，使用擴充後的 1,200+ 組合姓名池並與全聯賽＋歷史名單去重
       let i = list.length;
       while (list.length < 3) {
         const arch = FA_ARCHETYPES[(i + Math.floor(Math.random() * FA_ARCHETYPES.length)) % FA_ARCHETYPES.length];
@@ -3155,7 +3281,7 @@
       return notes;
     }
 
-    function evolveRosterAgesAndRatings(roster, leagueId, nextCareerYear = null) {
+    function evolveRosterAgesAndRatings(roster, leagueId, nextCareerYear = null, sharedUsedNames = null, faPool = null, retiredLog = null, userTeamName = "本隊") {
       if (!Array.isArray(roster)) return [];
       const logs = [];
       const isHs = leagueId === "hs_nationals";
@@ -3164,22 +3290,9 @@
       const lgCeil = lgCapMap[leagueId] || 95;
       const lgObjPre = DB.leagues.leagues.find(l => l.id === leagueId) || DB.leagues.leagues[0];
       const lgAvgBase = Math.round(lgObjPre.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, lgObjPre.teams.length));
-      const rookieNamePools = {
-        hs_nationals: ["佐佐木 健", "高橋 翔太", "小林 翼", "渡邊 陸", "中村 陽斗", "伊藤 隼人", "加藤 悠馬", "山本 大輝", "森田 颯", "井上 蓮"],
-        ncaa_madness: ["J. Carter", "M. Brooks", "T. Harper", "D. Coleman", "K. Foster", "R. Jenkins", "A. Morales", "C. Bennett"],
-        asia_pro: ["陳 柏宇", "林 冠廷", "張 哲維", "王 俊凱", "李 浩然", "劉 承翰", "佐藤 拓海", "金 泰宇"],
-        euro_elite: ["L. Novak", "M. Petrovic", "A. Kovacs", "D. Rossi", "F. Navarro", "N. Popovic", "E. Lindqvist"],
-        nba_prime: ["Z. Holloway", "C. Vance", "J. Mercer", "K. Sterling", "D. Thornton", "T. Langford", "B. Caldwell"],
-        fiba_world: ["M. Silva", "R. Fernandez", "A. Diallo", "L. Bogic", "K. Sato", "T. Martin"]
-      };
-      const existingNames = new Set(roster.map(p => p && p.name));
-      const pickFreshName = () => {
-        const pool = rookieNamePools[leagueId] || rookieNamePools.nba_prime;
-        const avail = pool.filter(n => !existingNames.has(n));
-        const chosen = avail.length ? avail[Math.floor(Math.random() * avail.length)] : `${pool[0]} Jr.`;
-        existingNames.add(chosen);
-        return chosen;
-      };
+      // v20.9: Always share full-league + permanent historical name blocklist (zero cross-team dupes, zero graduated respawns!)
+      const existingNames = sharedUsedNames || collectAllUsedLeagueNames(leagueId);
+      roster.forEach(p => { if (p && p.name) existingNames.add(p.name); });
 
       const statDefs = (DB.origins && DB.origins.statDefs) || [];
       const lblOf = (k) => (statDefs.find(d => d.k === k) || { l: k }).l;
@@ -3202,9 +3315,13 @@
         const senGrad = nonUsers.filter(p => p.age === 22).sort((a, b) => b.ovr - a.ovr);
         departing = [...mustGrad, ...senGrad.slice(0, Math.max(0, 4 - mustGrad.length))];
       } else {
-        const retirees = nonUsers.filter(p => p.age >= 35).slice(0, 2);
-        const transfers = nonUsers.filter(p => !retirees.includes(p)).sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(1, 2 - retirees.length));
-        departing = [...retirees, ...transfers].slice(0, 3);
+        const retirees = nonUsers.filter(p => shouldProPlayerRetire(p, lgAvgBase));
+        retirees.forEach(p => { p._isRetiring = true; });
+        const stayingPool = nonUsers.filter(p => !retirees.includes(p));
+        const wantTransfers = Math.max(1, 2 - Math.min(2, retirees.length));
+        const transfers = stayingPool.sort((a, b) => a.ovr - b.ovr).slice(0, wantTransfers);
+        transfers.forEach(p => { p._isRetiring = false; });
+        departing = [...retirees, ...transfers];
       }
       const departingSet = new Set(departing);
 
@@ -3280,7 +3397,24 @@
       for (const oldPl of departing) {
         const idx = roster.indexOf(oldPl);
         if (idx < 0) continue;
-        const reason = isHs ? "🎓畢業離隊" : (isNcaa ? "🎓畢業投身選秀" : (oldPl.age >= 35 ? "🏛️光榮退役" : "✈️約滿轉會離隊"));
+        if (oldPl.name) existingNames.add(oldPl.name);
+        const isRetire = !isHs && !isNcaa && Boolean(oldPl._isRetiring || oldPl.age >= 39);
+        const reason = isHs ? "🎓畢業離隊" : (isNcaa ? "🎓畢業投身選秀" : (isRetire ? "🏛️光榮退役" : "✈️約滿轉入自由市場"));
+        if (isRetire && Array.isArray(retiredLog)) {
+          retiredLog.push({ name: oldPl.name, pos: oldPl.pos || "SG", age: oldPl.age, ovr: oldPl.ovr || 72, teamName: userTeamName, wasAce: Boolean(oldPl.isRival) });
+        } else if (!isHs && !isNcaa && Array.isArray(faPool)) {
+          // v20.9: Non-retiring pro departures genuinely enter the Free Agent pool (never vanish!)
+          faPool.push({
+            id: `fa_dep_${Date.now()}_${Math.floor(Math.random() * 9999)}`,
+            name: oldPl.name, pos: oldPl.pos || "SG", age: oldPl.age || 26,
+            ovr: oldPl.ovr || 74, heightCm: oldPl.heightCm || 195,
+            stats: oldPl.stats ? { ...oldPl.stats } : null,
+            skills: [...(oldPl.skills || [])],
+            potential: oldPl.potential || 3, growthType: oldPl.growthType || "NORMAL",
+            prevTeamName: userTeamName, prevTeamId: "USER_TEAM",
+            tag: `自由球員（前${userTeamName}）`
+          });
+        }
         const newPos = oldPl.pos || "SG";
         const incoming = generateProceduralRookie(newPos, leagueId, lgAvgOvr, roster, existingNames);
         // v20.3: Rookies ALWAYS start on BENCH (earn their spot through play, never jump ahead of established teammates/protagonist on Day 1)
@@ -3542,8 +3676,8 @@
     }
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
-    const APP_VERSION = "v20.8 (2026-12-07)";
-    const APP_CACHE_NAME = "bt-cache-v20.8";
+    const APP_VERSION = "v20.10 (2026-12-07)";
+    const APP_CACHE_NAME = "bt-cache-v20.10";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -4096,21 +4230,24 @@
       return { name: ace.name, ovr: ace.ovr || 75, pos: ace.pos || "SF", player: ace };
     }
 
-    function evolveAllLeagueTeams(targetSeason, leagueId, userTeamId, userTeamLogs = [], skipEvolution = false) {
+    function evolveAllLeagueTeams(targetSeason, leagueId, userTeamId, userTeamLogs = [], skipEvolution = false, externalUsedNames = null, faPool = null, retiredLegends = null) {
       const lg = DB.leagues.leagues.find(l => l.id === leagueId) || DB.leagues.leagues[0];
       const map = ensureLeagueRosters(targetSeason, leagueId);
       const lgAvgOvr = Math.round(lg.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, lg.teams.length));
       const isHs = leagueId === "hs_nationals";
       const isNcaa = leagueId === "ncaa_madness";
+      const isPro = !isHs && !isNcaa;
       const lgCapMap = { hs_nationals: 80, ncaa_madness: 85, asia_pro: 88, euro_elite: 92, nba_prime: 97, fiba_world: 97 };
       const lgCeil = lgCapMap[leagueId] || 95;
 
-      // 建立全聯賽已使用姓名表，確保所有球隊新人絕不撞名
-      const globalUsedNames = new Set();
+      // v20.9: Full-league + permanent historical name blocklist (NEVER reuses graduated / departed / retired names!)
+      const globalUsedNames = externalUsedNames || collectAllUsedLeagueNames(leagueId, targetSeason);
       Object.values(map).forEach(r => (r || []).forEach(p => { if (p && p.name) globalUsedNames.add(p.name); }));
       if (Array.isArray(targetSeason.userRoster)) {
         targetSeason.userRoster.forEach(p => { if (p && p.name) globalUsedNames.add(p.name); });
       }
+      const liveFaPool = Array.isArray(faPool) ? faPool : [];
+      const retiredList = Array.isArray(retiredLegends) ? retiredLegends : [];
 
       const leagueMoves = [];
       const allRookies = [];
@@ -4134,7 +4271,11 @@
         aceChanged: uAce.name !== prevUserAce, oldAce: prevUserAce
       });
 
-      // 遍歷聯賽內其餘每一支球隊，真實演進（有感成長／老化）、離隊、補進隨機新人、嚴格 5 位置先發重排、重算王牌！
+      // v20.9 Two-Pass League Offseason Engine:
+      // Pass 1: Age, retire (realistic age+OVR curve), evolve staying players, & pool all non-retiring pro FAs!
+      const teamContexts = [];
+      const depLogByName = new Map();
+
       for (const tm of (lg.teams || [])) {
         if (tm.id === userTeamId) continue;
         const roster = map[tm.id] || buildFallbackTeamRoster(tm);
@@ -4142,7 +4283,6 @@
         const oldAceName = prevAceObj ? prevAceObj.name : tm.ace;
         const teamGrowths = [];
 
-        // v20.3: Skip aging/graduation when entering a brand-new league for Year 1 (preserve authentic original rosters!)
         if (skipEvolution) {
           rebalanceStartingLineup(roster, false);
           const freshAce = resolveTeamAce(roster);
@@ -4157,7 +4297,7 @@
           continue;
         }
 
-        // 1) 年齡 +1 與離隊判定（先決定離隊名單，避免剛畢業離隊的球員仍出現在成長榜！）
+        // 1) 年齡 +1 與離隊／退役判定
         for (const pl of roster) {
           if (!pl) continue;
           ensureNpcGrowthDNA(pl);
@@ -4174,13 +4314,15 @@
           const senGrad = roster.filter(p => p && p.age === 22).sort((a, b) => b.ovr - a.ovr);
           departing = [...mustGrad, ...senGrad.slice(0, Math.max(0, 4 - mustGrad.length))];
         } else {
-          const retirees = roster.filter(p => p && p.age >= 35).slice(0, 2);
+          const retirees = roster.filter(p => p && shouldProPlayerRetire(p, lgAvgOvr));
+          retirees.forEach(p => { p._isRetiring = true; });
           const pool = roster.filter(p => p && !retirees.includes(p));
-          const starLeft = Math.random() < 0.25
+          const starLeft = Math.random() < 0.22
             ? [pool.sort((a, b) => b.ovr - a.ovr)[0]].filter(Boolean)
             : [];
-          const lowLeft = pool.filter(p => !starLeft.includes(p)).sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(1, 2 - retirees.length));
-          departing = [...retirees, ...starLeft, ...lowLeft].slice(0, 3);
+          const lowLeft = pool.filter(p => !starLeft.includes(p)).sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(1, 2 - Math.min(2, retirees.length)));
+          [...starLeft, ...lowLeft].forEach(p => { p._isRetiring = false; });
+          departing = [...retirees, ...starLeft, ...lowLeft];
         }
         const departingSet = new Set(departing);
 
@@ -4234,23 +4376,99 @@
         }
 
         const depLogs = [];
-        const arrLogs = [];
+        const openSlots = [];
         for (const oldPl of departing) {
           const idx = roster.indexOf(oldPl);
           if (idx < 0) continue;
-          const reason = isHs ? "畢業" : (isNcaa ? "參選" : (oldPl.age >= 35 ? "退役" : "轉會離隊"));
-          const incoming = generateProceduralRookie(oldPl.pos || "SG", leagueId, lgAvgOvr, roster, globalUsedNames);
-          incoming.arrivedCareerYear = targetSeason.careerYear || 2;
-          roster[idx] = incoming;
-          depLogs.push({ name: oldPl.name, pos: oldPl.pos, ovr: oldPl.ovr, reason, wasAce: oldPl.name === oldAceName });
-          arrLogs.push({
+          if (oldPl.name) globalUsedNames.add(oldPl.name);
+          const isRetire = isPro && Boolean(oldPl._isRetiring || oldPl.age >= 39);
+          const reason = isHs ? "畢業" : (isNcaa ? "參選" : (isRetire ? "退役" : "自由市場"));
+          const wasAce = oldPl.name === oldAceName;
+          const depObj = { name: oldPl.name, pos: oldPl.pos, ovr: oldPl.ovr, age: oldPl.age, reason, wasAce };
+          depLogs.push(depObj);
+          depLogByName.set(oldPl.name, depObj);
+          openSlots.push({ idx, needPos: oldPl.pos || "SG" });
+
+          if (isRetire && (wasAce || (oldPl.ovr || 0) >= lgAvgOvr + 2)) {
+            retiredList.push({ name: oldPl.name, pos: oldPl.pos || "SG", age: oldPl.age, ovr: oldPl.ovr || 72, teamName: tm.name, wasAce });
+          } else if (isPro && !isRetire) {
+            // Non-retiring pro departures genuinely enter the open Free Agency pool!
+            liveFaPool.push({
+              id: `fa_npc_${Date.now()}_${Math.floor(Math.random() * 99999)}`,
+              name: oldPl.name, pos: oldPl.pos || "SG", age: oldPl.age || 26,
+              ovr: oldPl.ovr || 74, heightCm: oldPl.heightCm || 195,
+              stats: oldPl.stats ? { ...oldPl.stats } : null,
+              skills: [...(oldPl.skills || [])],
+              potential: oldPl.potential || 3, growthType: oldPl.growthType || "NORMAL",
+              prevTeamName: tm.name, prevTeamId: tm.id,
+              tag: `自由球員（前${tm.name}）`
+            });
+          }
+        }
+
+        teamContexts.push({ tm, roster, oldAceName, teamGrowths, depLogs, openSlots });
+      }
+
+      // Pass 2: Fill open slots — Pro teams sign real Free Agents from liveFaPool first, then draft rookies!
+      if (isPro && liveFaPool.length > 1) {
+        liveFaPool.sort((a, b) => (b.ovr || 70) - (a.ovr || 70));
+      }
+      for (const ctx of teamContexts) {
+        const { tm, roster, oldAceName, teamGrowths, depLogs, openSlots } = ctx;
+        const arrLogs = [];
+        const usedNums = new Set(roster.map(p => p && p.num).filter(n => n != null));
+        const pickFreeNum = () => {
+          for (let tries = 0; tries < 40; tries++) {
+            const n = 1 + Math.floor(Math.random() * 49);
+            if (!usedNums.has(n)) { usedNums.add(n); return n; }
+          }
+          return 99;
+        };
+
+        for (const slot of openSlots) {
+          let incoming = null;
+          let signedFromTeam = null;
+
+          if (isPro && liveFaPool.length > 0 && Math.random() < 0.65) {
+            // Prefer matching position FA from a DIFFERENT team
+            let faIdx = liveFaPool.findIndex(f => f && f.prevTeamId !== tm.id && f.pos === slot.needPos);
+            if (faIdx < 0) faIdx = liveFaPool.findIndex(f => f && f.prevTeamId !== tm.id && (f.ovr || 70) >= lgAvgOvr - 2);
+            if (faIdx >= 0) {
+              const fa = liveFaPool.splice(faIdx, 1)[0];
+              signedFromTeam = fa.prevTeamName || "自由市場";
+              incoming = ensureRosterProfiles([{
+                num: pickFreeNum(),
+                name: fa.name, pos: fa.pos || slot.needPos, age: fa.age || 26,
+                role: "BENCH", ovr: fa.ovr || lgAvgOvr, heightCm: fa.heightCm || 195,
+                stats: fa.stats ? { ...fa.stats } : undefined,
+                skills: [...(fa.skills || [])],
+                potential: fa.potential || 3, growthType: fa.growthType || "NORMAL",
+                isTransfer: true, fromTeam: signedFromTeam,
+                arrivedCareerYear: targetSeason.careerYear || 2
+              }])[0];
+              const origDep = depLogByName.get(fa.name);
+              if (origDep) origDep.reason = `轉投${tm.name}`;
+            }
+          }
+
+          if (!incoming) {
+            incoming = generateProceduralRookie(slot.needPos, leagueId, lgAvgOvr, roster, globalUsedNames);
+            incoming.arrivedCareerYear = targetSeason.careerYear || 2;
+          }
+
+          roster[slot.idx] = incoming;
+          const arrEntry = {
             name: incoming.name, pos: incoming.pos, ovr: incoming.ovr, age: incoming.age,
             potential: incoming.potential, skills: incoming.skills || [],
-            archetypeTag: incoming.archetypeTag || "", isSuperRookie: Boolean(incoming.isSuperRookie)
-          });
-          allRookies.push({
-            teamId: tm.id, teamName: tm.name, ...arrLogs[arrLogs.length - 1]
-          });
+            archetypeTag: incoming.archetypeTag || (signedFromTeam ? `前${signedFromTeam}` : ""),
+            isSuperRookie: Boolean(incoming.isSuperRookie),
+            isTransfer: Boolean(signedFromTeam),
+            fromTeam: signedFromTeam || ""
+          };
+          arrLogs.push(arrEntry);
+          if (!signedFromTeam) {
+            allRookies.push({ teamId: tm.id, teamName: tm.name, ...arrEntry });
+          }
         }
 
         // 3) 嚴格依 5 位置（PG/SG/SF/PF/C）重排先發與替補，並重算球隊戰力與新任王牌！
@@ -4293,6 +4511,7 @@
         year: targetSeason.careerYear,
         leagueId,
         leagueName: lg.name,
+        retiredLegends: retiredList.sort((a, b) => (b.wasAce ? 1 : 0) - (a.wasAce ? 1 : 0) || (b.ovr - a.ovr)).slice(0, 8),
         myTeamName: uTmObj.name,
         myTeamLogs: userTeamLogs,
         leagueMoves,
@@ -10669,34 +10888,46 @@
         const prevTrust = (Season.player && Season.player.coachTrust) || 35;
         const uStandNow = (Season.standings || []).find(t => t.isUserTeam);
 
+        const prevOps = ensureTeamOps(Season);
+        const tLeague = DB.leagues.leagues.find(l => l.id === target) || DB.leagues.leagues[0];
+        const lgAvg = Math.round(tLeague.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, tLeague.teams.length));
+        const sharedUsedNames = collectAllUsedLeagueNames(target, Season);
+        collectAllUsedLeagueNames(Season.leagueId, Season).forEach(n => sharedUsedNames.add(n));
+        if (!Array.isArray(prevFaPool[target])) prevFaPool[target] = [];
+        const retiredLegends = [];
+        if (target !== "hs_nationals" && target !== "ncaa_madness") {
+          prevFaPool[target] = ageAndPruneFreeAgentPool(prevFaPool[target], lgAvg, sharedUsedNames, retiredLegends);
+        }
+
         const nextRoster = sameLeagueStay
           ? JSON.parse(JSON.stringify(Season.userRoster))
           : buildLeagueUserRoster(target, savedP, chosenTeamId);
         const growthLogs = sameLeagueStay
-          ? evolveRosterAgesAndRatings(nextRoster, target, Season.careerYear + 1)
+          ? evolveRosterAgesAndRatings(nextRoster, target, Season.careerYear + 1, sharedUsedNames, prevFaPool[target], retiredLegends, uStandNow ? uStandNow.name : "本隊")
           : [`簽約加盟新球隊！全員重新展開季前磨合。`];
         if (!sameLeagueStay) rebalanceStartingLineup(nextRoster, ovrGapNewLg > 5);
 
-        const prevOps = ensureTeamOps(Season);
-        const tLeague = DB.leagues.leagues.find(l => l.id === target) || DB.leagues.leagues[0];
-        const lgAvg = Math.round(tLeague.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, tLeague.teams.length));
-        const nextOps = {
-          chemistry: sameLeagueStay ? Math.min(92, (prevOps.chemistry || 65) + 5) : 58,
-          tacticId: sameLeagueStay ? prevOps.tacticId : (target === "euro_elite" ? "TEAM_MOTION" : (target === "nba_prime" ? "PACE_SPACE" : "GRIT_DEF")),
-          movesLeft: target === "hs_nationals" ? 0 : 2,
-          freeAgents: target === "hs_nationals" ? [] : generateProFreeAgents(target, lgAvg),
-          offseasonLog: growthLogs
-        };
         const carryRosters = Season.leagueRosters ? JSON.parse(JSON.stringify(Season.leagueRosters)) : {};
         const targetUserTeam = chosenTeamId || (sameLeagueStay && uStandNow ? uStandNow.id : ((tLeague.teams.find(t => t.isUserTeam) || tLeague.teams[0]).id));
         const tempSeasonCtx = {
           careerYear: Season.careerYear + 1, leagueId: target, leagueRosters: carryRosters, userRoster: nextRoster,
           prevRotationKey: prevRotKey, prevPpg, prevCoachTrust: prevTrust,
-          prevUserTeamAce: uStandNow ? uStandNow.ace : null
+          prevUserTeamAce: uStandNow ? uStandNow.ace : null,
+          usedNameHistory: Array.from(sharedUsedNames)
         };
         const nextLeagueYear = sameLeagueStay ? ((prevLeagueYear || 1) + 1) : 1;
         const isFreshLeagueEntry = (target !== Season.leagueId);
-        const osReport = evolveAllLeagueTeams(tempSeasonCtx, target, targetUserTeam, growthLogs, isFreshLeagueEntry);
+        const osReport = evolveAllLeagueTeams(tempSeasonCtx, target, targetUserTeam, growthLogs, isFreshLeagueEntry, sharedUsedNames, prevFaPool[target], retiredLegends);
+
+        // v20.9: Build nextOps.freeAgents AFTER league offseason circulation so real unsigned FAs appear cleanly without duplication!
+        const nextOps = {
+          chemistry: sameLeagueStay ? Math.min(92, (prevOps.chemistry || 65) + 5) : 58,
+          tacticId: sameLeagueStay ? prevOps.tacticId : (target === "euro_elite" ? "TEAM_MOTION" : (target === "nba_prime" ? "PACE_SPACE" : "GRIT_DEF")),
+          movesLeft: target === "hs_nationals" ? 0 : 2,
+          freeAgents: target === "hs_nationals" ? [] : generateProFreeAgents(target, lgAvg, prevFaPool[target], sharedUsedNames),
+          offseasonLog: growthLogs
+        };
+
         // v20.7: If protagonist is crowned team's new Ace on stay, guarantee coach promotes them to Starter (never a bench Ace!)
         const _uAceRow = osReport && Array.isArray(osReport.aceBoard) ? osReport.aceBoard.find(x => x.isUserTeam) : null;
         const _userCrownedAce = Boolean(_uAceRow && _uAceRow.aceName === savedP.name);
@@ -10705,6 +10936,7 @@
         }
         createNewCareer(target, nextArc, Season.careerYear + 1, nextRoster, savedP, savedTraits, prevHist, nextOps, tempSeasonCtx.leagueRosters, osReport, targetUserTeam, nextLeagueYear);
         Season._prevSeasonPpg = prevPpg;
+        Season.usedNameHistory = Array.from(sharedUsedNames);
         // Re-sync Ace announcement in myTeamLogs with actual post-sync rotation status
         if (sameLeagueStay && osReport && Array.isArray(osReport.myTeamLogs)) {
           const _uSlotNow = (Season.userRoster || []).find(x => x && x.isUser);
@@ -10847,11 +11079,11 @@
       const btnSetMod = document.getElementById("btnSettingImportMod");
       if (btnSetMod) btnSetMod.addEventListener("click", () => document.getElementById("rosterFileInput").click());
       const btnResetMod = document.getElementById("btnSettingResetMod");
-      if (btnResetMod) btnResetMod.addEventListener("click", () => window.LeagueModManager.resetToDefault());
+      if (btnResetMod) btnResetMod.addEventListener("click", () => window.LeagueModManager.toggleDefaultOrSample());
       const btnTitleMod = document.getElementById("btnTitleImportMod");
       if (btnTitleMod) btnTitleMod.addEventListener("click", () => document.getElementById("rosterFileInput").click());
       const btnTitleResetMod = document.getElementById("btnTitleResetMod");
-      if (btnTitleResetMod) btnTitleResetMod.addEventListener("click", () => window.LeagueModManager.resetToDefault());
+      if (btnTitleResetMod) btnTitleResetMod.addEventListener("click", () => window.LeagueModManager.toggleDefaultOrSample());
       if (window.LeagueModManager) window.LeagueModManager.updateStatusUI();
 
       document.getElementById("rosterFileInput").addEventListener("change", (e) => {
