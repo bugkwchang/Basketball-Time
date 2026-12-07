@@ -1471,8 +1471,16 @@
       <div class="modal-x-anchor"><button type="button" class="modal-x-btn" id="btnCloseSettings" aria-label="關閉">✕</button></div>
       <div class="card-head" style="margin-bottom:10px; padding-bottom:8px;">
         <div class="card-title">⚙️ 遊戲設定中心</div>
+        <span class="tag gold" id="settingAppVersionBadge">v20.8</span>
       </div>
       <div class="settings-list">
+        <div class="setting-row" style="background:#FAF7F0;">
+          <div>
+            <div class="setting-title">ℹ️ 遊戲版本與離線快取</div>
+            <div class="setting-sub" id="settingAppVersionText">v20.8 (2026-12-07) · 快取 bt-cache-v20.8</div>
+          </div>
+          <span class="tag" style="font-size:11px;">最新建置</span>
+        </div>
         <div class="setting-row">
           <div>
             <div class="setting-title">🔊 比賽與介面音效</div>
@@ -3534,6 +3542,11 @@
     }
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
+    const APP_VERSION = "v20.8 (2026-12-07)";
+    const APP_CACHE_NAME = "bt-cache-v20.8";
+    window.APP_VERSION = APP_VERSION;
+    window.APP_CACHE_NAME = APP_CACHE_NAME;
+
     const ROLE_TRUST_GATES = {
       ROOKIE: 28,
       SIXTH_MAN: 50,
@@ -7138,31 +7151,33 @@
         const effCondAdj = (Match.playingThroughInjury && condProf.shotRateAdj < 0) ? Math.round(condProf.shotRateAdj * 0.25) : condProf.shotRateAdj;
         const statAdj = Math.round((relStat - oppVal) * 0.92) + heightAdj - leagueDiffPenalty + staminaPen + effCondAdj + (Match.isZone ? 10 : 0);
         const baseSkillRate = (side === "DEFENSE" ? res.finalStats.defenseRating : res.finalStats.shootPct) - 8;
-        // 相關能力值過低時設真實命中天花板（避免 50 三分中鋒亂投高命中）
-        const statCeiling = Math.max(24, Math.min(86, Math.round(relStat * 0.90 + 6)));
-        let rate = Math.max(6, Math.min(statCeiling, Math.round(baseSkillRate + statAdj)));
+        // 相關能力值過低時設真實命中天花板；高區間（>62%）採遞減壓縮，防止後期高 OVR 陷入數值輾壓
+        const statCeiling = Math.max(24, Math.min(78, Math.round(relStat * 0.84 + 4)));
+        const rawRate = Math.round(baseSkillRate + statAdj);
+        const compressedRate = rawRate > 62 ? (62 + Math.round((rawRate - 62) * 0.48)) : rawRate;
+        let rate = Math.max(6, Math.min(statCeiling, compressedRate));
 
-        // 判定風險等級（高風險動作受 Grit 意志明顯加持）
+        // 判定風險等級（高風險動作受 Grit 意志明顯加持，並與穩健卡維持合理區隔）
         const isHighRiskAction = rate < 45 || a.zone === "THREE" || a.statType === "AND1" || a.statType === "STEAL" || a.statType === "BLOCK" || a.statType === "CHARGE";
-        const isLowRiskAction = !isHighRiskAction && (rate >= 62 || a.zone === "PASS" || a.statType === "BOXOUT_DREB" || a.statType === "CONTEST");
+        const isLowRiskAction = !isHighRiskAction && (rate >= 60 || a.zone === "PASS" || a.statType === "BOXOUT_DREB" || a.statType === "CONTEST");
         const riskLevel = isHighRiskAction ? "HIGH" : (isLowRiskAction ? "LOW" : "MID");
 
         // Grit 意志加成（高風險選擇專屬）
         let gritBonusPct = 0;
         let gritQteBoost = 1.0;
         if (riskLevel === "HIGH") {
-          gritBonusPct = Math.min(16, Math.max(0, Math.round((gritVal - 65) * 0.35)) + (Match.isGrit ? 8 : 0));
-          rate = Math.min(88, rate + gritBonusPct);
+          gritBonusPct = Math.min(12, Math.max(0, Math.round((gritVal - 65) * 0.28)) + (Match.isGrit ? 6 : 0));
+          rate = Math.min(74, rate + gritBonusPct);
           gritQteBoost = 1 + gritBonusPct * 0.012;
         }
 
         // 高教練信任 + 關鍵時刻：首張進攻卡獲「教練欽點」戰術加成
         const isCoachPlay = Boolean(side === "OFFENSE" && isCrunch && trust >= 75 && cardIdx === 0);
-        if (isCoachPlay) rate = Math.min(90, rate + 4);
+        if (isCoachPlay) rate = Math.min(80, rate + 4);
 
         // PERFECT 紅利與上限深度綁定該項能力值（低能力即使 PERFECT 也無法超車神射手）
-        const perfBonus = Math.round(6 + Math.max(0, relStat - 50) * 0.34) + Math.min(6, res.finalStats.perfectBonusPct || 0);
-        const perfCeiling = Math.max(30, Math.min(92, Math.round(relStat * 0.95 + 10)));
+        const perfBonus = Math.round(6 + Math.max(0, relStat - 50) * 0.30) + Math.min(6, res.finalStats.perfectBonusPct || 0);
+        const perfCeiling = Math.max(30, Math.min(88, Math.round(relStat * 0.90 + 8)));
         const perfectRate = Math.max(12, Math.min(perfCeiling, Math.round(rate + perfBonus)));
         // 能力值直接影響 QTE 黃金區寬度（0.44x ~ 1.16x）與移動速度（低能力更急促、高能力更從容）
         const statQteScale = Math.max(0.42, Math.min(1.18, 0.48 + (relStat - 50) * 0.0155 - (((Match.league && Match.league.difficultyTier) || 1) - 1) * 0.06)) * gritQteBoost * condProf.qteScaleAdj;

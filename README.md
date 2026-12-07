@@ -1,2 +1,56 @@
-Full AI vibe coding Basketball Simulation game.
-No coding experience. Only make dreams.
+# 🏀 Basketball Time
+
+熱血漫畫分鏡 × 數值驅動 5v5 籃球生涯模擬網頁遊戲（支援行動直向單手操作與 PWA 離線遊玩）。  
+從日本高校全國大賽出發，歷經全美大學聯賽（UCAA）、亞洲職籃、歐洲王者聯賽（EBL）一路挑戰北美頂級職籃（PBA）與國家隊國際賽。
+
+**線上遊玩**：[https://bugkwchang.github.io/Basketball-Time/](https://bugkwchang.github.io/Basketball-Time/)  
+**目前版本**：`v20.8 (2026-12-07)` · Service Worker 快取：`bt-cache-v20.8`
+
+---
+
+## 核心特色
+- **數值驅動 5v5 實戰引擎**：投籃命中、籃板卡位、抄截阻攻、犯規與教練信任均由能力值、對位差距與情境動態演算。
+- **置中大彈窗 QTE 判定**：支援弧線投籃、單／雙段縮圈、三路方向瞬間判斷、連打對抗與雙點鎖定，難度依球員數值動態調整。
+- **漫畫必殺 Cut-in 系統**：動作與專屬漫畫分鏡 1 對 1 對應，支援動態主角背號顯示。
+- **活體跨季聯盟演化**：全聯賽球員年齡成長／老化、高校與大學畢業換血、新秀選秀、社群聯賽 Mod（JSON）匯入與 3 組本機存檔槽。
+
+---
+
+## 資料檔結構（`data/`）
+- `data/leagues.json`：各層級聯賽設定、球隊名單、初始戰力與預設王牌。
+- `data/actions.json`：攻防子彈時間動作卡、所屬區域、`baseRate` 與對應 `cutinId`。
+- `data/cutins.json`：必殺特寫圖片（`.webp`）、擬聲字與台詞設定。
+- `data/events.json`：96 則生涯場外事件（支援 `{{coachName}}`、`{{rivalName}}`、`{{rivalTeam}}` 等動態變數）。
+- `data/skills.json`：特質、技能徽章、紅特與 A＋B 隱藏聯動規則。
+- `data/origins.json`：球員位置模板、天賦稀有度與初始背景設定。
+
+---
+
+## 本地啟動與測試驗證
+
+### 1. 本地啟動開發伺服器
+因遊戲使用 `fetch()` 讀取 `data/*.json` 與 Service Worker，請透過本地 HTTP 伺服器開啟（勿直接雙擊 `file://`）：
+```bash
+python3 -m http.server 8080
+# 開啟 http://localhost:8080/index.html
+```
+
+### 2. 執行資料與版本一致性自動檢查（Lint）
+每次修改資料檔或發版前執行，可檢查 JSON 語法、重複 ID、`events.json` 標點／錯字／變數、`actions.json` → `cutins.json` 引用完整性以及 `index.html` 與 `sw.js` 版本同步：
+```bash
+python3 scripts/lint_data.py
+```
+
+### 3. PWA 快取更新驗證
+1. 開啟遊戲右上角 **⚙️ 遊戲設定中心**，確認最上方「ℹ️ 遊戲版本與離線快取」顯示為最新 `v20.8` 與 `bt-cache-v20.8`。
+2. 若瀏覽器仍停在舊版，於設定頁或瀏覽器執行強制重新整理（Hard Reload），Service Worker 會自動清除舊快取並接管頁面。
+
+---
+
+## 近期更新日誌
+- **v20.8 (2026-12-07)**：全面清理 `data/events.json` 49 處標點拼接／殘缺尾句與錯字；設定頁新增版本號與快取名稱顯示；收斂後期高 OVR（82+）命中率曲線維持關鍵球博弈張力；新增 `scripts/lint_data.py` 與完整 `README.md`。
+- **v20.7 (2026-12-06)**：修正記錄牆改由真實季後賽對陣樹結算（四強淘汰絕不再誤記為冠亞軍）；修正留隊跨季 `leagueYear` 順序與王牌／先發同步；統一晉升門檻常數（28／50／70／88）；將教練信任欄自能力頁移回隊伍頁。
+- **v20.6 (2026-12-06)**：重構比賽 QTE 為置中大型彈窗遮罩，修正選項與 QTE 疊加擠壓球場問題，3 卡／4 卡 ZONE 2×2 零捲軸零裁切。
+- **v20.5 (2026-12-06)**：修正全畫面漫畫 Cut-in 1 對 1 對應動作圖資與圖片快取版本控制。
+- **v20.4 (2026-12-06)**：重繪 10 張 P0/P1 必殺 Cut-in 圖資，新增動態主角背號徽章。
+- **v20.3 (2026-12-06)**：修正跨季隊友成長與本季升降顯示、信任達標升先發、UCAA 年齡與防膨脹上限。
