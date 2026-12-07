@@ -123,7 +123,7 @@
           "base": 0.72,
           "w": 0.003,
           "ok": {
-            "text": "全隊士氣炸裂！、宿敵 {{rivalName}}（{{rivalTeam}}）火藥味飆升！",
+            "text": "全隊士氣炸裂！與宿敵 {{rivalName}}（{{rivalTeam}}）的火藥味瞬間飆升！",
             "eff": {
               "grit": 2,
               "perimDef": 1,
@@ -135,7 +135,7 @@
             ]
           },
           "fail": {
-            "text": "氣勢上稍遜一籌，但心底燃起復仇之火。、宿敵 {{rivalName}}（{{rivalTeam}}）。",
+            "text": "氣勢上稍遜一籌，但心底對宿敵 {{rivalName}}（{{rivalTeam}}）燃起熊熊復仇之火。",
             "eff": {
               "grit": 2,
               "rivalHeat": 20
@@ -190,7 +190,7 @@
           "base": 0.56,
           "w": 0.004,
           "ok": {
-            "text": "激戰至凌晨！最後一球絕殺贏低宿敵 {{rivalName}}（{{rivalTeam}}）！、宿敵 {{rivalName}}（{{rivalTeam}}）！",
+            "text": "激戰至凌晨！最後一球絕殺贏了宿敵 {{rivalName}}（{{rivalTeam}}），街場傳奇就此誕生！",
             "eff": {
               "speed": 2,
               "perimDef": 1,
@@ -438,7 +438,7 @@
           "base": 0.71,
           "w": 0.002,
           "ok": {
-            "text": "廣告大獲好評！、獲得頂級戰靴，但拍攝令。",
+            "text": "廣告大獲好評並獲得頂級戰靴，不過緊湊拍攝日程讓身體稍感疲累。",
             "eff": {
               "reputation": 12,
               "vertical": 2,
@@ -626,7 +626,7 @@
           "base": 0.58,
           "w": 0.004,
           "ok": {
-            "text": "教練 {{coachName}}大讚你眼光獨到！、教練 {{coachName}}信任度大幅上升！",
+            "text": "教練 {{coachName}} 大讚你眼光獨到，對你的戰術信任度大幅上升！",
             "eff": {
               "perimDef": 2,
               "iq": 1,
@@ -635,7 +635,7 @@
             "flags": []
           },
           "fail": {
-            "text": "分析略顯稚嫩，但態度獲肯定。、教練 {{coachName}}。",
+            "text": "分析雖略顯稚嫩，但你的鑽研態度仍獲得教練 {{coachName}} 肯定。",
             "eff": {
               "perimDef": 1,
               "coachTrust": 3
@@ -713,7 +713,7 @@
           "base": 0.9,
           "w": 0.0025,
           "ok": {
-            "text": "保持充沛體能與球隊默契！、教練 {{coachName}}。",
+            "text": "保持充沛體能與球隊默契，教練 {{coachName}} 對你的職業自律深表讚許！",
             "eff": {
               "condition": 12,
               "coachTrust": 4
@@ -799,7 +799,7 @@
           "base": 0.6,
           "w": 0.004,
           "ok": {
-            "text": "全網沸騰！、宿敵 {{rivalName}}（{{rivalTeam}}）！",
+            "text": "全網沸騰！這場隔空交鋒讓你與宿敵 {{rivalName}}（{{rivalTeam}}）成為頭條焦點！",
             "eff": {
               "grit": 2,
               "reputation": 12,
@@ -854,7 +854,7 @@
           "base": 0.68,
           "w": 0.003,
           "ok": {
-            "text": "功力大增！、教練 {{coachName}}！",
+            "text": "功力大增！教練 {{coachName}} 也在場邊點頭稱讚你的進步！",
             "eff": {
               "perimDef": 1,
               "intDef": 1,
@@ -878,7 +878,7 @@
           "base": 0.74,
           "w": 0.002,
           "ok": {
-            "text": "學會頂級賽後恢復習慣！、清走疲勞隱患。",
+            "text": "學會頂級賽後恢復習慣，成功清走累積已久的疲勞隱患！",
             "eff": {
               "condition": 16,
               "iq": 2,
@@ -910,7 +910,7 @@
           "base": 0.65,
           "w": 0.003,
           "ok": {
-            "text": "全隊士氣爆棚！、教練 {{coachName}}！",
+            "text": "全隊士氣爆棚！教練 {{coachName}} 拍掌宣告全隊已進入季後賽狀態！",
             "eff": {
               "grit": 2,
               "coachTrust": 6,
@@ -966,7 +966,7 @@
           "base": 0.65,
           "w": 0.004,
           "ok": {
-            "text": "驚險過關！、教練 {{coachName}}。",
+            "text": "驚險過關保住出賽資格，教練 {{coachName}} 也終於鬆了一口氣。",
             "eff": {
               "iq": 2,
               "coachTrust": 5,
@@ -1135,7 +1135,7 @@
           "base": 0.55,
           "w": 0.004,
           "ok": {
-            "text": "十投九中震懾對手！、宿敵 {{rivalName}}（{{rivalTeam}}）！",
+            "text": "十投九中震懾全場！宿敵 {{rivalName}}（{{rivalTeam}}）臉色凝重地轉身離去！",
             "eff": {
               "threePt": 2,
               "reputation": 10,
@@ -1158,7 +1158,7 @@
           "base": 0.68,
           "w": 0.002,
           "ok": {
-            "text": "氣場全開！、教練 {{coachName}}、宿敵 {{rivalName}}（{{rivalTeam}}）。",
+            "text": "氣場全開！教練 {{coachName}} 讚賞你的沉著，宿敵 {{rivalName}}（{{rivalTeam}}）也收起輕視之心。",
             "eff": {
               "iq": 2,
               "coachTrust": 6,
@@ -1196,7 +1196,7 @@
           "base": 0.6,
           "w": 0.004,
           "ok": {
-            "text": "全場驚呼！垂直彈跳刷新紀錄！、身高體測 +1cm！",
+            "text": "全場驚呼！垂直彈跳刷新紀錄，體測身高亦微幅成長 +1cm！",
             "eff": {
               "vertical": 2,
               "reputation": 12,
@@ -1314,7 +1314,7 @@
           "base": 0.88,
           "w": 0.002,
           "ok": {
-            "text": "徹底化解拉傷危機！、解除拉傷並強化！",
+            "text": "徹底化解拉傷危機，順利解除傷病狀態並強化核心肌群！",
             "eff": {
               "condition": 22,
               "clearInjury": 1,
@@ -1336,7 +1336,7 @@
           "base": 0.5,
           "w": 0.004,
           "ok": {
-            "text": "靠驚人意志克服不適！、教練 {{coachName}}。",
+            "text": "靠驚人意志克服身體不適，教練 {{coachName}} 對你的拚勁深感佩服。",
             "eff": {
               "grit": 2,
               "coachTrust": 6,
@@ -1369,7 +1369,7 @@
           "base": 0.72,
           "w": 0.003,
           "ok": {
-            "text": "隊友重拾笑容！、教練 {{coachName}}！",
+            "text": "隊友重拾笑容找回手感，教練 {{coachName}} 也肯定你的領袖擔當！",
             "eff": {
               "playmaking": 2,
               "coachTrust": 7,
@@ -1425,7 +1425,7 @@
           "base": 0.75,
           "w": 0.002,
           "ok": {
-            "text": "雜誌賣斷市！、宿敵 {{rivalName}}（{{rivalTeam}}）。",
+            "text": "雜誌賣斷市引爆話題，連宿敵 {{rivalName}}（{{rivalTeam}}）也注意到了你的崛起。",
             "eff": {
               "reputation": 15,
               "rivalHeat": 10,
@@ -1535,7 +1535,7 @@
           "base": 0.74,
           "w": 0.002,
           "ok": {
-            "text": "身體協調性大增！、治癒輕傷！",
+            "text": "身體協調性與柔韌度大增，順勢治癒了困擾多時的輕傷！",
             "eff": {
               "speed": 1,
               "vertical": 1,
@@ -1665,7 +1665,7 @@
           "base": 0.62,
           "w": 0.004,
           "ok": {
-            "text": "用實力令質疑者收聲！、教練 {{coachName}}！",
+            "text": "用場上實力令質疑者收聲，教練 {{coachName}} 公開力挺你是球隊核心！",
             "eff": {
               "inside": 2,
               "threePt": 1,
@@ -1760,7 +1760,7 @@
           "base": 0.52,
           "w": 0.004,
           "ok": {
-            "text": "完美滑翔單手劈扣！、全隊士氣大振！",
+            "text": "完美滑翔單手劈扣點燃全場，全隊士氣大振！",
             "eff": {
               "vertical": 2,
               "inside": 1,
@@ -1872,7 +1872,7 @@
           "base": 0.68,
           "w": 0.003,
           "ok": {
-            "text": "兩罰全中全場歡呼！、教練 {{coachName}}！",
+            "text": "兩罰全中引爆全場歡呼，教練 {{coachName}} 欣慰地點頭致意！",
             "eff": {
               "midRange": 2,
               "grit": 1,
@@ -1928,7 +1928,7 @@
           "base": 0.78,
           "w": 0.002,
           "ok": {
-            "text": "全球漲粉！、宿敵 {{rivalName}}（{{rivalTeam}}）！",
+            "text": "精華片段全球漲粉！宿敵 {{rivalName}}（{{rivalTeam}}）也在受訪時點名回應！",
             "eff": {
               "reputation": 14,
               "rivalHeat": 10
@@ -2037,7 +2037,7 @@
           "base": 0.76,
           "w": 0.003,
           "ok": {
-            "text": "棋逢敵手互相進步！、宿敵 {{rivalName}}（{{rivalTeam}}）！",
+            "text": "棋逢敵手互相砥礪進步，與宿敵 {{rivalName}}（{{rivalTeam}}）惺惺相惜！",
             "eff": {
               "iq": 2,
               "perimDef": 1,
@@ -2060,7 +2060,7 @@
           "base": 0.7,
           "w": 0.003,
           "ok": {
-            "text": "戰意燃爆全場！、宿敵 {{rivalName}}（{{rivalTeam}}）！",
+            "text": "戰意燃爆全場！與宿敵 {{rivalName}}（{{rivalTeam}}）的對決張力拉滿！",
             "eff": {
               "grit": 2,
               "threePt": 1,
@@ -2093,7 +2093,7 @@
           "base": 0.66,
           "w": 0.003,
           "ok": {
-            "text": "視野豁然開朗！、教練 {{coachName}}！",
+            "text": "傳球視野豁然開朗，教練 {{coachName}} 讚賞你開始讀懂全場節奏！",
             "eff": {
               "playmaking": 2,
               "iq": 1,
@@ -2202,7 +2202,7 @@
           "base": 0.66,
           "w": 0.003,
           "ok": {
-            "text": "教練 {{coachName}}大為激賞！、教練 {{coachName}}！",
+            "text": "教練 {{coachName}} 大為激賞，決定賦予你更多場上決策權！",
             "eff": {
               "iq": 2,
               "playmaking": 1,
@@ -2351,7 +2351,7 @@
           "base": 0.68,
           "w": 0.002,
           "ok": {
-            "text": "球探高度評價你的成熟心態！、教練 {{coachName}}！",
+            "text": "球探高度評價你的成熟心態，教練 {{coachName}} 也對你的專注讚不絕口！",
             "eff": {
               "iq": 2,
               "coachTrust": 8,
@@ -2384,7 +2384,7 @@
           "base": 0.66,
           "w": 0.003,
           "ok": {
-            "text": "徹底看穿對手重心！、宿敵 {{rivalName}}（{{rivalTeam}}）！",
+            "text": "徹底看穿對手重心變化，宿敵 {{rivalName}}（{{rivalTeam}}）的招牌招式已被你鎖死！",
             "eff": {
               "midRange": 2,
               "iq": 1,
@@ -2527,7 +2527,7 @@
           "base": 0.66,
           "w": 0.002,
           "ok": {
-            "text": "橫移更穩健並徹底治癒拉傷！、治癒輕傷！",
+            "text": "橫移腳步更穩健，並徹底治癒了困擾多時的腳踝輕傷！",
             "eff": {
               "perimDef": 2,
               "condition": 12,
@@ -2621,7 +2621,7 @@
           "base": 0.58,
           "w": 0.0045,
           "ok": {
-            "text": "更衣室士氣瞬間炸裂！、教練 {{coachName}}！",
+            "text": "更衣室士氣瞬間炸裂，教練 {{coachName}} 振臂高呼迎接淘汰賽！",
             "eff": {
               "grit": 2,
               "reputation": 6,
@@ -2646,7 +2646,7 @@
           "base": 0.72,
           "w": 0.003,
           "ok": {
-            "text": "全隊眼神重新聚焦！、教練 {{coachName}}！",
+            "text": "全隊眼神重新聚焦，教練 {{coachName}} 高度讚賞你的領袖沉穩度！",
             "eff": {
               "iq": 2,
               "playmaking": 1,
@@ -2657,7 +2657,7 @@
             ]
           },
           "fail": {
-            "text": "隊友仍有點緊張，但你的沉著贏得肯定。、教練 {{coachName}}。",
+            "text": "隊友仍有點緊張，但你的沉著態度贏得了教練 {{coachName}} 的肯定。",
             "eff": {
               "iq": 1,
               "coachTrust": 3
@@ -2692,7 +2692,7 @@
           "base": 0.56,
           "w": 0.0045,
           "ok": {
-            "text": "品牌大方讓步！、教練 {{coachName}}！",
+            "text": "品牌大方讓步配合賽程，教練 {{coachName}} 也滿意你的成熟處理！",
             "eff": {
               "reputation": 9,
               "condition": 4,
@@ -2717,7 +2717,7 @@
           "base": 0.68,
           "w": 0.002,
           "ok": {
-            "text": "純粹的籃球態度登上校報頭條！、教練 {{coachName}}！",
+            "text": "純粹的籃球態度登上校報頭條，教練 {{coachName}} 大加讚許！",
             "eff": {
               "midRange": 1,
               "perimDef": 1,
@@ -2728,7 +2728,7 @@
             ]
           },
           "fail": {
-            "text": "雖少了點曝光，但訓練紮實。、教練 {{coachName}}。",
+            "text": "雖少了點曝光機會，但紮實訓練讓教練 {{coachName}} 更加信賴你。",
             "eff": {
               "grit": 2,
               "coachTrust": 4
@@ -3170,7 +3170,7 @@
           "base": 0.85,
           "w": 0.002,
           "ok": {
-            "text": "完美避開傷病隱患！、清除潛在傷勢！",
+            "text": "完美避開背靠背舟車勞頓的傷病隱患，成功清除潛在傷勢！",
             "eff": {
               "condition": 16,
               "strength": 1,
@@ -3192,7 +3192,7 @@
           "base": 0.5,
           "w": 0.0045,
           "ok": {
-            "text": "硬漢精神震撼全隊！、教練 {{coachName}}。",
+            "text": "硬漢精神震撼全隊，教練 {{coachName}} 也為你的鬥志動容。",
             "eff": {
               "grit": 2,
               "coachTrust": 7,
@@ -3203,7 +3203,7 @@
             ]
           },
           "fail": {
-            "text": "過度負荷導致膝蓋腫脹發炎！、進入輕傷保護。",
+            "text": "過度負荷導致膝蓋腫脹發炎，被迫進入輕傷保護狀態。",
             "eff": {
               "condition": -14,
               "setInjury": 1
@@ -3331,7 +3331,7 @@
           "base": 0.75,
           "w": 0.003,
           "ok": {
-            "text": "如機器般精準拆解全場壓迫！、教練 {{coachName}}！",
+            "text": "如機器般精準拆解魔鬼客場壓迫，教練 {{coachName}} 拍案叫絕！",
             "eff": {
               "iq": 2,
               "playmaking": 1,
@@ -3536,7 +3536,7 @@
           "base": 0.7,
           "w": 0.002,
           "ok": {
-            "text": "身心煥然一新！、清除疲勞傷患！",
+            "text": "身心煥然一新，累積的疲勞與輕微傷患一掃而空！",
             "eff": {
               "condition": 15,
               "grit": 2,
@@ -3599,7 +3599,7 @@
           "base": 0.64,
           "w": 0.0025,
           "ok": {
-            "text": "大師級風度！、教練 {{coachName}}！",
+            "text": "展現大師級冷靜風度，贏得教練 {{coachName}} 與客隊觀眾的尊重！",
             "eff": {
               "intDef": 1,
               "perimDef": 1,
@@ -3669,7 +3669,7 @@
           "base": 0.56,
           "w": 0.0048,
           "ok": {
-            "text": "管理層被迫奉上超級頂薪！、霸氣震動全聯盟！",
+            "text": "管理層被迫奉上超級頂薪合約，霸氣宣言震動全聯盟！",
             "eff": {
               "reputation": 12,
               "grit": 2
@@ -3954,7 +3954,7 @@
           "base": 0.66,
           "w": 0.0025,
           "ok": {
-            "text": "頂級巨星氣度圈粉無數！、教練 {{coachName}}！",
+            "text": "頂級巨星氣度圈粉無數，教練 {{coachName}} 也力挺你的格局！",
             "eff": {
               "reputation": 9,
               "coachTrust": 7,
@@ -4088,7 +4088,7 @@
           "base": 0.66,
           "w": 0.0025,
           "ok": {
-            "text": "團隊向心力滿格！、教練 {{coachName}}！",
+            "text": "全隊向心力瞬間滿格，國家隊教練 {{coachName}} 欣慰點頭！",
             "eff": {
               "playmaking": 2,
               "perimDef": 1,
@@ -4199,7 +4199,7 @@
           "base": 0.68,
           "w": 0.0038,
           "ok": {
-            "text": "全國球迷動容落淚！、國家隊教練 {{coachName}}！",
+            "text": "為國出征的赤誠讓全國球迷動容落淚，國家隊教練 {{coachName}} 深受感動！",
             "eff": {
               "reputation": 12,
               "grit": 2,
@@ -4363,7 +4363,7 @@
           "base": 0.8,
           "w": 0.0025,
           "ok": {
-            "text": "獲得國家隊體諒，母隊更是大力讚賞！、教練 {{coachName}}！",
+            "text": "獲得國家隊體諒，母隊教練 {{coachName}} 更對你的團隊責任感大力讚賞！",
             "eff": {
               "condition": 12,
               "coachTrust": 6
@@ -4401,7 +4401,7 @@
           "base": 0.7,
           "w": 0.0035,
           "ok": {
-            "text": "徹底跨過心理高牆！、清除傷病陰影！",
+            "text": "徹底跨過心理高牆，完全清除過往傷病陰影！",
             "eff": {
               "vertical": 1,
               "grit": 2,
