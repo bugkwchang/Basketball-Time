@@ -136,6 +136,12 @@ def main():
         lint_actions_and_cutins(act_data, cut_data)
     if lg_data is not None:
         check_unique_ids(lg_data.get("leagues", []), "data/leagues.json")
+        mod_data = load_json("data/sample_mod.json")
+        if mod_data is not None:
+            base_ids = {(l["id"], t["id"]) for l in lg_data.get("leagues", []) for t in l.get("teams", [])}
+            mod_ids = {(l["id"], t["id"]) for l in mod_data.get("leagues", []) for t in l.get("teams", [])}
+            if base_ids != mod_ids:
+                err(f"sample_mod.json team IDs mismatch leagues.json: diff={base_ids ^ mod_ids}")
     if sk_data is not None:
         check_unique_ids(sk_data.get("skills", []), "data/skills.json")
     if org_data is not None and isinstance(org_data.get("origins"), list):
