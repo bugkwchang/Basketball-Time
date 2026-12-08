@@ -1,6 +1,6 @@
 {
-  "name": "Basketball Time — 熱血籃球生涯模擬",
-  "short_name": "Basketball Time",
+  "name": "籃球時光 — 熱血籃球生涯模擬",
+  "short_name": "籃球時光",
   "description": "從 15 歲全國高校大賽起步，體驗子彈時間關鍵決策、活體跨季聯賽與 6 大舞台的熱血漫畫籃球養成遊戲。",
   "start_url": "./index.html",
   "scope": "./",

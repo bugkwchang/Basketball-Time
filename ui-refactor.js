@@ -3,7 +3,7 @@ function _esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 /* =========================================================================
-   《Basketball Time》UI Refactor Controller v2 (ui-refactor.js)
+   《籃球時光》UI Refactor Controller v2 (ui-refactor.js)
    - One-page mobile Hub with drill-down modals (Match / Me / Team)
    - Compact Live Match HUD + floating Live Detailed Stats modal
    - Pre-Match Coach Directive with real Trust & Chemistry defiance penalties
@@ -111,11 +111,16 @@ window.BTUI = (() => {
   ];
 
   const POS_CARDS = [
-    { code: "PG", name: "控球後衛 (PG)", desc: "全隊大腦 · 組織、球商、速度與外線防守突出" },
-    { code: "SG", name: "得分後衛 (SG)", desc: "外線殺手 · 三分、中投與關鍵時刻火力最強" },
-    { code: "SF", name: "小前鋒 (SF)", desc: "全能搖擺 · 攻守均衡、切投兼備最容易上手" },
-    { code: "PF", name: "大前鋒 (PF)", desc: "禁區鐵閘 · 籃板、力量、內線終結與護框兼備" },
-    { code: "C",  name: "中鋒 (C)",     desc: "內線支柱 · 身高壓制、護框封阻與禁區統治力" }
+    { code: "PG", shortName: "控球後衛", name: "控球後衛 (PG)", height: "~176cm", tags: ["組織", "速度", "外防"], desc: "全隊大腦 · 節奏掌控、快攻突破與外線壓迫" },
+    { code: "SG", shortName: "得分後衛", name: "得分後衛 (SG)", height: "~183cm", tags: ["三分", "中投", "意志"], desc: "外線殺手 · 冷血三分、關鍵球與無球跑位火力" },
+    { code: "SF", shortName: "小前鋒",   name: "小前鋒 (SF)",   height: "~189cm", tags: ["全能", "切投", "攻守"], desc: "全能搖擺 · 攻防一體、最容易上手的王牌翼側" },
+    { code: "PF", shortName: "大前鋒",   name: "大前鋒 (PF)",   height: "~195cm", tags: ["籃板", "力量", "終結"], desc: "禁區鐵閘 · 硬漢對抗、二次進攻與協防護框" },
+    { code: "C",  shortName: "中鋒",     name: "中鋒 (C)",      height: "~201cm", tags: ["護框", "籃板", "內線"], desc: "內線支柱 · 身高壓制、制空封阻與禁區統治力" }
+  ];
+  const ROOKIE_RANDOM_NAMES = [
+    "林逸風", "陳冠宇", "張翔", "許明軒", "周子豪",
+    "黃俊傑", "江柏翰", "吳承恩", "鄭浩然", "葉星辰",
+    "梁凱文", "高志遠", "謝明哲", "蘇宇軒", "彭家豪"
   ];
 
   function escAttr(str) {
@@ -1756,37 +1761,56 @@ window.BTUI = (() => {
     if (!wrap || typeof SaveManager === "undefined" || !SaveManager.listSlots) return;
     const slots = await SaveManager.listSlots();
     const active = SaveManager.getActiveSlot();
-    const fmtDate = (ts) => {
-      try {
-        const d = new Date(ts);
-        return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-      } catch (_) { return ""; }
-    };
+    const allEmpty = slots.every(s => s.empty || !s.meta);
+
     wrap.innerHTML = slots.map(s => {
       const isAct = s.slot === active;
       if (s.empty || !s.meta) {
+        if (allEmpty && s.slot === 1) {
+          return `
+            <div class="save-slot-card empty featured-new">
+              <div class="bt-slot-featured-head">
+                <span class="save-slot-badge gold">存檔 1 · 推薦開局</span>
+                <span class="bt-slot-new-hint">15 歲高一新秀起跑</span>
+              </div>
+              <div class="bt-slot-featured-copy">挑選你的主打位置、鑑定天生球星天賦，踏上稱霸高校與職業聯賽的旅程！</div>
+              <button type="button" class="manga-btn primary bt-slot-cta bt-slot-hero-cta" data-slot-new="${s.slot}">🏀 立即開啟生涯</button>
+            </div>`;
+        }
         return `
-          <div class="save-slot-card empty ${isAct ? "active-slot" : ""}">
+          <div class="save-slot-card empty compact-empty ${isAct && !allEmpty ? "active-slot" : ""}">
             <div class="bt-slot-empty-row">
-              <span class="save-slot-badge">存檔 ${s.slot}</span>
-              <button type="button" class="manga-btn primary bt-slot-cta" data-slot-new="${s.slot}">🏀 開始新遊戲</button>
+              <div class="bt-slot-empty-meta">
+                <span class="save-slot-badge">存檔 ${s.slot}</span>
+                <span class="bt-slot-empty-lbl">空存檔槽位</span>
+              </div>
+              <button type="button" class="manga-btn bt-slot-secondary-cta" data-slot-new="${s.slot}">＋ 新建生涯</button>
             </div>
           </div>`;
       }
       const m = s.meta;
+      const posTxt = _esc(m.pos || "SG");
+      const jNum = m.jerseyNum || 10;
+      const shortLg = (m.leagueName || "").replace(/（[^）]*）/g, "").trim(); const lgTxt = shortLg ? ` · ${_esc(shortLg)}` : "";
       return `
-        <div class="save-slot-card ${isAct ? "active-slot" : ""}">
+        <div class="save-slot-card filled ${isAct ? "active-slot" : ""}">
           <div class="bt-slot-filled-row">
-            <div class="bt-slot-info">
-              <div class="bt-slot-title">
-                <span class="save-slot-badge ${isAct ? "gold" : ""}">存檔 ${s.slot}</span>
-                <span>${_esc(m.name)}</span>
-                <span class="bt-slot-ovr">OVR ${m.ovr}</span>
+            <div class="bt-slot-profile">
+              <div class="bt-slot-crest">
+                <span class="bt-slot-jnum">#${jNum}</span>
+                <span class="bt-slot-pos">${posTxt}</span>
               </div>
-              <div class="bt-slot-sub">第 ${m.careerYear} 季 · ${_esc(m.teamName)} (${_esc(m.wl)})${m.retired ? " · 名人堂" : ""}</div>
+              <div class="bt-slot-info">
+                <div class="bt-slot-title">
+                  <span class="save-slot-badge ${isAct ? "gold" : ""}">存檔 ${s.slot}</span>
+                  <span class="bt-slot-name">${_esc(m.name)}</span>
+                  <span class="bt-slot-ovr">OVR ${m.ovr}</span>
+                </div>
+                <div class="bt-slot-sub">第 ${m.careerYear} 季 · ${_esc(m.teamName)} (${_esc(m.wl)})${lgTxt}${m.retired ? " · 🏛️ 名人堂" : ""}</div>
+              </div>
             </div>
             <div class="bt-slot-btns">
-              <button type="button" class="manga-btn primary bt-slot-cta" data-slot-load="${s.slot}">▶ 繼續</button>
+              <button type="button" class="manga-btn primary bt-slot-cta" data-slot-load="${s.slot}">▶ 繼續征戰</button>
               <button type="button" class="manga-btn bt-slot-mini" data-slot-export="${s.slot}" title="備份存檔">📤</button>
               <button type="button" class="manga-btn bt-slot-mini bt-slot-del" data-slot-delete="${s.slot}" title="刪除存檔">🗑️</button>
             </div>
@@ -1806,17 +1830,64 @@ window.BTUI = (() => {
     await renderTitleSaveSlots();
   }
 
+  function syncCreateNextBtnLabel(posCode) {
+    const btn = document.getElementById("btnStep1Next");
+    if (!btn) return;
+    const info = POS_CARDS.find(p => p.code === posCode) || POS_CARDS[1];
+    btn.textContent = `以【${info.shortName} ${info.code}】鑑定天賦 →`;
+  }
+
+  function selectCreatePos(posCode, triggerRebuild = true) {
+    const valid = ["PG", "SG", "SF", "PF", "C"];
+    const nextPos = valid.includes(posCode) ? posCode : "SG";
+    window.__btSelectedPos = nextPos;
+    const sel = document.getElementById("inpPlayerPos");
+    if (sel) {
+      sel.value = nextPos;
+    }
+    const box = document.getElementById("posPickGrid");
+    if (box) {
+      box.querySelectorAll("[data-pick-pos]").forEach(btn => {
+        const isSel = btn.dataset.pickPos === nextPos;
+        btn.classList.toggle("selected", isSel);
+        btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+      });
+    }
+    syncCreateNextBtnLabel(nextPos);
+    if (triggerRebuild && typeof buildCreationDraft === "function") {
+      buildCreationDraft(false);
+    }
+  }
+
   function renderPosPickCards() {
     const box = document.getElementById("posPickGrid");
     const sel = document.getElementById("inpPlayerPos");
     if (!box || !sel) return;
-    const cur = sel.value || "SG";
-    box.innerHTML = POS_CARDS.map(p => `
-      <button type="button" class="pos-pick-card ${p.code === cur ? "selected" : ""}" data-pick-pos="${p.code}">
-        <div class="pos-pick-code">${p.name}</div>
-        <div class="pos-pick-desc">${p.desc}</div>
-      </button>
-    `).join("");
+    const cur = (typeof window.getSelectedCreatePos === "function")
+      ? window.getSelectedCreatePos()
+      : (window.__btSelectedPos || sel.value || "SG");
+    window.__btSelectedPos = cur;
+    sel.value = cur;
+    box.innerHTML = POS_CARDS.map(p => {
+      const isSel = p.code === cur;
+      const tagsHtml = p.tags.map(t => `<span class="pos-pick-tag">${t}</span>`).join("");
+      return `
+        <button type="button" class="pos-pick-card ${isSel ? "selected" : ""}" data-pick-pos="${p.code}" aria-pressed="${isSel ? "true" : "false"}">
+          <div class="pos-pick-left">
+            <span class="pos-pick-badge">${p.code}</span>
+            <span class="pos-pick-ht">${p.height}</span>
+          </div>
+          <div class="pos-pick-main">
+            <div class="pos-pick-head">
+              <span class="pos-pick-code">${p.name}</span>
+              <span class="pos-pick-lock">✓ 已鎖定</span>
+            </div>
+            <div class="pos-pick-tags">${tagsHtml}</div>
+            <div class="pos-pick-desc">${p.desc}</div>
+          </div>
+        </button>`;
+    }).join("");
+    syncCreateNextBtnLabel(cur);
   }
 
   function setCreateStep(step) {
@@ -1833,7 +1904,19 @@ window.BTUI = (() => {
       if (panel) panel.style.display = (n === step) ? "block" : "none";
     });
     if (step === 1) renderPosPickCards();
-    if (step === 2 && typeof buildCreationDraft === "function") buildCreationDraft(false);
+    if (step === 2 && typeof buildCreationDraft === "function") {
+      const activePos = (typeof window.getSelectedCreatePos === "function")
+        ? window.getSelectedCreatePos()
+        : (window.__btSelectedPos || document.getElementById("inpPlayerPos")?.value || "SG");
+      selectCreatePos(activePos, false);
+      buildCreationDraft(false);
+      const card = document.getElementById("createPreviewCard");
+      if (card) {
+        card.classList.remove("gacha-reveal");
+        void card.offsetWidth;
+        card.classList.add("gacha-reveal");
+      }
+    }
     if (step === 3) {
       const sum = document.getElementById("step3PlayerSummary");
       if (sum && season && season.player) {
@@ -2449,7 +2532,7 @@ window.BTUI = (() => {
 
     ctx.fillStyle = "#FACC15";
     ctx.font = "900 22px sans-serif";
-    ctx.fillText("BASKETBALL TIME  ·  HALL OF FAME EDITION", 72, 86);
+    ctx.fillText("籃球時光  ·  名人堂典藏版", 72, 86);
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "900 40px sans-serif";
     ctx.fillText(season.retired ? "傳奇謝幕・名人堂生涯紀念號" : "熱血籃球傳奇・生涯戰績特刊", 72, 136);
@@ -2578,7 +2661,7 @@ window.BTUI = (() => {
     // 9. Footer stamp
     ctx.fillStyle = "#111111";
     ctx.font = "900 18px sans-serif";
-    ctx.fillText("BASKETBALL TIME  ·  熱血籃球傳奇", 62, 1132);
+    ctx.fillText("籃球時光  ·  熱血籃球傳奇", 62, 1132);
     ctx.fillStyle = "#666666";
     ctx.font = "700 16px sans-serif";
     ctx.fillText(`GENERATED ${new Date().toISOString().slice(0, 10)}`, W - 268, 1132);
@@ -2940,10 +3023,17 @@ window.BTUI = (() => {
       posGrid.addEventListener("click", (e) => {
         const card = e.target.closest("[data-pick-pos]");
         if (!card) return;
-        const sel = document.getElementById("inpPlayerPos");
-        if (sel) sel.value = card.dataset.pickPos;
-        renderPosPickCards();
-        if (typeof buildCreationDraft === "function") buildCreationDraft(false);
+        selectCreatePos(card.dataset.pickPos, true);
+        SoundFX.tap();
+      });
+    }
+    const randNameBtn = document.getElementById("btnRandomPlayerName");
+    if (randNameBtn) {
+      randNameBtn.addEventListener("click", () => {
+        const inp = document.getElementById("inpPlayerName");
+        if (!inp) return;
+        const pool = ROOKIE_RANDOM_NAMES.filter(n => n !== inp.value.trim());
+        inp.value = pool[Math.floor(Math.random() * pool.length)] || ROOKIE_RANDOM_NAMES[0];
         SoundFX.tap();
       });
     }
@@ -3713,77 +3803,9 @@ window.BTUI = (() => {
   }
 
   function initCreateRollFloatingModal() {
-    if (document.getElementById("btCreateRollModal")) return;
-    const step2 = document.getElementById("createStep2");
-    const previewCard = document.getElementById("createPreviewCard");
-    if (!step2 || !previewCard) return;
-
-    const modal = document.createElement("div");
-    modal.id = "btCreateRollModal";
-    modal.className = "bt-create-roll-modal";
-    modal.innerHTML = `
-      <div class="bt-create-roll-sheet">
-        <div class="bt-create-roll-head">
-          <span class="bt-create-roll-title">⚡ 天賦與出身鑑定結果</span>
-          <button type="button" class="bt-create-roll-close" id="btCloseRollModal" aria-label="關閉">✕</button>
-        </div>
-        <div id="btCreateRollModalBody"></div>
-        <div class="bt-create-roll-actions">
-          <button type="button" class="manga-btn gold" id="btModalRerollBtn" style="min-height:46px;">🎲 再抽一次</button>
-          <button type="button" class="manga-btn primary" id="btModalConfirmBtn" style="min-height:46px;">🏀 確定開局 →</button>
-        </div>
-      </div>`;
-    document.body.appendChild(modal);
-
-    const openRollModal = () => {
-      const body = document.getElementById("btCreateRollModalBody");
-      if (body && previewCard) body.innerHTML = previewCard.innerHTML;
-      const rerollBtn = document.getElementById("btModalRerollBtn");
-      const origRoll = document.getElementById("btnCreateRoll");
-      if (rerollBtn && origRoll) {
-        rerollBtn.disabled = Boolean(origRoll.disabled);
-        rerollBtn.textContent = origRoll.disabled ? "🎲 重骰已用完" : "🎲 再抽一次";
-      }
-      modal.classList.add("show");
-    };
-    const closeRollModal = () => modal.classList.remove("show");
-
-    document.getElementById("btCloseRollModal").addEventListener("click", closeRollModal);
-    modal.addEventListener("click", (e) => { if (e.target === modal) closeRollModal(); });
-    document.getElementById("btModalRerollBtn").addEventListener("click", () => {
-      const origRoll = document.getElementById("btnCreateRoll");
-      if (origRoll && !origRoll.disabled) {
-        origRoll.click();
-        setTimeout(openRollModal, 40);
-      }
-    });
-    document.getElementById("btModalConfirmBtn").addEventListener("click", () => {
-      closeRollModal();
-      const origConfirm = document.getElementById("btnConfirmCareer");
-      if (origConfirm) origConfirm.click();
-    });
-
-    const origRollBtn = document.getElementById("btnCreateRoll");
-    if (origRollBtn && !origRollBtn.__p1ModalBound) {
-      origRollBtn.addEventListener("click", () => {
-        if (window.innerWidth <= 640) setTimeout(openRollModal, 40);
-      });
-      origRollBtn.__p1ModalBound = true;
-    }
-
-    // Add a clean "⚡ 查看目前天賦鑑定書" trigger right above roll button for instant viewing anytime
-    if (!document.getElementById("btViewRollCardBtn") && origRollBtn && origRollBtn.parentElement) {
-      const viewBtn = document.createElement("button");
-      viewBtn.id = "btViewRollCardBtn";
-      viewBtn.type = "button";
-      viewBtn.className = "manga-btn";
-      viewBtn.style.cssText = "width:100%; min-height:42px;";
-      viewBtn.textContent = "⚡ 查看目前天賦與出身鑑定書";
-      viewBtn.addEventListener("click", openRollModal);
-      origRollBtn.parentElement.insertBefore(viewBtn, origRollBtn);
-    }
-
-    window.BTCreateModal = { open: openRollModal, close: closeRollModal };
+    // v20.13: Scouting Report is rendered directly inline on Step 2 (mobile & desktop)
+    // with gacha reveal animation, eliminating the redundant popup modal and stale HTML copy.
+    window.BTCreateModal = { open: () => {}, close: () => {} };
   }
 
 

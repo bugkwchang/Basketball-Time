@@ -2767,12 +2767,7 @@ body.bt-v19-p1 #btP1TrainHost #apActionsGrid .ap-card > div:last-child {
   color: #FACC15;
 }
 
-/* Zero-Scroll Create Character Step 2: hide inline bottom preview card, show in floating modal */
-@media (max-width: 640px) {
-  body.bt-v19-p1 #viewCreate #createStep2 .c-7 {
-    display: none !important;
-  }
-}
+/* v20.13: Step 2 Scouting Report (.c-7) stays visible inline on mobile & desktop */
 
 .bt-create-roll-modal {
   position: fixed;
@@ -4629,4 +4624,830 @@ body.bt-v19-p1 #viewMatch.active #qtePanel .qte-dir-btn {
     min-height: 66px !important;
     font-size: 13.5px !important;
   }
+}
+
+
+/* =========================================================================
+   v20.13 — 籃球時光：標題存檔頁美化 + 選位高對比卡片 + 內嵌球探抽卡舞台
+   ========================================================================= */
+
+/* --- 1. Title & Save Slots Screen (#viewTitle) --- */
+body.bt-v19-p1 #viewTitle.active {
+  min-height: 100dvh;
+  max-height: none;
+  overflow-y: auto;
+  justify-content: center;
+  padding: 14px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+  background-color: #EFE9DC;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(200, 30, 30, 0.08), transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(217, 119, 6, 0.09), transparent 48%),
+    radial-gradient(rgba(17, 17, 17, 0.09) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 12px 12px;
+}
+
+body.bt-v19-p1 #viewTitle .title-shell {
+  max-width: 452px;
+  border: 3px solid #151311;
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 #151311;
+  background: #FAF7F0;
+}
+
+body.bt-v19-p1 #viewTitle .title-hero {
+  position: relative !important;
+  min-height: 186px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 0 !important;
+  background: #141210 !important;
+  border-bottom: 4px solid #C81E1E !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-hero > img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 14% !important;
+  opacity: 0.72 !important;
+  filter: contrast(1.06) saturate(1.08);
+  pointer-events: none;
+}
+
+.title-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 13, 11, 0.52) 0%,
+    rgba(16, 13, 11, 0.14) 36%,
+    rgba(16, 13, 11, 0.84) 84%,
+    rgba(16, 13, 11, 0.96) 100%
+  );
+  pointer-events: none;
+}
+
+.title-hero-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px 0;
+  gap: 8px;
+}
+
+.title-ribbon {
+  background: #FACC15 !important;
+  color: #151311 !important;
+  border: 2px solid #151311 !important;
+  box-shadow: 2px 2px 0 #151311 !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.06em;
+  padding: 3px 8px !important;
+}
+
+.title-ver-pill {
+  background: rgba(21, 19, 17, 0.78);
+  color: #FDE68A;
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+body.bt-v19-p1 #viewTitle .title-hero-content {
+  position: relative !important;
+  z-index: 2 !important;
+  background: none !important;
+  padding: 28px 14px 13px !important;
+  gap: 4px !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-logo-main {
+  font-size: clamp(32px, 8.6vw, 40px) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.1em !important;
+  color: #FFFDF7 !important;
+  text-shadow: 3px 3px 0 #C81E1E, 5px 5px 0 rgba(0, 0, 0, 0.85) !important;
+  line-height: 1.08 !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-logo-sub {
+  display: block !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  color: #F5EEDB !important;
+  opacity: 0.94 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.02em;
+}
+
+body.bt-v19-p1 #viewTitle .title-body {
+  padding: 12px !important;
+  gap: 10px !important;
+}
+
+body.bt-v19-p1 #viewTitle .save-slots-wrap {
+  gap: 8px !important;
+}
+
+/* Featured New Game Slot (when all slots empty) */
+body.bt-v19-p1 #viewTitle .save-slot-card.featured-new {
+  background: linear-gradient(180deg, #FFFDF7 0%, #FEF3C7 100%) !important;
+  border: 2.5px solid #151311 !important;
+  border-style: solid !important;
+  box-shadow: 4px 4px 0 #C81E1E !important;
+  padding: 12px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bt-slot-featured-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.bt-slot-new-hint {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #991B1B;
+}
+
+.bt-slot-featured-copy {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #292524;
+  line-height: 1.45;
+}
+
+.bt-slot-hero-cta {
+  width: 100% !important;
+  min-height: 48px !important;
+  font-size: 16px !important;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #DC2626 0%, #B91C1C 100%) !important;
+  box-shadow: 3px 3px 0 #151311 !important;
+}
+
+/* Secondary Empty Slot */
+body.bt-v19-p1 #viewTitle .save-slot-card.compact-empty {
+  background: #F4EFE4 !important;
+  border: 2px dashed rgba(21, 19, 17, 0.35) !important;
+  box-shadow: none !important;
+  padding: 8px 10px !important;
+}
+
+.bt-slot-empty-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bt-slot-empty-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: #78716C;
+}
+
+.bt-slot-secondary-cta {
+  min-height: 34px !important;
+  padding: 5px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  background: #FFFDF7 !important;
+  color: #151311 !important;
+  border: 2px solid #151311 !important;
+  box-shadow: 2px 2px 0 #151311 !important;
+}
+
+/* Filled Career Profile Slot */
+body.bt-v19-p1 #viewTitle .save-slot-card.filled {
+  background: #FFFDF7 !important;
+  border: 2.5px solid #151311 !important;
+  border-left: 6px solid #151311 !important;
+  box-shadow: 3px 3px 0 #151311 !important;
+  padding: 10px !important;
+}
+
+body.bt-v19-p1 #viewTitle .save-slot-card.filled.active-slot {
+  border-left-color: #C81E1E !important;
+  box-shadow: 4px 4px 0 #C81E1E !important;
+}
+
+.bt-slot-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bt-slot-crest {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  background: #151311;
+  color: #FAF7F0;
+  border: 2px solid #151311;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 2px 2px 0 #C81E1E;
+}
+
+.bt-slot-jnum {
+  font-size: 15px;
+  font-weight: 900;
+  color: #FACC15;
+}
+
+.bt-slot-pos {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.bt-slot-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.bt-v19-p1 #viewTitle .bt-slot-ovr {
+  margin-left: auto;
+  background: #FEF3C7;
+  border: 1.5px solid #D97706;
+  color: #92400E;
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-size: 12px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* Compact Utility Footer (Backup + Mod) */
+body.bt-v19-p1 #viewTitle .save-backup-bar button {
+  min-height: 36px !important;
+  font-size: 12.5px !important;
+  background: #F4EFE4 !important;
+  border-color: rgba(21, 19, 17, 0.55) !important;
+  box-shadow: none !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-mod-bar {
+  background: #F4EFE4 !important;
+  border: 2px solid rgba(21, 19, 17, 0.65) !important;
+  border-radius: 4px !important;
+  padding: 8px 10px !important;
+  gap: 6px !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-mod-bar > div:first-child {
+  flex-wrap: wrap !important;
+  row-gap: 2px;
+}
+
+body.bt-v19-p1 #viewTitle #titleModStatus {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  font-size: 11.5px !important;
+  line-height: 1.3;
+  color: #991B1B !important;
+}
+
+body.bt-v19-p1 #viewTitle .title-mod-bar button {
+  min-height: 34px !important;
+  font-size: 12px !important;
+}
+
+/* --- 2. Career Creation Step 1: High-Contrast Tactical Position Cards --- */
+.create-field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #292524;
+  margin-bottom: 4px;
+}
+
+.create-name-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.create-name-row .field-sel {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 800;
+  min-height: 44px;
+}
+
+.create-rand-name-btn {
+  min-height: 44px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+  background: #FEF3C7 !important;
+  color: #151311 !important;
+}
+
+.pos-pick-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.pos-pick-card {
+  position: relative;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 11px !important;
+  border: 2.5px solid #151311 !important;
+  border-radius: 5px;
+  background: #FFFDF7 !important;
+  color: #151311 !important;
+  box-shadow: 3px 3px 0 #151311 !important;
+  transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pos-pick-card:active {
+  transform: translate(1px, 1px);
+}
+
+.pos-pick-left {
+  width: 56px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+  border-radius: 4px;
+  background: #F4EFE4;
+  border: 2px solid #151311;
+}
+
+.pos-pick-badge {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+  color: #151311;
+  letter-spacing: 0.04em;
+}
+
+.pos-pick-ht {
+  font-size: 10px;
+  font-weight: 800;
+  color: #57534E;
+  margin-top: 3px;
+}
+
+.pos-pick-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pos-pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pos-pick-code {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.pos-pick-lock {
+  display: none;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #C81E1E;
+  color: #FFFFFF;
+  border: 1.5px solid #FACC15;
+  white-space: nowrap;
+}
+
+.pos-pick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pos-pick-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #EDE7D9;
+  color: #44403C;
+  border: 1px solid rgba(21, 19, 17, 0.22);
+}
+
+.pos-pick-desc {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #57534E;
+  line-height: 1.35;
+}
+
+/* Unmistakable Selected State: Deep Ink + Crimson/Gold Glow */
+.pos-pick-card.selected {
+  background: #181513 !important;
+  color: #FAF7F0 !important;
+  border-color: #C81E1E !important;
+  box-shadow: 4px 4px 0 #C81E1E !important;
+}
+
+.pos-pick-card.selected .pos-pick-left {
+  background: #C81E1E;
+  border-color: #FACC15;
+}
+
+.pos-pick-card.selected .pos-pick-badge {
+  color: #FFFFFF;
+}
+
+.pos-pick-card.selected .pos-pick-ht {
+  color: #FDE68A;
+}
+
+.pos-pick-card.selected .pos-pick-code {
+  color: #FACC15;
+}
+
+.pos-pick-card.selected .pos-pick-lock {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pos-pick-card.selected .pos-pick-tag {
+  background: rgba(250, 204, 21, 0.16);
+  color: #FDE68A;
+  border-color: rgba(250, 204, 21, 0.45);
+}
+
+.pos-pick-card.selected .pos-pick-desc {
+  color: #E7E5E4;
+}
+
+/* --- 3. Career Creation Step 2: Inline Scouting Report Gacha Stage --- */
+.create-step2-grid {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .create-step2-grid {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .create-scout-card {
+    order: 1;
+  }
+  .create-ctrl-card {
+    order: 2;
+  }
+}
+
+.create-ctrl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.create-step2-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.create-roll-cta {
+  width: 100%;
+  min-height: 48px !important;
+  font-size: 14.5px !important;
+  font-weight: 900 !important;
+}
+
+.create-step2-navrow {
+  display: flex;
+  gap: 8px;
+}
+
+.create-step2-navrow #btnStep2Back {
+  min-height: 46px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.create-step2-navrow #btnConfirmCareer {
+  flex: 1;
+  min-height: 46px;
+  font-size: 14.5px;
+}
+
+/* Scouting Card 4-Tier Rarity Themes */
+#createPreviewCard.rarity-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  padding: 12px;
+  border: 2.5px solid #151311;
+  box-shadow: 4px 4px 0 #151311;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+#createPreviewCard.rarity-card.COMMON {
+  background: linear-gradient(180deg, #FFFDF7 0%, #F4EFE4 100%);
+  border-color: #151311;
+}
+
+#createPreviewCard.rarity-card.REGIONAL {
+  background: linear-gradient(180deg, #F0FDF4 0%, #DCFCE7 100%);
+  border-color: #15803D;
+  box-shadow: 4px 4px 0 #15803D;
+}
+
+#createPreviewCard.rarity-card.GENERATIONAL {
+  background: linear-gradient(180deg, #FAF5FF 0%, #EDE9FE 55%, #FEF3C7 100%);
+  border-color: #7E22CE;
+  box-shadow: 4px 4px 0 #7E22CE, 0 0 18px rgba(147, 51, 234, 0.22);
+}
+
+#createPreviewCard.rarity-card.MYTHIC {
+  background: linear-gradient(160deg, #FFFBEB 0%, #FEF3C7 45%, #FEE2E2 100%);
+  border-color: #B91C1C;
+  box-shadow: 4px 4px 0 #B91C1C, 0 0 22px rgba(217, 119, 6, 0.35);
+}
+
+/* Gacha Reveal Animation */
+@keyframes btScoutReveal {
+  0% { opacity: 0.25; transform: scale(0.95) translateY(8px); }
+  55% { opacity: 1; transform: scale(1.015) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes btStampSlam {
+  0% { opacity: 0; transform: scale(1.45) rotate(-6deg); }
+  65% { opacity: 1; transform: scale(0.96) rotate(-1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes btSheenSweep {
+  0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  30% { opacity: 0.7; }
+  100% { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+}
+
+#createPreviewCard.rarity-card.gacha-reveal {
+  animation: btScoutReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#createPreviewCard.rarity-card.gacha-reveal .scout-rarity-stamp {
+  animation: btStampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+#createPreviewCard.rarity-card.gacha-reveal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  pointer-events: none;
+  animation: btSheenSweep 0.62s ease-out 0.05s both;
+}
+
+/* Scouting Report Inner Layout */
+.scout-top-band {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.scout-rarity-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.scout-rarity-stamp {
+  font-size: 12px !important;
+  padding: 3px 8px !important;
+}
+
+.scout-stars {
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #D97706;
+}
+
+.scout-ovr-pill {
+  background: #151311;
+  color: #FAF7F0;
+  border: 2px solid #FACC15;
+  border-radius: 5px;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+  box-shadow: 2px 2px 0 rgba(21, 19, 17, 0.35);
+}
+
+.scout-ovr-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #FDE68A;
+  letter-spacing: 0.05em;
+}
+
+.scout-ovr-num {
+  font-size: 20px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+.scout-identity-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid rgba(21, 19, 17, 0.18);
+  border-radius: 5px;
+  margin-bottom: 8px;
+}
+
+.scout-pos-chip {
+  min-width: 44px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #C81E1E;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 900;
+  border: 2px solid #151311;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 #151311;
+  flex-shrink: 0;
+}
+
+.scout-id-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.scout-id-main {
+  font-size: 15px;
+  font-weight: 900;
+  color: #151311;
+  line-height: 1.25;
+}
+
+.scout-id-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #44403C;
+  margin-top: 2px;
+}
+
+.scout-arch-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+.scout-arch-desc {
+  font-size: 12px;
+  font-weight: 700;
+  color: #44403C;
+  line-height: 1.4;
+}
+
+.scout-hot-line {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #991B1B;
+  background: rgba(254, 226, 226, 0.75);
+  border-left: 3px solid #C81E1E;
+  padding: 3px 8px;
+  border-radius: 2px;
+  margin-bottom: 6px;
+}
+
+.scout-bg-desc {
+  font-size: 12px;
+  font-weight: 700;
+  color: #44403C;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.scout-chips-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+/* 12-Stat Compact Visual Meter Grid */
+.scout-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.scout-stat-cell {
+  background: rgba(255, 253, 247, 0.92);
+  border: 1.5px solid rgba(21, 19, 17, 0.35);
+  border-radius: 4px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scout-stat-cell.is-hot {
+  background: #FFFBEB;
+  border: 2px solid #D97706;
+  box-shadow: 1.5px 1.5px 0 #C81E1E;
+}
+
+.scout-stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #292524;
+}
+
+.scout-stat-val {
+  font-size: 13px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.scout-stat-cell.high .scout-stat-val,
+.scout-stat-cell.is-hot .scout-stat-val {
+  color: #B91C1C;
+}
+
+.scout-stat-bar {
+  width: 100%;
+  height: 5px;
+  background: rgba(21, 19, 17, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.scout-stat-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #57534E;
+}
+
+.scout-stat-cell.mid .scout-stat-bar > span {
+  background: #D97706;
+}
+
+.scout-stat-cell.high .scout-stat-bar > span,
+.scout-stat-cell.is-hot .scout-stat-bar > span {
+  background: linear-gradient(90deg, #DC2626 0%, #F59E0B 100%);
 }
