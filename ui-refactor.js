@@ -2878,7 +2878,8 @@ window.BTUI = (() => {
     const drawerBindings = [
       ["btnOpenTrainModal", "🏋️ 本週培育特訓", "每輪 2 點行動力", "drawerSecTrain"],
       ["btnOpenStatsModal", "📊 12 項能力與技能徽章", "附聯盟對比", "drawerSecStats"],
-      ["btnOpenRivalModal", "🔥 宿敵檔案與人生經歷", "自動時間軸", "drawerSecRival"],
+      ["btnOpenRivalModal", "🔥 宿敵檔案與勁敵名單", "現役王牌對決", "drawerSecRival"],
+      ["btnOpenLifeLogModal", "📅 人生經歷時間軸", "自動事件紀錄", "drawerSecLifeLog"],
       ["btnOpenCareerModal", "🏛️ 生涯履歷與名人堂", "獎盃、海報與履歷", "drawerSecCareer"],
       ["btnOpenFullSched", "📅 本季完整賽程表", "本季逐場戰果", "drawerSecSched"],
       ["btnOpenStandings", "🏆 本聯賽積分榜", "即時排名", "drawerSecStandings"],
@@ -3327,6 +3328,7 @@ window.BTUI = (() => {
     openPlayerCardByName,
     openSectionModal,
     renderGroupedSkillsHtml,
+    playerNameLinkHtml,
     switchPlayerDetailTab,
     switchMeStatsTab,
     closeSectionModal,
@@ -3677,10 +3679,11 @@ window.BTUI = (() => {
         </div>
         <div class="bt-p1-next-strip" id="btP1NextStrip"></div>
         <button type="button" class="bt-p1-primary-cta" id="btP1BigCta">🏀 開始下一場比賽</button>
-        <div class="bt-p1-home-links-4">
+        <div class="bt-p1-home-links-5">
           <button type="button" class="bt-p1-soft-btn" id="btP1QuickStats">📊 能力</button>
           <button type="button" class="bt-p1-soft-btn" id="btP1QuickCodex">📖 技能</button>
           <button type="button" class="bt-p1-soft-btn" id="btP1TrainRival">🔥 宿敵</button>
+          <button type="button" class="bt-p1-soft-btn" id="btP1OpenLifeLog">📅 經歷</button>
           <button type="button" class="bt-p1-soft-btn" id="btP1TrainCareer">🏛️ 生涯</button>
         </div>
       </section>
@@ -3867,6 +3870,7 @@ window.BTUI = (() => {
     clickProxy("btP1QuickStats", "btnOpenStatsModal");
     clickProxy("btP1QuickCodex", "btnOpenSkillCodex");
     clickProxy("btP1TrainRival", "btnOpenRivalModal");
+    clickProxy("btP1OpenLifeLog", "btnOpenLifeLogModal");
     clickProxy("btP1TrainCareer", "btnOpenCareerModal");
     clickProxy("btP1OpenWorld", "btnOpenWorldLod");
     clickProxy("btP1OpenOps", "btnOpenTeamOps");

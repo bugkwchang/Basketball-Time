@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p2" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p3" />
   <script src="./intro-papercraft.js?v=20261208v20p14" defer></script>
 </head>
 <body>
@@ -917,7 +917,12 @@
           </button>
 
           <button type="button" class="hub-drawer-btn" id="btnOpenRivalModal">
-            <span>🔥 宿敵檔案與近期人生經歷<span class="hub-drawer-btn-sub">宿敵熱度、稱號與事件紀錄</span></span>
+            <span>🔥 宿敵檔案與勁敵名單<span class="hub-drawer-btn-sub">本季頭號宿敵、火藥味與各隊現役王牌</span></span>
+            <span class="hub-drawer-arrow">›</span>
+          </button>
+
+          <button type="button" class="hub-drawer-btn" id="btnOpenLifeLogModal">
+            <span>📅 人生經歷時間軸<span class="hub-drawer-btn-sub">場外事件紀錄與成長軌跡</span></span>
             <span class="hub-drawer-arrow">›</span>
           </button>
 
@@ -1022,19 +1027,25 @@
         </div>
 
         <div id="drawerSecRival">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:12px; font-weight:900;">球探星級評價</span>
-            <span class="star-bar" id="trainStarsTag">★★★☆☆</span>
-          </div>
           <div id="trainProfileBox" style="display:none;"></div>
+          <span class="star-bar" id="trainStarsTag" style="display:none;">★★★☆☆</span>
           <div class="rival-box" id="trainRivalBox" style="margin-top:0;"></div>
-          <div id="trainEventFeed" style="margin-top:10px; padding:8px 10px; border:2px dashed var(--ink); background:#FFFDF7; font-size:11.5px; line-height:1.5;">
-            <div style="font-weight:900; color:var(--ink);">📅 自動人生經歷時間軸</div>
-            <div style="color:var(--ink-soft);">場外事件會隨每週訓練完結與比賽推進自動觸發。</div>
+        </div>
+
+        <div id="drawerSecLifeLog">
+          <div id="trainEventFeed" class="life-log-wrap">
+            <div class="life-log-empty">📅 場外事件會隨每週訓練完結與比賽推進自動觸發，並完整記錄於此。</div>
           </div>
         </div>
 
         <div id="drawerSecCareer">
+          <div id="careerFlagsSection" class="career-flags-card">
+            <div class="career-flags-head">
+              <span class="career-flags-title">🏷️ 主角個人生涯稱號</span>
+              <span class="career-flags-hint">點擊稱號查看來歷與效果</span>
+            </div>
+            <div id="careerFlagsBox" class="career-flags-grid"></div>
+          </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
             <span class="tag" id="idbStatusTag">本地存檔已就緒</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1503,7 +1514,7 @@
         <div class="setting-row" style="background:#FAF7F0;">
           <div>
             <div class="setting-title">ℹ️ 遊戲版本與離線快取</div>
-            <div class="setting-sub" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.2</div>
+            <div class="setting-sub" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.3</div>
           </div>
           <span class="tag" style="font-size:11px;">最新建置</span>
         </div>
@@ -1611,7 +1622,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261208v20p2"></script>
+  <script src="./ui-refactor.js?v=20261208v20p3"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -3705,7 +3716,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.2";
+    const APP_CACHE_NAME = "bt-cache-v2.0.3";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -10333,6 +10344,31 @@
       nba_buyout_ready: "合約附帶頂級聯賽買斷條款，隨時準備叩關最高殿堂。"
     };
 
+    function getLiveTeamAce(targetSeason, teamId, fallbackName = "勁敵王牌") {
+      if (!targetSeason) return { name: fallbackName, ovr: 78, pos: "SG" };
+      const departed = new Set(Array.isArray(targetSeason.usedNameHistory) ? targetSeason.usedNameHistory : []);
+      const aiMap = (typeof ensureLeagueRosters === "function")
+        ? ensureLeagueRosters(targetSeason, targetSeason.leagueId)
+        : ((targetSeason.leagueRosters && targetSeason.leagueRosters[targetSeason.leagueId]) || {});
+      const liveRos = Array.isArray(aiMap[teamId]) ? aiMap[teamId] : [];
+      if (liveRos.length) {
+        const activePool = liveRos.filter(pl => pl && pl.name && !pl.isUser);
+        if (activePool.length) {
+          const aceObj = (typeof resolveTeamAce === "function")
+            ? resolveTeamAce(activePool)
+            : [...activePool].sort((a, b) => (b.ovr || 70) - (a.ovr || 70))[0];
+          if (aceObj && aceObj.name) {
+            return { name: aceObj.name, ovr: aceObj.ovr || 78, pos: aceObj.pos || "SG" };
+          }
+        }
+      }
+      const stand = Array.isArray(targetSeason.standings) ? targetSeason.standings.find(t => t.id === teamId) : null;
+      if (stand && stand.ace && !departed.has(stand.ace)) {
+        return { name: stand.ace, ovr: stand.ovr || 78, pos: "SG" };
+      }
+      return { name: fallbackName, ovr: (stand && stand.ovr) || 78, pos: "SG" };
+    }
+
     function getDynamicPrimaryRival(targetSeason = Season) {
       if (!targetSeason || !Array.isArray(targetSeason.standings)) return { name: "未知強敵", teamName: "聯賽勁旅", ovr: 78, pos: "SG", heat: 0 };
       const p = targetSeason.player || { pos: "SG", stats: {} };
@@ -10340,26 +10376,29 @@
       const oppTeams = targetSeason.standings.filter(t => !t.isUserTeam);
       if (!oppTeams.length) return { name: "未知強敵", teamName: "聯賽勁旅", ovr: 78, pos: "SG", heat: 0 };
       const rivMap = (targetSeason.careerHistory && targetSeason.careerHistory.rivalries) || {};
-      // Stage C.1: Prioritize actual rivalry heat accumulated via events & matches within current league
-      let heatedPick = null;
-      let bestHeat = 14;
-      for (const t of oppTeams) {
-        const aceName = t.ace || "";
-        const rec = rivMap[aceName];
-        if (rec && (rec.heat || 0) > bestHeat) {
-          bestHeat = rec.heat;
-          heatedPick = { name: aceName, teamId: t.id, teamName: t.name, ovr: t.ovr || 78, heat: rec.heat };
-        }
-      }
-      if (heatedPick) return heatedPick;
-      // Fallback before any rivalry heat is formed: pick closest competitive ace by OVR
-      const ranked = [...oppTeams].sort((a, b) => {
-        const aScore = (a.ovr || 75) - Math.abs((a.ovr || 75) - (uOvr + 3)) * 0.65;
-        const bScore = (b.ovr || 75) - Math.abs((b.ovr || 75) - (uOvr + 3)) * 0.65;
+      const candidates = oppTeams.map(t => {
+        const liveAce = getLiveTeamAce(targetSeason, t.id, t.ace || "勁敵王牌");
+        const rec = rivMap[liveAce.name] || null;
+        return {
+          name: liveAce.name,
+          pos: liveAce.pos || "SG",
+          teamId: t.id,
+          teamName: t.name,
+          ovr: liveAce.ovr || t.ovr || 78,
+          teamOvr: t.ovr || 78,
+          heat: (rec && rec.heat) || 0,
+          wins: (rec && rec.wins) || 0,
+          losses: (rec && rec.losses) || 0
+        };
+      });
+      const heated = candidates.filter(c => c.heat > 14).sort((a, b) => (b.heat - a.heat) || (b.ovr - a.ovr));
+      if (heated.length) return heated[0];
+      candidates.sort((a, b) => {
+        const aScore = a.ovr - Math.abs(a.ovr - (uOvr + 3)) * 0.65;
+        const bScore = b.ovr - Math.abs(b.ovr - (uOvr + 3)) * 0.65;
         return bScore - aScore;
       });
-      const top = ranked[0];
-      return { name: top.ace || "勁敵王牌", teamId: top.id, teamName: top.name, ovr: top.ovr || 78, heat: (rivMap[top.ace] && rivMap[top.ace].heat) || 0 };
+      return candidates[0];
     }
 
     function getRivalryHeatTier(heat = 0) {
@@ -10368,10 +10407,39 @@
       return { label: "🏀 正常交鋒", tensionMul: 1.00, bonusRep: 0, bonusTrust: 0, color: "#475569" };
     }
 
+    function getCareerFlagDetail(flagKey) {
+      if (FLAG_DETAIL_MAP[flagKey]) return FLAG_DETAIL_MAP[flagKey];
+      const label = FLAG_DISPLAY_MAP[flagKey] || flagKey;
+      return `透過生涯關鍵經歷獲得的專屬稱號【${label}】，會永久銘刻於生涯履歷並有機會觸發對應後續劇情事件與談判加持。`;
+    }
+
+    function showCareerFlagPopover(flagKey, anchorEl) {
+      const pop = document.getElementById("skillTipPopover");
+      if (!pop || !flagKey) return;
+      const title = FLAG_DISPLAY_MAP[flagKey] || flagKey;
+      const detail = getCareerFlagDetail(flagKey);
+      pop.innerHTML = `
+        <div class="stp-head">
+          <strong>${escapeHtml(title)}</strong>
+          <span class="tag gold" style="font-size:10px;">個人生涯稱號</span>
+        </div>
+        <div class="stp-desc">${escapeHtml(detail)}</div>
+        <div class="stp-meta">📌 作用：記錄生涯里程碑、解鎖對應專屬事件並永久收錄於名人堂。</div>`;
+      pop.classList.remove("hidden");
+      const rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: 20, bottom: 200, top: 180 };
+      const popW = Math.min(310, window.innerWidth - 24);
+      pop.style.width = popW + "px";
+      const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left));
+      const top = (rect.bottom + 160 < window.innerHeight) ? (rect.bottom + 8) : Math.max(12, rect.top - 145);
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+    window.showCareerFlagPopover = showCareerFlagPopover;
+
     function formatCareerFlagsHtml(flags) {
-      if (!Array.isArray(flags) || !flags.length) return `<span style="color:var(--ink-soft);">尚無（透過創角背景與生涯事件解鎖）</span>`;
-      const keys = flags.filter(f => Boolean(FLAG_DISPLAY_MAP[f])).slice(-6);
-      if (!keys.length) return `<span style="color:var(--ink-soft);">尚無</span>`;
+      if (!Array.isArray(flags) || !flags.length) return `<span style="color:var(--ink-soft); font-size:11.5px;">尚無（透過創角背景與生涯事件解鎖）</span>`;
+      const keys = Array.from(new Set(flags.filter(f => Boolean(FLAG_DISPLAY_MAP[f]))));
+      if (!keys.length) return `<span style="color:var(--ink-soft); font-size:11.5px;">尚無</span>`;
       return keys.map(k => `<button type="button" class="career-flag-chip" data-flag-key="${k}">${FLAG_DISPLAY_MAP[k]}</button>`).join("");
     }
 
@@ -10426,24 +10494,102 @@
       if (feedEl) {
         const logs = Array.isArray(p.eventLog) ? p.eventLog : [];
         if (!logs.length) {
-          feedEl.innerHTML = `<div style="font-weight:900; color:var(--ink);">📅 自動人生經歷時間軸</div><div style="color:var(--ink-soft);">場外事件會隨每週訓練完結與比賽推進自動發生，無需手動觸發。</div>`;
+          feedEl.innerHTML = `<div class="life-log-empty"><strong>📅 尚無場外經歷紀錄</strong><div>隨著每週訓練完結與賽季推進，各式球場內外事件將自動觸發並記錄於此。</div></div>`;
         } else {
-          feedEl.innerHTML = `<div style="font-weight:900; color:var(--ink); margin-bottom:4px;">📅 近期人生經歷（自動觸發）</div>` +
-            logs.slice(0, 3).map(l => `<div style="margin-top:3px; padding-top:3px; border-top:1px dotted #D6CFC2;"><strong style="color:${l.ok ? "#15803D" : "#C81E1E"};">[第${l.round}輪] ${l.title}</strong>：${l.summary}</div>`).join("");
+          feedEl.innerHTML = `<div class="life-log-list">${logs.slice(0, 12).map(l => `
+            <div class="life-log-item ${l.ok ? "is-ok" : "is-warn"}">
+              <div class="life-log-top">
+                <span class="life-log-round">第 ${l.round} 輪</span>
+                <strong class="life-log-title">${escapeHtml(l.title)}</strong>
+                <span class="life-log-badge ${l.ok ? "ok" : "warn"}">${l.ok ? "✅ 順利" : "⚠️ 波折"}</span>
+              </div>
+              <div class="life-log-desc">${escapeHtml(l.summary)}</div>
+            </div>`).join("")}</div>`;
         }
       }
+
+      const flagsBox = document.getElementById("careerFlagsBox");
+      if (flagsBox) flagsBox.innerHTML = formatCareerFlagsHtml(p.flags);
+
       const dynRival = getDynamicPrimaryRival(Season);
-      const rTier = getRivalryHeatTier(p.rivalHeat || 0);
+      const primaryHeat = Math.max(p.rivalHeat || 0, dynRival.heat || 0);
+      const rTier = getRivalryHeatTier(primaryHeat);
+      const rivMap = (Season.careerHistory && Season.careerHistory.rivalries) || {};
+      const activeOppTeams = (Season.standings || []).filter(t => !t.isUserTeam);
+      const activeRivalsList = activeOppTeams.map(t => {
+        const ace = getLiveTeamAce(Season, t.id, t.ace || "勁敵王牌");
+        const rec = rivMap[ace.name] || null;
+        return {
+          name: ace.name, pos: ace.pos || "SG", ovr: ace.ovr || t.ovr || 78,
+          teamId: t.id, teamName: t.name,
+          heat: (rec && rec.heat) || 0,
+          wins: (rec && rec.wins) || 0,
+          losses: (rec && rec.losses) || 0
+        };
+      }).filter(r => r.name !== dynRival.name)
+        .sort((a, b) => (b.heat - a.heat) || (b.ovr - a.ovr));
+
+      const activeNamesSet = new Set([dynRival.name, ...activeRivalsList.map(r => r.name)]);
+      const pastRivals = Object.values(rivMap)
+        .filter(r => r && r.name && !activeNamesSet.has(r.name) && ((r.games || 0) > 0 || (r.heat || 0) >= 15))
+        .sort((a, b) => (b.heat || 0) - (a.heat || 0))
+        .slice(0, 4);
+
+      const makeRivalLink = (name, teamName) => (window.BTUI && typeof BTUI.playerNameLinkHtml === "function")
+        ? BTUI.playerNameLinkHtml(name, teamName)
+        : `<strong>${escapeHtml(name)}</strong>`;
+
+      const otherHtml = activeRivalsList.length
+        ? `<div class="rv-section">
+            <div class="rv-sec-head"><span>⚔️ 本聯賽其他現役勁敵（點擊看球員卡）</span><span>${activeRivalsList.length} 人</span></div>
+            <div class="rv-list">${activeRivalsList.map(r => `
+              <div class="rv-row">
+                <span class="rv-pos">${escapeHtml(r.pos)}</span>
+                <div class="rv-info">
+                  <div class="rv-name-line">${makeRivalLink(r.name, r.teamName)} <span class="rv-team">· ${escapeHtml(r.teamName)}</span></div>
+                  <div class="rv-sub-line">${(r.wins + r.losses) > 0 ? `對戰 ${r.wins}勝${r.losses}負` : "本季尚未交手"}${r.heat > 0 ? ` · 🔥 火藥味 ${r.heat}` : ""}</div>
+                </div>
+                <span class="rv-ovr">OVR ${r.ovr}</span>
+              </div>`).join("")}</div>
+          </div>`
+        : "";
+
+      const pastHtml = pastRivals.length
+        ? `<div class="rv-section rv-past">
+            <div class="rv-sec-head"><span>📜 過往跨季／已離隊宿敵</span><span>${pastRivals.length} 人</span></div>
+            <div class="rv-list">${pastRivals.map(r => `
+              <div class="rv-row is-past">
+                <div class="rv-info">
+                  <div class="rv-name-line"><strong>${escapeHtml(r.name)}</strong> <span class="rv-team">· ${escapeHtml(r.lastTeam || r.team || "過往聯賽")}</span></div>
+                  <div class="rv-sub-line">歷史交鋒 ${r.wins || 0}勝${r.losses || 0}負 · 🔥 曾達熱度 ${r.heat || 0}</div>
+                </div>
+                <span class="rv-past-pill">已離隊</span>
+              </div>`).join("")}</div>
+          </div>`
+        : "";
+
       document.getElementById("trainRivalBox").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:900; color:var(--crimson);">⚔️ 本季頭號宿敵：${dynRival.name}（${dynRival.teamName}）</span>
-          <span class="tag" style="background:${rTier.color}; color:#FFF; font-size:10.5px;">${rTier.label} · 火藥味 ${p.rivalHeat}/100</span>
+        <div class="rv-hero-card">
+          <div class="rv-hero-top">
+            <span class="rv-hero-stamp">⚔️ 本季頭號宿敵</span>
+            <span class="rv-tier-pill" style="background:${rTier.color};">${rTier.label}</span>
+          </div>
+          <div class="rv-hero-main">
+            <span class="rv-hero-pos">${escapeHtml(dynRival.pos || "SG")}</span>
+            <div class="rv-hero-id">
+              <div class="rv-hero-name">${makeRivalLink(dynRival.name, dynRival.teamName)}</div>
+              <div class="rv-hero-team">${escapeHtml(dynRival.teamName)} · 現役王牌</div>
+            </div>
+            <div class="rv-hero-ovr"><span>OVR</span><strong>${dynRival.ovr}</strong></div>
+          </div>
+          <div class="rv-heat-wrap">
+            <div class="rv-heat-top"><span>🔥 宿敵火藥味</span><strong>${primaryHeat} / 100</strong></div>
+            <div class="rv-heat-bar"><span style="width:${Math.min(100, primaryHeat)}%; background:${rTier.color};"></span></div>
+            <div class="rv-heat-note">對決時高光張力 ${rTier.tensionMul > 1 ? `×${rTier.tensionMul.toFixed(2)}` : "正常"}${rTier.bonusRep > 0 ? ` · 勝場名氣 +${rTier.bonusRep}／信任 +${rTier.bonusTrust}` : "（火藥味達 40 解鎖宿敵實戰加成）"}</div>
+          </div>
         </div>
-        <div style="font-size:11px; color:var(--ink-soft); margin-top:2px;">對決宿敵時高光張力 ${rTier.tensionMul > 1 ? `×${rTier.tensionMul.toFixed(2)}` : "正常"}${rTier.bonusRep > 0 ? ` · 獲勝額外名氣 +${rTier.bonusRep}／信任 +${rTier.bonusTrust}` : "（火藥味達 40 起觸發宿敵實戰加成）"}</div>
-        <div style="margin-top:7px; padding-top:6px; border-top:1.5px dashed rgba(24,22,20,0.2); font-size:11.5px; line-height:1.7;">
-          <div style="font-weight:900; margin-bottom:2px;">🏷️ 主角個人生涯稱號 <span style="font-weight:700; font-size:10.5px; color:var(--ink-soft);">（點擊查看來歷與效果）</span></div>
-          <div>${formatCareerFlagsHtml(p.flags)}</div>
-        </div>
+        ${otherHtml}
+        ${pastHtml}
       `;
     }
 
@@ -10701,9 +10847,14 @@
       const uStand = (Season.standings && Season.standings.find(t => t.isUserTeam)) || league.teams[0];
       const uTeamData = league.teams.find(t => t.id === uStand.id) || league.teams[0];
       const nextG = Season.schedule && Season.schedule[Math.min(Season.currentRoundIdx, Math.max(0, Season.schedule.length - 1))];
-      const rivalTeamData = (nextG && league.teams.find(t => t.id === nextG.oppId))
-        || league.teams.find(t => t.id !== uTeamData.id) || league.teams[1] || uTeamData;
-      const teammates = (Season.userRoster || []).filter(x => !x.isUser);
+      const dynRiv = getDynamicPrimaryRival(Season);
+      const targetOppId = (nextG && nextG.oppId) || dynRiv.teamId;
+      const oppStand = (Season.standings || []).find(t => t.id === targetOppId && !t.isUserTeam)
+        || (Season.standings || []).find(t => !t.isUserTeam);
+      const liveRivalAce = oppStand
+        ? getLiveTeamAce(Season, oppStand.id, dynRiv.name || "對手王牌")
+        : { name: dynRiv.name || "對手王牌" };
+      const teammates = (Season.userRoster || []).filter(x => x && !x.isUser && x.name);
       const topMate = [...teammates].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))[0];
       const vetMate = [...teammates].sort((a, b) => ((b.stats && b.stats.iq) || b.ovr || 0) - ((a.stats && a.stats.iq) || a.ovr || 0))[0] || topMate;
       const pgMate = teammates.find(x => x.pos === "PG") || topMate;
@@ -10711,16 +10862,19 @@
         playerName: p.name || "主角 #10",
         teamName: uStand.name || uTeamData.name,
         coachName: uStand.coach || uTeamData.coach || "總教練",
-        rivalName: rivalTeamData.ace || "對手王牌",
-        rivalTeam: rivalTeamData.name || "勁敵球隊",
-        teammateName: (topMate && topMate.name) || uTeamData.ace || "主力隊友",
+        rivalName: liveRivalAce.name || dynRiv.name || "對手王牌",
+        rivalTeam: (oppStand && oppStand.name) || dynRiv.teamName || "勁敵球隊",
+        teammateName: (topMate && topMate.name) || "主力隊友",
         vetName: (vetMate && vetMate.name) || (topMate && topMate.name) || "資深隊友",
         vetRoleLabel: Season.leagueId === "hs_nationals" ? "資深學長" : "隊內老將",
-        pgMentorName: (pgMate && pgMate.name) || uTeamData.ace || "先發控衛",
+        pgMentorName: (pgMate && pgMate.name) || (topMate && topMate.name) || "先發控衛",
         legendName: (() => {
           const cand = league.legendName || "籃球傳奇名宿";
           const activeSet = new Set();
-          (league.teams || []).forEach(t => { if (t.ace) activeSet.add(t.ace); (t.roster || []).forEach(pl => activeSet.add(pl.name)); });
+          (Season.userRoster || []).forEach(pl => { if (pl && pl.name) activeSet.add(pl.name); });
+          const liveMapLeg = (typeof ensureLeagueRosters === "function") ? ensureLeagueRosters(Season, Season.leagueId) : {};
+          Object.values(liveMapLeg || {}).forEach(ros => (ros || []).forEach(pl => { if (pl && pl.name) activeSet.add(pl.name); }));
+          (Season.standings || []).forEach(t => { if (t && t.ace) activeSet.add(t.ace); });
           return activeSet.has(cand) ? "籃球傳奇名宿" : cand;
         })(),
         leagueName: league.name
@@ -11049,7 +11203,7 @@
         summary: fmtOut,
         ok
       });
-      if (p.eventLog.length > 6) p.eventLog.length = 6;
+      if (p.eventLog.length > 12) p.eventLog.length = 12;
 
       SaveManager.save(Season); renderHub();
       if (window.BTUI && _evtBeforeSnap) {
@@ -11569,6 +11723,8 @@
       document.addEventListener("click", (e) => {
         const chip = e.target.closest("[data-skill-id]");
         if (chip) { e.stopPropagation(); showSkillPopover(chip.dataset.skillId, chip); return; }
+        const fChip = e.target.closest(".career-flag-chip[data-flag-key]");
+        if (fChip) { e.stopPropagation(); showCareerFlagPopover(fChip.dataset.flagKey, fChip); return; }
         if (!e.target.closest("#skillTipPopover")) hideSkillPopover();
       });
       document.getElementById("btnNextSeason").addEventListener("click", () => {

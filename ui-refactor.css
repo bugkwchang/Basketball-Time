@@ -6598,3 +6598,367 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
 
 .pd-sk-empty-ico { font-size: 24px; }
 .pd-sk-empty-txt { font-size: 12px; font-weight: 800; color: #57534E; line-height: 1.45; }
+
+
+/* =========================================================================
+   V2.0.3 — 純宿敵檔案 + 獨立人生經歷時間軸 + 生涯稱號說明卡 + 主頁 5 快捷列
+   ========================================================================= */
+
+.bt-p1-home-links-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.bt-p1-home-links-5 .bt-p1-soft-btn {
+  padding: 7px 2px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap;
+  justify-content: center;
+}
+
+/* Pure Rival Dossier (.rv-*) */
+.rv-hero-card {
+  background: linear-gradient(155deg, #181513 0%, #291817 100%);
+  color: #FAF7F0;
+  border: 2.5px solid #151311;
+  border-radius: 6px;
+  padding: 10px 11px;
+  box-shadow: 3px 3px 0 #C81E1E;
+  margin-bottom: 10px;
+}
+
+.rv-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rv-hero-stamp {
+  font-size: 11px;
+  font-weight: 900;
+  color: #FACC15;
+  letter-spacing: 0.04em;
+}
+
+.rv-tier-pill {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.rv-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.rv-hero-pos {
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  background: #C81E1E;
+  color: #FFFFFF;
+  border: 2px solid #FACC15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.rv-hero-id {
+  min-width: 0;
+  flex: 1;
+}
+
+.rv-hero-name .player-name-link,
+.rv-hero-name strong {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #FFFFFF !important;
+  text-decoration: underline dotted rgba(250, 204, 21, 0.7);
+}
+
+.rv-hero-team {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #D6D3D1;
+  margin-top: 2px;
+}
+
+.rv-hero-ovr {
+  background: #FACC15;
+  color: #151311;
+  border-radius: 5px;
+  padding: 4px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.rv-hero-ovr span { font-size: 9.5px; font-weight: 900; }
+.rv-hero-ovr strong { font-size: 18px; font-weight: 900; margin-top: 1px; }
+
+.rv-heat-wrap {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  padding: 7px 8px;
+}
+
+.rv-heat-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 900;
+  color: #FDE68A;
+  margin-bottom: 4px;
+}
+
+.rv-heat-bar {
+  width: 100%;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+
+.rv-heat-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.rv-heat-note {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #E7E5E4;
+}
+
+.rv-section {
+  margin-bottom: 10px;
+}
+
+.rv-sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #292524;
+  margin-bottom: 6px;
+}
+
+.rv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 7px 9px;
+  box-shadow: 2px 2px 0 rgba(21, 19, 17, 0.75);
+}
+
+.rv-row.is-past {
+  background: #F4EFE4;
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.88;
+}
+
+.rv-pos {
+  width: 32px;
+  height: 28px;
+  border-radius: 4px;
+  background: #181513;
+  color: #FACC15;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rv-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.rv-name-line {
+  font-size: 13px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.rv-team {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #57534E;
+}
+
+.rv-sub-line {
+  font-size: 11px;
+  font-weight: 700;
+  color: #78716C;
+  margin-top: 1px;
+}
+
+.rv-ovr {
+  background: #FEF3C7;
+  border: 1.5px solid #D97706;
+  color: #92400E;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.rv-past-pill {
+  font-size: 10px;
+  font-weight: 900;
+  background: #E7E5E4;
+  color: #57534E;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* Life Log Timeline (.life-log-*) */
+.life-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.life-log-item {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-left: 5px solid #15803D;
+  border-radius: 5px;
+  padding: 8px 10px;
+  box-shadow: 2px 2px 0 rgba(21, 19, 17, 0.75);
+}
+
+.life-log-item.is-warn {
+  border-left-color: #C81E1E;
+}
+
+.life-log-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.life-log-round {
+  font-size: 10px;
+  font-weight: 900;
+  background: #181513;
+  color: #FACC15;
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.life-log-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #151311;
+  flex: 1;
+  min-width: 0;
+}
+
+.life-log-badge {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.life-log-badge.ok { background: #DCFCE7; color: #166534; }
+.life-log-badge.warn { background: #FEE2E2; color: #991B1B; }
+
+.life-log-desc {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #44403C;
+  line-height: 1.48;
+}
+
+.life-log-empty {
+  padding: 22px 14px;
+  text-align: center;
+  background: #F4EFE4;
+  border: 2px dashed rgba(21, 19, 17, 0.3);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #57534E;
+  line-height: 1.5;
+}
+
+/* Career Titles Card inside #drawerSecCareer */
+.career-flags-card {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  box-shadow: 2px 2px 0 #151311;
+}
+
+.career-flags-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.career-flags-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.career-flags-hint {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #78716C;
+}
+
+.career-flags-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.career-flag-chip {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1.5px solid #B45309;
+  background: #FEF3C7;
+  color: #78350F;
+  cursor: pointer;
+}
