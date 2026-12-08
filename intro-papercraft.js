@@ -1,12 +1,12 @@
-/* Basketball Time — Papercraft Cinema Video Opening (v19 Video Remake) */
+/* 籃球時光 — Papercraft Cinema Video Opening (v20.14 Edited Cut) */
 (function () {
   "use strict";
 
   const STYLE_ID = "bt-papercraft-intro-style";
   const OVERLAY_ID = "btPapercraftIntroOverlay";
-  const VIDEO_SRC = "./assets/video/intro_opening.mp4?v=20261202v19intro";
+  const VIDEO_SRC = "./assets/video/intro_opening.mp4?v=20261208v20p14";
   const POSTER_SRC = "./assets/video/intro_poster.jpg?v=20261202v19intro";
-  const CTA_REVEAL_SEC = 21.10;
+  const CTA_REVEAL_SEC = 19.85;
 
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
@@ -278,7 +278,7 @@
       const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 0.016;
       lastTs = now;
 
-      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 22.87;
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 21.63;
       const cur = ended ? dur : (video.currentTime || 0);
       progFill.style.width = `${Math.min(100, (cur / dur) * 100).toFixed(1)}%`;
 

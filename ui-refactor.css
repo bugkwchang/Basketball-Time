@@ -5451,3 +5451,345 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
 .scout-stat-cell.is-hot .scout-stat-bar > span {
   background: linear-gradient(90deg, #DC2626 0%, #F59E0B 100%);
 }
+
+
+/* =========================================================================
+   v20.14 — 創角與標題畫面「減免捲動（Zero-Scroll）」緊湊排版強化
+   ========================================================================= */
+
+/* Compact Top Bar & Stepper inside #viewCreate */
+#viewCreate .top-bar {
+  padding: 5px 10px !important;
+  min-height: 38px !important;
+}
+
+#viewCreate .onboard-stepper {
+  padding: 5px 10px 3px !important;
+  margin: 0 !important;
+}
+
+#viewCreate .stepper-track {
+  gap: 6px !important;
+}
+
+#viewCreate .step-pill {
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+  min-height: 30px !important;
+}
+
+#viewCreate .create-wrap {
+  padding: 6px 10px 10px !important;
+  margin: 0 auto !important;
+}
+
+#viewCreate .comic-card {
+  padding: 10px !important;
+  margin-bottom: 0 !important;
+}
+
+#viewCreate .card-head {
+  padding-bottom: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+#viewCreate .card-title {
+  font-size: 14px !important;
+}
+
+/* Step 1: Compact Name + 5 Tactical Position Cards fitting 1 screen (zero scroll) */
+#createStep1 > div[style*="flex-direction:column"] {
+  gap: 7px !important;
+}
+
+#createStep1 .create-field-label {
+  font-size: 11.5px;
+  margin-bottom: 3px;
+}
+
+#createStep1 .create-name-row .field-sel,
+#createStep1 .create-rand-name-btn {
+  min-height: 36px !important;
+  height: 36px;
+  font-size: 13.5px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+
+#createStep1 .pos-pick-grid {
+  gap: 5px !important;
+  margin-top: 4px !important;
+}
+
+#createStep1 .pos-pick-card {
+  padding: 6px 9px !important;
+  gap: 9px !important;
+  box-shadow: 2px 2px 0 #151311 !important;
+}
+
+#createStep1 .pos-pick-card.selected {
+  box-shadow: 3px 3px 0 #C81E1E !important;
+}
+
+#createStep1 .pos-pick-left {
+  width: 48px !important;
+  padding: 4px 3px !important;
+}
+
+#createStep1 .pos-pick-badge {
+  font-size: 15px !important;
+}
+
+#createStep1 .pos-pick-ht {
+  font-size: 9.5px !important;
+  margin-top: 1px !important;
+}
+
+#createStep1 .pos-pick-main {
+  gap: 2px !important;
+}
+
+#createStep1 .pos-pick-code {
+  font-size: 13.5px !important;
+}
+
+#createStep1 .pos-pick-lock {
+  font-size: 10px !important;
+  padding: 1px 6px !important;
+}
+
+#createStep1 .pos-pick-tag {
+  font-size: 10px !important;
+  padding: 0 5px !important;
+}
+
+#createStep1 .pos-pick-desc {
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#createStep1 #btnStep1Next {
+  min-height: 42px !important;
+  font-size: 14px !important;
+  margin-top: 2px;
+}
+
+/* Step 2: Zero-Scroll Integrated Scouting Stage (4x3 Stat Grid + Slim Controls) */
+#createStep2 .create-step2-grid {
+  gap: 7px !important;
+}
+
+#createStep2 .create-scout-card {
+  padding: 8px !important;
+}
+
+#createStep2 .create-scout-card .card-head {
+  padding-bottom: 5px !important;
+  margin-bottom: 6px !important;
+}
+
+#createPreviewCard.rarity-card {
+  padding: 8px 9px !important;
+  box-shadow: 3px 3px 0 #151311 !important;
+}
+
+.scout-top-band {
+  margin-bottom: 6px !important;
+}
+
+.scout-rarity-left {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap;
+}
+
+.scout-rarity-stamp {
+  font-size: 11px !important;
+  padding: 2px 7px !important;
+}
+
+.scout-stars {
+  font-size: 12px !important;
+  letter-spacing: 0.04em !important;
+}
+
+.scout-ovr-pill {
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 5px;
+  padding: 3px 8px !important;
+}
+
+.scout-ovr-lbl {
+  font-size: 10px !important;
+}
+
+.scout-ovr-num {
+  font-size: 17px !important;
+}
+
+.scout-identity-row {
+  padding: 5px 8px !important;
+  gap: 8px !important;
+  margin-bottom: 5px !important;
+}
+
+.scout-pos-chip {
+  min-width: 38px !important;
+  height: 30px !important;
+  font-size: 13.5px !important;
+}
+
+.scout-id-main {
+  font-size: 13.5px !important;
+  line-height: 1.2 !important;
+}
+
+.scout-id-sub {
+  font-size: 11px !important;
+  margin-top: 1px !important;
+}
+
+.scout-arch-box {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px !important;
+  margin-bottom: 4px !important;
+}
+
+.scout-arch-box .arch-badge {
+  font-size: 11px !important;
+  padding: 2px 6px !important;
+}
+
+.scout-arch-desc {
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+}
+
+.scout-hot-line {
+  font-size: 11px !important;
+  padding: 2px 7px !important;
+  margin-bottom: 4px !important;
+}
+
+.scout-bg-desc {
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  margin-bottom: 5px !important;
+}
+
+.scout-chips-row {
+  gap: 4px !important;
+  margin-bottom: 6px !important;
+}
+
+.scout-chips-row .skill-chip,
+.scout-chips-row .tag {
+  font-size: 10.5px !important;
+  padding: 2px 6px !important;
+}
+
+/* 4 columns x 3 rows stat meter grid: saves 1 full row of height! */
+.scout-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+}
+
+.scout-stat-cell {
+  padding: 4px 5px !important;
+  gap: 3px !important;
+}
+
+.scout-stat-top {
+  font-size: 10.5px !important;
+}
+
+.scout-stat-val {
+  font-size: 12px !important;
+}
+
+.scout-stat-bar {
+  height: 4px !important;
+}
+
+/* Compact Step 2 Control Dock */
+#createStep2 .create-ctrl-card {
+  padding: 8px 9px !important;
+}
+
+#createStep2 .create-ctrl-card .card-head {
+  padding-bottom: 4px !important;
+  margin-bottom: 5px !important;
+}
+
+#createStep2 .create-ctrl-body {
+  gap: 6px !important;
+}
+
+#createStep2 .create-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#createStep2 .create-mode-row .create-field-label {
+  margin: 0 !important;
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+
+#createStep2 .create-mode-row .field-sel {
+  margin-top: 0 !important;
+  min-height: 34px !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+}
+
+#createStep2 .create-step2-actions {
+  gap: 6px !important;
+}
+
+#createStep2 .create-roll-cta {
+  min-height: 40px !important;
+  font-size: 13.5px !important;
+}
+
+#createStep2 .create-step2-navrow #btnStep2Back,
+#createStep2 .create-step2-navrow #btnConfirmCareer {
+  min-height: 40px !important;
+  font-size: 13.5px !important;
+}
+
+/* Extra-compact viewport guard for 360x740 small phones */
+@media (max-height: 760px) {
+  body.bt-v19-p1 #viewTitle.active {
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.bt-v19-p1 #viewTitle .title-hero {
+    min-height: 146px !important;
+  }
+  body.bt-v19-p1 #viewTitle .title-body {
+    padding: 9px !important;
+    gap: 7px !important;
+  }
+  body.bt-v19-p1 #viewTitle .save-slot-card.featured-new {
+    padding: 9px !important;
+    gap: 6px !important;
+  }
+  .bt-slot-hero-cta {
+    min-height: 42px !important;
+    font-size: 15px !important;
+  }
+  #createStep1 .pos-pick-desc {
+    display: none;
+  }
+  .scout-bg-desc {
+    display: none;
+  }
+}
