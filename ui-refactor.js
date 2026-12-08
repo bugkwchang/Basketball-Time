@@ -2149,13 +2149,23 @@ window.BTUI = (() => {
     const season = getSeason();
     const totals = ensureLeaguePlayerTotals();
     if (!Array.isArray(playerList)) return;
+    const fallbackAgeByLg = season && season.leagueId === "hs_nationals" ? 16 : (season && season.leagueId === "ncaa_madness" ? 20 : 26);
+    const liveRosterForTeam = (season && season.standings && season.standings.some(t => t.id === teamId && t.isUserTeam))
+      ? (season.userRoster || [])
+      : ((season && season.leagueRosters && season.leagueRosters[season.leagueId] && season.leagueRosters[season.leagueId][teamId]) || []);
     for (const pl of playerList) {
       if (!pl || !pl.name) continue;
       const key = `${teamId}::${pl.name}`;
+      const liveMatch = (!pl.isUser && Array.isArray(liveRosterForTeam)) ? liveRosterForTeam.find(x => x && x.name === pl.name) : null;
+      const resolvedAge = (pl.isUser && season && season.player)
+        ? season.player.age
+        : ((typeof pl.age === "number" && pl.age >= 14) ? pl.age : ((liveMatch && typeof liveMatch.age === "number") ? liveMatch.age : null));
+      const resolvedArrived = (liveMatch && liveMatch.arrivedCareerYear) || pl.arrivedCareerYear || null;
       if (!totals[key]) {
         totals[key] = {
           name: pl.name, teamId, teamName, pos: pl.pos || "SG",
-          age: (pl.isUser && season && season.player ? season.player.age : (pl.age || 17)), ovr: pl.ovr || 70, isUser: Boolean(pl.isUser),
+          age: resolvedAge || fallbackAgeByLg, arrivedCareerYear: resolvedArrived,
+          ovr: pl.ovr || (liveMatch && liveMatch.ovr) || 70, isUser: Boolean(pl.isUser),
           gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0
         };
       }
@@ -2163,8 +2173,9 @@ window.BTUI = (() => {
       rec.teamName = teamName;
       rec.isUser = Boolean(pl.isUser);
       if (pl.ovr) rec.ovr = pl.ovr;
-      const resolvedAge = (pl.isUser && season && season.player) ? season.player.age : pl.age;
+      else if (liveMatch && liveMatch.ovr) rec.ovr = liveMatch.ovr;
       if (resolvedAge) rec.age = resolvedAge;
+      if (resolvedArrived) rec.arrivedCareerYear = resolvedArrived;
       rec.gp += 1;
       rec.pts += (pl.pts || 0);
       rec.reb += ((pl.oreb || 0) + (pl.dreb || 0));
@@ -2302,6 +2313,9 @@ window.BTUI = (() => {
       // For user, reconcile strictly with Season.seasonTotals if present
       let gp = rec.gp, pts = rec.pts, reb = rec.reb, ast = rec.ast, stl = rec.stl, blk = rec.blk;
       let ovr = rec.ovr || 70;
+      const fallbackAgeByLg = season.leagueId === "hs_nationals" ? 16 : (season.leagueId === "ncaa_madness" ? 20 : 26);
+      let liveAge = rec.isUser && season.player ? season.player.age : (rec.age || fallbackAgeByLg);
+      let arrivedCareerYear = rec.arrivedCareerYear || null;
       if (rec.isUser && season.player && season.seasonTotals && season.seasonTotals.gp > 0) {
         gp = season.seasonTotals.gp;
         pts = season.seasonTotals.pts;
@@ -2310,9 +2324,18 @@ window.BTUI = (() => {
         stl = season.seasonTotals.stl;
         blk = season.seasonTotals.blk;
         ovr = calcOVR(season.player.stats, season.player.pos, season.equippedTraits);
-      } else if (bm && Array.isArray(bm.allPlayersSorted)) {
-        const matchP = bm.allPlayersSorted.find(x => x.name === rec.name);
-        if (matchP && matchP.ovr) ovr = matchP.ovr;
+      } else {
+        const liveRosterMatch = (season.userRoster || []).find(x => x && !x.isUser && x.name === rec.name)
+          || ((season.leagueRosters && season.leagueRosters[season.leagueId] && season.leagueRosters[season.leagueId][rec.teamId] || []).find(x => x && x.name === rec.name));
+        if (liveRosterMatch) {
+          if (liveRosterMatch.ovr) ovr = liveRosterMatch.ovr;
+          if (typeof liveRosterMatch.age === "number") liveAge = liveRosterMatch.age;
+          if (liveRosterMatch.arrivedCareerYear) arrivedCareerYear = liveRosterMatch.arrivedCareerYear;
+        } else if (bm && Array.isArray(bm.allPlayersSorted)) {
+          const matchP = bm.allPlayersSorted.find(x => x.name === rec.name);
+          if (matchP && matchP.ovr) ovr = matchP.ovr;
+          if (matchP && typeof matchP.age === "number") liveAge = matchP.age;
+        }
       }
 
       const ppg = Number((pts / gp).toFixed(1));
@@ -2325,7 +2348,7 @@ window.BTUI = (() => {
 
       rows.push({
         name: rec.name, teamName: rec.teamName || uTeam.name, pos: rec.pos || "SG",
-        age: rec.age || 17, ovr, isUser: Boolean(rec.isUser), gp,
+        age: liveAge, arrivedCareerYear, ovr, isUser: Boolean(rec.isUser), gp,
         ppg, rpg, apg, spg, bpg, mvpScore, dpoyScore, winPct
       });
     }
@@ -2387,8 +2410,17 @@ window.BTUI = (() => {
     const mvp = [...rows].sort((a, b) => b.mvpScore - a.mvpScore)[0];
     const dpoy = [...rows].sort((a, b) => b.dpoyScore - a.dpoyScore)[0];
     const maxRookieAge = season.leagueId === "hs_nationals" ? 15 : (season.leagueId === "ncaa_madness" ? 19 : 22);
-    const rookies = rows.filter(r => r.age <= maxRookieAge);
-    const roy = (rookies.length ? rookies : rows).sort((a, b) => b.mvpScore - a.mvpScore)[0];
+    const rookies = rows.filter(r => {
+      if (r.isUser) return (season.leagueYear || 1) === 1;
+      if (r.arrivedCareerYear && r.arrivedCareerYear === season.careerYear && r.age <= maxRookieAge + 2) return true;
+      return r.age <= maxRookieAge;
+    });
+    let royPool = rookies;
+    if (!royPool.length) {
+      const minAge = Math.min(...rows.map(r => r.age || 25));
+      royPool = rows.filter(r => (r.age || 25) <= minAge + 1);
+    }
+    const roy = [...(royPool.length ? royPool : rows)].sort((a, b) => b.mvpScore - a.mvpScore)[0];
 
     const ppgKing = [...rows].sort((a, b) => b.ppg - a.ppg)[0];
     const rpgKing = [...rows].sort((a, b) => b.rpg - a.rpg)[0];

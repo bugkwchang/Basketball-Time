@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p5" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p6" />
   <script src="./intro-papercraft.js?v=20261208v20p14" defer></script>
 </head>
 <body>
@@ -1558,7 +1558,7 @@
           </div>
         </div>
 
-        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.5</div>
+        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.6</div>
       </div>
     </div>
   </div>
@@ -1606,7 +1606,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261208v20p5"></script>
+  <script src="./ui-refactor.js?v=20261209v20p6"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1903,17 +1903,25 @@
             }
           }
         }
-        // 同步「海外聯賽動態 (worldLod)」：聯賽名稱、各隊名稱、榜首、前 3 強與 MVP 領跑王牌
+        // 同步「海外聯賽動態 (worldLod)」：畢業後隱藏高中與非俱樂部 FIBA，並優先讀取即時演進名單王牌
         if (Array.isArray(targetSeason.worldLod)) {
+          const _gradHs = targetSeason.leagueId !== "hs_nationals" || ((targetSeason.player && targetSeason.player.age) || 15) >= 18;
+          targetSeason.worldLod = targetSeason.worldLod.filter(wl => wl && wl.id !== targetSeason.leagueId && wl.id !== "fiba_world" && !(_gradHs && wl.id === "hs_nationals"));
           targetSeason.worldLod.forEach(wl => {
             const lgObj = leagueById[wl.id];
             if (!lgObj) return;
             wl.name = lgObj.name;
             const tMap = Object.fromEntries(lgObj.teams.map(t => [t.id, t]));
+            const liveLgRosters = targetSeason.leagueRosters && targetSeason.leagueRosters[wl.id];
             if (Array.isArray(wl.teams) && wl.teams.length) {
               wl.teams.forEach(t => {
                 const src = tMap[t.id];
-                if (src) { t.name = src.name; t.ace = src.ace; }
+                const liveR = liveLgRosters && Array.isArray(liveLgRosters[t.id]) ? liveLgRosters[t.id] : null;
+                const liveAceObj = (liveR && liveR.length && typeof resolveTeamAce === "function") ? resolveTeamAce(liveR) : null;
+                if (src) {
+                  t.name = src.name;
+                  t.ace = (liveAceObj && liveAceObj.name) ? liveAceObj.name : src.ace;
+                }
               });
               const ranked = [...wl.teams].sort((a, b) => (b.w - a.w) || ((b.pf - b.pa) - (a.pf - a.pa)) || (b.ovr - a.ovr));
               if (ranked.length) {
@@ -2914,29 +2922,126 @@
           list.push(realFa);
         }
       }
-      // 2. 補齊至 3 位，使用擴充後的 1,200+ 組合姓名池並與全聯賽＋歷史名單去重
+      // 2. 補齊至 3 位，依合理層級分檔（輪換拼圖／即戰力老將／稀缺明星），避免滿街 93 球星白嫖
+      const lgCapMapFa = { asia_pro: 85, euro_elite: 89, nba_prime: 92 };
+      const maxFaOvr = lgCapMapFa[leagueId] || 90;
+      const tierDefs = [
+        { minOff: -6, maxOff: -2, ageMin: 23, ageMax: 30, tierLbl: "輪換拼圖" },
+        { minOff: -3, maxOff: 1,  ageMin: 27, ageMax: 34, tierLbl: "即戰力" },
+        { minOff: 1,  maxOff: 4,  ageMin: 25, ageMax: 32, tierLbl: "明星自由人" }
+      ];
       let i = list.length;
       while (list.length < 3) {
+        const td = tierDefs[Math.min(tierDefs.length - 1, list.length)];
         const arch = FA_ARCHETYPES[(i + Math.floor(Math.random() * FA_ARCHETYPES.length)) % FA_ARCHETYPES.length];
         const nm = pickProceduralRookieName(leagueId, used);
-        const age = leagueId === "ncaa_madness" ? (19 + Math.floor(Math.random() * 3)) : (22 + Math.floor(Math.random() * 11));
-        const ovr = Math.max(66, Math.min(93, Math.round(baseOvr - 2 + Math.random() * 6)));
+        const age = td.ageMin + Math.floor(Math.random() * (td.ageMax - td.ageMin + 1));
+        const rawOvr = Math.round(baseOvr + td.minOff + Math.random() * (td.maxOff - td.minOff));
+        const ovr = Math.max(66, Math.min(maxFaOvr, rawOvr));
         const hMap = { PG: 185, SG: 193, SF: 200, PF: 205, C: 211 };
         list.push({
           id: `fa_${Date.now()}_${i}_${Math.floor(Math.random() * 999)}`,
           name: nm, pos: arch.pos, age, ovr,
           heightCm: hMap[arch.pos] + Math.floor(Math.random() * 5) - 2,
-          tag: arch.tag, skills: [...arch.skills]
+          tag: `${td.tierLbl} · ${arch.tag}`, skills: [...arch.skills]
         });
         i++;
       }
       return list;
     }
 
+    function isProTransferLeague(leagueId) {
+      return leagueId === "asia_pro" || leagueId === "euro_elite" || leagueId === "nba_prime";
+    }
+
+    function generateProTradeTargets(targetSeason = Season) {
+      if (!targetSeason || !isProTransferLeague(targetSeason.leagueId)) return [];
+      const lgId = targetSeason.leagueId;
+      const league = DB.leagues.leagues.find(l => l.id === lgId);
+      if (!league) return [];
+      const lgAvg = Math.round(league.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, league.teams.length));
+      const rosters = (targetSeason.leagueRosters && targetSeason.leagueRosters[lgId]) || ensureLeagueRosters(targetSeason, lgId) || {};
+      const oppTeams = (targetSeason.standings || []).filter(t => !t.isUserTeam);
+      const candidates = [];
+      oppTeams.forEach(tm => {
+        const r = Array.isArray(rosters[tm.id]) ? rosters[tm.id] : [];
+        if (r.length < 5) return;
+        const sortedR = [...r].sort((a, b) => (b.ovr || 70) - (a.ovr || 70));
+        // Exclude untouchable #1 franchise superstar if far above league average; pick realistic trade-block players
+        const pool = sortedR.filter((pl, idx) => pl && !pl.isUser && !(idx === 0 && (pl.ovr || 70) >= lgAvg + 6));
+        pool.slice(0, 4).forEach(pl => {
+          candidates.push({
+            id: `tr_${tm.id}_${pl.name}`,
+            teamId: tm.id, teamName: tm.name,
+            name: pl.name, pos: pl.pos || "SG",
+            age: pl.age || 26, ovr: pl.ovr || 78,
+            role: pl.role || "BENCH",
+            heightCm: pl.heightCm || 196,
+            skills: [...(pl.skills || [])]
+          });
+        });
+      });
+      const picked = [];
+      const usedTeams = new Set();
+      const shuffled = candidates.sort(() => Math.random() - 0.5);
+      for (const c of shuffled) {
+        if (picked.length >= 3) break;
+        if (usedTeams.has(c.teamId)) continue;
+        usedTeams.add(c.teamId);
+        picked.push(c);
+      }
+      return picked.sort((a, b) => b.ovr - a.ovr);
+    }
+
+    function findMatchingTradeChip(target, userRoster) {
+      if (!target || !Array.isArray(userRoster)) return null;
+      const nonUsers = userRoster.filter(pl => pl && !pl.isUser);
+      if (!nonUsers.length) return null;
+      const eligible = nonUsers.filter(pl => (pl.ovr || 70) >= (target.ovr || 78) - 6);
+      if (!eligible.length) return null;
+      return [...eligible].sort((a, b) => {
+        const da = Math.abs((a.ovr || 70) - (target.ovr || 78));
+        const db = Math.abs((b.ovr || 70) - (target.ovr || 78));
+        if (da !== db) return da - db;
+        return (a.role === "BENCH" ? 0 : 1) - (b.role === "BENCH" ? 0 : 1);
+      })[0];
+    }
+
+    function calcFaSignChance(fa, targetSeason = Season) {
+      if (!fa || !targetSeason) return 0.35;
+      const league = DB.leagues.leagues.find(l => l.id === targetSeason.leagueId);
+      const lgAvg = league ? Math.round(league.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, league.teams.length)) : 80;
+      const diff = (fa.ovr || lgAvg) - lgAvg;
+      let chance = diff <= -2 ? 0.68 : (diff <= 1 ? 0.50 : (diff <= 3 ? 0.34 : 0.22));
+      const uTeam = (targetSeason.standings || []).find(t => t.isUserTeam);
+      const gp = uTeam ? ((uTeam.w || 0) + (uTeam.l || 0)) : 0;
+      const winPct = gp > 0 ? (uTeam.w / gp) : 0.5;
+      if (winPct >= 0.65) chance += 0.12;
+      else if (gp >= 2 && winPct < 0.40) chance -= 0.10;
+      const p = targetSeason.player || {};
+      if ((p.reputation || 45) >= 80) chance += 0.08;
+      if ((p.coachTrust || 35) >= 85) chance += 0.06;
+      return Math.max(0.15, Math.min(0.85, Number(chance.toFixed(2))));
+    }
+
+    function calcTradeChance(target, chip, targetSeason = Season) {
+      if (!target || !chip || !targetSeason) return 0;
+      const gap = (chip.ovr || 70) - (target.ovr || 78);
+      let chance = gap >= 0 ? 0.66 : (gap >= -2 ? 0.50 : (gap >= -4 ? 0.34 : 0.20));
+      const oppTeam = (targetSeason.standings || []).find(t => t.id === target.teamId);
+      const oppGp = oppTeam ? ((oppTeam.w || 0) + (oppTeam.l || 0)) : 0;
+      const oppWinPct = oppGp > 0 ? (oppTeam.w / oppGp) : 0.5;
+      if (oppWinPct < 0.45 && (chip.age || 26) < (target.age || 26)) chance += 0.10;
+      const p = targetSeason.player || {};
+      if ((p.reputation || 45) >= 80 || (p.coachTrust || 35) >= 85) chance += 0.06;
+      return Math.max(0.12, Math.min(0.82, Number(chance.toFixed(2))));
+    }
+
     function ensureTeamOps(targetSeason = Season) {
       if (!targetSeason) return null;
       const league = DB.leagues.leagues.find(l => l.id === targetSeason.leagueId) || DB.leagues.leagues[0];
       const lgAvg = league ? Math.round(league.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, league.teams.length)) : 75;
+      const proEnabled = isProTransferLeague(targetSeason.leagueId);
       if (!targetSeason.teamOps || typeof targetSeason.teamOps !== "object") {
         const tacticKeys = Object.keys(COACH_TACTICS);
         const defaultTactic = targetSeason.leagueId === "euro_elite" ? "TEAM_MOTION"
@@ -2945,10 +3050,26 @@
         targetSeason.teamOps = {
           chemistry: 66,
           tacticId: defaultTactic,
-          movesLeft: targetSeason.leagueId === "hs_nationals" ? 0 : 2,
-          freeAgents: targetSeason.leagueId === "hs_nationals" ? [] : generateProFreeAgents(targetSeason.leagueId, lgAvg),
+          movesLeft: proEnabled ? 2 : 0,
+          signSuccessCount: 0,
+          tradeSuccessCount: 0,
+          activeMarketTab: "SIGN",
+          freeAgents: proEnabled ? generateProFreeAgents(targetSeason.leagueId, lgAvg) : [],
+          tradeTargets: [],
           offseasonLog: []
         };
+      }
+      if (!proEnabled) {
+        targetSeason.teamOps.movesLeft = 0;
+        targetSeason.teamOps.freeAgents = [];
+        targetSeason.teamOps.tradeTargets = [];
+      } else {
+        if (typeof targetSeason.teamOps.signSuccessCount !== "number") targetSeason.teamOps.signSuccessCount = 0;
+        if (typeof targetSeason.teamOps.tradeSuccessCount !== "number") targetSeason.teamOps.tradeSuccessCount = 0;
+        if (!targetSeason.teamOps.activeMarketTab) targetSeason.teamOps.activeMarketTab = "SIGN";
+        if (!Array.isArray(targetSeason.teamOps.tradeTargets) || !targetSeason.teamOps.tradeTargets.length) {
+          targetSeason.teamOps.tradeTargets = generateProTradeTargets(targetSeason);
+        }
       }
       if (!COACH_TACTICS[targetSeason.teamOps.tacticId]) targetSeason.teamOps.tacticId = "TEAM_MOTION";
       // 確保所有非主角隊友皆有年齡（向後相容舊存檔）
@@ -3482,113 +3603,163 @@
       if (uTeam) uTeam.ovr = calcTeamStrength(Season.userRoster);
     }
 
-    function executeProRosterMove(faId, mode = "SIGN") {
-      if (!Season || Season.leagueId === "hs_nationals") {
-        showToast("高中階段不開放自由球員簽約／交易，升上大學或職業後解鎖！");
+    function executeProRosterMove(targetId, mode = "SIGN") {
+      if (!Season || !isProTransferLeague(Season.leagueId)) {
+        showToast("僅職業聯賽（亞職／歐冠／NBA）開放自由球員簽約與球隊對等交易！");
         return;
       }
       const p = Season.player;
       const trust = (p && typeof p.coachTrust === "number") ? p.coachTrust : 35;
-      const rep = (p && typeof p.reputation === "number") ? p.reputation : 45;
-      // 話語權分級：必須先站穩先發主力（教練信任 ≥ ROLE_TRUST_GATES.STARTER）才可向管理層提出補強建議
       const reqStartTrust = (window.ROLE_TRUST_GATES && window.ROLE_TRUST_GATES.STARTER) || 70;
       if (trust < reqStartTrust && Season.rotationKey !== "STARTER" && Season.rotationKey !== "STAR") {
-        showToast(`⚠️ 目前尚未站穩先發主力（需教練信任 ≥ ${reqStartTrust}），無權向管理層提出陣容交易／簽約建議！`);
+        showToast(`⚠️ 目前尚未站穩先發主力（需教練信任 ≥ ${reqStartTrust}），無權向管理層提出陣容補強建議！`);
         return;
       }
       const ops = ensureTeamOps();
       if (ops.movesLeft <= 0) {
-        showToast("本季向管理層提議補強的額度（2 次）已用完，請等休賽季！");
+        showToast("本季轉會提案額度（2 次）已用完，請等休賽季！");
         return;
       }
-      const faIdx = ops.freeAgents.findIndex(x => x.id === faId);
-      if (faIdx < 0) return;
-      const fa = ops.freeAgents[faIdx];
+      const MAX_SIGNS = 1, MAX_TRADES = 1;
+      if (mode === "SIGN" && (ops.signSuccessCount || 0) >= MAX_SIGNS) {
+        showToast("本季自由市場簽約上限（1 名）已達標，無法再簽自由球員！");
+        return;
+      }
+      if (mode === "TRADE" && (ops.tradeSuccessCount || 0) >= MAX_TRADES) {
+        showToast("本季球隊交易上限（1 筆）已達標，無法再發起交易！");
+        return;
+      }
 
-      // 管理層審批機制：先發主力約 70% 通過；絕對王牌（信任 ≥ 85 或名氣 ≥ 80）達 92% 通過
-      const isAlphaVoice = trust >= 85 || rep >= 80;
-      const approveRate = isAlphaVoice ? 0.92 : 0.70;
-      if (Math.random() > approveRate) {
+      const league = DB.leagues.leagues.find(l => l.id === Season.leagueId);
+      const lgAvg = league ? Math.round(league.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, league.teams.length)) : 80;
+      const userIsStarter = (Season.rotationKey === "STAR" || Season.rotationKey === "STARTER");
+      const prevStarters = new Set((Season.userRoster || []).filter(pl => pl && pl.role === "STARTER").map(pl => pl.name));
+
+      if (mode === "SIGN") {
+        const faIdx = (ops.freeAgents || []).findIndex(x => x.id === targetId);
+        if (faIdx < 0) return;
+        const fa = ops.freeAgents[faIdx];
+        const chance = calcFaSignChance(fa, Season);
         ops.movesLeft -= 1;
-        ops.chemistry = Math.max(25, (ops.chemistry || 65) - 2);
-        ops.offseasonLog.unshift(`📋 補強提案遭拒：管理層暫緩引進 ${fa.name}（評估薪資與磨合考量）`);
-        if (ops.offseasonLog.length > 5) ops.offseasonLog.pop();
-        SaveManager.save(Season);
-        renderHub();
-        showToast(`📋 管理層婉拒了引進 ${fa.name} 的建議（提升至王牌地位／高名氣可大幅提高球會採納率）`);
-        return;
-      }
 
-      // 簽約：替換隊上 OVR 最低的非主角替補；交易：替換同位置（或最接近）非主角球員
-      const nonUsers = Season.userRoster.filter(pl => !pl.isUser);
-      let victim = null;
-      if (mode === "TRADE") {
-        victim = nonUsers.filter(pl => pl.pos === fa.pos).sort((a, b) => a.ovr - b.ovr)[0]
-          || nonUsers.sort((a, b) => a.ovr - b.ovr)[0];
-      } else {
-        victim = nonUsers.filter(pl => pl.role !== "STARTER").sort((a, b) => a.ovr - b.ovr)[0]
-          || nonUsers.sort((a, b) => a.ovr - b.ovr)[0];
-      }
-      if (!victim) return;
-
-      const newNum = pickUnusedJerseyNumber(Season.userRoster, null);
-      const newPlayer = generateNpcProfile({
-        num: newNum, name: fa.name, pos: fa.pos, age: fa.age,
-        role: victim.role, ovr: fa.ovr, heightCm: fa.heightCm, skills: fa.skills
-      });
-      newPlayer.age = fa.age;
-
-      const vIdx = Season.userRoster.indexOf(victim);
-      Season.userRoster[vIdx] = newPlayer;
-      ops.freeAgents.splice(faIdx, 1);
-      ops.movesLeft -= 1;
-
-      // 球員真實流通：絕不蒸發！交易送往對手球隊陣容；裁員則進入聯賽自由市場池
-      let destDesc = "轉入自由球員市場";
-      if (!Season.leagueFreeAgentPool || typeof Season.leagueFreeAgentPool !== "object") Season.leagueFreeAgentPool = {};
-      if (!Array.isArray(Season.leagueFreeAgentPool[Season.leagueId])) Season.leagueFreeAgentPool[Season.leagueId] = [];
-
-      if (mode === "TRADE" && Season.leagueRosters && Season.leagueRosters[Season.leagueId]) {
-        const oppTeams = (Season.standings || []).filter(t => !t.isUserTeam);
-        const destTeam = oppTeams.length ? oppTeams[Math.floor(Math.random() * oppTeams.length)] : null;
-        const destRoster = destTeam && Season.leagueRosters[Season.leagueId][destTeam.id];
-        if (destTeam && Array.isArray(destRoster) && destRoster.length >= 5) {
-          const dropIdx = destRoster.reduce((minI, pl, idx, arr) => (pl.ovr < arr[minI].ovr ? idx : minI), 0);
-          const droppedOpp = destRoster[dropIdx];
-          destRoster[dropIdx] = { ...victim, isUser: false, role: droppedOpp.role || "BENCH" };
-          destDesc = `交易轉投【${destTeam.name}】`;
-          // 對手被擠出的球員也進入自由市場池
-          Season.leagueFreeAgentPool[Season.leagueId].push({
-            id: `fa_real_${Date.now()}_${Math.floor(Math.random()*999)}`,
-            name: droppedOpp.name, pos: droppedOpp.pos, age: droppedOpp.age || 25,
-            ovr: droppedOpp.ovr || 74, heightCm: droppedOpp.heightCm || 195,
-            tag: "自由球員（前對手釋出）", skills: [...(droppedOpp.skills || [])]
-          });
-        } else {
-          Season.leagueFreeAgentPool[Season.leagueId].push({
-            id: `fa_real_${Date.now()}_${Math.floor(Math.random()*999)}`,
-            name: victim.name, pos: victim.pos, age: victim.age || 25,
-            ovr: victim.ovr || 74, heightCm: victim.heightCm || 195,
-            tag: "自由球員（前隊友）", skills: [...(victim.skills || [])]
-          });
+        if (Math.random() > chance) {
+          ops.chemistry = Math.max(15, (ops.chemistry || 65) - 3);
+          const reason = (fa.ovr || 80) > lgAvg + 1 ? "薪資報價與球權未達明星預期" : "更傾向其他球會報價";
+          ops.offseasonLog.unshift(`❌ 簽約破局：${fa.name}(OVR ${fa.ovr}) 婉拒加盟（${reason} · 化學 -3）`);
+          if (ops.offseasonLog.length > 6) ops.offseasonLog.pop();
+          SaveManager.save(Season);
+          renderHub();
+          showToast(`❌ 談判破局！${fa.name} 婉拒報價（成功率 ${Math.round(chance * 100)}%，${reason}，化學 -3）`);
+          return;
         }
-      } else {
+
+        const nonUsers = Season.userRoster.filter(pl => pl && !pl.isUser);
+        const victim = nonUsers.filter(pl => pl.role !== "STARTER").sort((a, b) => a.ovr - b.ovr)[0]
+          || nonUsers.sort((a, b) => a.ovr - b.ovr)[0];
+        if (!victim) return;
+
+        const newNum = pickUnusedJerseyNumber(Season.userRoster, null);
+        const newPlayer = generateNpcProfile({
+          num: newNum, name: fa.name, pos: fa.pos, age: fa.age,
+          role: "BENCH", ovr: fa.ovr, heightCm: fa.heightCm, skills: fa.skills
+        });
+        newPlayer.age = fa.age;
+        delete newPlayer.arrivedCareerYear;
+
+        const vIdx = Season.userRoster.indexOf(victim);
+        Season.userRoster[vIdx] = newPlayer;
+        ops.freeAgents.splice(faIdx, 1);
+        ops.signSuccessCount = (ops.signSuccessCount || 0) + 1;
+
+        if (!Season.leagueFreeAgentPool || typeof Season.leagueFreeAgentPool !== "object") Season.leagueFreeAgentPool = {};
+        if (!Array.isArray(Season.leagueFreeAgentPool[Season.leagueId])) Season.leagueFreeAgentPool[Season.leagueId] = [];
         Season.leagueFreeAgentPool[Season.leagueId].push({
-          id: `fa_real_${Date.now()}_${Math.floor(Math.random()*999)}`,
+          id: `fa_real_${Date.now()}_${Math.floor(Math.random() * 999)}`,
           name: victim.name, pos: victim.pos, age: victim.age || 25,
           ovr: victim.ovr || 74, heightCm: victim.heightCm || 195,
-          tag: "自由球員（前隊友）", skills: [...(victim.skills || [])]
+          tag: "自由球員（前隊友釋出）", skills: [...(victim.skills || [])]
         });
+
+        rebalanceStartingLineup(Season.userRoster, userIsStarter);
+        const demoted = Season.userRoster.find(pl => pl && !pl.isUser && pl.name !== newPlayer.name && prevStarters.has(pl.name) && pl.role === "BENCH");
+        const roleNote = newPlayer.role === "STARTER"
+          ? (demoted ? `空降先發（${demoted.name} 改打替補）` : "空降先發主力")
+          : "出任替補輪換";
+
+        const chemDrop = (fa.ovr || 80) > lgAvg + 1 ? 14 : 10;
+        ops.chemistry = Math.max(15, (ops.chemistry || 65) - chemDrop);
+        ops.offseasonLog.unshift(`🤝 自由簽約：${fa.name}(${fa.pos} OVR ${fa.ovr}) ${roleNote}；裁掉 ${victim.name}（化學 -${chemDrop}）`);
+        if (ops.offseasonLog.length > 6) ops.offseasonLog.pop();
+
+        syncUserTeamRole(false);
+        syncAllStandingsOvr(Season);
+        SaveManager.save(Season);
+        renderHub();
+        showToast(`✅ 簽約成功！${fa.name}（OVR ${fa.ovr}）${roleNote}，隊伍磨合化學 -${chemDrop}！`);
+        return;
       }
 
-      ops.chemistry = Math.max(25, ops.chemistry - (mode === "TRADE" ? 6 : 4));
-      ops.offseasonLog.unshift(`${mode === "TRADE" ? "🔄管理層批准交易" : "🤝管理層批准簽約"}：引進 ${fa.name}(${fa.pos} OVR ${fa.ovr})；${victim.name} ${destDesc}`);
-      if (ops.offseasonLog.length > 5) ops.offseasonLog.pop();
+      // MODE === "TRADE": 真正的球隊間 1-for-1 對等交易
+      const trIdx = (ops.tradeTargets || []).findIndex(x => x.id === targetId);
+      if (trIdx < 0) return;
+      const target = ops.tradeTargets[trIdx];
+      const chip = findMatchingTradeChip(target, Season.userRoster);
+      if (!chip) {
+        showToast(`⚠️ 籌碼不足！隊上無與 ${target.name}（OVR ${target.ovr}）相近價值的非主角球員可供對等交易！`);
+        return;
+      }
+      const chance = calcTradeChance(target, chip, Season);
+      ops.movesLeft -= 1;
+
+      if (Math.random() > chance) {
+        ops.chemistry = Math.max(15, (ops.chemistry || 65) - 4);
+        ops.offseasonLog.unshift(`❌ 交易流產：【${target.teamName}】拒絕用 ${target.name} 換取 ${chip.name}（流言動搖軍心，化學 -4）`);
+        if (ops.offseasonLog.length > 6) ops.offseasonLog.pop();
+        SaveManager.save(Season);
+        renderHub();
+        showToast(`❌ 【${target.teamName}】拒絕交易報價（成功率 ${Math.round(chance * 100)}%），更衣室流言導致化學 -4！`);
+        return;
+      }
+
+      const rosters = ensureLeagueRosters(Season, Season.leagueId);
+      const oppRoster = rosters && Array.isArray(rosters[target.teamId]) ? rosters[target.teamId] : null;
+      const oppIdx = oppRoster ? oppRoster.findIndex(pl => pl && pl.name === target.name) : -1;
+      const chipWasStarter = chip.role === "STARTER";
+
+      const newNum = pickUnusedJerseyNumber(Season.userRoster, null);
+      const incomingPl = oppIdx >= 0
+        ? { ...oppRoster[oppIdx], num: newNum, isUser: false, role: "BENCH" }
+        : generateNpcProfile({ num: newNum, name: target.name, pos: target.pos, age: target.age, role: "BENCH", ovr: target.ovr, heightCm: target.heightCm, skills: target.skills });
+      incomingPl.age = target.age;
+      delete incomingPl.arrivedCareerYear;
+
+      const cIdx = Season.userRoster.indexOf(chip);
+      Season.userRoster[cIdx] = incomingPl;
+
+      if (oppRoster && oppIdx >= 0) {
+        oppRoster[oppIdx] = { ...chip, isUser: false, role: "BENCH" };
+        rebalanceStartingLineup(oppRoster, false);
+      }
+
+      ops.tradeTargets.splice(trIdx, 1);
+      ops.tradeSuccessCount = (ops.tradeSuccessCount || 0) + 1;
+
+      rebalanceStartingLineup(Season.userRoster, userIsStarter);
+      const demoted = Season.userRoster.find(pl => pl && !pl.isUser && pl.name !== incomingPl.name && prevStarters.has(pl.name) && pl.role === "BENCH");
+      const roleNote = incomingPl.role === "STARTER"
+        ? (demoted ? `出任先發（${demoted.name} 轉任替補）` : "出任先發主力")
+        : "出任替補輪換";
+
+      const chemDrop = chipWasStarter ? 18 : 14;
+      ops.chemistry = Math.max(15, (ops.chemistry || 65) - chemDrop);
+      ops.offseasonLog.unshift(`🔄 重磅交易：送出 ${chip.name}(OVR ${chip.ovr}) 至【${target.teamName}】，換回 ${incomingPl.name}(OVR ${incomingPl.ovr}) ${roleNote}（化學 -${chemDrop}）`);
+      if (ops.offseasonLog.length > 6) ops.offseasonLog.pop();
 
       syncUserTeamRole(false);
+      syncAllStandingsOvr(Season);
       SaveManager.save(Season);
       renderHub();
-      showToast(`✅ 管理層採納建議！引進 ${fa.name}（OVR ${fa.ovr}），${victim.name} 已${destDesc}！`);
+      showToast(`✅ 交易達成！送出 ${chip.name} 換回 ${incomingPl.name}（${roleNote}），更衣室重組化學 -${chemDrop}！`);
     }
 
     function switchCoachTactic(nextId) {
@@ -3706,7 +3877,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.5";
+    const APP_CACHE_NAME = "bt-cache-v2.0.6";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -4849,15 +5020,29 @@
           w: 0, l: 0, pf: 0, pa: 0
         };
       });
-      const worldLod = DB.leagues.leagues.filter(l => l.id !== league.id).map(l => {
-        const sortedInit = [...l.teams].sort((a, b) => (b.ovr || 80) - (a.ovr || 80));
-        return {
-          id: l.id, name: l.name, quarterMinutes: l.quarterMinutes || 10,
-          teams: l.teams.map(t => ({ id: t.id, name: t.name, ovr: t.ovr || 80, ace: t.ace, w: 0, l: 0, pf: 0, pa: 0 })),
-          leader: sortedInit[0].name, leaderW: 0, leaderL: 0,
-          mvpName: sortedInit[0].ace, mvpPPG: "0.0"
-        };
-      });
+      const _isGradFromHs = league.id !== "hs_nationals" || ((preservedPlayer && preservedPlayer.age) || 15) >= 18;
+      const worldLod = DB.leagues.leagues
+        .filter(l => l.id !== league.id && l.id !== "fiba_world" && !(_isGradFromHs && l.id === "hs_nationals"))
+        .map(l => {
+          const liveLgMap = persistedRosters && persistedRosters[l.id];
+          const liveTeams = l.teams.map(t => {
+            const liveR = liveLgMap && Array.isArray(liveLgMap[t.id]) ? liveLgMap[t.id] : null;
+            const liveOvr = (liveR && liveR.length) ? calcTeamStrength(liveR) : (t.ovr || 80);
+            const liveAceObj = (liveR && liveR.length) ? resolveTeamAce(liveR) : null;
+            return {
+              id: t.id, name: t.name, ovr: liveOvr,
+              ace: (liveAceObj && liveAceObj.name) ? liveAceObj.name : t.ace,
+              w: 0, l: 0, pf: 0, pa: 0
+            };
+          });
+          const sortedInit = [...liveTeams].sort((a, b) => (b.ovr || 80) - (a.ovr || 80));
+          return {
+            id: l.id, name: l.name, quarterMinutes: l.quarterMinutes || 10,
+            teams: liveTeams,
+            leader: sortedInit[0].name, leaderW: 0, leaderL: 0,
+            mvpName: sortedInit[0].ace, mvpPPG: "0.0"
+          };
+        });
 
       Season = {
         careerYear: yearNum, leagueYear: Math.max(1, Number(leagueYearNum) || 1),
@@ -5218,7 +5403,8 @@
           const threePref = (pl.pos === "C") ? 0.05 : ((pl.pos === "PF") ? 0.16 : 0.32);
           return {
             _w: w, _minRatio: minRatio, _threePref: threePref,
-            num: pl.num, name: pl.name, pos: pl.pos, role: pl.role, isUser: false, isRival: Boolean(pl.isRival),
+            num: pl.num, name: pl.name, pos: pl.pos, age: pl.age, ovr: pl.ovr, arrivedCareerYear: pl.arrivedCareerYear,
+            role: pl.role, isUser: false, isRival: Boolean(pl.isRival),
             secPlayed: sec, pts: 0, oreb: 0, dreb: 0, ast: 0, stl: 0, blk: 0,
             tov: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0,
             pf: Math.floor(Math.random() * (isSt ? 4 : 3)),
@@ -5521,15 +5707,19 @@
         nba_prime:    { badge: "NBA",  tier: "最高殿堂", cls: "wl-nba",  icon: "👑" },
         fiba_world:   { badge: "FIBA", tier: "國家榮耀", cls: "wl-fiba", icon: "🏆" }
       };
+      const _gradHsNow = Season.leagueId !== "hs_nationals" || ((Season.player && Season.player.age) || 15) >= 18;
+      if (Array.isArray(Season.worldLod)) {
+        Season.worldLod = Season.worldLod.filter(w => w && w.id !== Season.leagueId && w.id !== "fiba_world" && !(_gradHsNow && w.id === "hs_nationals"));
+      }
       const curLgShort = (league.name || "").replace(/（[^）]*）/g, "").trim();
       document.getElementById("worldLodBox").innerHTML = `
         <div class="wl-banner">
           <span class="wl-banner-lbl">目前征戰</span>
           <strong class="wl-banner-cur">${escapeHtml(curLgShort)}</strong>
-          <span class="wl-banner-hint">全球 5 大舞台同步演進中</span>
+          <span class="wl-banner-hint">全球 ${(Season.worldLod || []).length} 大海外聯賽同步演進中</span>
         </div>
         <div class="wl-grid">
-          ${Season.worldLod.map(w => {
+          ${(Season.worldLod || []).map(w => {
             const tm = WORLD_THEME[w.id] || { badge: "海外", tier: "聯賽", cls: "wl-asia", icon: "🌏" };
             const gpW = (w.leaderW || 0) + (w.leaderL || 0);
             const rawName = String(w.name || "");
@@ -5598,7 +5788,7 @@
       if (opsBox) {
         const ops = ensureTeamOps();
         const tac = getActiveTactic();
-        const isPro = Season.leagueId !== "hs_nationals";
+        const isPro = isProTransferLeague(Season.leagueId);
         const curTrust = (Season.player && typeof Season.player.coachTrust === "number") ? Season.player.coachTrust : 35;
         const reqTacTrust = (window.ROLE_TRUST_GATES && window.ROLE_TRUST_GATES.STARTER) || 70;
         const canSwitchTactic = (curTrust >= reqTacTrust || Season.rotationKey === "STARTER" || Season.rotationKey === "STAR");
@@ -5637,36 +5827,83 @@
           ? `<div class="ops-growth-box"><div class="ops-sec-title">📈 近期隊友成長與異動</div><div class="ops-growth-list">${ops.offseasonLog.map(x => `<span class="ops-growth-item">${escapeHtml(x)}</span>`).join("")}</div></div>`
           : "";
 
+        const activeMktTab = ops.activeMarketTab === "TRADE" ? "TRADE" : "SIGN";
+        const signUsed = ops.signSuccessCount || 0;
+        const tradeUsed = ops.tradeSuccessCount || 0;
+        const lgAvgOps = league ? Math.round(league.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, league.teams.length)) : 80;
+        const signListHtml = (ops.freeAgents && ops.freeAgents.length)
+          ? ops.freeAgents.map(fa => {
+              const ratePct = Math.round(calcFaSignChance(fa, Season) * 100);
+              const chemPen = (fa.ovr || 80) > lgAvgOps + 1 ? 14 : 10;
+              const disabled = ops.movesLeft <= 0 || signUsed >= 1;
+              return `
+                <div class="ops-fa-card">
+                  <div class="ops-fa-top">
+                    <span class="ops-fa-pos">${escapeHtml(fa.pos)}</span>
+                    <div class="ops-fa-meta">
+                      <div class="ops-fa-name">${escapeHtml(fa.name)}</div>
+                      <div class="ops-fa-sub">${fa.age}歲 · ${fa.heightCm}cm · ${escapeHtml(fa.tag)}</div>
+                    </div>
+                    <span class="ops-fa-ovr">OVR ${fa.ovr}</span>
+                  </div>
+                  <div class="ops-fa-odds">
+                    <span>🎯 成功率 <strong>${ratePct}%</strong></span>
+                    <span class="ops-chem-warn">⚠️ 化學 -${chemPen}</span>
+                  </div>
+                  <div class="ops-fa-btns">
+                    <button type="button" class="manga-btn gold" data-fa-sign="${fa.id}" ${disabled ? "disabled" : ""}>${signUsed >= 1 ? "✓ 本季簽約上限已滿" : "🤝 提出簽約報價"}</button>
+                  </div>
+                </div>`;
+            }).join("")
+          : `<div class="ops-fa-empty">本季自由市場人選已全數簽署完畢。</div>`;
+
+        const tradeListHtml = (ops.tradeTargets && ops.tradeTargets.length)
+          ? ops.tradeTargets.map(tr => {
+              const chip = findMatchingTradeChip(tr, Season.userRoster);
+              const ratePct = chip ? Math.round(calcTradeChance(tr, chip, Season) * 100) : 0;
+              const chemPen = chip && chip.role === "STARTER" ? 18 : 14;
+              const disabled = ops.movesLeft <= 0 || tradeUsed >= 1 || !chip;
+              return `
+                <div class="ops-fa-card is-trade">
+                  <div class="ops-fa-top">
+                    <span class="ops-fa-pos">${escapeHtml(tr.pos)}</span>
+                    <div class="ops-fa-meta">
+                      <div class="ops-fa-name">${escapeHtml(tr.name)} <span class="ops-tr-club">${escapeHtml(tr.teamName)}</span></div>
+                      <div class="ops-fa-sub">${tr.age}歲 · ${tr.heightCm}cm · ${chip ? `籌碼：送出 ${escapeHtml(chip.name)}(OVR ${chip.ovr}${chip.role === "STARTER" ? "·先發" : ""})` : "⚠️ 隊上無同級籌碼"}</div>
+                    </div>
+                    <span class="ops-fa-ovr">OVR ${tr.ovr}</span>
+                  </div>
+                  <div class="ops-fa-odds">
+                    <span>🎯 成交率 <strong>${chip ? ratePct + "%" : "—"}</strong></span>
+                    <span class="ops-chem-warn">⚠️ 化學 -${chemPen}</span>
+                  </div>
+                  <div class="ops-fa-btns">
+                    <button type="button" class="manga-btn" data-fa-trade="${tr.id}" ${disabled ? "disabled" : ""}>${tradeUsed >= 1 ? "✓ 本季交易上限已滿" : (chip ? `🔄 以 ${escapeHtml(chip.name)} 提案交易` : "籌碼不足")}</button>
+                  </div>
+                </div>`;
+            }).join("")
+          : `<div class="ops-fa-empty">本季無可交易目標。</div>`;
+
         const faHtml = isPro
           ? `<div class="ops-fa-section">
               <div class="ops-fa-head">
-                <span class="ops-sec-title">💼 自由市場與交易補強</span>
-                <span class="ops-moves-pill">本季剩餘 ${ops.movesLeft} 次</span>
+                <span class="ops-sec-title">💼 職業轉會與補強</span>
+                <span class="ops-moves-pill">提案 ${ops.movesLeft}/2 · 簽約 ${signUsed}/1 · 交易 ${tradeUsed}/1</span>
               </div>
-              <div class="ops-fa-hint">簽約替換最弱替補 · 交易替換同位置非主力（磨合期微降化學反應）</div>
-              <div class="ops-fa-grid">
-                ${ops.freeAgents.length ? ops.freeAgents.map(fa => `
-                  <div class="ops-fa-card">
-                    <div class="ops-fa-top">
-                      <span class="ops-fa-pos">${escapeHtml(fa.pos)}</span>
-                      <div class="ops-fa-meta">
-                        <div class="ops-fa-name">${escapeHtml(fa.name)}</div>
-                        <div class="ops-fa-sub">${fa.age}歲 · ${fa.heightCm}cm · ${escapeHtml(fa.tag)}</div>
-                      </div>
-                      <span class="ops-fa-ovr">OVR ${fa.ovr}</span>
-                    </div>
-                    <div class="ops-fa-btns">
-                      <button type="button" class="manga-btn gold" data-fa-sign="${fa.id}" ${ops.movesLeft <= 0 ? "disabled" : ""}>🤝 簽約</button>
-                      <button type="button" class="manga-btn" data-fa-trade="${fa.id}" ${ops.movesLeft <= 0 ? "disabled" : ""}>🔄 交易</button>
-                    </div>
-                  </div>`).join("") : `<div class="ops-fa-empty">本季自由市場人選已全數簽署完畢。</div>`}
+              <div class="ops-mkt-tabs">
+                <button type="button" class="ops-mkt-tab ${activeMktTab === "SIGN" ? "active" : ""}" data-ops-mkt-tab="SIGN">🤝 自由市場簽約 (${signUsed}/1)</button>
+                <button type="button" class="ops-mkt-tab ${activeMktTab === "TRADE" ? "active" : ""}" data-ops-mkt-tab="TRADE">🔄 球隊對等交易 (${tradeUsed}/1)</button>
               </div>
+              <div class="ops-fa-hint">${activeMktTab === "SIGN"
+                ? "自由簽約裁掉最弱替補並按實力重排先發／替補；談判有失敗機率，且大幅衝擊團隊化學反應。"
+                : "直接與其他球隊 1 換 1 對等交易，須送出相近評級隊友；交易先發將重創更衣室磨合（化學 -18）。"}</div>
+              <div class="ops-fa-grid">${activeMktTab === "SIGN" ? signListHtml : tradeListHtml}</div>
             </div>`
           : `<div class="ops-hs-note">
               <span class="ops-hs-icon">🎓</span>
               <div>
-                <div class="ops-hs-title">高中校隊固定名單</div>
-                <div class="ops-hs-sub">升上大學或職業聯賽後，將解鎖自由球員簽約與陣容交易補強系統！</div>
+                <div class="ops-hs-title">${Season.leagueId === "ncaa_madness" ? "大學校隊招生制度" : "高中校隊固定名單"}</div>
+                <div class="ops-hs-sub">升上職業聯賽（亞職／歐冠／NBA）後，將解鎖自由市場簽約與球隊對等交易系統！</div>
               </div>
             </div>`;
 
@@ -7253,7 +7490,8 @@
           g.played = true; g.userScore = Match.homeScore; g.oppScore = Match.awayScore;
           g.mvp = { name: bestP.name, team: mvpTeamName, line: mvpLine, isUser: Boolean(bestP.isUser) };
           const packPl = (pl) => ({
-            num: pl.num, name: pl.name, pos: pl.pos, role: pl.role, isUser: Boolean(pl.isUser), isRival: Boolean(pl.isRival),
+            num: pl.num, name: pl.name, pos: pl.pos, age: pl.age, ovr: pl.ovr, arrivedCareerYear: pl.arrivedCareerYear,
+            role: pl.role, isUser: Boolean(pl.isUser), isRival: Boolean(pl.isRival),
             secPlayed: pl.secPlayed || 0, pts: pl.pts || 0, oreb: pl.oreb || 0, dreb: pl.dreb || 0, ast: pl.ast || 0,
             stl: pl.stl || 0, blk: pl.blk || 0, tov: pl.tov || 0, fgm: pl.fgm || 0, fga: pl.fga || 0,
             tpm: pl.tpm || 0, tpa: pl.tpa || 0, ftm: pl.ftm || 0, fta: pl.fta || 0, pf: pl.pf || 0, plusMinus: pl.plusMinus || 0
@@ -11244,16 +11482,31 @@
       const poRes = Season.playoffs ? Season.playoffs.result : null;
       const isChamp = poRes === "CHAMPION";
       const isFmvp = isChamp && Season.playoffs.finalsMvp && Season.playoffs.finalsMvp.isUser;
-      const isSeasonMvp = (rank <= 2 && (ppgNum >= 18 || (st.mvps || 0) >= 3));
-      const isScoringChamp = ppgNum >= 21.5;
-      const isRoy = (Season.careerYear === 1 && ppgNum >= 11);
+      const hasCeremonyHonors = Array.isArray(Season._seasonAwardsHonors);
+      const cHonors = hasCeremonyHonors ? Season._seasonAwardsHonors : [];
+      const isSeasonMvp = hasCeremonyHonors
+        ? cHonors.some(h => h.includes("例行賽MVP"))
+        : (rank <= 2 && (ppgNum >= 18 || (st.mvps || 0) >= 3));
+      const isScoringChamp = hasCeremonyHonors
+        ? cHonors.some(h => h.includes("得分王"))
+        : (ppgNum >= 21.5);
+      const isRoy = hasCeremonyHonors
+        ? cHonors.some(h => h.includes("最佳新秀"))
+        : (Season.leagueYear === 1 && ppgNum >= 11);
       if (isChamp) awards.push("🏆 總冠軍");
       else if (poRes === "RUNNER_UP") awards.push("🥈 亞軍");
       else if (poRes === "SF_EXIT") awards.push("季後賽四強");
       if (isFmvp) awards.push("🔥 總決賽FMVP");
-      if (isSeasonMvp) awards.push("👑 例行賽MVP");
-      if (isScoringChamp) awards.push("🎯 得分王");
-      if (isRoy) awards.push("🏅 最佳新秀");
+      if (hasCeremonyHonors) {
+        cHonors.forEach(h => { if (!awards.includes(h)) awards.push(h); });
+      } else {
+        if (isSeasonMvp) awards.push("👑 例行賽MVP");
+        if (isScoringChamp) awards.push("🎯 得分王");
+        if (isRoy) awards.push("🌟 最佳新秀");
+      }
+      if (Season._fibaFinishThisOffseason && !awards.includes(Season._fibaFinishThisOffseason)) {
+        awards.push(Season._fibaFinishThisOffseason);
+      }
 
       const playedAge = Season._seasonGrowthApplied ? Math.max(15, p.age - 1) : p.age;
       const seasonEndOvr = calcOVR(p.stats, p.pos, Season.equippedTraits);
@@ -11357,8 +11610,8 @@
         document.getElementById("crDesc").textContent = `${growthMsg} 本季榮譽：${rec.honor}。📋 全球球探選秀預測：【${draftPickLabel}】！（點選聯賽後可從 3 支邀約球隊中自由挑選加盟）`;
         optsBox.innerHTML = `
           ${natBanner}
-          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 北美職籃 PBA（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 4★ 或評級 82"}</span></button>
-          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 歐洲王者聯賽 EBL（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 3★ 或評級 77"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 北美職籃 PBA（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 歐洲王者聯賽 EBL（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 4★+評級74 或 評級77"}</span></button>
           <button type="button" class="choice-btn" data-cr-league="ncaa_madness"><span>🎓 遠赴全美大學聯賽 UCAA（查看 3 校獎學金邀約）</span><span class="tag win">3 校邀約</span></button>
           <button type="button" class="choice-btn" data-cr-league="asia_pro"><span>🌏 簽約亞洲職業聯賽（查看 3 隊合約邀約）</span><span class="tag win">3 隊邀約</span></button>
         `;
@@ -11368,8 +11621,8 @@
         document.getElementById("crDesc").textContent = `${growthMsg} 本季榮譽：${rec.honor}。📋 全球球探選秀預測：【${draftPickLabel}】！（完成大學學業，請選擇職業聯賽展開下一章）`;
         optsBox.innerHTML = `
           ${natBanner}
-          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 北美職籃 PBA（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 4★ 或評級 82"}</span></button>
-          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 歐洲王者聯賽 EBL（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 3★ 或評級 77"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 北美職籃 PBA（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 歐洲王者聯賽 EBL（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 4★+評級74 或 評級77"}</span></button>
           <button type="button" class="choice-btn" data-cr-league="asia_pro"><span>🌏 簽約亞洲職業聯賽（查看 3 隊合約邀約）</span><span class="tag win">3 隊邀約</span></button>
           <button type="button" class="choice-btn" data-cr-league="RETIRE"><span>🏛️ 功成身退・進入名人堂結算</span><span class="tag loss">退役結算</span></button>
         `;
@@ -11380,8 +11633,8 @@
         optsBox.innerHTML = `
           ${natBanner}
           <button type="button" class="choice-btn" data-cr-league="${Season.leagueId}"><span>🏀 留隊續戰 ${league.name}（邁入第 ${Season.careerYear + 1} 年）</span><span class="tag win">續約留隊</span></button>
-          ${Season.leagueId !== "nba_prime" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 轉戰北美 北美職籃 PBA（查看 3 隊邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "3 隊邀約" : "需 4★ 或評級 82"}</span></button>` : ""}
-          ${Season.leagueId !== "euro_elite" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 轉戰歐洲頂級聯賽（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "3 隊邀約" : "需 3★ 或評級 77"}</span></button>` : ""}
+          ${Season.leagueId !== "nba_prime" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 轉戰北美 北美職籃 PBA（查看 3 隊邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>` : ""}
+          ${Season.leagueId !== "euro_elite" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 轉戰歐洲頂級聯賽（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "3 隊邀約" : "需 4★+評級74 或 評級77"}</span></button>` : ""}
           ${Season.leagueId !== "asia_pro" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="asia_pro"><span>🌏 轉戰亞洲職業聯賽（查看 3 隊邀約）</span><span class="tag">3 隊邀約</span></button>` : ""}
           ${Season.leagueId !== "hs_nationals" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="${Season.leagueId}" data-cr-freeagent="1"><span>✈️ 投入本聯賽自由市場（另挑 3 隊報價）</span><span class="tag">自由轉隊</span></button>` : ""}
           <button type="button" class="choice-btn" data-cr-league="RETIRE"><span>🏛️ 功成身退・進入名人堂結算</span><span class="tag loss">退役結算</span></button>
@@ -11530,6 +11783,7 @@
           Season.nationalTeamHistory.unshift({ year: Season.careerYear, age: p.age, finish, ppg: intlPpg, mvp: isIntlMvp, summary });
           Season._fibaDoneThisOffseason = true;
           Season._fibaLastSummary = summary;
+          Season._fibaFinishThisOffseason = finish;
           p.reputation = Math.min(100, (p.reputation || 50) + 10);
           addScaledProtagonistStat(p, "grit", 1.2, true, "EVENT");
           addScaledProtagonistStat(p, "iq", 1.1, false, "EVENT");
@@ -11585,14 +11839,8 @@
           ? (Season.player.coachTrust || 35)
           : (ovrGapNewLg <= -3 ? 24 : (ovrGapNewLg <= 1 ? 32 : (ovrGapNewLg <= 5 ? 46 : 62)));
 
-        // 32 歲後老將期溫和身體素質負荷管理（球商與投射維持高檔）
+        // 31 歲以上老將體能曲線已在 openSeasonEndCrossroads 單次結算並顯示，此處不再重複扣減
         const nextStatsCarry = { ...Season.player.stats };
-        if ((Season.player.age || 15) >= 31) {
-          ["speed", "vertical"].forEach(k => {
-            if (typeof nextStatsCarry[k] === "number") nextStatsCarry[k] = Math.max(48, nextStatsCarry[k] - (Season.player.age >= 35 ? 2 : 1));
-          });
-          if (typeof nextStatsCarry.iq === "number") nextStatsCarry.iq = Math.min(Season.player.cap || 99, nextStatsCarry.iq + 1);
-        }
 
         const savedP = {
           ...Season.player, stats: nextStatsCarry, coachTrust: nextCoachTrust,
@@ -11642,16 +11890,21 @@
           prevUserTeamAce: uStandNow ? uStandNow.ace : null,
           usedNameHistory: Array.from(sharedUsedNames)
         };
-        const nextLeagueYear = sameLeagueStay ? ((prevLeagueYear || 1) + 1) : 1;
+        const nextLeagueYear = (target === Season.leagueId) ? ((prevLeagueYear || 1) + 1) : 1;
         const isFreshLeagueEntry = (target !== Season.leagueId);
         const osReport = evolveAllLeagueTeams(tempSeasonCtx, target, targetUserTeam, growthLogs, isFreshLeagueEntry, sharedUsedNames, prevFaPool[target], retiredLegends);
 
         // v20.9: Build nextOps.freeAgents AFTER league offseason circulation so real unsigned FAs appear cleanly without duplication!
+        const nextProEnabled = isProTransferLeague(target);
         const nextOps = {
           chemistry: sameLeagueStay ? Math.min(92, (prevOps.chemistry || 65) + 5) : 58,
           tacticId: sameLeagueStay ? prevOps.tacticId : (target === "euro_elite" ? "TEAM_MOTION" : (target === "nba_prime" ? "PACE_SPACE" : "GRIT_DEF")),
-          movesLeft: target === "hs_nationals" ? 0 : 2,
-          freeAgents: target === "hs_nationals" ? [] : generateProFreeAgents(target, lgAvg, prevFaPool[target], sharedUsedNames),
+          movesLeft: nextProEnabled ? 2 : 0,
+          signSuccessCount: 0,
+          tradeSuccessCount: 0,
+          activeMarketTab: "SIGN",
+          freeAgents: nextProEnabled ? generateProFreeAgents(target, lgAvg, prevFaPool[target], sharedUsedNames) : [],
+          tradeTargets: [],
           offseasonLog: growthLogs
         };
 
@@ -11692,6 +11945,12 @@
         opsCard.addEventListener("click", (e) => {
           const tBtn = e.target.closest("[data-set-tactic]");
           if (tBtn) { switchCoachTactic(tBtn.dataset.setTactic); return; }
+          const mTab = e.target.closest("[data-ops-mkt-tab]");
+          if (mTab) {
+            const ops = ensureTeamOps();
+            if (ops) { ops.activeMarketTab = mTab.dataset.opsMktTab; renderHub(); }
+            return;
+          }
           const sBtn = e.target.closest("[data-fa-sign]");
           if (sBtn && !sBtn.disabled) { executeProRosterMove(sBtn.dataset.faSign, "SIGN"); return; }
           const trBtn = e.target.closest("[data-fa-trade]");

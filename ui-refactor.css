@@ -7255,3 +7255,57 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
   color: #FFFFFF !important;
   border-color: #151311 !important;
 }
+
+/* v20.6 Pro Transfer Market Dual-Tab & Odds/Chemistry Badges */
+.ops-mkt-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.ops-mkt-tab {
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 6px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #FFFDF7;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ops-mkt-tab.active {
+  background: var(--ink);
+  color: #FEF08A;
+}
+.ops-fa-card.is-trade {
+  border-left: 4px solid #1D4ED8;
+}
+.ops-tr-club {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  margin-left: 4px;
+  border-radius: 4px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #93C5FD;
+}
+.ops-fa-odds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 6px;
+  margin: 4px 0 6px;
+  border-radius: 5px;
+  background: #F8FAFC;
+  border: 1px dashed #CBD5E1;
+  color: var(--ink);
+}
+.ops-chem-warn {
+  color: #B91C1C;
+  font-weight: 900;
+}

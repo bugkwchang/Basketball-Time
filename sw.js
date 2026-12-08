@@ -1,10 +1,10 @@
 /* 籃球時光 Offline Service Worker (PWA Stage 14 — 3D Papercraft Intro) */
-const CACHE_NAME = "bt-cache-v2.0.5";
+const CACHE_NAME = "bt-cache-v2.0.6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261208v20p5",
-  "./ui-refactor.js?v=20261208v20p5",
+  "./ui-refactor.css?v=20261209v20p6",
+  "./ui-refactor.js?v=20261209v20p6",
   "./intro-papercraft.js?v=20261208v20p14",
   "./assets/video/intro_poster.jpg",
   "./manifest.json",
