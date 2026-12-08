@@ -1,7 +1,7 @@
 {
   "modFormat": "BT_LEAGUES_MOD_V1",
-  "modName": "經典名校＆全明星試玩範本 Mod",
-  "modVersion": "1.1",
+  "modName": "經典名校＆NBA 2026-27 最新球季試玩範本 Mod",
+  "modVersion": "1.2",
   "leagues": [
     {
       "id": "hs_nationals",
@@ -209,7 +209,7 @@
             },
             {
               "num": 6,
-              "name": "角田悟",
+              "name": "潮崎哲士",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 59,
@@ -228,7 +228,7 @@
             },
             {
               "num": 9,
-              "name": "潮崎哲士",
+              "name": "角田悟",
               "pos": "C",
               "role": "BENCH",
               "ovr": 59,
@@ -248,7 +248,7 @@
             },
             {
               "num": 12,
-              "name": "桑田登紀",
+              "name": "石井健太郎",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 58,
@@ -267,7 +267,7 @@
             },
             {
               "num": 13,
-              "name": "石井健太郎",
+              "name": "佐佐岡智",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 58,
@@ -771,7 +771,7 @@
             },
             {
               "num": 12,
-              "name": "相田彥一",
+              "name": "森山健太",
               "pos": "C",
               "role": "BENCH",
               "ovr": 60,
@@ -810,7 +810,7 @@
             },
             {
               "num": 14,
-              "name": "森山健太",
+              "name": "水澤一郎",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 59,
@@ -980,7 +980,7 @@
             },
             {
               "num": 15,
-              "name": "菅平浩一",
+              "name": "相田彥一",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 59,
@@ -1001,7 +1001,7 @@
             },
             {
               "num": 9,
-              "name": "彥一",
+              "name": "菅平浩一",
               "pos": "C",
               "role": "BENCH",
               "ovr": 61,
@@ -1021,7 +1021,7 @@
             },
             {
               "num": 10,
-              "name": "相田健二",
+              "name": "黑川俊介",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 60,
@@ -1040,7 +1040,7 @@
             },
             {
               "num": 11,
-              "name": "黑川俊介",
+              "name": "新田翔太",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 60,
@@ -1060,7 +1060,7 @@
             },
             {
               "num": 12,
-              "name": "新田翔太",
+              "name": "濱田裕也",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 59,
@@ -1079,7 +1079,7 @@
             },
             {
               "num": 14,
-              "name": "濱田裕也",
+              "name": "相田健二",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 59,
@@ -1245,7 +1245,7 @@
             },
             {
               "num": 10,
-              "name": "內藤鐵也",
+              "name": "三浦浩二",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 61,
@@ -1264,7 +1264,7 @@
             },
             {
               "num": 11,
-              "name": "三浦浩二",
+              "name": "佐伯剛",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 60,
@@ -1283,7 +1283,7 @@
             },
             {
               "num": 12,
-              "name": "佐伯剛",
+              "name": "內藤鐵也",
               "pos": "C",
               "role": "BENCH",
               "ovr": 60,
@@ -1816,7 +1816,7 @@
             },
             {
               "num": 13,
-              "name": "南條健一",
+              "name": "黑田翔",
               "pos": "C",
               "role": "BENCH",
               "ovr": 59,
@@ -1835,7 +1835,7 @@
             },
             {
               "num": 14,
-              "name": "黑田翔",
+              "name": "南條健一",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 59,
@@ -2257,7 +2257,7 @@
             },
             {
               "num": 1,
-              "name": "賽昂・詹姆斯",
+              "name": "卡萊布・福斯特",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 69,
@@ -2298,7 +2298,7 @@
             },
             {
               "num": 18,
-              "name": "卡萊布・福斯特",
+              "name": "梅森・吉利斯",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 68,
@@ -2318,7 +2318,7 @@
             },
             {
               "num": 3,
-              "name": "派屈克・恩貢巴",
+              "name": "賽昂・詹姆斯",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 69,
@@ -2338,7 +2338,7 @@
             },
             {
               "num": 6,
-              "name": "梅森・吉利斯",
+              "name": "派屈克・恩貢巴",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 69,
@@ -2473,7 +2473,7 @@
             },
             {
               "num": 24,
-              "name": "伊恩・傑克森",
+              "name": "德瑞克・鮑威爾",
               "pos": "PF",
               "role": "STARTER",
               "ovr": 71,
@@ -2513,7 +2513,7 @@
             },
             {
               "num": 7,
-              "name": "德瑞克・鮑威爾",
+              "name": "凱德・泰森",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 70,
@@ -2533,7 +2533,7 @@
             },
             {
               "num": 11,
-              "name": "文・艾倫・盧賓",
+              "name": "傑林・威瑟斯",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 69,
@@ -2553,7 +2553,7 @@
             },
             {
               "num": 22,
-              "name": "凱德・泰森",
+              "name": "詹姆斯・布朗",
               "pos": "C",
               "role": "BENCH",
               "ovr": 68,
@@ -2573,7 +2573,7 @@
             },
             {
               "num": 0,
-              "name": "傑林・威瑟斯",
+              "name": "羅素・霍金斯",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 67,
@@ -2592,7 +2592,7 @@
             },
             {
               "num": 5,
-              "name": "詹姆斯・布朗",
+              "name": "文・艾倫・盧賓",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 66,
@@ -2611,7 +2611,7 @@
             },
             {
               "num": 2,
-              "name": "泰・克勞德",
+              "name": "伊恩・傑克森",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 66,
@@ -2630,7 +2630,7 @@
             },
             {
               "num": 15,
-              "name": "羅素・霍金斯",
+              "name": "泰・克勞德",
               "pos": "C",
               "role": "BENCH",
               "ovr": 65,
@@ -2770,7 +2770,7 @@
             },
             {
               "num": 0,
-              "name": "萊蘭・葛里芬",
+              "name": "大衛・科伊特",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 68,
@@ -2790,7 +2790,7 @@
             },
             {
               "num": 6,
-              "name": "弗洛里・比敦加",
+              "name": "萊蘭・葛里芬",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 69,
@@ -2809,7 +2809,7 @@
             },
             {
               "num": 40,
-              "name": "大衛・科伊特",
+              "name": "弗洛里・比敦加",
               "pos": "C",
               "role": "BENCH",
               "ovr": 70,
@@ -2829,7 +2829,7 @@
             },
             {
               "num": 8,
-              "name": "沙基爾・摩爾",
+              "name": "諾亞・謝爾比",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 68,
@@ -2849,7 +2849,7 @@
             },
             {
               "num": 14,
-              "name": "扎克・克萊門斯",
+              "name": "沙基爾・摩爾",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 67,
@@ -2868,7 +2868,7 @@
             },
             {
               "num": 22,
-              "name": "諾亞・謝爾比",
+              "name": "扎克・克萊門斯",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 66,
@@ -3047,7 +3047,7 @@
             },
             {
               "num": 15,
-              "name": "安斯利・阿爾蒙",
+              "name": "特倫特・諾亞",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 67,
@@ -3106,7 +3106,7 @@
             },
             {
               "num": 12,
-              "name": "崔維斯・佩里",
+              "name": "柯林・錢德勒",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 67,
@@ -3126,7 +3126,7 @@
             },
             {
               "num": 5,
-              "name": "柯林・錢德勒",
+              "name": "崔維斯・佩里",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 69,
@@ -3147,7 +3147,7 @@
             },
             {
               "num": 9,
-              "name": "特倫特・諾亞",
+              "name": "安斯利・阿爾蒙",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 66,
@@ -3196,7 +3196,7 @@
             },
             {
               "num": 1,
-              "name": "連恩・麥克尼利",
+              "name": "索羅・鮑爾",
               "pos": "SG",
               "role": "STARTER",
               "ovr": 74,
@@ -3217,7 +3217,7 @@
             },
             {
               "num": 30,
-              "name": "索羅・鮑爾",
+              "name": "連恩・麥克尼利",
               "pos": "SF",
               "role": "STARTER",
               "ovr": 75,
@@ -3305,7 +3305,7 @@
             },
             {
               "num": 23,
-              "name": "塔里斯・里德",
+              "name": "傑林・史都華",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 69,
@@ -3325,7 +3325,7 @@
             },
             {
               "num": 5,
-              "name": "傑林・史都華",
+              "name": "塔里斯・里德",
               "pos": "C",
               "role": "BENCH",
               "ovr": 71,
@@ -3346,7 +3346,7 @@
             },
             {
               "num": 3,
-              "name": "傑登・羅斯",
+              "name": "艾哈邁德・諾維爾",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 68,
@@ -3366,7 +3366,7 @@
             },
             {
               "num": 2,
-              "name": "艾哈邁德・諾維爾",
+              "name": "以賽亞・亞伯拉罕",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 67,
@@ -3386,7 +3386,7 @@
             },
             {
               "num": 12,
-              "name": "以賽亞・亞伯拉罕",
+              "name": "傑登・羅斯",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 66,
@@ -3566,7 +3566,7 @@
             },
             {
               "num": 5,
-              "name": "錢尼・約翰森",
+              "name": "克里斯・摩爾",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 67,
@@ -3586,7 +3586,7 @@
             },
             {
               "num": 31,
-              "name": "JP・佩古斯",
+              "name": "錢尼・約翰森",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 70,
@@ -3606,7 +3606,7 @@
             },
             {
               "num": 3,
-              "name": "克里斯・摩爾",
+              "name": "普雷斯頓・庫克",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 67,
@@ -3625,7 +3625,7 @@
             },
             {
               "num": 8,
-              "name": "賈赫基・霍華德",
+              "name": "JP・佩古斯",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 66,
@@ -3644,7 +3644,7 @@
             },
             {
               "num": 12,
-              "name": "阿迪・哈德森",
+              "name": "賈赫基・霍華德",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 68,
@@ -3665,7 +3665,7 @@
             },
             {
               "num": 21,
-              "name": "普雷斯頓・庫克",
+              "name": "阿迪・哈德森",
               "pos": "C",
               "role": "BENCH",
               "ovr": 65,
@@ -3770,7 +3770,7 @@
             },
             {
               "num": 33,
-              "name": "約翰・穆尼",
+              "name": "DJ・霍格",
               "pos": "PF",
               "role": "STARTER",
               "ovr": 80,
@@ -3792,7 +3792,7 @@
             },
             {
               "num": 4,
-              "name": "克里斯托弗・史密斯",
+              "name": "約翰・穆尼",
               "pos": "C",
               "role": "STARTER",
               "ovr": 79,
@@ -3814,7 +3814,7 @@
             },
             {
               "num": 31,
-              "name": "金近廉",
+              "name": "小川麻斗",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 75,
@@ -3875,7 +3875,7 @@
             },
             {
               "num": 0,
-              "name": "大倉颯太",
+              "name": "金近廉",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 72,
@@ -3896,7 +3896,7 @@
             },
             {
               "num": 9,
-              "name": "小川麻斗",
+              "name": "二上耀",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 71,
@@ -3916,7 +3916,7 @@
             },
             {
               "num": 14,
-              "name": "二上耀",
+              "name": "克里斯托弗・史密斯",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 73,
@@ -3936,7 +3936,7 @@
             },
             {
               "num": 34,
-              "name": "DJ・霍格",
+              "name": "大倉颯太",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 77,
@@ -3994,7 +3994,7 @@
             },
             {
               "num": 18,
-              "name": "森井健太",
+              "name": "須藤昂矢",
               "pos": "SG",
               "role": "STARTER",
               "ovr": 74,
@@ -4015,7 +4015,7 @@
             },
             {
               "num": 14,
-              "name": "須藤昂矢",
+              "name": "杉浦佑成",
               "pos": "SF",
               "role": "STARTER",
               "ovr": 74,
@@ -4077,7 +4077,7 @@
             },
             {
               "num": 30,
-              "name": "杉浦佑成",
+              "name": "松崎裕樹",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 72,
@@ -4097,7 +4097,7 @@
             },
             {
               "num": 23,
-              "name": "松崎裕樹",
+              "name": "國王開",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 72,
@@ -4116,7 +4116,7 @@
             },
             {
               "num": 9,
-              "name": "國王開",
+              "name": "達米安・英格利斯",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 71,
@@ -4135,7 +4135,7 @@
             },
             {
               "num": 1,
-              "name": "大庭岳輝",
+              "name": "西野曜",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 77,
@@ -4157,7 +4157,7 @@
             },
             {
               "num": 11,
-              "name": "西野曜",
+              "name": "森川正明",
               "pos": "C",
               "role": "BENCH",
               "ovr": 76,
@@ -4178,7 +4178,7 @@
             },
             {
               "num": 4,
-              "name": "達米安・英格利斯",
+              "name": "森井健太",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 71,
@@ -4197,7 +4197,7 @@
             },
             {
               "num": 7,
-              "name": "森川正明",
+              "name": "大庭岳輝",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 70,
@@ -4247,7 +4247,7 @@
             },
             {
               "num": 13,
-              "name": "安永俊",
+              "name": "吳在賢",
               "pos": "SG",
               "role": "STARTER",
               "ovr": 75,
@@ -4268,7 +4268,7 @@
             },
             {
               "num": 8,
-              "name": "崔部景",
+              "name": "安永俊",
               "pos": "SF",
               "role": "STARTER",
               "ovr": 78,
@@ -4290,7 +4290,7 @@
             },
             {
               "num": 20,
-              "name": "吳世根",
+              "name": "崔部景",
               "pos": "PF",
               "role": "STARTER",
               "ovr": 77,
@@ -4338,7 +4338,7 @@
             },
             {
               "num": 11,
-              "name": "吳在賢",
+              "name": "崔元赫",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 71,
@@ -4395,7 +4395,7 @@
             },
             {
               "num": 1,
-              "name": "崔元赫",
+              "name": "吳世根",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 76,
@@ -4435,7 +4435,7 @@
             },
             {
               "num": 21,
-              "name": "文星坤",
+              "name": "宋昌勇",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 72,
@@ -4455,7 +4455,7 @@
             },
             {
               "num": 3,
-              "name": "宋昌勇",
+              "name": "文星坤",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 70,
@@ -4596,7 +4596,7 @@
             },
             {
               "num": 1,
-              "name": "任駿飛",
+              "name": "張文逸",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 71,
@@ -4615,7 +4615,7 @@
             },
             {
               "num": 18,
-              "name": "張文逸",
+              "name": "任駿飛",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 72,
@@ -4657,7 +4657,7 @@
             },
             {
               "num": 10,
-              "name": "張明池",
+              "name": "特洛伊・吉倫沃特",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 79,
@@ -4679,7 +4679,7 @@
             },
             {
               "num": 7,
-              "name": "黃榮奇",
+              "name": "王少傑",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 72,
@@ -4700,7 +4700,7 @@
             },
             {
               "num": 28,
-              "name": "特洛伊・吉倫沃特",
+              "name": "張明池",
               "pos": "C",
               "role": "BENCH",
               "ovr": 74,
@@ -4721,7 +4721,7 @@
             },
             {
               "num": 9,
-              "name": "王少傑",
+              "name": "黃榮奇",
               "pos": "C",
               "role": "BENCH",
               "ovr": 70,
@@ -4866,7 +4866,7 @@
             },
             {
               "num": 36,
-              "name": "付豪",
+              "name": "王嵐嶔",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 71,
@@ -4885,7 +4885,7 @@
             },
             {
               "num": 1,
-              "name": "王嵐嶔",
+              "name": "付豪",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 76,
@@ -4906,7 +4906,7 @@
             },
             {
               "num": 12,
-              "name": "鄢手騏",
+              "name": "劉雁宇",
               "pos": "C",
               "role": "BENCH",
               "ovr": 71,
@@ -4926,7 +4926,7 @@
             },
             {
               "num": 25,
-              "name": "俞澤辰",
+              "name": "德茲・威爾斯",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 78,
@@ -4947,7 +4947,7 @@
             },
             {
               "num": 10,
-              "name": "劉雁宇",
+              "name": "俞澤辰",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 72,
@@ -4966,7 +4966,7 @@
             },
             {
               "num": 8,
-              "name": "德茲・威爾斯",
+              "name": "鄢手騏",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 75,
@@ -5125,7 +5125,7 @@
             },
             {
               "num": 6,
-              "name": "蔡文誠",
+              "name": "陳又瑋",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 71,
@@ -5144,7 +5144,7 @@
             },
             {
               "num": 14,
-              "name": "洪楷傑",
+              "name": "蔡文誠",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 73,
@@ -5165,7 +5165,7 @@
             },
             {
               "num": 23,
-              "name": "簡廷兆",
+              "name": "曾祥鈞",
               "pos": "C",
               "role": "BENCH",
               "ovr": 71,
@@ -5184,7 +5184,7 @@
             },
             {
               "num": 7,
-              "name": "陳又瑋",
+              "name": "簡廷兆",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 72,
@@ -5203,7 +5203,7 @@
             },
             {
               "num": 11,
-              "name": "曾祥鈞",
+              "name": "吳永盛",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 71,
@@ -5223,7 +5223,7 @@
             },
             {
               "num": 24,
-              "name": "莫巴耶",
+              "name": "洪楷傑",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 74,
@@ -5244,7 +5244,7 @@
             },
             {
               "num": 33,
-              "name": "吳永盛",
+              "name": "莫巴耶",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 70,
@@ -5406,7 +5406,7 @@
             },
             {
               "num": 8,
-              "name": "布爾・庫奧爾",
+              "name": "馬修・加洛韋",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 73,
@@ -5425,7 +5425,7 @@
             },
             {
               "num": 22,
-              "name": "馬修・加洛韋",
+              "name": "喬丹・亨特",
               "pos": "C",
               "role": "BENCH",
               "ovr": 72,
@@ -5463,7 +5463,7 @@
             },
             {
               "num": 11,
-              "name": "克里斯・布蘭奇",
+              "name": "安格斯・格洛佛",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 72,
@@ -5482,7 +5482,7 @@
             },
             {
               "num": 14,
-              "name": "喬丹・亨特",
+              "name": "布爾・庫奧爾",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 74,
@@ -5503,7 +5503,7 @@
             },
             {
               "num": 25,
-              "name": "安格斯・格洛佛",
+              "name": "克里斯・布蘭奇",
               "pos": "C",
               "role": "BENCH",
               "ovr": 74,
@@ -5603,7 +5603,7 @@
             },
             {
               "num": 20,
-              "name": "伊恩・克拉克",
+              "name": "凱爾・鮑恩",
               "pos": "PF",
               "role": "STARTER",
               "ovr": 79,
@@ -5647,7 +5647,7 @@
             },
             {
               "num": 11,
-              "name": "謝伊・伊利",
+              "name": "伊恩・克拉克",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 76,
@@ -5668,7 +5668,7 @@
             },
             {
               "num": 25,
-              "name": "坦納・克雷布斯",
+              "name": "馬庫斯・李",
               "pos": "C",
               "role": "BENCH",
               "ovr": 73,
@@ -5688,7 +5688,7 @@
             },
             {
               "num": 4,
-              "name": "凱爾・鮑恩",
+              "name": "謝伊・伊利",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 72,
@@ -5707,7 +5707,7 @@
             },
             {
               "num": 3,
-              "name": "弗林・卡梅隆",
+              "name": "坦納・克雷布斯",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 73,
@@ -5728,7 +5728,7 @@
             },
             {
               "num": 10,
-              "name": "馬庫斯・李",
+              "name": "阿丘爾",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 74,
@@ -5749,7 +5749,7 @@
             },
             {
               "num": 14,
-              "name": "阿丘爾",
+              "name": "坎貝爾・布洛格",
               "pos": "C",
               "role": "BENCH",
               "ovr": 75,
@@ -5770,7 +5770,7 @@
             },
             {
               "num": 2,
-              "name": "坎貝爾・布洛格",
+              "name": "弗林・卡梅隆",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 70,
@@ -5922,7 +5922,7 @@
             },
             {
               "num": 23,
-              "name": "塞爾吉奧・尤伊",
+              "name": "安德烈斯・費利斯",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 80,
@@ -5944,7 +5944,7 @@
             },
             {
               "num": 13,
-              "name": "安德烈斯・費利斯",
+              "name": "塞爾吉奧・尤伊",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 83,
@@ -5965,7 +5965,7 @@
             },
             {
               "num": 18,
-              "name": "阿爾貝托・阿巴爾德",
+              "name": "塞爾吉・伊巴卡",
               "pos": "C",
               "role": "BENCH",
               "ovr": 80,
@@ -5986,7 +5986,7 @@
             },
             {
               "num": 6,
-              "name": "烏斯曼・加魯巴",
+              "name": "阿爾貝托・阿巴爾德",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 79,
@@ -6007,7 +6007,7 @@
             },
             {
               "num": 8,
-              "name": "塞爾吉・伊巴卡",
+              "name": "澤維爾・拉坦-梅斯",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 79,
@@ -6028,7 +6028,7 @@
             },
             {
               "num": 16,
-              "name": "澤維爾・拉坦-梅斯",
+              "name": "烏斯曼・加魯巴",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 80,
@@ -6237,7 +6237,7 @@
             },
             {
               "num": 44,
-              "name": "馬里烏斯・格里戈尼斯",
+              "name": "迪諾斯・米托格魯",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 80,
@@ -6257,7 +6257,7 @@
             },
             {
               "num": 0,
-              "name": "迪諾斯・米托格魯",
+              "name": "帕納約蒂斯・卡萊察基斯",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 77,
@@ -6278,7 +6278,7 @@
             },
             {
               "num": 40,
-              "name": "奧梅爾・尤爾特塞文",
+              "name": "馬里烏斯・格里戈尼斯",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 80,
@@ -6298,7 +6298,7 @@
             },
             {
               "num": 77,
-              "name": "約安尼斯・帕帕佩特魯",
+              "name": "奧梅爾・尤爾特塞文",
               "pos": "C",
               "role": "BENCH",
               "ovr": 80,
@@ -6319,7 +6319,7 @@
             },
             {
               "num": 6,
-              "name": "帕納約蒂斯・卡萊察基斯",
+              "name": "約安尼斯・帕帕佩特魯",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 75,
@@ -6502,7 +6502,7 @@
             },
             {
               "num": 10,
-              "name": "盧卡・維爾多薩",
+              "name": "穆斯塔法・法爾",
               "pos": "C",
               "role": "BENCH",
               "ovr": 82,
@@ -6524,7 +6524,7 @@
             },
             {
               "num": 3,
-              "name": "亞歷克・彼得斯",
+              "name": "盧卡・維爾多薩",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 78,
@@ -6545,7 +6545,7 @@
             },
             {
               "num": 5,
-              "name": "穆斯塔法・法爾",
+              "name": "沙基爾・麥基西克",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 77,
@@ -6566,7 +6566,7 @@
             },
             {
               "num": 25,
-              "name": "沙基爾・麥基西克",
+              "name": "亞歷克・彼得斯",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 82,
@@ -6750,7 +6750,7 @@
             },
             {
               "num": 1,
-              "name": "達里奧・布里蘇埃拉",
+              "name": "賈斯汀・安德森",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 78,
@@ -6770,7 +6770,7 @@
             },
             {
               "num": 14,
-              "name": "胡安・努涅斯",
+              "name": "威利・埃爾南戈麥斯",
               "pos": "C",
               "role": "BENCH",
               "ovr": 81,
@@ -6791,7 +6791,7 @@
             },
             {
               "num": 8,
-              "name": "奇梅齊・梅圖",
+              "name": "達里奧・布里蘇埃拉",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 79,
@@ -6812,7 +6812,7 @@
             },
             {
               "num": 10,
-              "name": "威利・埃爾南戈麥斯",
+              "name": "奇梅齊・梅圖",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 81,
@@ -6834,7 +6834,7 @@
             },
             {
               "num": 17,
-              "name": "喬爾・帕拉",
+              "name": "胡安・努涅斯",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 78,
@@ -6855,7 +6855,7 @@
             },
             {
               "num": 19,
-              "name": "賈斯汀・安德森",
+              "name": "喬爾・帕拉",
               "pos": "C",
               "role": "BENCH",
               "ovr": 78,
@@ -7000,7 +7000,7 @@
             },
             {
               "num": 20,
-              "name": "馬爾科・古杜里奇",
+              "name": "斯科蒂・威爾貝金",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 79,
@@ -7020,7 +7020,7 @@
             },
             {
               "num": 3,
-              "name": "斯科蒂・威爾貝金",
+              "name": "馬爾科・古杜里奇",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 81,
@@ -7040,7 +7040,7 @@
             },
             {
               "num": 5,
-              "name": "塔里克・比貝羅維奇",
+              "name": "肯・伯奇",
               "pos": "C",
               "role": "BENCH",
               "ovr": 78,
@@ -7060,7 +7060,7 @@
             },
             {
               "num": 10,
-              "name": "尼科洛・梅利",
+              "name": "阿圖爾斯・扎加爾斯",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 76,
@@ -7079,7 +7079,7 @@
             },
             {
               "num": 13,
-              "name": "肯・伯奇",
+              "name": "塔里克・比貝羅維奇",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 80,
@@ -7099,7 +7099,7 @@
             },
             {
               "num": 4,
-              "name": "博班・馬揚諾維奇",
+              "name": "尼科洛・梅利",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 80,
@@ -7121,7 +7121,7 @@
             },
             {
               "num": 21,
-              "name": "阿圖爾斯・扎加爾斯",
+              "name": "博班・馬揚諾維奇",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 79,
@@ -7286,7 +7286,7 @@
             },
             {
               "num": 22,
-              "name": "馬修・斯特拉澤爾",
+              "name": "喬丹・勞埃德",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 82,
@@ -7307,7 +7307,7 @@
             },
             {
               "num": 9,
-              "name": "喬丹・勞埃德",
+              "name": "多納塔斯・莫泰尤納斯",
               "pos": "C",
               "role": "BENCH",
               "ovr": 81,
@@ -7328,7 +7328,7 @@
             },
             {
               "num": 6,
-              "name": "賈倫・布洛瑟姆蓋姆",
+              "name": "弗爾坎・科爾克馬茲",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 78,
@@ -7348,7 +7348,7 @@
             },
             {
               "num": 14,
-              "name": "多納塔斯・莫泰尤納斯",
+              "name": "馬姆・傑泰",
               "pos": "C",
               "role": "BENCH",
               "ovr": 79,
@@ -7369,7 +7369,7 @@
             },
             {
               "num": 30,
-              "name": "馬姆・傑泰",
+              "name": "馬修・斯特拉澤爾",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 78,
@@ -7388,7 +7388,7 @@
             },
             {
               "num": 33,
-              "name": "弗爾坎・科爾克馬茲",
+              "name": "賈倫・布洛瑟姆蓋姆",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 81,
@@ -7577,7 +7577,7 @@
             },
             {
               "num": 25,
-              "name": "德里克・威利斯",
+              "name": "丹・奧圖魯",
               "pos": "C",
               "role": "BENCH",
               "ovr": 81,
@@ -7599,7 +7599,7 @@
             },
             {
               "num": 24,
-              "name": "丹・奧圖魯",
+              "name": "德里克・威利斯",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 78,
@@ -7617,7 +7617,7 @@
             },
             {
               "num": 18,
-              "name": "埃爾坎・奧斯曼尼",
+              "name": "多古斯・厄茲德米羅格魯",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 77,
@@ -7637,7 +7637,7 @@
             },
             {
               "num": 35,
-              "name": "多古斯・厄茲德米羅格魯",
+              "name": "埃爾坎・奧斯曼尼",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 78,
@@ -7799,7 +7799,7 @@
             },
             {
               "num": 2,
-              "name": "扎克・勒戴",
+              "name": "迪亞戈・弗拉卡多里",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 80,
@@ -7821,7 +7821,7 @@
             },
             {
               "num": 12,
-              "name": "法比安・科瑟",
+              "name": "阿莫尼・布魯克斯",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 79,
@@ -7841,7 +7841,7 @@
             },
             {
               "num": 7,
-              "name": "阿莫尼・布魯克斯",
+              "name": "斯特凡諾・托努特",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 79,
@@ -7861,7 +7861,7 @@
             },
             {
               "num": 32,
-              "name": "斯特凡諾・托努特",
+              "name": "大衛・麥科馬克",
               "pos": "C",
               "role": "BENCH",
               "ovr": 82,
@@ -7883,7 +7883,7 @@
             },
             {
               "num": 17,
-              "name": "詹保羅・里奇",
+              "name": "扎克・勒戴",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 78,
@@ -7902,7 +7902,7 @@
             },
             {
               "num": 21,
-              "name": "大衛・麥科馬克",
+              "name": "法比安・科瑟",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 77,
@@ -7920,7 +7920,7 @@
             },
             {
               "num": 25,
-              "name": "迪亞戈・弗拉卡多里",
+              "name": "詹保羅・里奇",
               "pos": "C",
               "role": "BENCH",
               "ovr": 77,
@@ -7942,7 +7942,7 @@
     },
     {
       "id": "nba_prime",
-      "name": "北美職業籃球聯盟（NBA 試玩版）",
+      "name": "北美職業籃球聯盟（NBA 2026–27 最新球季）",
       "difficultyTier": 4,
       "legendName": "傑森・雷德蒙",
       "quarterMinutes": 12,
@@ -7953,8 +7953,8 @@
         {
           "id": "lal",
           "name": "洛杉磯湖人",
-          "ovr": 91,
-          "ace": "勒布朗・詹姆斯",
+          "ovr": 89,
+          "ace": "盧卡・東契奇",
           "coach": "JJ・雷迪克",
           "isUserTeam": true,
           "roster": [
@@ -7963,7 +7963,7 @@
               "name": "盧卡・東契奇",
               "pos": "PG",
               "role": "STARTER",
-              "ovr": 96,
+              "ovr": 97,
               "heightCm": 201,
               "skills": [
                 "dimer_general_t3",
@@ -7983,29 +7983,151 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 27
+              "age": 27,
+              "isRival": true
             },
             {
-              "num": 10,
+              "num": 15,
               "name": "奧斯汀・里夫斯",
               "pos": "SG",
               "role": "STARTER",
-              "ovr": 82,
-              "heightCm": 188,
+              "ovr": 88,
+              "heightCm": 196,
               "skills": [],
               "isUser": false,
               "rebW": 0.15,
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 19
+              "age": 28,
+              "isRival": false
             },
             {
-              "num": 23,
-              "name": "勒布朗・詹姆斯",
+              "num": 4,
+              "name": "馬蒂斯・塞布爾",
               "pos": "SF",
               "role": "STARTER",
-              "ovr": 94,
+              "ovr": 80,
+              "heightCm": 196,
+              "skills": [
+                "floor_iq",
+                "posterizer_t3",
+                "chasedown_artist_t4",
+                "big_heart",
+                "alpha_dog"
+              ],
+              "statBias": {
+                "inside": 11,
+                "iq": 15,
+                "playmaking": 11,
+                "strength": 11,
+                "grit": 10
+              },
+              "rebW": 0.2,
+              "astW": 0.2,
+              "stlW": 0.22,
+              "blkW": 0.18,
+              "age": 29,
+              "isRival": false
+            },
+            {
+              "num": 12,
+              "name": "傑克・拉拉維亞",
+              "pos": "PF",
+              "role": "STARTER",
+              "ovr": 81,
+              "heightCm": 201,
+              "skills": [
+                "midrange_maestro_t3",
+                "corner_specialist_t3"
+              ],
+              "statBias": {
+                "midRange": 8,
+                "threePt": 7,
+                "inside": 7
+              },
+              "rebW": 0.26,
+              "astW": 0.12,
+              "stlW": 0.14,
+              "blkW": 0.28,
+              "age": 25,
+              "isRival": false
+            },
+            {
+              "num": 14,
+              "name": "沃克・凱斯勒",
+              "pos": "C",
+              "role": "STARTER",
+              "ovr": 86,
+              "heightCm": 218,
+              "skills": [
+                "rim_eraser_t4",
+                "putback_boss_t3"
+              ],
+              "statBias": {
+                "vertical": 11,
+                "intDef": 7,
+                "rebound": 7
+              },
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "age": 25,
+              "isRival": false
+            },
+            {
+              "num": 5,
+              "name": "昆廷・格蘭姆斯",
+              "pos": "SG",
+              "role": "BENCH",
+              "ovr": 82,
+              "heightCm": 196,
+              "skills": [
+                "foul_merchant",
+                "big_heart",
+                "pnr_maestro_t3"
+              ],
+              "statBias": {
+                "playmaking": 8,
+                "threePt": 8,
+                "iq": 9
+              },
+              "rebW": 0.15,
+              "astW": 0.22,
+              "stlW": 0.24,
+              "blkW": 0.1,
+              "age": 26,
+              "isRival": false
+            },
+            {
+              "num": 10,
+              "name": "柯林・塞克斯頓",
+              "pos": "PG",
+              "role": "BENCH",
+              "ovr": 82,
+              "heightCm": 191,
+              "skills": [
+                "perimeter_lockdown_t3",
+                "big_heart"
+              ],
+              "rebW": 0.12,
+              "astW": 0.42,
+              "stlW": 0.3,
+              "blkW": 0.05,
+              "statBias": {
+                "perimDef": 9,
+                "threePt": 7
+              },
+              "age": 27,
+              "isRival": false
+            },
+            {
+              "num": 11,
+              "name": "薩伊・威廉斯",
+              "pos": "SF",
+              "role": "BENCH",
+              "ovr": 80,
               "heightCm": 206,
               "skills": [
                 "floor_iq",
@@ -8025,59 +8147,84 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 41
+              "age": 25,
+              "isRival": false
             },
             {
-              "num": 28,
-              "name": "八村壘",
+              "num": 54,
+              "name": "桑卓・馬穆克拉什維利",
+              "pos": "C",
+              "role": "BENCH",
+              "ovr": 80,
+              "heightCm": 206,
+              "skills": [
+                "boxout_beast_t3",
+                "rim_eraser_t4"
+              ],
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "statBias": {
+                "rebound": 8,
+                "intDef": 8,
+                "strength": 9
+              },
+              "age": 27,
+              "isRival": false
+            },
+            {
+              "num": 2,
+              "name": "賈瑞德・范德比爾特",
               "pos": "PF",
-              "role": "STARTER",
-              "ovr": 83,
+              "role": "BENCH",
+              "ovr": 79,
               "heightCm": 203,
               "skills": [
-                "midrange_maestro_t3",
+                "perimeter_lockdown_t3",
                 "corner_specialist_t3"
               ],
               "statBias": {
-                "midRange": 8,
-                "threePt": 7,
-                "inside": 7
+                "perimDef": 9,
+                "threePt": 7
               },
               "rebW": 0.26,
               "astW": 0.12,
               "stlW": 0.14,
               "blkW": 0.28,
-              "age": 28
+              "age": 27,
+              "isRival": false
             },
             {
-              "num": 11,
-              "name": "賈克森・海斯",
+              "num": 55,
+              "name": "凱文・魯尼",
               "pos": "C",
-              "role": "STARTER",
-              "ovr": 81,
-              "heightCm": 213,
+              "role": "BENCH",
+              "ovr": 78,
+              "heightCm": 206,
               "skills": [
-                "rim_eraser_t4",
-                "putback_boss_t3"
+                "boxout_beast_t3",
+                "rim_eraser_t4"
               ],
-              "statBias": {
-                "vertical": 11,
-                "intDef": 7,
-                "rebound": 7
-              },
               "rebW": 0.3,
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 25
+              "statBias": {
+                "rebound": 8,
+                "intDef": 8,
+                "strength": 9
+              },
+              "age": 30,
+              "isRival": false
             },
             {
-              "num": 15,
-              "name": "多里安・芬尼-史密斯",
+              "num": 9,
+              "name": "布朗尼・詹姆斯",
               "pos": "SG",
               "role": "BENCH",
-              "ovr": 86,
-              "heightCm": 196,
+              "ovr": 75,
+              "heightCm": 188,
               "skills": [
                 "foul_merchant",
                 "big_heart",
@@ -8092,147 +8239,21 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 27
-            },
-            {
-              "num": 17,
-              "name": "蓋布・文森特",
-              "pos": "PF",
-              "role": "BENCH",
-              "ovr": 81,
-              "heightCm": 201,
-              "skills": [
-                "perimeter_lockdown_t3",
-                "corner_specialist_t3"
-              ],
-              "statBias": {
-                "perimDef": 9,
-                "threePt": 7
-              },
-              "rebW": 0.26,
-              "astW": 0.12,
-              "stlW": 0.14,
-              "blkW": 0.28,
-              "age": 32
-            },
-            {
-              "num": 2,
-              "name": "賈里德・范德比爾特",
-              "pos": "PF",
-              "role": "BENCH",
-              "ovr": 80,
-              "heightCm": 203,
-              "skills": [
-                "perimeter_lockdown_t3",
-                "glass_cleaner_t3"
-              ],
-              "statBias": {
-                "perimDef": 11,
-                "rebound": 9,
-                "threePt": -15
-              },
-              "rebW": 0.26,
-              "astW": 0.12,
-              "stlW": 0.14,
-              "blkW": 0.28,
-              "age": 27
-            },
-            {
-              "num": 7,
-              "name": "道爾頓・克內克特",
-              "pos": "PG",
-              "role": "BENCH",
-              "ovr": 79,
-              "heightCm": 188,
-              "skills": [
-                "perimeter_lockdown_t3",
-                "big_heart"
-              ],
-              "rebW": 0.12,
-              "astW": 0.42,
-              "stlW": 0.3,
-              "blkW": 0.05,
-              "statBias": {
-                "perimDef": 9,
-                "threePt": 7
-              },
-              "age": 30
-            },
-            {
-              "num": 4,
-              "name": "喬丹・古德溫",
-              "pos": "SG",
-              "role": "BENCH",
-              "ovr": 81,
-              "heightCm": 198,
-              "skills": [
-                "deadeye_three_t4",
-                "microwave"
-              ],
-              "rebW": 0.15,
-              "astW": 0.22,
-              "stlW": 0.24,
-              "blkW": 0.1,
-              "statBias": {
-                "threePt": 11,
-                "vertical": 8
-              },
-              "age": 31
-            },
-            {
-              "num": 20,
-              "name": "謝克・米爾頓",
-              "pos": "PG",
-              "role": "BENCH",
-              "ovr": 77,
-              "heightCm": 196,
-              "skills": [
-                "midrange_maestro_t3"
-              ],
-              "rebW": 0.12,
-              "astW": 0.42,
-              "stlW": 0.3,
-              "blkW": 0.05,
-              "statBias": {
-                "midRange": 7,
-                "playmaking": 6
-              },
-              "age": 32
-            },
-            {
-              "num": 27,
-              "name": "特雷・傑米森",
-              "pos": "C",
-              "role": "BENCH",
-              "ovr": 77,
-              "heightCm": 213,
-              "skills": [
-                "boxout_beast_t3",
-                "rim_eraser_t4"
-              ],
-              "rebW": 0.3,
-              "astW": 0.08,
-              "stlW": 0.1,
-              "blkW": 0.39,
-              "statBias": {
-                "rebound": 8,
-                "intDef": 8,
-                "strength": 9
-              },
-              "age": 22
+              "age": 22,
+              "isRival": false
             }
           ]
         },
         {
           "id": "bos",
           "name": "波士頓塞爾提克",
-          "ovr": 94,
+          "ovr": 88,
           "ace": "傑森・塔圖姆",
           "coach": "喬・馬祖拉",
           "roster": [
             {
-              "num": 4,
-              "name": "朱・霍勒迪",
+              "num": 9,
+              "name": "德里克・懷特",
               "pos": "PG",
               "role": "STARTER",
               "ovr": 88,
@@ -8251,15 +8272,16 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 35
+              "age": 32,
+              "isRival": false
             },
             {
-              "num": 9,
-              "name": "德里克・懷特",
+              "num": 28,
+              "name": "雨果・岡薩雷斯",
               "pos": "SG",
               "role": "STARTER",
-              "ovr": 88,
-              "heightCm": 193,
+              "ovr": 79,
+              "heightCm": 198,
               "skills": [
                 "perimeter_lockdown_t3",
                 "rim_eraser_t4",
@@ -8275,15 +8297,16 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 31
+              "age": 20,
+              "isRival": false
             },
             {
-              "num": 7,
-              "name": "傑倫・布朗",
+              "num": 0,
+              "name": "傑森・塔圖姆",
               "pos": "SF",
               "role": "STARTER",
-              "ovr": 92,
-              "heightCm": 198,
+              "ovr": 95,
+              "heightCm": 203,
               "skills": [
                 "posterizer_t3",
                 "midrange_maestro_t3",
@@ -8299,14 +8322,15 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 29
+              "age": 28,
+              "isRival": true
             },
             {
-              "num": 0,
-              "name": "傑森・塔圖姆",
+              "num": 8,
+              "name": "保羅・喬治",
               "pos": "PF",
               "role": "STARTER",
-              "ovr": 95,
+              "ovr": 87,
               "heightCm": 203,
               "skills": [
                 "deadeye_three_t4",
@@ -8321,20 +8345,20 @@
                 "rebound": 8,
                 "perimDef": 8
               },
-              "isRival": true,
+              "isRival": false,
               "rebW": 0.26,
               "astW": 0.12,
               "stlW": 0.14,
               "blkW": 0.28,
-              "age": 28
+              "age": 36
             },
             {
-              "num": 8,
-              "name": "克里斯塔普斯・波爾津吉斯",
+              "num": 88,
+              "name": "尼米亞斯・奎塔",
               "pos": "C",
               "role": "STARTER",
-              "ovr": 89,
-              "heightCm": 218,
+              "ovr": 82,
+              "heightCm": 213,
               "skills": [
                 "rim_eraser_t4",
                 "limitless_range_t4",
@@ -8349,14 +8373,15 @@
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 30
+              "age": 27,
+              "isRival": false
             },
             {
               "num": 11,
-              "name": "艾爾・霍福德",
+              "name": "佩頓・普里查德",
               "pos": "PG",
               "role": "BENCH",
-              "ovr": 83,
+              "ovr": 85,
               "heightCm": 185,
               "skills": [
                 "microwave",
@@ -8370,11 +8395,35 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 28
+              "age": 28,
+              "isRival": false
+            },
+            {
+              "num": 23,
+              "name": "米契爾・羅賓森",
+              "pos": "C",
+              "role": "BENCH",
+              "ovr": 82,
+              "heightCm": 213,
+              "skills": [
+                "floor_iq",
+                "help_def_anchor"
+              ],
+              "statBias": {
+                "iq": 12,
+                "intDef": 9,
+                "threePt": 7
+              },
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "age": 28,
+              "isRival": false
             },
             {
               "num": 30,
-              "name": "佩頓・普里查德",
+              "name": "山姆・豪瑟",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 80,
@@ -8389,78 +8438,40 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 28
+              "age": 28,
+              "isRival": false
             },
             {
-              "num": 42,
-              "name": "山姆・豪瑟",
-              "pos": "C",
+              "num": 55,
+              "name": "貝勒・謝爾曼",
+              "pos": "SG",
               "role": "BENCH",
-              "ovr": 82,
-              "heightCm": 206,
+              "ovr": 79,
+              "heightCm": 198,
               "skills": [
-                "floor_iq",
-                "help_def_anchor"
-              ],
-              "statBias": {
-                "iq": 12,
-                "intDef": 9,
-                "threePt": 7
-              },
-              "rebW": 0.3,
-              "astW": 0.08,
-              "stlW": 0.1,
-              "blkW": 0.39,
-              "age": 39
-            },
-            {
-              "num": 40,
-              "name": "盧克・科內特",
-              "pos": "C",
-              "role": "BENCH",
-              "ovr": 80,
-              "heightCm": 216,
-              "skills": [
+                "perimeter_lockdown_t3",
                 "rim_eraser_t4",
-                "boxout_beast_t3"
+                "deadeye_three_t4"
               ],
-              "rebW": 0.3,
-              "astW": 0.08,
-              "stlW": 0.1,
-              "blkW": 0.39,
               "statBias": {
-                "intDef": 10,
-                "rebound": 9
-              },
-              "age": 30
-            },
-            {
-              "num": 88,
-              "name": "尼米亞斯・奎塔",
-              "pos": "C",
-              "role": "BENCH",
-              "ovr": 78,
-              "heightCm": 213,
-              "skills": [
-                "putback_boss_t3",
-                "rim_eraser_t4"
-              ],
-              "rebW": 0.3,
-              "astW": 0.08,
-              "stlW": 0.1,
-              "blkW": 0.39,
-              "statBias": {
+                "perimDef": 11,
                 "intDef": 9,
-                "rebound": 9
+                "threePt": 9,
+                "iq": 10
               },
-              "age": 31
+              "rebW": 0.15,
+              "astW": 0.22,
+              "stlW": 0.24,
+              "blkW": 0.1,
+              "age": 26,
+              "isRival": false
             },
             {
-              "num": 26,
-              "name": "澤維爾・蒂爾曼",
+              "num": 27,
+              "name": "喬丹・沃爾什",
               "pos": "PF",
               "role": "BENCH",
-              "ovr": 78,
+              "ovr": 79,
               "heightCm": 201,
               "skills": [
                 "help_def_anchor",
@@ -8474,34 +8485,60 @@
                 "intDef": 9,
                 "strength": 9
               },
-              "age": 32
+              "age": 22,
+              "isRival": false
             },
             {
-              "num": 27,
-              "name": "喬丹・沃爾什",
-              "pos": "SF",
+              "num": 10,
+              "name": "邁克・康利",
+              "pos": "PG",
               "role": "BENCH",
-              "ovr": 76,
-              "heightCm": 201,
+              "ovr": 78,
+              "heightCm": 183,
               "skills": [
-                "perimeter_lockdown_t3"
+                "microwave",
+                "limitless_range_t4"
               ],
-              "rebW": 0.2,
-              "astW": 0.2,
-              "stlW": 0.22,
-              "blkW": 0.18,
               "statBias": {
-                "perimDef": 9,
-                "speed": 7
+                "threePt": 11,
+                "speed": 8
               },
-              "age": 22
+              "rebW": 0.12,
+              "astW": 0.42,
+              "stlW": 0.3,
+              "blkW": 0.05,
+              "age": 39,
+              "isRival": false
+            },
+            {
+              "num": 52,
+              "name": "盧卡・加爾扎",
+              "pos": "C",
+              "role": "BENCH",
+              "ovr": 77,
+              "heightCm": 208,
+              "skills": [
+                "floor_iq",
+                "help_def_anchor"
+              ],
+              "statBias": {
+                "iq": 12,
+                "intDef": 9,
+                "threePt": 7
+              },
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "age": 28,
+              "isRival": false
             }
           ]
         },
         {
           "id": "den",
           "name": "丹佛金塊",
-          "ovr": 92,
+          "ovr": 89,
           "ace": "尼古拉・約基奇",
           "coach": "大衛・阿德爾曼",
           "roster": [
@@ -8510,7 +8547,7 @@
               "name": "賈馬爾・莫瑞",
               "pos": "PG",
               "role": "STARTER",
-              "ovr": 89,
+              "ovr": 90,
               "heightCm": 193,
               "skills": [
                 "big_heart",
@@ -8527,14 +8564,15 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 29
+              "age": 29,
+              "isRival": false
             },
             {
               "num": 0,
               "name": "克里斯蒂安・布勞恩",
               "pos": "SG",
               "role": "STARTER",
-              "ovr": 83,
+              "ovr": 84,
               "heightCm": 198,
               "skills": [
                 "fastbreak_king",
@@ -8549,15 +8587,16 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 25
+              "age": 25,
+              "isRival": false
             },
             {
-              "num": 1,
-              "name": "小邁克爾・波特",
+              "num": 10,
+              "name": "德瑪爾・德羅贊",
               "pos": "SF",
               "role": "STARTER",
               "ovr": 86,
-              "heightCm": 208,
+              "heightCm": 198,
               "skills": [
                 "deadeye_three_t4",
                 "height_long"
@@ -8570,7 +8609,8 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 27
+              "age": 37,
+              "isRival": false
             },
             {
               "num": 32,
@@ -8594,7 +8634,8 @@
               "astW": 0.12,
               "stlW": 0.14,
               "blkW": 0.28,
-              "age": 30
+              "age": 31,
+              "isRival": false
             },
             {
               "num": 15,
@@ -8626,12 +8667,33 @@
               "age": 31
             },
             {
-              "num": 4,
-              "name": "羅素・威斯布魯克",
+              "num": 23,
+              "name": "卡麥隆・強森",
+              "pos": "PF",
+              "role": "BENCH",
+              "ovr": 84,
+              "heightCm": 203,
+              "skills": [
+                "rim_eraser_t4"
+              ],
+              "rebW": 0.26,
+              "astW": 0.12,
+              "stlW": 0.14,
+              "blkW": 0.28,
+              "statBias": {
+                "intDef": 8,
+                "vertical": 8
+              },
+              "age": 30,
+              "isRival": false
+            },
+            {
+              "num": 5,
+              "name": "泰厄斯・瓊斯",
               "pos": "PG",
               "role": "BENCH",
-              "ovr": 82,
-              "heightCm": 191,
+              "ovr": 80,
+              "heightCm": 183,
               "skills": [
                 "fastbreak_king",
                 "perpetual_motor"
@@ -8646,36 +8708,16 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 37
+              "age": 30,
+              "isRival": false
             },
             {
-              "num": 8,
-              "name": "佩頓・沃特森",
-              "pos": "SF",
-              "role": "BENCH",
-              "ovr": 80,
-              "heightCm": 203,
-              "skills": [
-                "chasedown_artist_t4",
-                "rim_eraser_t4"
-              ],
-              "statBias": {
-                "intDef": 10,
-                "vertical": 10
-              },
-              "rebW": 0.2,
-              "astW": 0.2,
-              "stlW": 0.22,
-              "blkW": 0.18,
-              "age": 23
-            },
-            {
-              "num": 6,
-              "name": "朱利安・斯特勞瑟",
+              "num": 3,
+              "name": "馬文・巴格利三世",
               "pos": "C",
               "role": "BENCH",
-              "ovr": 78,
-              "heightCm": 211,
+              "ovr": 79,
+              "heightCm": 208,
               "skills": [
                 "boxout_beast_t3"
               ],
@@ -8687,15 +8729,16 @@
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 37
+              "age": 27,
+              "isRival": false
             },
             {
-              "num": 3,
-              "name": "德安德烈・喬丹",
+              "num": 1,
+              "name": "朱利安・斯特勞瑟",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 80,
-              "heightCm": 201,
+              "heightCm": 198,
               "skills": [
                 "floater_wizard_t3",
                 "deadeye_three_t4"
@@ -8708,14 +8751,37 @@
                 "threePt": 9,
                 "midRange": 7
               },
-              "age": 30
+              "age": 24,
+              "isRival": false
             },
             {
-              "num": 22,
-              "name": "達里奧・沙里奇",
+              "num": 21,
+              "name": "史賓瑟・瓊斯",
+              "pos": "SF",
+              "role": "BENCH",
+              "ovr": 78,
+              "heightCm": 201,
+              "skills": [
+                "chasedown_artist_t4",
+                "rim_eraser_t4"
+              ],
+              "statBias": {
+                "intDef": 10,
+                "vertical": 10
+              },
+              "rebW": 0.2,
+              "astW": 0.2,
+              "stlW": 0.22,
+              "blkW": 0.18,
+              "age": 25,
+              "isRival": false
+            },
+            {
+              "num": 14,
+              "name": "達倫・霍姆斯",
               "pos": "PF",
               "role": "BENCH",
-              "ovr": 77,
+              "ovr": 78,
               "heightCm": 206,
               "skills": [
                 "rim_eraser_t4"
@@ -8728,55 +8794,36 @@
                 "intDef": 8,
                 "vertical": 8
               },
-              "age": 31
+              "age": 24,
+              "isRival": false
             },
             {
-              "num": 9,
+              "num": 22,
               "name": "澤克・納吉",
               "pos": "C",
               "role": "BENCH",
-              "ovr": 78,
+              "ovr": 77,
               "heightCm": 208,
               "skills": [
-                "floor_iq",
-                "dimer_general_t3"
+                "boxout_beast_t3"
               ],
+              "statBias": {
+                "rebound": 9,
+                "strength": 9
+              },
               "rebW": 0.3,
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "statBias": {
-                "iq": 10,
-                "playmaking": 8
-              },
-              "age": 32
-            },
-            {
-              "num": 24,
-              "name": "傑倫・皮克特",
-              "pos": "PG",
-              "role": "BENCH",
-              "ovr": 76,
-              "heightCm": 193,
-              "skills": [
-                "floor_iq"
-              ],
-              "rebW": 0.12,
-              "astW": 0.42,
-              "stlW": 0.3,
-              "blkW": 0.05,
-              "statBias": {
-                "playmaking": 8,
-                "strength": 7
-              },
-              "age": 22
+              "age": 25,
+              "isRival": false
             }
           ]
         },
         {
           "id": "okc",
           "name": "奧克拉荷馬雷霆",
-          "ovr": 94,
+          "ovr": 90,
           "ace": "謝伊・吉爾傑斯-亞歷山大",
           "coach": "馬克・戴格諾特",
           "roster": [
@@ -8806,15 +8853,15 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 27
+              "age": 28
             },
             {
-              "num": 5,
-              "name": "盧・多爾特",
+              "num": 22,
+              "name": "卡森・華萊士",
               "pos": "SG",
               "role": "STARTER",
               "ovr": 84,
-              "heightCm": 193,
+              "heightCm": 191,
               "skills": [
                 "perimeter_lockdown_t3",
                 "corner_specialist_t3"
@@ -8828,14 +8875,15 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 27
+              "age": 23,
+              "isRival": false
             },
             {
               "num": 8,
               "name": "傑倫・威廉斯",
               "pos": "SF",
               "role": "STARTER",
-              "ovr": 90,
+              "ovr": 91,
               "heightCm": 196,
               "skills": [
                 "pullup_shot_t3",
@@ -8852,14 +8900,15 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 25
+              "age": 25,
+              "isRival": false
             },
             {
               "num": 7,
               "name": "切特・霍姆格倫",
               "pos": "PF",
               "role": "STARTER",
-              "ovr": 90,
+              "ovr": 91,
               "heightCm": 216,
               "skills": [
                 "rim_eraser_t4",
@@ -8875,7 +8924,8 @@
               "astW": 0.12,
               "stlW": 0.14,
               "blkW": 0.28,
-              "age": 24
+              "age": 24,
+              "isRival": false
             },
             {
               "num": 55,
@@ -8898,36 +8948,15 @@
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 28
+              "age": 28,
+              "isRival": false
             },
             {
-              "num": 9,
-              "name": "亞歷克斯・卡魯索",
-              "pos": "PG",
-              "role": "BENCH",
-              "ovr": 84,
-              "heightCm": 196,
-              "skills": [
-                "glove_steal_t4",
-                "perimeter_lockdown_t3"
-              ],
-              "statBias": {
-                "perimDef": 14,
-                "iq": 11,
-                "grit": 12
-              },
-              "rebW": 0.12,
-              "astW": 0.42,
-              "stlW": 0.3,
-              "blkW": 0.05,
-              "age": 32
-            },
-            {
-              "num": 22,
-              "name": "卡森・華萊士",
+              "num": 3,
+              "name": "賈里德・麥凱恩",
               "pos": "SG",
               "role": "BENCH",
-              "ovr": 82,
+              "ovr": 84,
               "heightCm": 191,
               "skills": [
                 "clutch_stealer",
@@ -8941,48 +8970,53 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 22
+              "age": 22,
+              "isRival": false
             },
             {
-              "num": 21,
-              "name": "以賽亞・喬",
-              "pos": "SF",
+              "num": 25,
+              "name": "阿傑・米切爾",
+              "pos": "PG",
               "role": "BENCH",
-              "ovr": 81,
-              "heightCm": 196,
+              "ovr": 84,
+              "heightCm": 193,
               "skills": [
-                "microwave",
-                "glue_guy"
+                "glove_steal_t4",
+                "perimeter_lockdown_t3"
               ],
               "statBias": {
-                "threePt": 9,
-                "inside": 7
+                "perimDef": 14,
+                "iq": 11,
+                "grit": 12
               },
-              "rebW": 0.2,
-              "astW": 0.2,
-              "stlW": 0.22,
-              "blkW": 0.18,
-              "age": 27
+              "rebW": 0.12,
+              "astW": 0.42,
+              "stlW": 0.3,
+              "blkW": 0.05,
+              "age": 24,
+              "isRival": false
             },
             {
-              "num": 11,
-              "name": "阿隆・威金斯",
+              "num": 9,
+              "name": "亞歷克斯・卡魯索",
               "pos": "SG",
               "role": "BENCH",
-              "ovr": 82,
-              "heightCm": 191,
+              "ovr": 84,
+              "heightCm": 196,
               "skills": [
-                "limitless_range_t4",
-                "deadeye_three_t4"
+                "clutch_stealer",
+                "corner_specialist_t3"
               ],
+              "statBias": {
+                "perimDef": 10,
+                "threePt": 8
+              },
               "rebW": 0.15,
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "statBias": {
-                "threePt": 14
-              },
-              "age": 30
+              "age": 32,
+              "isRival": false
             },
             {
               "num": 34,
@@ -8990,7 +9024,7 @@
               "pos": "PF",
               "role": "BENCH",
               "ovr": 80,
-              "heightCm": 198,
+              "heightCm": 201,
               "skills": [
                 "glue_guy",
                 "perpetual_motor"
@@ -9003,7 +9037,31 @@
                 "perimDef": 9,
                 "grit": 11
               },
-              "age": 31
+              "age": 32,
+              "isRival": false
+            },
+            {
+              "num": 15,
+              "name": "阿黛・瑪拉",
+              "pos": "C",
+              "role": "BENCH",
+              "ovr": 81,
+              "heightCm": 218,
+              "skills": [
+                "charge_card_t2",
+                "floor_iq"
+              ],
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "statBias": {
+                "iq": 10,
+                "threePt": 7,
+                "rebound": 7
+              },
+              "age": 21,
+              "isRival": false
             },
             {
               "num": 6,
@@ -9025,34 +9083,38 @@
                 "threePt": 7,
                 "rebound": 7
               },
-              "age": 32
+              "age": 24,
+              "isRival": false
             },
             {
-              "num": 25,
-              "name": "阿傑・米切爾",
+              "num": 14,
+              "name": "班尼特・斯蒂爾茲",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 78,
-              "heightCm": 196,
+              "heightCm": 193,
               "skills": [
-                "pace_changer_t3"
+                "glove_steal_t4",
+                "perimeter_lockdown_t3"
               ],
+              "statBias": {
+                "perimDef": 14,
+                "iq": 11,
+                "grit": 12
+              },
               "rebW": 0.12,
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "statBias": {
-                "playmaking": 8,
-                "inside": 7
-              },
-              "age": 22
+              "age": 23,
+              "isRival": false
             }
           ]
         },
         {
           "id": "gsw",
           "name": "金州勇士",
-          "ovr": 90,
+          "ovr": 88,
           "ace": "史蒂芬・柯瑞",
           "coach": "史蒂夫・科爾",
           "roster": [
@@ -9061,7 +9123,7 @@
               "name": "史蒂芬・柯瑞",
               "pos": "PG",
               "role": "STARTER",
-              "ovr": 95,
+              "ovr": 94,
               "heightCm": 188,
               "skills": [
                 "limitless_range_t4",
@@ -9089,7 +9151,7 @@
               "name": "布蘭丁・波傑姆斯基",
               "pos": "SG",
               "role": "STARTER",
-              "ovr": 82,
+              "ovr": 83,
               "heightCm": 193,
               "skills": [
                 "charge_card_t2",
@@ -9104,14 +9166,15 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 23
+              "age": 23,
+              "isRival": false
             },
             {
               "num": 10,
               "name": "吉米・巴特勒",
               "pos": "SF",
               "role": "STARTER",
-              "ovr": 90,
+              "ovr": 89,
               "heightCm": 201,
               "skills": [
                 "foul_merchant",
@@ -9129,14 +9192,15 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 36
+              "age": 37,
+              "isRival": false
             },
             {
               "num": 23,
-              "name": "德雷蒙德・格林",
+              "name": "卓雷蒙・格林",
               "pos": "PF",
               "role": "STARTER",
-              "ovr": 85,
+              "ovr": 84,
               "heightCm": 198,
               "skills": [
                 "help_def_anchor",
@@ -9154,15 +9218,16 @@
               "astW": 0.12,
               "stlW": 0.14,
               "blkW": 0.28,
-              "age": 36
+              "age": 36,
+              "isRival": false
             },
             {
-              "num": 21,
-              "name": "昆騰・波斯特",
+              "num": 7,
+              "name": "克里斯塔普斯・波爾津吉斯",
               "pos": "C",
               "role": "STARTER",
-              "ovr": 80,
-              "heightCm": 213,
+              "ovr": 87,
+              "heightCm": 218,
               "skills": [
                 "corner_specialist_t3"
               ],
@@ -9174,15 +9239,16 @@
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 26
+              "age": 31,
+              "isRival": false
             },
             {
-              "num": 7,
-              "name": "喬納森・庫明加",
+              "num": 4,
+              "name": "莫塞斯・穆迪",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 82,
-              "heightCm": 193,
+              "heightCm": 196,
               "skills": [
                 "microwave",
                 "deadeye_three_t4"
@@ -9194,36 +9260,15 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 33
+              "age": 24,
+              "isRival": false
             },
             {
-              "num": 0,
-              "name": "巴迪・希爾德",
-              "pos": "PF",
-              "role": "BENCH",
-              "ovr": 84,
-              "heightCm": 201,
-              "skills": [
-                "posterizer_t3",
-                "fastbreak_king"
-              ],
-              "statBias": {
-                "vertical": 13,
-                "inside": 10,
-                "speed": 10
-              },
-              "rebW": 0.26,
-              "astW": 0.12,
-              "stlW": 0.14,
-              "blkW": 0.28,
-              "age": 23
-            },
-            {
-              "num": 5,
-              "name": "摩西・穆迪",
+              "num": 20,
+              "name": "艾爾・霍福德",
               "pos": "C",
               "role": "BENCH",
-              "ovr": 79,
+              "ovr": 81,
               "heightCm": 206,
               "skills": [
                 "boxout_beast_t3",
@@ -9237,32 +9282,12 @@
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 30
+              "age": 40,
+              "isRival": false
             },
             {
-              "num": 4,
-              "name": "小加里・佩頓",
-              "pos": "SG",
-              "role": "BENCH",
-              "ovr": 81,
-              "heightCm": 196,
-              "skills": [
-                "corner_specialist_t3",
-                "perimeter_lockdown_t3"
-              ],
-              "rebW": 0.15,
-              "astW": 0.22,
-              "stlW": 0.24,
-              "blkW": 0.1,
-              "statBias": {
-                "threePt": 8,
-                "perimDef": 9
-              },
-              "age": 30
-            },
-            {
-              "num": 1,
-              "name": "凱文・盧尼",
+              "num": 8,
+              "name": "狄安東尼・梅爾頓",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 81,
@@ -9280,63 +9305,110 @@
                 "perimDef": 14,
                 "vertical": 12
               },
-              "age": 31
+              "age": 28,
+              "isRival": false
             },
             {
-              "num": 32,
-              "name": "特雷斯・傑克森-戴維斯",
-              "pos": "C",
+              "num": 0,
+              "name": "蓋瑞・裴頓二世",
+              "pos": "SG",
               "role": "BENCH",
-              "ovr": 81,
-              "heightCm": 206,
+              "ovr": 80,
+              "heightCm": 188,
               "skills": [
-                "rim_eraser_t4",
-                "putback_boss_t3"
+                "microwave",
+                "deadeye_three_t4"
               ],
-              "rebW": 0.3,
-              "astW": 0.08,
-              "stlW": 0.1,
-              "blkW": 0.39,
               "statBias": {
-                "intDef": 9,
-                "vertical": 10,
-                "rebound": 9
+                "threePt": 12
               },
-              "age": 32
+              "rebW": 0.15,
+              "astW": 0.22,
+              "stlW": 0.24,
+              "blkW": 0.1,
+              "age": 34,
+              "isRival": false
             },
             {
               "num": 15,
               "name": "吉・桑托斯",
-              "pos": "SF",
+              "pos": "PF",
+              "role": "BENCH",
+              "ovr": 78,
+              "heightCm": 201,
+              "skills": [
+                "posterizer_t3",
+                "fastbreak_king"
+              ],
+              "statBias": {
+                "vertical": 13,
+                "inside": 10,
+                "speed": 10
+              },
+              "rebW": 0.26,
+              "astW": 0.12,
+              "stlW": 0.14,
+              "blkW": 0.28,
+              "age": 24,
+              "isRival": false
+            },
+            {
+              "num": 32,
+              "name": "喬吉斯・尼恩",
+              "pos": "PF",
+              "role": "BENCH",
+              "ovr": 78,
+              "heightCm": 201,
+              "skills": [
+                "posterizer_t3",
+                "fastbreak_king"
+              ],
+              "statBias": {
+                "vertical": 13,
+                "inside": 10,
+                "speed": 10
+              },
+              "rebW": 0.26,
+              "astW": 0.12,
+              "stlW": 0.14,
+              "blkW": 0.28,
+              "age": 33,
+              "isRival": false
+            },
+            {
+              "num": 28,
+              "name": "查爾斯・貝西",
+              "pos": "C",
               "role": "BENCH",
               "ovr": 77,
-              "heightCm": 198,
+              "heightCm": 208,
               "skills": [
-                "perpetual_motor",
-                "glue_guy"
+                "boxout_beast_t3",
+                "glass_cleaner_t3"
               ],
-              "rebW": 0.2,
-              "astW": 0.2,
-              "stlW": 0.22,
-              "blkW": 0.18,
               "statBias": {
-                "grit": 10,
-                "rebound": 7
+                "rebound": 11,
+                "strength": 9
               },
-              "age": 22
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "age": 26,
+              "isRival": false
             }
           ]
         },
         {
           "id": "sas",
           "name": "聖安東尼奧馬刺",
-          "ovr": 89,
-          "ace": "維克多・文班亞馬",
-          "coach": "米奇・約翰遜",
+          "ovr": 91,
+          "ace": "維克托・文班亞馬",
+          "coach": "米契・強森",
           "roster": [
             {
               "num": 4,
-              "name": "達龍・福克斯",
+              "name": "德亞倫・福克斯",
               "pos": "PG",
               "role": "STARTER",
               "ovr": 90,
@@ -9356,14 +9428,15 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 28
+              "age": 28,
+              "isRival": false
             },
             {
               "num": 5,
-              "name": "斯蒂芬・卡斯爾",
+              "name": "史蒂芬・卡斯爾",
               "pos": "SG",
               "role": "STARTER",
-              "ovr": 83,
+              "ovr": 86,
               "heightCm": 198,
               "skills": [
                 "perimeter_lockdown_t3",
@@ -9378,14 +9451,15 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 21
+              "age": 22,
+              "isRival": false
             },
             {
-              "num": 24,
-              "name": "德文・瓦塞爾",
+              "num": 2,
+              "name": "迪倫・哈珀",
               "pos": "SF",
               "role": "STARTER",
-              "ovr": 84,
+              "ovr": 87,
               "heightCm": 196,
               "skills": [
                 "pullup_shot_t3",
@@ -9399,15 +9473,16 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 25
+              "age": 20,
+              "isRival": false
             },
             {
-              "num": 10,
-              "name": "傑里米・索漢",
+              "num": 24,
+              "name": "德文・瓦塞爾",
               "pos": "PF",
               "role": "STARTER",
-              "ovr": 82,
-              "heightCm": 203,
+              "ovr": 85,
+              "heightCm": 196,
               "skills": [
                 "perimeter_lockdown_t3",
                 "perpetual_motor"
@@ -9421,14 +9496,15 @@
               "astW": 0.12,
               "stlW": 0.14,
               "blkW": 0.28,
-              "age": 22
+              "age": 26,
+              "isRival": false
             },
             {
               "num": 1,
-              "name": "維克多・文班亞馬",
+              "name": "維克托・文班亞馬",
               "pos": "C",
               "role": "STARTER",
-              "ovr": 95,
+              "ovr": 97,
               "heightCm": 224,
               "skills": [
                 "height_unicorn",
@@ -9449,15 +9525,125 @@
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 22
+              "age": 23
             },
             {
               "num": 3,
-              "name": "克里斯・保羅",
+              "name": "凱爾登・強森",
+              "pos": "SF",
+              "role": "BENCH",
+              "ovr": 82,
+              "heightCm": 198,
+              "skills": [
+                "microwave",
+                "paint_beast_t3"
+              ],
+              "statBias": {
+                "inside": 8,
+                "strength": 9
+              },
+              "rebW": 0.2,
+              "astW": 0.2,
+              "stlW": 0.22,
+              "blkW": 0.18,
+              "age": 27,
+              "isRival": false
+            },
+            {
+              "num": 40,
+              "name": "哈里遜・巴恩斯",
+              "pos": "PF",
+              "role": "BENCH",
+              "ovr": 81,
+              "heightCm": 201,
+              "skills": [
+                "corner_specialist_t3",
+                "iron_lungs"
+              ],
+              "statBias": {
+                "threePt": 8,
+                "iq": 8
+              },
+              "rebW": 0.26,
+              "astW": 0.12,
+              "stlW": 0.14,
+              "blkW": 0.28,
+              "age": 34,
+              "isRival": false
+            },
+            {
+              "num": 7,
+              "name": "盧克・科爾內特",
+              "pos": "C",
+              "role": "BENCH",
+              "ovr": 80,
+              "heightCm": 216,
+              "skills": [
+                "rim_eraser_t4",
+                "boxout_beast_t3"
+              ],
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "statBias": {
+                "intDef": 11,
+                "rebound": 10
+              },
+              "age": 31,
+              "isRival": false
+            },
+            {
+              "num": 30,
+              "name": "朱利安・尚帕尼",
+              "pos": "SF",
+              "role": "BENCH",
+              "ovr": 80,
+              "heightCm": 201,
+              "skills": [
+                "microwave",
+                "paint_beast_t3"
+              ],
+              "statBias": {
+                "inside": 8,
+                "strength": 9
+              },
+              "rebW": 0.2,
+              "astW": 0.2,
+              "stlW": 0.22,
+              "blkW": 0.18,
+              "age": 25,
+              "isRival": false
+            },
+            {
+              "num": 23,
+              "name": "托比亞斯・哈里斯",
+              "pos": "PF",
+              "role": "BENCH",
+              "ovr": 80,
+              "heightCm": 203,
+              "skills": [
+                "corner_specialist_t3",
+                "iron_lungs"
+              ],
+              "statBias": {
+                "threePt": 8,
+                "iq": 8
+              },
+              "rebW": 0.26,
+              "astW": 0.12,
+              "stlW": 0.14,
+              "blkW": 0.28,
+              "age": 34,
+              "isRival": false
+            },
+            {
+              "num": 0,
+              "name": "喬丹・麥勞夫林",
               "pos": "PG",
               "role": "BENCH",
-              "ovr": 83,
-              "heightCm": 183,
+              "ovr": 77,
+              "heightCm": 180,
               "skills": [
                 "floor_iq",
                 "dimer_general_t3",
@@ -9473,120 +9659,16 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 40
+              "age": 30,
+              "isRival": false
             },
             {
-              "num": 40,
-              "name": "哈里森・巴恩斯",
-              "pos": "PF",
-              "role": "BENCH",
-              "ovr": 81,
-              "heightCm": 203,
-              "skills": [
-                "corner_specialist_t3",
-                "iron_lungs"
-              ],
-              "statBias": {
-                "threePt": 8,
-                "iq": 8
-              },
-              "rebW": 0.26,
-              "astW": 0.12,
-              "stlW": 0.14,
-              "blkW": 0.28,
-              "age": 33
-            },
-            {
-              "num": 0,
-              "name": "凱爾登・約翰森",
-              "pos": "SF",
-              "role": "BENCH",
-              "ovr": 81,
-              "heightCm": 196,
-              "skills": [
-                "microwave",
-                "paint_beast_t3"
-              ],
-              "statBias": {
-                "inside": 8,
-                "strength": 9
-              },
-              "rebW": 0.2,
-              "astW": 0.2,
-              "stlW": 0.22,
-              "blkW": 0.18,
-              "age": 26
-            },
-            {
-              "num": 30,
-              "name": "朱利安・尚帕尼",
-              "pos": "SF",
-              "role": "BENCH",
-              "ovr": 80,
-              "heightCm": 201,
-              "skills": [
-                "corner_specialist_t3",
-                "deadeye_three_t4"
-              ],
-              "rebW": 0.2,
-              "astW": 0.2,
-              "stlW": 0.22,
-              "blkW": 0.18,
-              "statBias": {
-                "threePt": 10,
-                "perimDef": 7
-              },
-              "age": 30
-            },
-            {
-              "num": 14,
-              "name": "比斯馬克・比永博",
-              "pos": "PG",
-              "role": "BENCH",
-              "ovr": 77,
-              "heightCm": 191,
-              "skills": [
-                "fastbreak_king",
-                "clutch_stealer"
-              ],
-              "rebW": 0.12,
-              "astW": 0.42,
-              "stlW": 0.3,
-              "blkW": 0.05,
-              "statBias": {
-                "speed": 12,
-                "perimDef": 8
-              },
-              "age": 31
-            },
-            {
-              "num": 54,
-              "name": "桑德羅・馬穆凱拉什維利",
-              "pos": "PF",
-              "role": "BENCH",
-              "ovr": 78,
-              "heightCm": 206,
-              "skills": [
-                "floor_iq",
-                "corner_specialist_t3"
-              ],
-              "rebW": 0.26,
-              "astW": 0.12,
-              "stlW": 0.14,
-              "blkW": 0.28,
-              "statBias": {
-                "iq": 9,
-                "threePt": 8
-              },
-              "age": 32
-            },
-            {
-              "num": 18,
-              "name": "布萊克・韋斯利",
+              "num": 10,
+              "name": "小塔里斯・里德",
               "pos": "C",
               "role": "BENCH",
-              "ovr": 78,
-              "heightCm": 203,
+              "ovr": 77,
+              "heightCm": 211,
               "skills": [
                 "rim_eraser_t4",
                 "boxout_beast_t3"
@@ -9599,24 +9681,25 @@
                 "intDef": 11,
                 "rebound": 10
               },
-              "age": 22
+              "age": 23,
+              "isRival": false
             }
           ]
         },
         {
           "id": "mil",
           "name": "密爾瓦基公鹿",
-          "ovr": 90,
-          "ace": "揚尼斯・阿德托昆博",
-          "coach": "道格・里弗斯",
+          "ovr": 83,
+          "ace": "泰勒・赫洛",
+          "coach": "泰勒・詹金斯",
           "roster": [
             {
-              "num": 0,
-              "name": "達米安・里拉德",
+              "num": 13,
+              "name": "萊恩・羅林斯",
               "pos": "PG",
               "role": "STARTER",
-              "ovr": 91,
-              "heightCm": 188,
+              "ovr": 80,
+              "heightCm": 191,
               "skills": [
                 "limitless_range_t4",
                 "buzzer_assassin",
@@ -9632,14 +9715,15 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 35
+              "age": 24,
+              "isRival": false
             },
             {
-              "num": 5,
-              "name": "小加里・特倫特",
+              "num": 11,
+              "name": "泰勒・赫洛",
               "pos": "SG",
               "role": "STARTER",
-              "ovr": 81,
+              "ovr": 88,
               "heightCm": 196,
               "skills": [
                 "corner_specialist_t3",
@@ -9653,15 +9737,16 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 27
+              "age": 27,
+              "isRival": true
             },
             {
-              "num": 18,
-              "name": "凱爾・庫茲馬",
+              "num": 24,
+              "name": "小哈梅・哈克茲",
               "pos": "SF",
               "role": "STARTER",
               "ovr": 83,
-              "heightCm": 206,
+              "heightCm": 198,
               "skills": [
                 "fastbreak_king",
                 "midrange_maestro_t3"
@@ -9674,15 +9759,16 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 30
+              "age": 25,
+              "isRival": false
             },
             {
-              "num": 34,
-              "name": "揚尼斯・阿德托昆博",
+              "num": 18,
+              "name": "凱爾・庫茲馬",
               "pos": "PF",
               "role": "STARTER",
-              "ovr": 97,
-              "heightCm": 211,
+              "ovr": 82,
+              "heightCm": 203,
               "skills": [
                 "posterizer_t3",
                 "paint_beast_t3",
@@ -9699,7 +9785,7 @@
                 "intDef": 12,
                 "threePt": -18
               },
-              "isRival": true,
+              "isRival": false,
               "rebW": 0.26,
               "astW": 0.12,
               "stlW": 0.14,
@@ -9707,12 +9793,12 @@
               "age": 31
             },
             {
-              "num": 11,
-              "name": "布魯克・洛佩茲",
+              "num": 9,
+              "name": "凱爾・韋爾",
               "pos": "C",
               "role": "STARTER",
-              "ovr": 84,
-              "heightCm": 216,
+              "ovr": 83,
+              "heightCm": 213,
               "skills": [
                 "rim_eraser_t4",
                 "corner_specialist_t3"
@@ -9726,14 +9812,59 @@
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 38
+              "age": 22,
+              "isRival": false
             },
             {
-              "num": 9,
-              "name": "鮑比・波蒂斯",
+              "num": 3,
+              "name": "邁爾斯・透納",
+              "pos": "C",
+              "role": "BENCH",
+              "ovr": 84,
+              "heightCm": 211,
+              "skills": [
+                "posterizer_t3",
+                "boxout_beast_t3"
+              ],
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "statBias": {
+                "vertical": 13,
+                "rebound": 9
+              },
+              "age": 30,
+              "isRival": false
+            },
+            {
+              "num": 25,
+              "name": "卡斯帕拉斯・亞庫喬尼斯",
+              "pos": "PG",
+              "role": "BENCH",
+              "ovr": 80,
+              "heightCm": 196,
+              "skills": [
+                "ankle_breaker_t3",
+                "microwave"
+              ],
+              "rebW": 0.12,
+              "astW": 0.42,
+              "stlW": 0.3,
+              "blkW": 0.05,
+              "statBias": {
+                "playmaking": 8,
+                "midRange": 8
+              },
+              "age": 20,
+              "isRival": false
+            },
+            {
+              "num": 15,
+              "name": "內特・阿蒙",
               "pos": "PF",
               "role": "BENCH",
-              "ovr": 83,
+              "ovr": 80,
               "heightCm": 208,
               "skills": [
                 "microwave",
@@ -9747,26 +9878,28 @@
               "astW": 0.12,
               "stlW": 0.14,
               "blkW": 0.28,
-              "age": 31
+              "age": 20,
+              "isRival": false
             },
             {
-              "num": 12,
-              "name": "托里恩・普林斯",
-              "pos": "SF",
+              "num": 5,
+              "name": "小蓋瑞・特倫特",
+              "pos": "SG",
               "role": "BENCH",
               "ovr": 79,
-              "heightCm": 198,
+              "heightCm": 196,
               "skills": [
-                "corner_specialist_t3"
+                "deadeye_three_t4"
               ],
               "statBias": {
-                "threePt": 8
+                "threePt": 12
               },
-              "rebW": 0.2,
-              "astW": 0.2,
-              "stlW": 0.22,
-              "blkW": 0.18,
-              "age": 32
+              "rebW": 0.15,
+              "astW": 0.22,
+              "stlW": 0.24,
+              "blkW": 0.1,
+              "age": 27,
+              "isRival": false
             },
             {
               "num": 20,
@@ -9785,78 +9918,36 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 26
+              "age": 27,
+              "isRival": false
             },
             {
-              "num": 3,
-              "name": "小凱文・波特",
-              "pos": "PG",
-              "role": "BENCH",
-              "ovr": 81,
-              "heightCm": 193,
-              "skills": [
-                "ankle_breaker_t3",
-                "microwave"
-              ],
-              "rebW": 0.12,
-              "astW": 0.42,
-              "stlW": 0.3,
-              "blkW": 0.05,
-              "statBias": {
-                "playmaking": 8,
-                "midRange": 8
-              },
-              "age": 30
-            },
-            {
-              "num": 44,
-              "name": "小安德烈・傑克森",
-              "pos": "SG",
-              "role": "BENCH",
-              "ovr": 78,
-              "heightCm": 198,
-              "skills": [
-                "perimeter_lockdown_t3",
-                "perpetual_motor"
-              ],
-              "rebW": 0.15,
-              "astW": 0.22,
-              "stlW": 0.24,
-              "blkW": 0.1,
-              "statBias": {
-                "perimDef": 10,
-                "vertical": 11
-              },
-              "age": 31
-            },
-            {
-              "num": 24,
-              "name": "傑里科・西姆斯",
+              "num": 12,
+              "name": "卡里斯・勒韋爾",
               "pos": "SF",
               "role": "BENCH",
-              "ovr": 78,
-              "heightCm": 196,
+              "ovr": 79,
+              "heightCm": 201,
               "skills": [
-                "glue_guy",
                 "corner_specialist_t3"
               ],
+              "statBias": {
+                "threePt": 8
+              },
               "rebW": 0.2,
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "statBias": {
-                "vertical": 9,
-                "threePt": 7
-              },
-              "age": 32
+              "age": 32,
+              "isRival": false
             },
             {
-              "num": 1,
-              "name": "帕特・康諾頓",
+              "num": 21,
+              "name": "奧斯曼・吉恩",
               "pos": "C",
               "role": "BENCH",
               "ovr": 78,
-              "heightCm": 208,
+              "heightCm": 206,
               "skills": [
                 "posterizer_t3",
                 "boxout_beast_t3"
@@ -9869,24 +9960,25 @@
                 "vertical": 13,
                 "rebound": 9
               },
-              "age": 22
+              "age": 23,
+              "isRival": false
             }
           ]
         },
         {
           "id": "min",
           "name": "明尼蘇達灰狼",
-          "ovr": 91,
+          "ovr": 90,
           "ace": "安東尼・愛德華茲",
           "coach": "克里斯・芬奇",
           "roster": [
             {
-              "num": 10,
-              "name": "邁克・康利",
+              "num": 1,
+              "name": "拉梅洛・鮑爾",
               "pos": "PG",
               "role": "STARTER",
-              "ovr": 83,
-              "heightCm": 183,
+              "ovr": 90,
+              "heightCm": 201,
               "skills": [
                 "floor_iq",
                 "dimer_general_t3",
@@ -9901,14 +9993,15 @@
               "astW": 0.42,
               "stlW": 0.3,
               "blkW": 0.05,
-              "age": 38
+              "age": 25,
+              "isRival": false
             },
             {
               "num": 5,
               "name": "安東尼・愛德華茲",
               "pos": "SG",
               "role": "STARTER",
-              "ovr": 94,
+              "ovr": 96,
               "heightCm": 193,
               "skills": [
                 "posterizer_t3",
@@ -9928,15 +10021,15 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 24
+              "age": 25
             },
             {
-              "num": 3,
-              "name": "傑登・麥克丹尼爾斯",
+              "num": 0,
+              "name": "喬納森・庫明加",
               "pos": "SF",
               "role": "STARTER",
               "ovr": 85,
-              "heightCm": 206,
+              "heightCm": 201,
               "skills": [
                 "perimeter_lockdown_t3",
                 "height_wingspan"
@@ -9949,15 +10042,16 @@
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
-              "age": 25
+              "age": 24,
+              "isRival": false
             },
             {
-              "num": 30,
-              "name": "朱利葉斯・蘭德爾",
+              "num": 3,
+              "name": "傑登・麥克丹尼爾斯",
               "pos": "PF",
               "role": "STARTER",
               "ovr": 87,
-              "heightCm": 203,
+              "heightCm": 206,
               "skills": [
                 "paint_beast_t3",
                 "glass_cleaner_t3"
@@ -9971,14 +10065,15 @@
               "astW": 0.12,
               "stlW": 0.14,
               "blkW": 0.28,
-              "age": 31
+              "age": 26,
+              "isRival": false
             },
             {
               "num": 27,
               "name": "魯迪・戈貝爾",
               "pos": "C",
               "role": "STARTER",
-              "ovr": 88,
+              "ovr": 86,
               "heightCm": 216,
               "skills": [
                 "rim_eraser_t4",
@@ -9995,37 +10090,16 @@
               "astW": 0.08,
               "stlW": 0.1,
               "blkW": 0.39,
-              "age": 33
+              "age": 34,
+              "isRival": false
             },
             {
-              "num": 11,
-              "name": "納茲・里德",
-              "pos": "C",
-              "role": "BENCH",
-              "ovr": 86,
-              "heightCm": 206,
-              "skills": [
-                "microwave",
-                "deadeye_three_t4"
-              ],
-              "statBias": {
-                "threePt": 10,
-                "inside": 9,
-                "rebound": 8
-              },
-              "rebW": 0.3,
-              "astW": 0.08,
-              "stlW": 0.1,
-              "blkW": 0.39,
-              "age": 26
-            },
-            {
-              "num": 0,
-              "name": "唐特・迪溫琴佐",
+              "num": 12,
+              "name": "阿約・多孫穆",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 84,
-              "heightCm": 193,
+              "heightCm": 196,
               "skills": [
                 "deadeye_three_t4",
                 "clutch_stealer"
@@ -10038,56 +10112,15 @@
               "astW": 0.22,
               "stlW": 0.24,
               "blkW": 0.1,
-              "age": 29
+              "age": 26,
+              "isRival": false
             },
             {
-              "num": 9,
-              "name": "尼基爾・亞歷山大-沃克",
-              "pos": "SG",
-              "role": "BENCH",
-              "ovr": 82,
-              "heightCm": 196,
-              "skills": [
-                "perimeter_lockdown_t3"
-              ],
-              "statBias": {
-                "perimDef": 11,
-                "threePt": 8
-              },
-              "rebW": 0.15,
-              "astW": 0.22,
-              "stlW": 0.24,
-              "blkW": 0.1,
-              "age": 27
-            },
-            {
-              "num": 4,
-              "name": "羅布・迪林厄姆",
-              "pos": "PG",
-              "role": "BENCH",
-              "ovr": 80,
-              "heightCm": 185,
-              "skills": [
-                "ankle_breaker_t3",
-                "microwave"
-              ],
-              "rebW": 0.12,
-              "astW": 0.42,
-              "stlW": 0.3,
-              "blkW": 0.05,
-              "statBias": {
-                "speed": 11,
-                "threePt": 9,
-                "playmaking": 8
-              },
-              "age": 30
-            },
-            {
-              "num": 1,
+              "num": 0,
               "name": "小特倫斯・香農",
               "pos": "SF",
               "role": "BENCH",
-              "ovr": 79,
+              "ovr": 82,
               "heightCm": 198,
               "skills": [
                 "fastbreak_king",
@@ -10101,51 +10134,121 @@
                 "speed": 11,
                 "inside": 9
               },
-              "age": 31
+              "age": 26,
+              "isRival": false
             },
             {
-              "num": 7,
+              "num": 8,
+              "name": "邦斯・海蘭德",
+              "pos": "PG",
+              "role": "BENCH",
+              "ovr": 80,
+              "heightCm": 188,
+              "skills": [
+                "ankle_breaker_t3",
+                "microwave"
+              ],
+              "rebW": 0.12,
+              "astW": 0.42,
+              "stlW": 0.3,
+              "blkW": 0.05,
+              "statBias": {
+                "speed": 11,
+                "threePt": 9,
+                "playmaking": 8
+              },
+              "age": 26,
+              "isRival": false
+            },
+            {
+              "num": 41,
+              "name": "特雷・萊爾斯",
+              "pos": "PF",
+              "role": "BENCH",
+              "ovr": 79,
+              "heightCm": 206,
+              "skills": [
+                "paint_beast_t3",
+                "glass_cleaner_t3"
+              ],
+              "statBias": {
+                "strength": 12,
+                "inside": 10,
+                "rebound": 9
+              },
+              "rebW": 0.26,
+              "astW": 0.12,
+              "stlW": 0.14,
+              "blkW": 0.28,
+              "age": 31,
+              "isRival": false
+            },
+            {
+              "num": 19,
+              "name": "喬安・貝林格",
+              "pos": "C",
+              "role": "BENCH",
+              "ovr": 79,
+              "heightCm": 211,
+              "skills": [
+                "microwave",
+                "deadeye_three_t4"
+              ],
+              "statBias": {
+                "threePt": 10,
+                "inside": 9,
+                "rebound": 8
+              },
+              "rebW": 0.3,
+              "astW": 0.08,
+              "stlW": 0.1,
+              "blkW": 0.39,
+              "age": 20,
+              "isRival": false
+            },
+            {
+              "num": 22,
               "name": "傑倫・克拉克",
-              "pos": "SF",
+              "pos": "SG",
               "role": "BENCH",
               "ovr": 78,
+              "heightCm": 196,
+              "skills": [
+                "deadeye_three_t4",
+                "clutch_stealer"
+              ],
+              "statBias": {
+                "threePt": 11,
+                "perimDef": 9
+              },
+              "rebW": 0.15,
+              "astW": 0.22,
+              "stlW": 0.24,
+              "blkW": 0.1,
+              "age": 25,
+              "isRival": false
+            },
+            {
+              "num": 10,
+              "name": "科迪・威廉斯",
+              "pos": "SF",
+              "role": "BENCH",
+              "ovr": 77,
               "heightCm": 203,
               "skills": [
-                "floor_iq",
-                "dimer_general_t3",
-                "corner_specialist_t3"
+                "fastbreak_king",
+                "transition_finisher_t3"
               ],
               "rebW": 0.2,
               "astW": 0.2,
               "stlW": 0.22,
               "blkW": 0.18,
               "statBias": {
-                "iq": 14,
-                "playmaking": 10,
-                "threePt": 9,
-                "speed": -12
+                "speed": 11,
+                "inside": 9
               },
-              "age": 32
-            },
-            {
-              "num": 55,
-              "name": "喬・英格爾斯",
-              "pos": "C",
-              "role": "BENCH",
-              "ovr": 78,
-              "heightCm": 208,
-              "skills": [
-                "paint_beast_t3"
-              ],
-              "rebW": 0.3,
-              "astW": 0.08,
-              "stlW": 0.1,
-              "blkW": 0.39,
-              "statBias": {
-                "inside": 10,
-                "rebound": 8
-              },
-              "age": 22
+              "age": 22,
+              "isRival": false
             }
           ]
         }
@@ -10299,7 +10402,7 @@
             },
             {
               "num": 30,
-              "name": "馬場雄大",
+              "name": "富永啟生",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 83,
@@ -10319,7 +10422,7 @@
             },
             {
               "num": 18,
-              "name": "吉井裕鷹",
+              "name": "馬場雄大",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 83,
@@ -10340,7 +10443,7 @@
             },
             {
               "num": 6,
-              "name": "富永啟生",
+              "name": "提布斯・海",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 84,
@@ -10362,7 +10465,7 @@
             },
             {
               "num": 91,
-              "name": "提布斯・海",
+              "name": "雅各布斯・晶",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 81,
@@ -10383,7 +10486,7 @@
             },
             {
               "num": 7,
-              "name": "渡邊飛勇",
+              "name": "吉井裕鷹",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 80,
@@ -10404,7 +10507,7 @@
             },
             {
               "num": 34,
-              "name": "雅各布斯・晶",
+              "name": "渡邊飛勇",
               "pos": "C",
               "role": "BENCH",
               "ovr": 80,
@@ -10572,7 +10675,7 @@
             },
             {
               "num": 12,
-              "name": "傑森・塔圖姆",
+              "name": "泰瑞斯・哈利伯頓",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 89,
@@ -10592,7 +10695,7 @@
             },
             {
               "num": 13,
-              "name": "朱・霍勒迪",
+              "name": "喬爾・恩比德",
               "pos": "C",
               "role": "BENCH",
               "ovr": 90,
@@ -10614,7 +10717,7 @@
             },
             {
               "num": 11,
-              "name": "德里克・懷特",
+              "name": "巴姆・阿德巴約",
               "pos": "C",
               "role": "BENCH",
               "ovr": 95,
@@ -10637,7 +10740,7 @@
             },
             {
               "num": 14,
-              "name": "巴姆・阿德巴約",
+              "name": "傑森・塔圖姆",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 94,
@@ -10659,7 +10762,7 @@
             },
             {
               "num": 8,
-              "name": "喬爾・恩比德",
+              "name": "德里克・懷特",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 88,
@@ -10680,7 +10783,7 @@
             },
             {
               "num": 9,
-              "name": "泰瑞斯・哈利伯頓",
+              "name": "朱・霍勒迪",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 90,
@@ -10847,7 +10950,7 @@
             },
             {
               "num": 13,
-              "name": "馬爾科・古杜里奇",
+              "name": "萬亞・馬林科維奇",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 83,
@@ -10866,7 +10969,7 @@
             },
             {
               "num": 33,
-              "name": "尼古拉・約維奇",
+              "name": "尼古拉・米盧蒂諾夫",
               "pos": "C",
               "role": "BENCH",
               "ovr": 87,
@@ -10886,7 +10989,7 @@
             },
             {
               "num": 5,
-              "name": "尼古拉・米盧蒂諾夫",
+              "name": "尼古拉・約維奇",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 84,
@@ -10907,7 +11010,7 @@
             },
             {
               "num": 23,
-              "name": "萬亞・馬林科維奇",
+              "name": "馬爾科・古杜里奇",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 85,
@@ -11090,7 +11193,7 @@
             },
             {
               "num": 8,
-              "name": "以賽亞・科爾迪尼耶",
+              "name": "南多・德科洛",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 85,
@@ -11111,7 +11214,7 @@
             },
             {
               "num": 26,
-              "name": "馬修・斯特拉澤爾",
+              "name": "魯迪・戈貝爾",
               "pos": "C",
               "role": "BENCH",
               "ovr": 88,
@@ -11153,7 +11256,7 @@
             },
             {
               "num": 12,
-              "name": "魯迪・戈貝爾",
+              "name": "馬修・斯特拉澤爾",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 84,
@@ -11176,7 +11279,7 @@
             },
             {
               "num": 85,
-              "name": "南多・德科洛",
+              "name": "安德魯・阿爾比西",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 82,
@@ -11197,7 +11300,7 @@
             },
             {
               "num": 99,
-              "name": "比拉爾・庫利巴利",
+              "name": "以賽亞・科爾迪尼耶",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 83,
@@ -11218,7 +11321,7 @@
             },
             {
               "num": 6,
-              "name": "安德魯・阿爾比西",
+              "name": "比拉爾・庫利巴利",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 80,
@@ -11399,7 +11502,7 @@
             },
             {
               "num": 13,
-              "name": "尼基爾・亞歷山大-沃克",
+              "name": "凱利・奧利尼克",
               "pos": "C",
               "role": "BENCH",
               "ovr": 82,
@@ -11420,7 +11523,7 @@
             },
             {
               "num": 6,
-              "name": "凱利・奧利尼克",
+              "name": "尼基爾・亞歷山大-沃克",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 84,
@@ -11441,7 +11544,7 @@
             },
             {
               "num": 4,
-              "name": "特雷・萊爾斯",
+              "name": "梅爾文・埃希姆",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 80,
@@ -11483,7 +11586,7 @@
             },
             {
               "num": 0,
-              "name": "梅爾文・埃希姆",
+              "name": "特雷・萊爾斯",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 82,
@@ -11509,7 +11612,7 @@
           "name": "澳洲男籃",
           "ovr": 91,
           "ace": "喬許・吉迪",
-          "coach": "布萊恩・戈爾吉安",
+          "coach": "布萊恩・古德溫",
           "roster": [
             {
               "num": 3,
@@ -11622,7 +11725,7 @@
             },
             {
               "num": 1,
-              "name": "丹特・埃克薩姆",
+              "name": "馬修・德拉維多瓦",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 84,
@@ -11643,7 +11746,7 @@
             },
             {
               "num": 6,
-              "name": "喬許・格林",
+              "name": "丹特・埃克薩姆",
               "pos": "SG",
               "role": "BENCH",
               "ovr": 83,
@@ -11664,7 +11767,7 @@
             },
             {
               "num": 15,
-              "name": "喬・英格爾斯",
+              "name": "杜普・里斯",
               "pos": "C",
               "role": "BENCH",
               "ovr": 82,
@@ -11684,7 +11787,7 @@
             },
             {
               "num": 7,
-              "name": "杜普・里斯",
+              "name": "喬許・格林",
               "pos": "SF",
               "role": "BENCH",
               "ovr": 81,
@@ -11707,7 +11810,7 @@
             },
             {
               "num": 17,
-              "name": "傑克・麥克維",
+              "name": "喬・英格爾斯",
               "pos": "PG",
               "role": "BENCH",
               "ovr": 81,
@@ -11728,7 +11831,7 @@
             },
             {
               "num": 0,
-              "name": "威爾・馬格奈",
+              "name": "傑克・麥克維",
               "pos": "PF",
               "role": "BENCH",
               "ovr": 82,
@@ -11749,7 +11852,7 @@
             },
             {
               "num": 22,
-              "name": "馬修・德拉維多瓦",
+              "name": "威爾・馬格奈",
               "pos": "C",
               "role": "BENCH",
               "ovr": 81,
@@ -11962,7 +12065,7 @@
     },
     {
       "num": 6,
-      "name": "角田悟",
+      "name": "潮崎哲士",
       "pos": "SG",
       "role": "BENCH",
       "ovr": 59,
@@ -11981,7 +12084,7 @@
     },
     {
       "num": 9,
-      "name": "潮崎哲士",
+      "name": "角田悟",
       "pos": "C",
       "role": "BENCH",
       "ovr": 59,
@@ -12001,7 +12104,7 @@
     },
     {
       "num": 12,
-      "name": "桑田登紀",
+      "name": "石井健太郎",
       "pos": "PF",
       "role": "BENCH",
       "ovr": 58,
@@ -12020,7 +12123,7 @@
     },
     {
       "num": 13,
-      "name": "石井健太郎",
+      "name": "佐佐岡智",
       "pos": "SF",
       "role": "BENCH",
       "ovr": 58,
