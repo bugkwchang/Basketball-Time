@@ -661,7 +661,7 @@
         <div class="title-hero-overlay"></div>
         <div class="title-hero-top">
           <span class="stamp title-ribbon">HIGH SCHOOL → PRO LEGEND</span>
-          <span class="title-ver-pill">v20.15</span>
+          <span class="title-ver-pill">V2.0</span>
         </div>
         <div class="title-hero-content">
           <div class="title-logo-main">籃球時光</div>
@@ -998,7 +998,7 @@
             <button type="button" class="ap-card" data-ap-act="extreme_qte" style="border-color:var(--crimson); background:#FFF5F5;">
               <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:900; color:var(--crimson);"><span>🔥 極限特訓 QTE</span><span>2 AP</span></div>
               <div style="font-size:13.5px; font-weight:900;">⚡ 魔鬼特訓：高難縮圈・極低機率覺醒</div>
-              <div style="font-size:11px; color:var(--ink-soft);">高速窄環 QTE：成功加屬性，超低機率(11%)覺醒新技／洗紅特</div>
+              <div style="font-size:11px; color:var(--ink-soft);">高速窄環 QTE：成功加屬性（12% 洗紅特／4% 覺醒新技）；失敗意志 +1、狀態 -16</div>
             </button>
           </div>
         </div>
@@ -1488,13 +1488,13 @@
       <div class="modal-x-anchor"><button type="button" class="modal-x-btn" id="btnCloseSettings" aria-label="關閉">✕</button></div>
       <div class="card-head" style="margin-bottom:10px; padding-bottom:8px;">
         <div class="card-title">⚙️ 遊戲設定中心</div>
-        <span class="tag gold" id="settingAppVersionBadge">v20.15</span>
+        <span class="tag gold" id="settingAppVersionBadge">V2.0</span>
       </div>
       <div class="settings-list">
         <div class="setting-row" style="background:#FAF7F0;">
           <div>
             <div class="setting-title">ℹ️ 遊戲版本與離線快取</div>
-            <div class="setting-sub" id="settingAppVersionText">v20.15 (2026-12-08) · 快取 bt-cache-v20.15</div>
+            <div class="setting-sub" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0</div>
           </div>
           <span class="tag" style="font-size:11px;">最新建置</span>
         </div>
@@ -1602,7 +1602,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261208v20p14"></script>
+  <script src="./ui-refactor.js?v=20261208v20p16"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -3695,8 +3695,8 @@
     }
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
-    const APP_VERSION = "v20.15 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v20.15";
+    const APP_VERSION = "V2.0 (2026-12-08)";
+    const APP_CACHE_NAME = "bt-cache-v2.0";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -10436,7 +10436,7 @@
         showToast("🏥 嚴重拉傷強制休養中！無法進行特訓或公開活動，請先使用「冰浴理療」復健。");
         return;
       }
-      if (act === "extreme_qte") { if (p.ap < 2) return; p.ap -= 2; startExtremeTrainQTE(); return; }
+      if (act === "extreme_qte") { if (p.ap < 2) return; const _preQteSnap = window.BTUI ? BTUI.takePlayerSnapshot() : null; p.ap -= 2; startExtremeTrainQTE(_preQteSnap); return; }
       if (p.ap < 1) return;
       const _trainBeforeSnap = window.BTUI ? BTUI.takePlayerSnapshot() : null;
       p.ap -= 1;
@@ -10581,7 +10581,7 @@
 
     // Extreme Training Mini QTE
     let tqState = null;
-    function startExtremeTrainQTE() {
+    function startExtremeTrainQTE(beforeSnap = null) {
       if (window.BTUI && typeof BTUI.closeSectionModal === "function") BTUI.closeSectionModal();
       document.getElementById("trainQteModal").classList.remove("hidden");
       const cv = document.getElementById("tqCanvas"), r = cv.getBoundingClientRect();
@@ -10589,7 +10589,7 @@
       cv.height = Math.max(120, Math.floor((r.height || 140) * 2));
       const rndTarget = 0.24 + Math.random() * 0.22;
       const t0 = performance.now();
-      tqState = { ringR: 1.0, targetR: rndTarget, tol: 0.052, raf: null, active: true, prepUntil: t0 + 350, readyAt: t0 + 380 };
+      tqState = { ringR: 1.0, targetR: rndTarget, tol: 0.052, raf: null, active: true, prepUntil: t0 + 350, readyAt: t0 + 380, beforeSnap };
       let prev = t0;
       const loop = (now) => {
         if (!tqState || !tqState.active) return;
@@ -10617,21 +10617,24 @@
       const ok = manual && Math.abs(tqState.ringR - tqState.targetR) <= tqState.tol;
       document.getElementById("trainQteModal").classList.add("hidden");
       const p = Season.player;
-      const _qteBeforeSnap = window.BTUI ? BTUI.takePlayerSnapshot() : null;
+      const _qteBeforeSnap = (tqState && tqState.beforeSnap) ? tqState.beforeSnap : (window.BTUI ? BTUI.takePlayerSnapshot() : null);
+      const prevCond = Math.round(p.condition || 0);
       if (ok) {
         SoundFX.swish();
-        p.condition = Math.max(0, (p.condition || 0) - 12);
+        p.condition = Math.max(0, prevCond - 12);
+        const condDrop = prevCond - Math.round(p.condition);
+        const condTxt = condDrop > 0 ? `狀態 -${condDrop}%` : "狀態已見底（0%）";
         const redTrait = Season.equippedTraits.find(id => { const sk = DB.skills.skills.find(s => s.id === id); return sk && sk.category === "RED_TRAIT"; });
         if (redTrait && Math.random() < 0.12) {
           Season.equippedTraits = Season.equippedTraits.filter(x => x !== redTrait);
           const sk = DB.skills.skills.find(s => s.id === redTrait);
-          showTrainBanner("GREAT", `🌟 奇蹟頓悟！徹底洗掉負面紅特【${sk.name}】！`, "萬中無一的魔鬼特訓頓悟，你終於克服心理與技術枷鎖！（狀態 -12）");
+          showTrainBanner("GREAT", `🌟 奇蹟頓悟！徹底洗掉負面紅特【${sk.name}】！`, `萬中無一的魔鬼特訓頓悟，你終於克服心理與技術枷鎖！（${condTxt}）`);
         } else {
           const lockedPool = DB.skills.skills.filter(s => (s.category === "BADGE" || s.category === "BLUE_TRAIT") && !Season.equippedTraits.includes(s.id));
           if (lockedPool.length && Math.random() < 0.04) {
             const locked = lockedPool[Math.floor(Math.random() * lockedPool.length)];
             Season.equippedTraits.push(locked.id);
-            showTrainBanner("GREAT", `🌟 超低機率覺醒！領悟全新技能【${locked.name}】！`, "電光火石間打通任督二脈，極罕有技能正式刻入肌肉記憶！（狀態 -12）");
+            showTrainBanner("GREAT", `🌟 超低機率覺醒！領悟全新技能【${locked.name}】！`, `電光火石間打通任督二脈，極罕有技能正式刻入肌肉記憶！（${condTxt}）`);
           } else {
             const focusPool = POS_GROWTH_FOCUS[p.pos] || ["threePt", "midRange", "inside", "playmaking", "perimDef"];
             const k1 = focusPool[Math.floor(Math.random() * focusPool.length)];
@@ -10647,12 +10650,19 @@
               else if (r.xpPct > 0) parts.push(`${lbl(k)}熟練度 ${r.curXpPct}%`);
             });
             if (Object.keys(qteRec).length) p.lastDelta = qteRec;
-            showTrainBanner("SUCCESS", "🔥 極限特訓成功！", `精準鎖定金環！實際收穫：${parts.join("、") || "技術純度提升"}（狀態 -12）。`);
+            showTrainBanner("SUCCESS", "🔥 極限特訓成功！", `精準鎖定金環！實際收穫：${parts.join("、") || "技術純度提升"}（${condTxt}）。`);
           }
         }
       } else {
-        SoundFX.clank(); applyPlayerDelta({ grit: 1 }); p.condition = Math.max(0, (p.condition || 0) - 16);
-        showTrainBanner("FAIL", "⚠️ 極限特訓失敗！節奏完全跟不上……", "高難度縮圈失手！僅獲意志 +1，疲勞加劇（狀態 -16）。");
+        SoundFX.clank();
+        const prevGrit = (p.stats && typeof p.stats.grit === "number") ? p.stats.grit : 0;
+        applyPlayerDelta({ grit: 1 });
+        const gritGain = ((p.stats && typeof p.stats.grit === "number") ? p.stats.grit : 0) - prevGrit;
+        p.condition = Math.max(0, prevCond - 16);
+        const condDrop = prevCond - Math.round(p.condition);
+        const gritTxt = gritGain > 0 ? `僅獲意志 +${gritGain}` : "意志已達天賦上限（+0）";
+        const condTxt = condDrop > 0 ? `疲勞加劇（狀態 -${condDrop}%）` : "狀態已見底（0%）";
+        showTrainBanner("FAIL", "⚠️ 極限特訓失敗！節奏完全跟不上……", `高難度縮圈失手！${gritTxt}，${condTxt}。`);
       }
       syncUserTeamRole(false);
       SaveManager.save(Season); renderHub();

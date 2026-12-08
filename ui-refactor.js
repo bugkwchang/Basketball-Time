@@ -1495,7 +1495,7 @@ window.BTUI = (() => {
       gains.push({ label: "個人名氣", value: `${before.reputation}→${after.reputation}${after.reputation > before.reputation ? "↑" : "↓"}`, dir: after.reputation > before.reputation ? "up" : "down", note: "球探關注度" });
     }
     if (before && after && after.condition !== before.condition) {
-      gains.push({ label: "賽季狀態", value: `${before.condition}%→${after.condition}%${after.condition > before.condition ? "↑" : "↓"}`, dir: after.condition > before.condition ? "up" : "down", note: after.condition >= 80 ? "狀態火熱" : (after.condition < 55 ? "建議恢復" : "體能可控") });
+      const _cdDiff = after.condition - before.condition; const _cdNote = _cdDiff < 0 ? (after.condition < 55 ? `消耗 ${_cdDiff}% · 建議恢復` : `體能消耗 ${_cdDiff}%`) : (after.condition >= 80 ? "狀態火熱" : "體能回復"); gains.push({ label: "賽季狀態", value: `${before.condition}%→${after.condition}%${_cdDiff > 0 ? "↑" : "↓"}`, dir: _cdDiff > 0 ? "up" : "down", note: _cdNote });
     }
     for (const ex of extras) {
       if (gains.length < 3) gains.push(ex);
