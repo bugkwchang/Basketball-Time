@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p4" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p5" />
   <script src="./intro-papercraft.js?v=20261208v20p14" defer></script>
 </head>
 <body>
@@ -1340,7 +1340,7 @@
   </div>
 
   <!-- ==================== INJURY NARRATIVE CHOICE MODAL ==================== -->
-  <div class="modal-backdrop hidden" id="injuryChoiceModal" style="z-index:102;">
+  <div class="modal-backdrop hidden" id="injuryChoiceModal" style="z-index:9920 !important;">
     <div class="modal-sheet cr-editorial-modal" style="max-width:520px; padding:0; overflow-y:auto;">
       <div class="modal-x-anchor"><button type="button" class="modal-x-btn" id="btnTopCloseInjury" aria-label="關閉">✕</button></div>
       <div class="cr-hero-banner" style="background:linear-gradient(135deg, #181614 0%, #7F1D1D 100%);">
@@ -1558,7 +1558,7 @@
           </div>
         </div>
 
-        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.4</div>
+        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.5</div>
       </div>
     </div>
   </div>
@@ -1606,7 +1606,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261208v20p4"></script>
+  <script src="./ui-refactor.js?v=20261208v20p5"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -3076,18 +3076,24 @@
     function applyPostMatchFatigueAndInjury(p, minRatio, isHighIntensity = false) {
       if (!p) return null;
       const curInj = getInjuryLevel(p);
-      const preProf = getConditionProfile(p.condition, curInj);
-      // 扣除賽季狀態，允許一路降至 0%（絕不因打完比賽反彈回血）
+      const preCond = Math.max(0, Math.min(100, Number(p.condition) || 0));
       const condLoss = Math.max(4, Math.round(8 + minRatio * 13 + (isHighIntensity ? 4 : 0) + (curInj > 0 ? 4 : 0)));
-      p.condition = Math.max(0, Math.min(100, (p.condition || 0) - condLoss));
+      p.condition = Math.max(0, Math.min(100, preCond - condLoss));
 
-      // 過勞或帶傷硬撐：真實檢定傷病新增或惡化（0 → 1 輕微拉傷 → 2 中度扭傷 → 3 嚴重拉傷強制休戰）
-      let escalateChance = preProf.matchInjuryChance;
-      if (p.condition <= 10) escalateChance = Math.max(escalateChance, 0.24);
-      else if (p.condition <= 25) escalateChance = Math.max(escalateChance, 0.12);
-      if (curInj > 0) escalateChance = Math.min(0.45, escalateChance + 0.08);
+      // 過勞或帶傷硬撐：綜合賽前與賽後較低體力區間 + 舊患體質檢定傷病新增或惡化
+      const worstCond = Math.min(preCond, p.condition);
+      const worstProf = getConditionProfile(worstCond, curInj);
+      let escalateChance = worstProf.matchInjuryChance;
+      if (p.condition <= 10) escalateChance = Math.max(escalateChance, 0.34);
+      else if (p.condition <= 25) escalateChance = Math.max(escalateChance, 0.20);
+      else if (p.condition <= 38) escalateChance = Math.max(escalateChance, 0.08);
+      if (curInj > 0) escalateChance = Math.min(0.55, escalateChance + 0.10);
+      const traits = (Season && Array.isArray(Season.equippedTraits)) ? Season.equippedTraits : [];
+      if (traits.includes("glass_ankles") || traits.includes("glass_body")) escalateChance = Math.min(0.60, escalateChance + 0.08);
+      if (traits.includes("iron_body") || traits.includes("iron_man")) escalateChance = Math.max(0, escalateChance - 0.06);
 
-      if (curInj < 3 && minRatio >= 0.22 && escalateChance > 0 && Math.random() < escalateChance) {
+      const minGate = (worstCond <= 30 || curInj > 0) ? 0.08 : 0.18;
+      if (curInj < 3 && minRatio >= minGate && escalateChance > 0 && Math.random() < escalateChance) {
         const nextLv = Math.min(3, curInj + 1);
         p.injuryLevel = nextLv;
         p.injured = true;
@@ -3700,7 +3706,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.4";
+    const APP_CACHE_NAME = "bt-cache-v2.0.5";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -5063,8 +5069,8 @@
       userTeam.ovr = calcTeamStrength(Season.userRoster, true);
       const rotWin = getEffectiveRotationWindow();
       const pSim = Season.player;
-      // Stage B: Natural between-round baseline recovery (+7 condition when healthy) to prevent fatigue death spiral
-      if (pSim && getInjuryLevel(pSim) === 0 && !window._rehabRestSimRound) {
+      // Stage B: Natural baseline recovery (+7 condition) only applies if player isn't already exhausted (< 35%)
+      if (pSim && getInjuryLevel(pSim) === 0 && (pSim.condition || 0) >= 35 && !window._rehabRestSimRound) {
         pSim.condition = Math.min(100, (pSim.condition || 70) + 7);
       }
       const injLvSim = getInjuryLevel(pSim);
@@ -7291,6 +7297,7 @@
               Season.player.condition = Math.max(0, (typeof Season.player.condition === "number" ? Season.player.condition : 30) - 10);
             }
             const fatRes = applyPostMatchFatigueAndInjury(Season.player, minRatio + (Match.playingThroughInjury ? 0.35 : 0), isHighIntensity || Match.playingThroughInjury);
+            window._lastPostMatchInjury = (fatRes && fatRes.escalated) ? fatRes : null;
             if (fatRes && fatRes.escalated) {
               showToast(`🚑 過勞出賽導致傷勢惡化為【${fatRes.label}】！請立即安排理療休養。`);
             }
@@ -7311,7 +7318,10 @@
             const hlEntry = Match.commHistory.find(e => e.hl && !_isMvpLog(e) && e.msg.includes(bestP.name))
               || Match.commHistory.find(e => e.hl && !_isMvpLog(e))
               || Match.commHistory.find(e => !_isMvpLog(e));
+            const _injAlert = window._lastPostMatchInjury || null;
+            window._lastPostMatchInjury = null;
             BTUI.showPostMatchSettlement({
+              injuryAlert: _injAlert,
               won: homeWon,
               scoreLine: `${Match.homeName} ${Match.homeScore} - ${Match.awayScore} ${Match.awayName}`,
               mvpTitle: `#${bestP.num} ${bestP.name}（${mvpTeamName}）${bestP.isUser ? " ⭐ 榮膺本場 MVP！" : ""}`,
@@ -10805,7 +10815,28 @@
         const condDrop = prevCond - Math.round(p.condition);
         const gritTxt = gritGain > 0 ? `僅獲意志 +${gritGain}` : "意志已達天賦上限（+0）";
         const condTxt = condDrop > 0 ? `疲勞加劇（狀態 -${condDrop}%）` : "狀態已見底（0%）";
-        showTrainBanner("FAIL", "⚠️ 極限特訓失敗！節奏完全跟不上……", `高難度縮圈失手！${gritTxt}，${condTxt}。`);
+
+        // v2.0.5: Extreme QTE failure under fatigue (< 45%) or while already injured triggers real injury check
+        const curInjQte = getInjuryLevel(p);
+        const traitsQte = Array.isArray(Season.equippedTraits) ? Season.equippedTraits : [];
+        let qteInjP = prevCond < 45 ? Math.min(0.45, (45 - prevCond) * 0.012 + (prevCond < 25 ? 0.12 : 0)) : 0;
+        if (curInjQte > 0) qteInjP = Math.min(0.55, Math.max(qteInjP, 0.20) + 0.12);
+        if (traitsQte.includes("glass_ankles") || traitsQte.includes("glass_body")) qteInjP = Math.min(0.60, qteInjP + 0.08);
+        if (curInjQte < 3 && qteInjP > 0 && Math.random() < qteInjP) {
+          const nextLv = Math.min(3, curInjQte + 1);
+          p.injuryLevel = nextLv;
+          p.injured = true;
+          const prevSpd = (p.stats && typeof p.stats.speed === "number") ? p.stats.speed : 0;
+          applyPlayerDelta({ speed: -1 });
+          const spdDrop = ((p.stats && typeof p.stats.speed === "number") ? p.stats.speed : 0) - prevSpd;
+          const chronicName = nextLv >= 3 ? inflictChronicInjuryTrait(p) : null;
+          const injLbl = getConditionProfile(p.condition, nextLv).label;
+          const spdTxt = spdDrop < 0 ? `、速度 ${spdDrop}` : "";
+          const chrTxt = chronicName ? `，並留下舊患【${chronicName}】` : "";
+          showTrainBanner("INJURY", `🚑 極限特訓失手導致【${injLbl}】！`, `過勞衝擊引發傷病！陷入【${injLbl}】（${condTxt}${spdTxt}）${chrTxt}，請立即安排理療！`);
+        } else {
+          showTrainBanner("FAIL", "⚠️ 極限特訓失敗！節奏完全跟不上……", `高難度縮圈失手！${gritTxt}，${condTxt}。`);
+        }
       }
       syncUserTeamRole(false);
       SaveManager.save(Season); renderHub();
@@ -10814,7 +10845,7 @@
       const lastDetail = (tbEl && tbEl.querySelector("div:last-child")) ? tbEl.querySelector("div:last-child").textContent : "";
       const shouldQteEvt = (p.ap === 0 && !p.eventTriggeredThisRound && Season.currentRoundIdx < Season.schedule.length && Math.random() < 0.68);
       if (window.BTUI && _qteBeforeSnap) {
-        BTUI.showTrainingSettlement(_qteBeforeSnap, lastTitle, lastDetail, ok ? "GREAT" : "FAIL", shouldQteEvt ? () => scheduleCareerEvent("📅 週中極限特訓插曲", 220) : null);
+        const _qteTier = ok ? "GREAT" : (tbEl && tbEl.innerText.includes("導致【") ? "INJURY" : "FAIL"); BTUI.showTrainingSettlement(_qteBeforeSnap, lastTitle, lastDetail, _qteTier, shouldQteEvt ? () => scheduleCareerEvent("📅 週中極限特訓插曲", 220) : null);
       } else if (shouldQteEvt) {
         scheduleCareerEvent("📅 週中極限特訓插曲", 450);
       }

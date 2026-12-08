@@ -7188,3 +7188,70 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
   border-radius: 8px;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
+
+
+/* =========================================================================
+   V2.0.5 — 傷病狀態醒目標示（主頁頂部警示條 + 角色標籤 + 球員卡）
+   ========================================================================= */
+.bt-p1-inj-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 2.5px solid #151311;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 2.5px 2.5px 0 #151311;
+}
+
+.bt-p1-inj-banner.lvl-1 {
+  background: #FEF2F2;
+  color: #991B1B;
+  border-color: #C81E1E;
+}
+
+.bt-p1-inj-banner.lvl-2 {
+  background: #FEE2E2;
+  color: #7F1D1D;
+  border-color: #B91C1C;
+}
+
+.bt-p1-inj-banner.lvl-3 {
+  background: #181513;
+  color: #FCA5A5;
+  border-color: #EF4444;
+  box-shadow: 3px 3px 0 #C81E1E;
+}
+
+.bt-p1-inj-banner.lvl-tired {
+  background: #FFFBEB;
+  color: #92400E;
+  border-color: #D97706;
+}
+
+.bt-p1-inj-banner .inj-go {
+  background: #C81E1E;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bt-p1-inj-banner.lvl-tired .inj-go {
+  background: #D97706;
+}
+
+.bt-p1-panel-tag.is-injured {
+  background: #C81E1E !important;
+  color: #FFFFFF !important;
+  border-color: #151311 !important;
+}

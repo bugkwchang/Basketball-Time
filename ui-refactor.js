@@ -673,6 +673,13 @@ window.BTUI = (() => {
       `${pl.pos || "SG"} · ${roleTxt}`,
       `${pl.heightCm || 185}cm${displayAge ? ` / ${displayAge}歲` : ""}`
     ];
+    if (pl.isUser && getSeason() && getSeason().player) {
+      const _up = getSeason().player;
+      const _ilv = typeof window.getInjuryLevel === "function" ? window.getInjuryLevel(_up) : (_up.injured ? 1 : 0);
+      if (_ilv >= 3) metaChips.push("🏥 嚴重拉傷・強制休戰");
+      else if (_ilv === 2) metaChips.push("🚑 中度扭傷");
+      else if (_ilv === 1) metaChips.push("🩹 輕微拉傷");
+    }
     if (!pl.isUser && pl.potential) metaChips.push(`潛力${"★".repeat(pl.potential)}${gtStr}`);
     if (sDelta > 0) metaChips.push(`本季▲+${sDelta}`);
     else if (sDelta < 0) metaChips.push(`本季▼${sDelta}`);
@@ -1618,12 +1625,15 @@ window.BTUI = (() => {
     const gains = buildGainsFromSnapshots(preMatchSnapshot, after, extras);
     preMatchSnapshot = null;
 
+    const _injBanner = (opts.injuryAlert && opts.injuryAlert.escalated)
+      ? `🚑 傷病警示：比賽過勞導致【${opts.injuryAlert.label}】${opts.injuryAlert.chronicAdded ? `（並留下舊患：${opts.injuryAlert.chronicAdded}）` : ""}，請至【培育】理療！`
+      : null;
     showUnifiedSettlement({
-      stamp: opts.isTutorial ? "🎓 教學賽完場" : (opts.won ? "🏆 賽後結算 · VICTORY" : "🏀 賽後結算 · FINAL"),
+      stamp: opts.isTutorial ? "🎓 教學賽完場" : (_injBanner ? "🚑 賽後結算 · 傷病警示" : (opts.won ? "🏆 賽後結算 · VICTORY" : "🏀 賽後結算 · FINAL")),
       subTag: opts.scoreLine || "",
-      mvpBadge: opts.isTutorial ? "⭐ 新秀初登場時刻" : "🏆 本場 MVP 時刻",
+      mvpBadge: _injBanner ? "⚠️ 身體負荷亮紅燈" : (opts.isTutorial ? "⭐ 新秀初登場時刻" : "🏆 本場 MVP 時刻"),
       mvpTitle: opts.mvpTitle,
-      mvpSub: opts.mvpSub,
+      mvpSub: _injBanner || opts.mvpSub,
       focusResult: opts.focusResult || null,
       gains,
       nextGoal: opts.nextGoal || buildNextMatchGoalText(),
@@ -3970,6 +3980,7 @@ window.BTUI = (() => {
     // 2. Five In-Page Views inside .hub-wrap
     const viewsHtml = `
       <section id="btP1ViewHome" class="bt-p1-view active" aria-label="主頁">
+        <button type="button" id="btP1InjAlertBanner" class="bt-p1-inj-banner" style="display:none;"></button>
         <div class="bt-p1-manga-panel" id="btP1ScoutingPanel">
           <div class="bt-p1-panel-head">
             <span class="bt-p1-panel-title">🔥 能力總覽</span>
@@ -4175,6 +4186,13 @@ window.BTUI = (() => {
     clickProxy("btP1TrainCareer", "btnOpenCareerModal");
     clickProxy("btP1OpenWorld", "btnOpenWorldLod");
     clickProxy("btP1OpenOps", "btnOpenTeamOps");
+    const injBannerBtn = document.getElementById("btP1InjAlertBanner");
+    if (injBannerBtn) {
+      injBannerBtn.addEventListener("click", () => {
+        switchP1Tab("train");
+        if (typeof SoundFX !== "undefined" && SoundFX.tap) SoundFX.tap();
+      });
+    }
 
     document.getElementById("btP1RankSubtabs").addEventListener("click", (e) => {
       const b = e.target.closest("[data-rsub]");
@@ -4439,7 +4457,44 @@ window.BTUI = (() => {
     if (nameEl) nameEl.textContent = p.name || "主角球員";
     if (subEl) subEl.textContent = `${userTeam.name} · ${p.pos || "SG"} · ${userTeam.w}勝${userTeam.l}負`;
     if (ovrEl) ovrEl.textContent = realOvr;
-    if (tagEl) tagEl.textContent = realRole === "STARTER" ? "先發主力" : (realRole === "ACE" ? "球隊王牌" : "替補輪換");
+    const _injLvNow = (typeof window.getInjuryLevel === "function") ? window.getInjuryLevel(p) : (p.injured ? 1 : 0);
+    const _condProfNow = (typeof window.getConditionProfile === "function")
+      ? window.getConditionProfile(stamina, _injLvNow)
+      : { label: _injLvNow > 0 ? "傷勢中" : "狀態良好" };
+    if (tagEl) {
+      if (_injLvNow >= 3) {
+        tagEl.textContent = "🏥 強制休戰";
+        tagEl.classList.add("is-injured");
+      } else if (_injLvNow > 0) {
+        tagEl.textContent = `🩹 ${_condProfNow.label}`;
+        tagEl.classList.add("is-injured");
+      } else {
+        tagEl.textContent = realRole === "STARTER" ? "先發主力" : (realRole === "ACE" ? "球隊王牌" : "替補輪換");
+        tagEl.classList.remove("is-injured");
+      }
+    }
+    const injBanner = document.getElementById("btP1InjAlertBanner");
+    if (injBanner) {
+      if (_injLvNow >= 3) {
+        injBanner.style.display = "flex";
+        injBanner.className = "bt-p1-inj-banner lvl-3";
+        injBanner.innerHTML = `<span>🏥 <strong>嚴重拉傷・強制休戰</strong>（體能 ${stamina}% · 無法上場）</span><span class="inj-go">去理療 ›</span>`;
+      } else if (_injLvNow === 2) {
+        injBanner.style.display = "flex";
+        injBanner.className = "bt-p1-inj-banner lvl-2";
+        injBanner.innerHTML = `<span>🚑 <strong>中度扭傷</strong>（命中 -22% · 體能 ${stamina}%）</span><span class="inj-go">去理療 ›</span>`;
+      } else if (_injLvNow === 1) {
+        injBanner.style.display = "flex";
+        injBanner.className = "bt-p1-inj-banner lvl-1";
+        injBanner.innerHTML = `<span>🩹 <strong>輕微拉傷</strong>（命中 -13% · 體能 ${stamina}%）</span><span class="inj-go">去理療 ›</span>`;
+      } else if (stamina < 35) {
+        injBanner.style.display = "flex";
+        injBanner.className = "bt-p1-inj-banner lvl-tired";
+        injBanner.innerHTML = `<span>🥵 <strong>體能透支警戒</strong>（剩 ${stamina}% · 易拉傷）</span><span class="inj-go">去恢復 ›</span>`;
+      } else {
+        injBanner.style.display = "none";
+      }
+    }
 
     // AP badge on bottom nav
     const apDot = document.getElementById("btP1ApDot");
@@ -4480,6 +4535,8 @@ window.BTUI = (() => {
       bigCta.classList.toggle("gold-mode", Boolean(Season.retired || seasonDone));
       if (Season.retired) bigCta.textContent = "✨ 開啟全新球員生涯";
       else if (seasonDone) bigCta.textContent = "🏆 進入休賽季抉擇";
+      else if (_injLvNow >= 3) bigCta.textContent = "🏥 嚴重拉傷休戰中（先理療或快轉代打）";
+      else if (_injLvNow > 0) bigCta.textContent = "🩹 負傷出賽抉擇（點擊決定）";
       else bigCta.textContent = "🏀 開始下一場比賽";
     }
     if (nextStrip) {
