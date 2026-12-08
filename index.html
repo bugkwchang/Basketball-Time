@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p6" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p7" />
   <script src="./intro-papercraft.js?v=20261208v20p14" defer></script>
 </head>
 <body>
@@ -1558,7 +1558,7 @@
           </div>
         </div>
 
-        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.6</div>
+        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.7</div>
       </div>
     </div>
   </div>
@@ -1606,7 +1606,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261209v20p6"></script>
+  <script src="./ui-refactor.js?v=20261209v20p7"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1825,7 +1825,7 @@
         }
         DB.leagues = merged;
       },
-      syncSeasonWithActiveLeagues(targetSeason = Season, persistAndRender = true) {
+      syncSeasonWithActiveLeagues(targetSeason = Season, persistAndRender = true, forceRenameRosters = false) {
         if (!targetSeason || !DB || !DB.leagues || !Array.isArray(DB.leagues.leagues)) return;
         const leagueById = Object.fromEntries(DB.leagues.leagues.map(l => [l.id, l]));
         const curLg = leagueById[targetSeason.leagueId] || DB.leagues.leagues[0];
@@ -1871,21 +1871,20 @@
           if (targetSeason.offseasonReport && Array.isArray(targetSeason.offseasonReport.departed)) {
             targetSeason.offseasonReport.departed.forEach(d => { if (d && d.name) _departedNames.add(d.name); });
           }
-          if (userTm && Array.isArray(userTm.roster) && Array.isArray(targetSeason.userRoster)) {
-            const nonUserSrc = userTm.roster.filter(x => x && !x.isUser && !String(x.name || "").includes("主角"));
-            let idx = 0;
-            targetSeason.userRoster.forEach(pl => {
-              if (pl.isUser) return;
-              const isNewRookie = Boolean(pl.isProceduralRookie) || (_isYear2Plus && typeof pl.age === "number" && pl.age <= 15);
-              if (!isNewRookie && nonUserSrc[idx] && !_departedNames.has(nonUserSrc[idx].name)) {
-                pl.name = nonUserSrc[idx].name;
+          if (forceRenameRosters && userTm && Array.isArray(userTm.roster) && Array.isArray(targetSeason.userRoster)) {
+            targetSeason.userRoster.forEach((pl, i) => {
+              if (!pl || pl.isUser || pl.isProceduralRookie || pl.isSignedFA || pl.isTraded) return;
+              const isNewRookie = (_isYear2Plus && typeof pl.age === "number" && pl.age <= 15);
+              const srcIdx = typeof pl.origRosterIdx === "number" ? pl.origRosterIdx : i;
+              const srcPl = userTm.roster[srcIdx];
+              if (!isNewRookie && srcPl && !srcPl.isUser && !String(srcPl.name || "").includes("主角") && !_departedNames.has(srcPl.name)) {
+                pl.name = srcPl.name;
               }
-              idx++;
             });
           }
         }
-        // 同步存檔內全部 6 大聯賽的持久化名單（切聯賽或讀檔皆立即套用新名單）
-        if (targetSeason.leagueRosters && typeof targetSeason.leagueRosters === "object") {
+        // 僅在使用者主動切換／還原 Mod 時安全重命名原生球員；一般讀檔絕不覆寫已演進／轉會名單
+        if (forceRenameRosters && targetSeason.leagueRosters && typeof targetSeason.leagueRosters === "object") {
           for (const [lid, lr] of Object.entries(targetSeason.leagueRosters)) {
             const lgObj = leagueById[lid];
             if (!lgObj || !lr || typeof lr !== "object") continue;
@@ -1895,9 +1894,10 @@
               if (t && Array.isArray(t.roster) && Array.isArray(rList)) {
                 const _yr2p = (targetSeason.careerYear || 1) >= 2;
                 rList.forEach((pl, i) => {
-                  if (!pl || pl.isUser) return;
-                  const isNewRk = Boolean(pl.isProceduralRookie) || (_yr2p && typeof pl.age === "number" && pl.age <= 15);
-                  if (!isNewRk && t.roster[i]) pl.name = t.roster[i].name;
+                  if (!pl || pl.isUser || pl.isProceduralRookie || pl.isSignedFA || pl.isTraded) return;
+                  const isNewRk = (_yr2p && typeof pl.age === "number" && pl.age <= 15);
+                  const srcIdx = typeof pl.origRosterIdx === "number" ? pl.origRosterIdx : i;
+                  if (!isNewRk && t.roster[srcIdx]) pl.name = t.roster[srcIdx].name;
                 });
               }
             }
@@ -1943,7 +1943,7 @@
         }
       },
       syncCurrentSeasonNames() {
-        this.syncSeasonWithActiveLeagues(Season, true);
+        this.syncSeasonWithActiveLeagues(Season, true, true);
       },
       async loadSampleModPayload() {
         if (this._sampleModCache) return this._sampleModCache;
@@ -3664,7 +3664,9 @@
           role: "BENCH", ovr: fa.ovr, heightCm: fa.heightCm, skills: fa.skills
         });
         newPlayer.age = fa.age;
+        newPlayer.isSignedFA = true;
         delete newPlayer.arrivedCareerYear;
+        delete newPlayer.origRosterIdx;
 
         const vIdx = Season.userRoster.indexOf(victim);
         Season.userRoster[vIdx] = newPlayer;
@@ -3691,6 +3693,7 @@
         ops.offseasonLog.unshift(`🤝 自由簽約：${fa.name}(${fa.pos} OVR ${fa.ovr}) ${roleNote}；裁掉 ${victim.name}（化學 -${chemDrop}）`);
         if (ops.offseasonLog.length > 6) ops.offseasonLog.pop();
 
+        syncUserRosterToLeagueRosters(Season);
         syncUserTeamRole(false);
         syncAllStandingsOvr(Season);
         SaveManager.save(Season);
@@ -3731,14 +3734,25 @@
         ? { ...oppRoster[oppIdx], num: newNum, isUser: false, role: "BENCH" }
         : generateNpcProfile({ num: newNum, name: target.name, pos: target.pos, age: target.age, role: "BENCH", ovr: target.ovr, heightCm: target.heightCm, skills: target.skills });
       incomingPl.age = target.age;
+      incomingPl.isTraded = true;
       delete incomingPl.arrivedCareerYear;
+      delete incomingPl.origRosterIdx;
 
       const cIdx = Season.userRoster.indexOf(chip);
       Season.userRoster[cIdx] = incomingPl;
 
+      const outgoingPl = { ...chip, isUser: false, isTraded: true, role: "BENCH" };
+      delete outgoingPl.origRosterIdx;
       if (oppRoster && oppIdx >= 0) {
-        oppRoster[oppIdx] = { ...chip, isUser: false, role: "BENCH" };
+        oppRoster[oppIdx] = outgoingPl;
         rebalanceStartingLineup(oppRoster, false);
+      }
+
+      // 雙向同步 userRoster 至 leagueRosters 並合併數據榜鍵值（杜絕分身與雙隊紀錄）
+      const uTeamTr = (Season.standings || []).find(t => t && t.isUserTeam);
+      if (uTeamTr) {
+        migratePlayerTotalsOnTransfer(Season, incomingPl.name, target.teamId, uTeamTr.id, uTeamTr.name);
+        migratePlayerTotalsOnTransfer(Season, chip.name, uTeamTr.id, target.teamId, target.teamName);
       }
 
       ops.tradeTargets.splice(trIdx, 1);
@@ -3755,6 +3769,7 @@
       ops.offseasonLog.unshift(`🔄 重磅交易：送出 ${chip.name}(OVR ${chip.ovr}) 至【${target.teamName}】，換回 ${incomingPl.name}(OVR ${incomingPl.ovr}) ${roleNote}（化學 -${chemDrop}）`);
       if (ops.offseasonLog.length > 6) ops.offseasonLog.pop();
 
+      syncUserRosterToLeagueRosters(Season);
       syncUserTeamRole(false);
       syncAllStandingsOvr(Season);
       SaveManager.save(Season);
@@ -3877,7 +3892,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.6";
+    const APP_CACHE_NAME = "bt-cache-v2.0.7";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -4318,7 +4333,7 @@
       for (const tm of (lg.teams || [])) {
         if (!Array.isArray(map[tm.id]) || map[tm.id].length < 5) {
           const baseRoster = (Array.isArray(tm.roster) && tm.roster.length >= 5)
-            ? JSON.parse(JSON.stringify(tm.roster)).map(p => generateNpcProfile(p))
+            ? JSON.parse(JSON.stringify(tm.roster)).map((p, rIdx) => { const np = generateNpcProfile(p); np.origRosterIdx = rIdx; return np; })
             : buildFallbackTeamRoster(tm);
           map[tm.id] = baseRoster;
         } else {
@@ -4337,6 +4352,80 @@
         }
       }
       return map;
+    }
+
+    function syncUserRosterToLeagueRosters(targetSeason = Season) {
+      if (!targetSeason || !Array.isArray(targetSeason.userRoster) || !targetSeason.userRoster.length) return;
+      const lid = targetSeason.leagueId;
+      if (!lid) return;
+      const uTeam = (targetSeason.standings || []).find(t => t && t.isUserTeam);
+      if (!uTeam || !uTeam.id) return;
+      if (!targetSeason.leagueRosters || typeof targetSeason.leagueRosters !== "object") targetSeason.leagueRosters = {};
+      if (!targetSeason.leagueRosters[lid] || typeof targetSeason.leagueRosters[lid] !== "object") targetSeason.leagueRosters[lid] = {};
+      targetSeason.leagueRosters[lid][uTeam.id] = JSON.parse(JSON.stringify(targetSeason.userRoster));
+    }
+
+    function migratePlayerTotalsOnTransfer(targetSeason, playerName, fromTeamId, toTeamId, toTeamName) {
+      if (!targetSeason || !targetSeason.leaguePlayerTotals || !playerName || !fromTeamId || !toTeamId) return;
+      const totals = targetSeason.leaguePlayerTotals;
+      const oldKey = `${fromTeamId}::${playerName}`;
+      const newKey = `${toTeamId}::${playerName}`;
+      if (oldKey === newKey || !totals[oldKey]) return;
+      const oldRec = totals[oldKey];
+      if (!totals[newKey]) {
+        totals[newKey] = { ...oldRec, teamId: toTeamId, teamName: toTeamName || oldRec.teamName };
+      } else {
+        const cur = totals[newKey];
+        cur.gp = (cur.gp || 0) + (oldRec.gp || 0);
+        cur.pts = (cur.pts || 0) + (oldRec.pts || 0);
+        cur.reb = (cur.reb || 0) + (oldRec.reb || 0);
+        cur.ast = (cur.ast || 0) + (oldRec.ast || 0);
+        cur.stl = (cur.stl || 0) + (oldRec.stl || 0);
+        cur.blk = (cur.blk || 0) + (oldRec.blk || 0);
+        cur.teamId = toTeamId;
+        if (toTeamName) cur.teamName = toTeamName;
+      }
+      delete totals[oldKey];
+    }
+
+    function dedupLeaguePlayerTotals(targetSeason = Season) {
+      if (!targetSeason || !targetSeason.leaguePlayerTotals || typeof targetSeason.leaguePlayerTotals !== "object") return;
+      const totals = targetSeason.leaguePlayerTotals;
+      const byName = {};
+      for (const [k, rec] of Object.entries(totals)) {
+        if (!rec || !rec.name) continue;
+        if (!byName[rec.name]) byName[rec.name] = [];
+        byName[rec.name].push({ key: k, rec });
+      }
+      const uTeam = (targetSeason.standings || []).find(t => t && t.isUserTeam);
+      const lgMap = (targetSeason.leagueRosters && targetSeason.leagueRosters[targetSeason.leagueId]) || {};
+      const stNameMap = Object.fromEntries((targetSeason.standings || []).map(t => [t.id, t.name]));
+      for (const [nm, list] of Object.entries(byName)) {
+        if (list.length <= 1) continue;
+        // Find which team currently owns this player
+        let ownerTid = null;
+        if (uTeam && (targetSeason.userRoster || []).some(p => p && p.name === nm)) ownerTid = uTeam.id;
+        if (!ownerTid) {
+          for (const [tid, r] of Object.entries(lgMap)) {
+            if (Array.isArray(r) && r.some(p => p && p.name === nm)) { ownerTid = tid; break; }
+          }
+        }
+        const primary = list.find(x => x.rec.teamId === ownerTid)
+          || [...list].sort((a, b) => (b.rec.gp || 0) - (a.rec.gp || 0))[0];
+        const targetTid = ownerTid || primary.rec.teamId;
+        const targetTName = stNameMap[targetTid] || primary.rec.teamName;
+        const merged = { ...primary.rec, teamId: targetTid, teamName: targetTName, gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0 };
+        list.forEach(item => {
+          merged.gp += (item.rec.gp || 0);
+          merged.pts += (item.rec.pts || 0);
+          merged.reb += (item.rec.reb || 0);
+          merged.ast += (item.rec.ast || 0);
+          merged.stl += (item.rec.stl || 0);
+          merged.blk += (item.rec.blk || 0);
+          delete totals[item.key];
+        });
+        totals[`${targetTid}::${nm}`] = merged;
+      }
     }
 
     function getLiveTeamRoster(teamId, leagueId = null) {
@@ -4953,7 +5042,7 @@
               }
               return base;
             })());
-      roster = roster.map(pl => ({ ...pl, isRival: false }));
+      roster = roster.map((pl, rIdx) => ({ ...pl, isRival: false, origRosterIdx: typeof pl.origRosterIdx === "number" ? pl.origRosterIdx : rIdx }));
       if (!roster.some(pl => pl.isUser)) roster[1].isUser = true;
       const uSlot = roster.find(p => p.isUser);
       if (uSlot && playerObj) {
@@ -5068,6 +5157,7 @@
       };
       Season.userRoster = ensureRosterProfiles(customRoster || buildLeagueUserRoster(league.id, Season.player, resolvedUserTeamId));
       ensureLeagueRosters(Season, league.id);
+      syncUserRosterToLeagueRosters(Season);
       ensureCareerHistory(Season);
       ensureTeamOps(Season);
       // v20.3: Snapshot fresh seasonStatsStart & clear lastDelta for protagonist, teammates & all league NPCs
@@ -6900,17 +6990,21 @@
         const startSt = Math.max(18, Math.min(100, Season.player.condition || 0));
         Match.userPlayer.stamina = startSt;
         Match.userPlayer.maxStaminaCap = startSt;
-        // If injured/exhausted forced bench start even as starter, swap cleanly with top bench player
+        // If injured/exhausted forced bench start even as starter, swap cleanly with best matching bench player
+        let forcedInjBench = false;
         if (rotWin.forceBenchStart && Match.userPlayer.onFloor) {
-          const subIn = Match.homeTeam.find(p => !p.isUser && !p.onFloor);
-          if (subIn) { Match.userPlayer.onFloor = false; subIn.onFloor = true; Match.benchReason = "狀態／傷病保護"; }
+          const benchCands = Match.homeTeam.filter(p => !p.isUser && !p.onFloor);
+          const subIn = benchCands.filter(p => p.pos === Match.userPlayer.pos).sort((a, b) => (b.ovr || 70) - (a.ovr || 70))[0]
+            || benchCands.sort((a, b) => (b.ovr || 70) - (a.ovr || 70))[0];
+          if (subIn) { Match.userPlayer.onFloor = false; subIn.onFloor = true; forcedInjBench = true; }
         }
+        Match._initForcedInjBench = forcedInjBench;
       }
 
       Match.quarter = 1; Match.timeLeftSec = league.quarterMinutes * 60;
       Match.homeScore = 0; Match.awayScore = 0;
       Match.qScoresHome = [0,0,0,0]; Match.qScoresAway = [0,0,0,0];
-      Match.benchReason = Match.userPlayer.onFloor ? "" : `${rotWin.label}待命`; Match.totalGameSec = 0; Match.tension = 26; Match.cooldownSec = 0; Match.userSubCooldownSec = Match.userPlayer.onFloor ? 120 : 75;
+      Match.benchReason = Match.userPlayer.onFloor ? "" : (Match._initForcedInjBench ? "狀態／傷病保護" : `${rotWin.label}待命`); Match.totalGameSec = 0; Match.tension = 26; Match.cooldownSec = 0; Match.userSubCooldownSec = Match.userPlayer.onFloor ? 120 : 75;
       Match.rivalHardTriggersThisQ = 0; Match.makeStreak = 0; Match.missStreak = 0; Match.perfectStreak = 0;
       Match.perfectsTotal = 0; Match.isZone = false; Match.zonePossessionsLeft = 0; Match.zoneGauge = 0; Match.zoneUsedCount = 0; Match.isGrit = false;
       Match.playingThroughInjury = Boolean(window._pendingPlayThroughInjury);
@@ -11882,7 +11976,18 @@
           : [`簽約加盟新球隊！全員重新展開季前磨合。`];
         if (!sameLeagueStay) rebalanceStartingLineup(nextRoster, ovrGapNewLg > 5);
 
+        syncUserRosterToLeagueRosters(Season);
         const carryRosters = Season.leagueRosters ? JSON.parse(JSON.stringify(Season.leagueRosters)) : {};
+        if (!sameLeagueStay && uStandNow && carryRosters[Season.leagueId] && Array.isArray(carryRosters[Season.leagueId][uStandNow.id])) {
+          // 離隊時將舊東家名單中的主角替換為隨機新秀，保留舊東家其餘真實簽約與交易隊友
+          carryRosters[Season.leagueId][uStandNow.id] = carryRosters[Season.leagueId][uStandNow.id].map(pl => {
+            if (pl && pl.isUser) {
+              const repNm = pickProceduralRookieName(Season.leagueId, sharedUsedNames);
+              return generateNpcProfile({ num: pl.num, name: repNm, pos: pl.pos, age: 21, role: "BENCH", ovr: Math.max(70, lgAvg - 4) });
+            }
+            return pl;
+          });
+        }
         const targetUserTeam = chosenTeamId || (sameLeagueStay && uStandNow ? uStandNow.id : ((tLeague.teams.find(t => t.isUserTeam) || tLeague.teams[0]).id));
         const tempSeasonCtx = {
           careerYear: Season.careerYear + 1, leagueId: target, leagueRosters: carryRosters, userRoster: nextRoster,
@@ -12327,11 +12432,13 @@
       });
       targetSeason.userRoster = ensureRosterProfiles(targetSeason.userRoster || []);
       ensureLeagueRosters(targetSeason, targetSeason.leagueId);
+      syncUserRosterToLeagueRosters(targetSeason);
+      dedupLeaguePlayerTotals(targetSeason);
       ensureCareerHistory(targetSeason);
       ensureTeamOps(targetSeason);
       ensureLeagueHistory(targetSeason);
       if (window.LeagueModManager && typeof window.LeagueModManager.syncSeasonWithActiveLeagues === "function") {
-        window.LeagueModManager.syncSeasonWithActiveLeagues(targetSeason, false);
+        window.LeagueModManager.syncSeasonWithActiveLeagues(targetSeason, false, false);
       }
       return targetSeason;
     }
