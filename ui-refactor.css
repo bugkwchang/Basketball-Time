@@ -6962,3 +6962,229 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
   color: #78350F;
   cursor: pointer;
 }
+
+
+/* =========================================================================
+   V2.0.4 — 零捲動精簡設定頁 + 雙欄緊湊宿敵頁 + 雙主題海報切換列
+   ========================================================================= */
+
+.settings-compact-sheet {
+  padding: 12px 14px !important;
+}
+
+.settings-compact-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.set-toggles-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.set-tog-cell {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 2px 2px 0 rgba(21, 19, 17, 0.75);
+}
+
+.set-tog-lbl {
+  font-size: 12px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.set-tog-cell .toggle-pill {
+  min-width: 62px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+}
+
+.set-block {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 8px 9px;
+  box-shadow: 2px 2px 0 rgba(21, 19, 17, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.set-block-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.set-btn-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.set-btn-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.set-btn-grid-2 .manga-btn,
+.set-btn-grid-3 .manga-btn {
+  min-height: 36px;
+  padding: 5px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.set-mod-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.set-mod-status {
+  font-size: 11px;
+  font-weight: 800;
+  color: #991B1B;
+}
+
+.set-ver-foot {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #78716C;
+  padding-top: 2px;
+}
+
+/* Compact Zero-Scroll Rival 2-Column Grid */
+.rv-hero-card {
+  padding: 8px 10px !important;
+  margin-bottom: 8px !important;
+}
+
+.rv-hero-top { margin-bottom: 5px !important; }
+.rv-hero-main { margin-bottom: 6px !important; gap: 8px !important; }
+.rv-hero-pos { width: 34px !important; height: 34px !important; font-size: 12.5px !important; }
+.rv-hero-ovr { padding: 3px 8px !important; }
+.rv-hero-ovr strong { font-size: 16px !important; }
+.rv-heat-wrap { padding: 5px 7px !important; }
+.rv-heat-bar { height: 5px !important; margin-bottom: 3px !important; }
+
+.rv-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rv-tile {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 6px 7px;
+  box-shadow: 2px 2px 0 rgba(21, 19, 17, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rv-tile-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rv-tile-top .rv-pos {
+  width: 26px;
+  height: 22px;
+  font-size: 10px;
+}
+
+.rv-tile-name {
+  min-width: 0;
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rv-tile-top .rv-ovr {
+  font-size: 11px;
+  padding: 1px 5px;
+}
+
+.rv-tile-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #57534E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rv-past-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rv-past-chip {
+  font-size: 11px;
+  font-weight: 700;
+  background: #F4EFE4;
+  border: 1.5px dashed rgba(21, 19, 17, 0.35);
+  border-radius: 4px;
+  padding: 2px 7px;
+  color: #57534E;
+}
+
+/* Poster Dual-Theme Switcher */
+.poster-theme-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 3px;
+  background: #EDE7D9;
+  border: 2px solid #151311;
+  border-radius: 6px;
+}
+
+.poster-theme-btn {
+  min-height: 34px;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #44403C;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.poster-theme-btn.active {
+  background: #181513;
+  color: #FACC15;
+  border-color: #151311;
+  box-shadow: 2px 2px 0 #C81E1E;
+}
+
+.poster-canvas-preview {
+  max-height: 54dvh;
+  width: auto !important;
+  max-width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}

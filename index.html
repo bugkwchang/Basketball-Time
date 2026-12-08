@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p3" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p4" />
   <script src="./intro-papercraft.js?v=20261208v20p14" defer></script>
 </head>
 <body>
@@ -1504,81 +1504,61 @@
   
   <!-- ===== PHASE 5: SETTINGS CENTER MODAL ===== -->
   <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-width:460px;">
+    <div class="modal-sheet settings-compact-sheet" style="max-width:450px;">
       <div class="modal-x-anchor"><button type="button" class="modal-x-btn" id="btnCloseSettings" aria-label="關閉">✕</button></div>
-      <div class="card-head" style="margin-bottom:10px; padding-bottom:8px;">
-        <div class="card-title">⚙️ 遊戲設定中心</div>
+      <div class="card-head" style="margin-bottom:8px; padding-bottom:6px;">
+        <div class="card-title">⚙️ 遊戲設定</div>
         <span class="tag gold" id="settingAppVersionBadge">V2.0</span>
       </div>
-      <div class="settings-list">
-        <div class="setting-row" style="background:#FAF7F0;">
-          <div>
-            <div class="setting-title">ℹ️ 遊戲版本與離線快取</div>
-            <div class="setting-sub" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.3</div>
+      <div class="settings-compact-body">
+        <div class="set-toggles-3">
+          <div class="set-tog-cell">
+            <span class="set-tog-lbl">🔊 音效</span>
+            <button type="button" class="toggle-pill on" id="btnSettingSfx" data-on="1">開啟</button>
           </div>
-          <span class="tag" style="font-size:11px;">最新建置</span>
+          <div class="set-tog-cell">
+            <span class="set-tog-lbl">🎵 BGM</span>
+            <button type="button" class="toggle-pill on" id="btnSettingBgm" data-on="1">開啟</button>
+          </div>
+          <div class="set-tog-cell">
+            <span class="set-tog-lbl">📳 震動</span>
+            <button type="button" class="toggle-pill on" id="btnSettingVib" data-on="1">開啟</button>
+          </div>
         </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-title">🔊 比賽與介面音效</div>
-            <div class="setting-sub">進球刷網、哨音、必殺特寫與按鈕反饋</div>
-          </div>
-          <button type="button" class="toggle-pill on" id="btnSettingSfx" data-on="1">開啟</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-title">🎵 熱血 BGM 與球館環境音</div>
-            <div class="setting-sub">大廳節拍、末節緊張變奏與現場歡呼氛圍</div>
-          </div>
-          <button type="button" class="toggle-pill on" id="btnSettingBgm" data-on="1">開啟</button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-title">📳 震動回饋</div>
-            <div class="setting-sub">關鍵進球、ZONE 覺醒與打鐵觸覺震動</div>
-          </div>
-          <button type="button" class="toggle-pill on" id="btnSettingVib" data-on="1">開啟</button>
-        </div>
-        <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
-          <div>
-            <div class="setting-title">⚡ 比賽節奏速度</div>
-            <div class="setting-sub">調整實戰回合推進與結果快報停留時間（不影響判定公平性）</div>
-          </div>
+
+        <div class="set-block">
+          <div class="set-block-title">⚡ 比賽節奏速度</div>
           <div class="pace-seg-group" id="settingPaceGroup">
             <button type="button" class="pace-seg-btn active" data-pace="1">標準 1.0x</button>
             <button type="button" class="pace-seg-btn" data-pace="1.3">明快 1.3x</button>
             <button type="button" class="pace-seg-btn" data-pace="1.6">疾走 1.6x</button>
           </div>
         </div>
-        <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
-          <div>
-            <div class="setting-title">💾 存檔與備份管理</div>
-            <div class="setting-sub">切換 3 組生涯存檔槽，或匯出／匯入本機備份檔</div>
+
+        <div class="set-block">
+          <div class="set-block-title">💾 存檔與生涯工具</div>
+          <div class="set-btn-grid-2">
+            <button type="button" class="manga-btn gold" id="btnSettingOpenSaves">💾 切換存檔槽</button>
+            <button type="button" class="manga-btn primary" id="btnNewCareerFlow">✨ 新建生涯</button>
+            <button type="button" class="manga-btn" id="btnSettingOpenRetro">🖼️ 傳奇海報</button>
+            <button type="button" class="manga-btn" id="btnSettingReplayIntro">🎞️ 重播片頭</button>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="manga-btn gold" id="btnSettingOpenSaves" style="flex:1;">💾 開啟存檔槽管理</button>
-            <button type="button" class="manga-btn" id="btnSettingOpenRetro" style="flex:1;">🎬 生涯回顧海報</button>
-            <button type="button" class="manga-btn primary" id="btnSettingReplayIntro" style="flex-basis:100%;">🎞️ 重播紙藝電影開場動畫</button>
+          <button type="button" id="btnSwitchSaveSlot" style="display:none;"></button>
+        </div>
+
+        <div class="set-block">
+          <div class="set-mod-head">
+            <span class="set-block-title" style="margin:0;">🧩 聯賽名單 Mod</span>
+            <span id="settingModStatus" class="set-mod-status">原創熱血聯賽（預設）</span>
+          </div>
+          <div class="set-btn-grid-3">
+            <button type="button" class="manga-btn gold" id="btnSettingImportMod">⬆ 匯入 Mod</button>
+            <button type="button" class="manga-btn" id="btnSettingResetMod">↺ 還原名單</button>
+            <button type="button" class="manga-btn dark" id="btnExportRoster">⬇ 匯出名單</button>
           </div>
         </div>
-        <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
-          <div>
-            <div style="font-weight:900;">🧩 社群自訂聯賽 Mod（JSON）</div>
-            <div id="settingModStatus" style="font-size:11.5px; color:var(--ink-soft);">目前資料庫：原創熱血聯賽（預設）</div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="manga-btn gold" id="btnSettingImportMod" style="flex:1;">⬆ 匯入聯賽／名單 Mod</button>
-            <button type="button" class="manga-btn" id="btnSettingResetMod" style="flex:1;">↺ 還原初始名單</button>
-          </div>
-        </div>
-        <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
-          <div style="font-weight:900;">📂 生涯與存檔工具</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="manga-btn" id="btnSwitchSaveSlot" style="flex:1;">💾 存檔管理</button>
-            <button type="button" class="manga-btn primary" id="btnNewCareerFlow" style="flex:1;">✨ 新建生涯</button>
-            <button type="button" class="manga-btn dark" id="btnExportRoster" style="flex:1;">⬇ 匯出名單</button>
-          </div>
-        </div>
+
+        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.4</div>
       </div>
     </div>
   </div>
@@ -1610,19 +1590,23 @@
         <button type="button" class="leaders-tab-btn" data-crtab="timeline">📖 生涯漫畫時間軸</button>
       </div>
       <div id="careerRetroPosterPane" style="overflow-y:auto; flex:1; text-align:center;">
-        <div class="poster-preview-wrap">
-          <canvas id="careerPosterCanvas" width="800" height="1200" class="poster-canvas-preview"></canvas>
+        <div class="poster-theme-bar" id="posterThemeBar">
+          <button type="button" class="poster-theme-btn active" data-poster-theme="dark_gold">🖤 黑金典藏卡</button>
+          <button type="button" class="poster-theme-btn" data-poster-theme="manga_red">📰 熱血漫畫特刊</button>
         </div>
-        <div style="display:flex; gap:8px; margin-top:10px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="manga-btn primary" id="btnDownloadPosterPng">📥 下載 PNG 傳奇海報</button>
-          <button type="button" class="manga-btn gold" id="btnRefreshPoster">🔄 重新繪製海報</button>
+        <div class="poster-preview-wrap">
+          <canvas id="careerPosterCanvas" width="900" height="1440" class="poster-canvas-preview"></canvas>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px; justify-content:center;">
+          <button type="button" class="manga-btn primary" id="btnDownloadPosterPng" style="flex:1; max-width:340px;">📥 下載高畫質 PNG 傳奇海報</button>
+          <button type="button" class="manga-btn gold" id="btnRefreshPoster" style="display:none;">🔄 重繪</button>
         </div>
       </div>
       <div id="careerRetroTimelinePane" style="display:none; overflow-y:auto; flex:1; padding-right:2px;"></div>
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261208v20p3"></script>
+  <script src="./ui-refactor.js?v=20261208v20p4"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -3716,7 +3700,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.3";
+    const APP_CACHE_NAME = "bt-cache-v2.0.4";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -10541,30 +10525,25 @@
 
       const otherHtml = activeRivalsList.length
         ? `<div class="rv-section">
-            <div class="rv-sec-head"><span>⚔️ 本聯賽其他現役勁敵（點擊看球員卡）</span><span>${activeRivalsList.length} 人</span></div>
-            <div class="rv-list">${activeRivalsList.map(r => `
-              <div class="rv-row">
-                <span class="rv-pos">${escapeHtml(r.pos)}</span>
-                <div class="rv-info">
-                  <div class="rv-name-line">${makeRivalLink(r.name, r.teamName)} <span class="rv-team">· ${escapeHtml(r.teamName)}</span></div>
-                  <div class="rv-sub-line">${(r.wins + r.losses) > 0 ? `對戰 ${r.wins}勝${r.losses}負` : "本季尚未交手"}${r.heat > 0 ? ` · 🔥 火藥味 ${r.heat}` : ""}</div>
+            <div class="rv-sec-head"><span>⚔️ 聯盟現役勁敵（點姓名看球員卡）</span><span>${activeRivalsList.length} 隊</span></div>
+            <div class="rv-grid-2">${activeRivalsList.map(r => `
+              <div class="rv-tile">
+                <div class="rv-tile-top">
+                  <span class="rv-pos">${escapeHtml(r.pos)}</span>
+                  <span class="rv-tile-name">${makeRivalLink(r.name, r.teamName)}</span>
+                  <span class="rv-ovr">${r.ovr}</span>
                 </div>
-                <span class="rv-ovr">OVR ${r.ovr}</span>
+                <div class="rv-tile-sub">${escapeHtml(r.teamName)}${(r.wins + r.losses) > 0 ? ` · ${r.wins}勝${r.losses}負` : ""}${r.heat > 0 ? ` · 🔥${r.heat}` : ""}</div>
               </div>`).join("")}</div>
           </div>`
         : "";
 
       const pastHtml = pastRivals.length
         ? `<div class="rv-section rv-past">
-            <div class="rv-sec-head"><span>📜 過往跨季／已離隊宿敵</span><span>${pastRivals.length} 人</span></div>
-            <div class="rv-list">${pastRivals.map(r => `
-              <div class="rv-row is-past">
-                <div class="rv-info">
-                  <div class="rv-name-line"><strong>${escapeHtml(r.name)}</strong> <span class="rv-team">· ${escapeHtml(r.lastTeam || r.team || "過往聯賽")}</span></div>
-                  <div class="rv-sub-line">歷史交鋒 ${r.wins || 0}勝${r.losses || 0}負 · 🔥 曾達熱度 ${r.heat || 0}</div>
-                </div>
-                <span class="rv-past-pill">已離隊</span>
-              </div>`).join("")}</div>
+            <div class="rv-sec-head"><span>📜 過往已離隊宿敵</span><span>${pastRivals.length} 人</span></div>
+            <div class="rv-past-chips">${pastRivals.map(r =>
+              `<span class="rv-past-chip"><strong>${escapeHtml(r.name)}</strong> ${r.wins || 0}-${r.losses || 0}</span>`
+            ).join("")}</div>
           </div>`
         : "";
 

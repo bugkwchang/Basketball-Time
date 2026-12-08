@@ -2595,180 +2595,471 @@ window.BTUI = (() => {
     };
   }
 
-  function renderCareerPosterCanvas(canvasEl) {
+  let currentPosterTheme = "dark_gold";
+  const _posterArtCache = {};
+
+  function _drawRoundedRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function _drawPosterRadar(ctx, cx, cy, R, values, labels, isDark) {
+    const n = values.length;
+    for (let ring = 1; ring <= 4; ring++) {
+      const rr = (R * ring) / 4;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
+        const px = cx + Math.cos(ang) * rr;
+        const py = cy + Math.sin(ang) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = isDark ? "rgba(250,204,21,0.18)" : "rgba(21,19,17,0.15)";
+      ctx.lineWidth = ring === 4 ? 2.2 : 1.2;
+      ctx.stroke();
+    }
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.14)" : "rgba(21,19,17,0.14)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
+      const ratio = Math.max(0.18, Math.min(1, (values[i] - 30) / 69));
+      const px = cx + Math.cos(ang) * R * ratio;
+      const py = cy + Math.sin(ang) * R * ratio;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    const gFill = ctx.createRadialGradient(cx, cy, 10, cx, cy, R);
+    if (isDark) {
+      gFill.addColorStop(0, "rgba(250,204,21,0.52)");
+      gFill.addColorStop(1, "rgba(220,38,38,0.42)");
+    } else {
+      gFill.addColorStop(0, "rgba(220,38,38,0.42)");
+      gFill.addColorStop(1, "rgba(217,119,6,0.34)");
+    }
+    ctx.fillStyle = gFill;
+    ctx.fill();
+    ctx.strokeStyle = isDark ? "#FACC15" : "#C81E1E";
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
+      const ratio = Math.max(0.18, Math.min(1, (values[i] - 30) / 69));
+      const vx = cx + Math.cos(ang) * R * ratio;
+      const vy = cy + Math.sin(ang) * R * ratio;
+      ctx.beginPath();
+      ctx.arc(vx, vy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = isDark ? "#FFFBEB" : "#151311";
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "#FACC15" : "#C81E1E";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const lx = cx + Math.cos(ang) * (R + 30);
+      const ly = cy + Math.sin(ang) * (R + 24);
+      ctx.fillStyle = isDark ? "#FDE68A" : "#151311";
+      ctx.font = "900 17px 'Noto Sans TC', sans-serif";
+      ctx.fillText(labels[i], lx, ly - 8);
+      ctx.fillStyle = isDark ? "#FFFFFF" : "#C81E1E";
+      ctx.font = "900 16px 'Noto Sans TC', sans-serif";
+      ctx.fillText(String(Math.round(values[i])), lx, ly + 11);
+    }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+
+  function renderCareerPosterCanvas(canvasEl, themeOverride = null) {
     const season = getSeason();
     const db = getDB();
     const canvas = canvasEl || document.getElementById("careerPosterCanvas");
     if (!season || !season.player || !canvas || !canvas.getContext) return false;
+    const theme = themeOverride || currentPosterTheme || "dark_gold";
+    currentPosterTheme = theme;
+    const isDark = theme === "dark_gold";
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return false;
-    const W = canvas.width || 800;
-    const H = canvas.height || 1200;
+    if (canvas.width !== 900 || canvas.height !== 1440) {
+      canvas.width = 900;
+      canvas.height = 1440;
+    }
+    const W = canvas.width, H = canvas.height;
     const p = season.player;
     const s = getCareerSummaryStats(season);
     const uTeam = (season.standings || []).find(t => t.isUserTeam);
     const lgObj = db && db.leagues ? db.leagues.leagues.find(l => l.id === season.leagueId) : null;
+    const lgClean = ((lgObj && lgObj.name) || "").replace(/（[^）]*）/g, "").trim();
+    const jerseyNum = (typeof p.jerseyNum === "number" ? p.jerseyNum : (typeof p.num === "number" ? p.num : 10));
+    const rawPos = String(p.pos || "SG").toLowerCase();
+    const posKey = ["pg", "sg", "sf", "pf", "c"].includes(rawPos) ? rawPos : "sg";
+    const artUrl = `assets/images/pos_bg_${posKey}.webp?v=20261205v20`;
 
-    // 1. Warm manga paper background + halftone dots
-    ctx.fillStyle = "#F6F1E3";
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(18,18,18,0.06)";
-    for (let y = 24; y < H; y += 22) {
-      for (let x = 24; x < W; x += 22) {
-        ctx.beginPath();
-        ctx.arc(x, y, 2.1, 0, Math.PI * 2);
-        ctx.fill();
+    let heroImg = _posterArtCache[artUrl];
+    if (!heroImg) {
+      heroImg = new Image();
+      heroImg.crossOrigin = "anonymous";
+      heroImg.onload = () => {
+        heroImg._loaded = true;
+        renderCareerPosterCanvas(canvas, currentPosterTheme);
+      };
+      heroImg.src = artUrl;
+      _posterArtCache[artUrl] = heroImg;
+    }
+
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Backdrop
+    if (isDark) {
+      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.25, 60, W * 0.5, H * 0.5, H * 0.78);
+      bgGrad.addColorStop(0, "#231B16");
+      bgGrad.addColorStop(0.55, "#141110");
+      bgGrad.addColorStop(1, "#090808");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.strokeStyle = "rgba(250,204,21,0.045)";
+      ctx.lineWidth = 2;
+      for (let d = -H; d < W + H; d += 34) {
+        ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + H * 0.45, H); ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#F5EFE0";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(21,19,17,0.055)";
+      for (let y = 22; y < H; y += 20) {
+        for (let x = 22; x < W; x += 20) {
+          ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
       }
     }
 
-    // 2. Outer double manga frame
-    ctx.strokeStyle = "#111111";
-    ctx.lineWidth = 10;
-    ctx.strokeRect(24, 24, W - 48, H - 48);
-    ctx.lineWidth = 3;
-    ctx.strokeRect(38, 38, W - 76, H - 76);
+    // 2. Collector Outer Frame
+    if (isDark) {
+      const goldGrad = ctx.createLinearGradient(0, 0, W, H);
+      goldGrad.addColorStop(0, "#FDE68A");
+      goldGrad.addColorStop(0.35, "#D97706");
+      goldGrad.addColorStop(0.7, "#FACC15");
+      goldGrad.addColorStop(1, "#92400E");
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 8;
+      _drawRoundedRect(ctx, 22, 22, W - 44, H - 44, 20);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(250,204,21,0.32)";
+      ctx.lineWidth = 2;
+      _drawRoundedRect(ctx, 34, 34, W - 68, H - 68, 14);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#151311";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(22, 22, W - 44, H - 44);
+      ctx.strokeStyle = "#C81E1E";
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+    }
 
-    // 3. Top editorial header banner
-    ctx.fillStyle = "#111111";
-    ctx.fillRect(46, 46, W - 92, 118);
-    ctx.fillStyle = "#FACC15";
-    ctx.fillRect(46, 152, W - 92, 12);
+    // 3. Top Editorial Masthead
+    const headY = 50;
+    ctx.fillStyle = isDark ? "#FACC15" : "#C81E1E";
+    ctx.font = "900 22px 'Noto Sans TC', sans-serif";
+    ctx.fillText(isDark ? "★  籃球時光  ·  LEGEND COLLECTOR EDITION" : "週刊・籃球時光  SPECIAL ISSUE", 56, headY + 26);
 
-    ctx.fillStyle = "#FACC15";
-    ctx.font = "900 22px sans-serif";
-    ctx.fillText("籃球時光  ·  名人堂典藏版", 72, 86);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "900 40px sans-serif";
-    ctx.fillText(season.retired ? "傳奇謝幕・名人堂生涯紀念號" : "熱血籃球傳奇・生涯戰績特刊", 72, 136);
+    ctx.textAlign = "right";
+    ctx.fillStyle = isDark ? "rgba(253,230,138,0.85)" : "#151311";
+    ctx.font = "900 20px 'Noto Sans TC', sans-serif";
+    ctx.fillText(season.retired ? "HALL OF FAME · 退役典藏" : `V2.0 · 第 ${season.careerYear} 季紀念版`, W - 56, headY + 26);
+    ctx.textAlign = "left";
 
-    // 4. Hero nameplate block
+    // 4. Hero Artwork Stage (y: 94..518)
+    const hx = 52, hy = 94, hw = W - 104, hh = 424;
+    ctx.save();
+    _drawRoundedRect(ctx, hx, hy, hw, hh, isDark ? 16 : 6);
+    ctx.clip();
+
+    const hBg = ctx.createLinearGradient(hx, hy, hx + hw, hy + hh);
+    hBg.addColorStop(0, isDark ? "#1C1412" : "#221614");
+    hBg.addColorStop(1, isDark ? "#3B1111" : "#991B1B");
+    ctx.fillStyle = hBg;
+    ctx.fillRect(hx, hy, hw, hh);
+
+    if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
+      const ir = heroImg.naturalWidth / heroImg.naturalHeight;
+      const br = hw / hh;
+      let dw = hw, dh = hh, dx = hx, dy = hy;
+      if (ir > br) { dh = hh; dw = hh * ir; dx = hx - (dw - hw) * 0.5; }
+      else { dw = hw; dh = hw / ir; dy = hy - (dh - hh) * 0.25; }
+      ctx.globalAlpha = isDark ? 0.72 : 0.78;
+      ctx.drawImage(heroImg, dx, dy, dw, dh);
+      ctx.globalAlpha = 1;
+    }
+
+    const vig = ctx.createLinearGradient(hx, hy, hx, hy + hh);
+    vig.addColorStop(0, "rgba(12,10,9,0.22)");
+    vig.addColorStop(0.45, "rgba(12,10,9,0.34)");
+    vig.addColorStop(0.82, "rgba(12,10,9,0.86)");
+    vig.addColorStop(1, "rgba(12,10,9,0.96)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(hx, hy, hw, hh);
+
     ctx.fillStyle = "#C81E1E";
-    ctx.fillRect(62, 192, W - 124, 196);
-    ctx.strokeStyle = "#111111";
-    ctx.lineWidth = 5;
-    ctx.strokeRect(62, 192, W - 124, 196);
+    ctx.fillRect(hx, hy + hh - 8, hw, 8);
 
-    // Jersey number watermark
-    ctx.fillStyle = "rgba(255,255,255,0.16)";
-    ctx.font = "900 175px sans-serif";
-    ctx.fillText(`#${(typeof p.jerseyNum === "number" ? p.jerseyNum : (typeof p.num === "number" ? p.num : 10))}`, W - 295, 360);
+    ctx.fillStyle = "rgba(250,204,21,0.14)";
+    ctx.font = "900 220px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`#${jerseyNum}`, hx + 20, hy + 225);
 
-    ctx.fillStyle = "#FACC15";
-    ctx.font = "900 22px sans-serif";
-    ctx.fillText(`${p.pos}  ·  ${p.heightCm || 185}cm  ·  ${p.age} 歲  ·  征戰 ${season.careerYear} 季`, 88, 238);
+    // Top-Right Peak OVR Metallic Shield
+    const sx = hx + hw - 178, sy = hy + 22, sw = 154, sh = 132;
+    const shGrad = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+    shGrad.addColorStop(0, "#FEF08A");
+    shGrad.addColorStop(0.5, "#F59E0B");
+    shGrad.addColorStop(1, "#B45309");
+    _drawRoundedRect(ctx, sx, sy, sw, sh, 14);
+    ctx.fillStyle = shGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#151311";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = "#151311";
+    ctx.textAlign = "center";
+    ctx.font = "900 18px 'Noto Sans TC', sans-serif";
+    ctx.fillText("PEAK OVR", sx + sw / 2, sy + 30);
+    ctx.font = "900 68px 'Noto Sans TC', sans-serif";
+    ctx.fillText(String(s.peakOvr), sx + sw / 2, sy + 96);
+    ctx.font = "900 15px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`上限 ${p.cap || 95}`, sx + sw / 2, sy + 120);
+    ctx.textAlign = "left";
+
+    _drawRoundedRect(ctx, hx + 26, hy + 252, 74, 38, 6);
+    ctx.fillStyle = "#C81E1E";
+    ctx.fill();
+    ctx.strokeStyle = "#FACC15";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "center";
+    ctx.font = "900 22px 'Noto Sans TC', sans-serif";
+    ctx.fillText(p.pos || "SG", hx + 63, hy + 278);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#FDE68A";
+    ctx.font = "900 22px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`#${jerseyNum}  ·  ${p.heightCm || 185}cm  ·  ${p.age} 歲  ·  第 ${season.careerYear} 季`, hx + 114, hy + 278);
 
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "900 58px sans-serif";
-    ctx.fillText(p.name || "主角", 88, 308);
+    ctx.font = "900 64px 'Noto Sans TC', sans-serif";
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 10;
+    ctx.fillText(String(p.name || "主角").slice(0, 10), hx + 26, hy + 356);
+    ctx.shadowBlur = 0;
 
-    ctx.fillStyle = "#FEF3C7";
-    ctx.font = "700 22px sans-serif";
-    ctx.fillText(`${uTeam ? uTeam.name : "校隊"}（${lgObj ? lgObj.name : ""}） ｜ 巔峰評級 ${s.peakOvr}`, 88, 358);
+    ctx.fillStyle = "#E7E5E4";
+    ctx.font = "800 23px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`${uTeam ? uTeam.name : "校隊"}  ｜  ${lgClean || "籃球聯賽"}`, hx + 26, hy + 398);
 
-    // 5. HOF Tier ribbon
-    ctx.fillStyle = "#111111";
-    ctx.fillRect(62, 410, W - 124, 68);
+    ctx.restore();
+
+    _drawRoundedRect(ctx, hx, hy, hw, hh, isDark ? 16 : 6);
+    ctx.strokeStyle = isDark ? "#FACC15" : "#151311";
+    ctx.lineWidth = isDark ? 3 : 5;
+    ctx.stroke();
+
+    // 5. HOF Tier Progress Bar Ribbon (y: 538..606)
+    const ry = 538, rh = 68;
+    _drawRoundedRect(ctx, 52, ry, W - 104, rh, 10);
+    ctx.fillStyle = isDark ? "rgba(250,204,21,0.12)" : "#151311";
+    ctx.fill();
+    ctx.strokeStyle = isDark ? "rgba(250,204,21,0.55)" : "#151311";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
     ctx.fillStyle = "#FACC15";
-    ctx.font = "900 28px sans-serif";
-    ctx.fillText(`${s.hofTier}    ｜    名人堂指數 ${s.hofPts}%`, 88, 454);
+    ctx.font = "900 26px 'Noto Sans TC', sans-serif";
+    ctx.fillText(s.hofTier, 74, ry + 43);
 
-    // 6. Trophy grid (4 boxes)
-    const trophies = [
-      ["💍 總冠軍戒", `${s.rings}`],
-      ["🔥 總決賽 FMVP", `${s.fmvps}`],
-      ["👑 例行賽 MVP", `${s.smvps}`],
-      ["🏅 國家隊徵召", `${s.natCaps}`]
+    const barX = W - 340, barY = ry + 34, barW = 262, barH = 14;
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    _drawRoundedRect(ctx, barX, barY, barW, barH, 7);
+    ctx.fill();
+    const fillW = Math.max(12, Math.round((barW * Math.min(100, s.hofPts)) / 100));
+    const bGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    bGrad.addColorStop(0, "#DC2626");
+    bGrad.addColorStop(1, "#FACC15");
+    ctx.fillStyle = bGrad;
+    _drawRoundedRect(ctx, barX, barY, fillW, barH, 7);
+    ctx.fill();
+
+    ctx.fillStyle = "#FFFDF7";
+    ctx.textAlign = "right";
+    ctx.font = "900 18px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`名人堂指數 ${s.hofPts}%`, W - 78, ry + 26);
+    ctx.textAlign = "left";
+
+    // 6. Middle Split Showcase: Left = 6-Axis Radar Chart | Right = 2x2 Foil Trophy Grid
+    const my = 630, mh = 354;
+    const leftW = 412, rightX = 52 + leftW + 18, rightW = W - 104 - leftW - 18;
+
+    _drawRoundedRect(ctx, 52, my, leftW, mh, 12);
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.045)" : "#FFFDF7";
+    ctx.fill();
+    ctx.strokeStyle = isDark ? "rgba(250,204,21,0.32)" : "#151311";
+    ctx.lineWidth = isDark ? 2 : 3.5;
+    ctx.stroke();
+
+    ctx.fillStyle = isDark ? "#FDE68A" : "#151311";
+    ctx.font = "900 20px 'Noto Sans TC', sans-serif";
+    ctx.fillText("◈ 六維戰力雷達", 74, my + 34);
+
+    const st = p.stats || {};
+    const rVals = [
+      ((st.threePt || 65) + (st.midRange || 65)) / 2,
+      (st.inside || 65),
+      (st.playmaking || 65),
+      ((st.perimDef || 65) + (st.intDef || 65) + (st.rebound || 65)) / 3,
+      ((st.speed || 65) + (st.vertical || 65) + (st.strength || 65)) / 3,
+      ((st.iq || 65) + (st.grit || 65)) / 2
     ];
-    const boxW = (W - 124 - 36) / 4;
-    trophies.forEach(([lbl, val], idx) => {
-      const bx = 62 + idx * (boxW + 12);
-      const by = 502;
-      ctx.fillStyle = "#FFFDF7";
-      ctx.fillRect(bx, by, boxW, 126);
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(bx, by, boxW, 126);
-      ctx.fillStyle = "#C81E1E";
-      ctx.font = "900 46px sans-serif";
-      ctx.fillText(val, bx + 20, by + 68);
-      ctx.fillStyle = "#222222";
-      ctx.font = "800 18px sans-serif";
-      ctx.fillText(lbl, bx + 16, by + 106);
+    _drawPosterRadar(ctx, 52 + leftW / 2, my + 200, 108, rVals, ["投射", "內線", "組織", "防守", "體能", "心智"], isDark);
+
+    const trophies = [
+      ["💍", "總冠軍戒", String(s.rings), "#FACC15"],
+      ["🔥", "總決賽 FMVP", String(s.fmvps), "#F97316"],
+      ["👑", "例行賽 MVP", String(s.smvps), "#F59E0B"],
+      ["🏅", "國家隊徵召", String(s.natCaps), "#38BDF8"]
+    ];
+    const tw = (rightW - 14) / 2, th = (mh - 14) / 2;
+    trophies.forEach(([ico, lbl, val, acc], i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const tx = rightX + col * (tw + 14);
+      const ty = my + row * (th + 14);
+      _drawRoundedRect(ctx, tx, ty, tw, th, 12);
+      ctx.fillStyle = isDark ? "rgba(255,255,255,0.05)" : "#FFFDF7";
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "rgba(250,204,21,0.32)" : "#151311";
+      ctx.lineWidth = isDark ? 2 : 3.5;
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? acc : "#C81E1E";
+      ctx.fillRect(tx + 14, ty + 14, 36, 5);
+
+      ctx.fillStyle = isDark ? "#FFFFFF" : "#C81E1E";
+      ctx.font = "900 58px 'Noto Sans TC', sans-serif";
+      ctx.fillText(val, tx + 18, ty + 102);
+
+      ctx.fillStyle = isDark ? "#D6D3D1" : "#292524";
+      ctx.font = "800 18px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`${ico} ${lbl}`, tx + 18, ty + 142);
     });
 
-    // 7. Career Stats Panel
-    ctx.fillStyle = "#FFFDF7";
-    ctx.fillRect(62, 652, W - 124, 198);
-    ctx.strokeStyle = "#111111";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(62, 652, W - 124, 198);
+    // 7. Career Averages Scoreboard Strip
+    const sy2 = 1006, sh2 = 160;
+    _drawRoundedRect(ctx, 52, sy2, W - 104, sh2, 12);
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.05)" : "#FFFDF7";
+    ctx.fill();
+    ctx.strokeStyle = isDark ? "rgba(250,204,21,0.35)" : "#151311";
+    ctx.lineWidth = isDark ? 2 : 4;
+    ctx.stroke();
 
-    ctx.fillStyle = "#111111";
-    ctx.font = "900 24px sans-serif";
-    ctx.fillText(`📊 生涯累計數據（共出賽 ${s.gp} 場 ｜ 單場 MVP ${s.matchMvps} 次）`, 86, 694);
+    ctx.fillStyle = isDark ? "#FDE68A" : "#151311";
+    ctx.font = "900 20px 'Noto Sans TC', sans-serif";
+    ctx.fillText(`📊 生涯場均數據  ·  共出賽 ${s.gp} 場  ｜  單場 MVP ${s.matchMvps} 次`, 76, sy2 + 36);
 
     const statCols = [
-      ["場均得分", s.ppg, `總分 ${s.pts}`],
-      ["場均籃板", s.rpg, `總板 ${s.reb}`],
-      ["場均助攻", s.apg, `總助 ${s.ast}`],
-      ["場均抄截", s.spg, `總抄 ${s.stl}`],
-      ["場均封阻", s.bpg, `總帽 ${s.blk}`]
+      ["PPG 得分", s.ppg, `總計 ${s.pts}`],
+      ["RPG 籃板", s.rpg, `總計 ${s.reb}`],
+      ["APG 助攻", s.apg, `總計 ${s.ast}`],
+      ["SPG 抄截", s.spg, `總計 ${s.stl}`],
+      ["BPG 封阻", s.bpg, `總計 ${s.blk}`]
     ];
-    const colW = (W - 172) / 5;
+    const scW = (W - 148) / 5;
     statCols.forEach(([lbl, avg, tot], idx) => {
-      const cx = 86 + idx * colW;
-      ctx.fillStyle = "#555555";
-      ctx.font = "700 17px sans-serif";
-      ctx.fillText(lbl, cx, 738);
-      ctx.fillStyle = "#C81E1E";
-      ctx.font = "900 36px sans-serif";
-      ctx.fillText(avg, cx, 784);
-      ctx.fillStyle = "#333333";
-      ctx.font = "700 16px sans-serif";
-      ctx.fillText(tot, cx, 818);
+      const cx = 74 + idx * scW + scW / 2;
+      ctx.textAlign = "center";
+      ctx.fillStyle = isDark ? "#A8A29E" : "#57534E";
+      ctx.font = "800 16px 'Noto Sans TC', sans-serif";
+      ctx.fillText(lbl, cx, sy2 + 72);
+      ctx.fillStyle = isDark ? "#FACC15" : "#C81E1E";
+      ctx.font = "900 40px 'Noto Sans TC', sans-serif";
+      ctx.fillText(avg, cx, sy2 + 116);
+      ctx.fillStyle = isDark ? "#E7E5E4" : "#292524";
+      ctx.font = "700 15px 'Noto Sans TC', sans-serif";
+      ctx.fillText(tot, cx, sy2 + 144);
     });
+    ctx.textAlign = "left";
 
     // 8. Signature Badges & Career Highlights
-    ctx.fillStyle = "#FFFDF7";
-    ctx.fillRect(62, 874, W - 124, 214);
-    ctx.strokeStyle = "#111111";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(62, 874, W - 124, 214);
+    const by2 = 1188, bh2 = 140;
+    _drawRoundedRect(ctx, 52, by2, W - 104, bh2, 12);
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.04)" : "#FFFDF7";
+    ctx.fill();
+    ctx.strokeStyle = isDark ? "rgba(250,204,21,0.28)" : "#151311";
+    ctx.lineWidth = isDark ? 2 : 3.5;
+    ctx.stroke();
 
-    ctx.fillStyle = "#111111";
-    ctx.font = "900 22px sans-serif";
-    ctx.fillText("🏅 招牌技能與經典里程碑", 86, 914);
+    ctx.fillStyle = isDark ? "#FDE68A" : "#151311";
+    ctx.font = "900 20px 'Noto Sans TC', sans-serif";
+    ctx.fillText("🏅 招牌絕技與生涯印記", 76, by2 + 34);
 
-    const skillNames = (season.equippedTraits || []).slice(0, 6).map(id => {
-      const sk = db && db.skills ? db.skills.skills.find(x => x.id === id) : null;
-      return sk ? sk.name : id;
+    const allSk = (db && db.skills && Array.isArray(db.skills.skills)) ? db.skills.skills : [];
+    const skNames = (season.equippedTraits || [])
+      .map(id => allSk.find(x => x.id === id))
+      .filter(sk => sk && sk.category !== "SYSTEM" && sk.category !== "RED_TRAIT")
+      .slice(0, 4)
+      .map(sk => sk.name);
+    const pillList = skNames.length ? skNames : ["🏀 熱血初心・蓄勢待發"];
+    let px = 76;
+    const py = by2 + 54;
+    pillList.forEach(txt => {
+      ctx.font = "900 18px 'Noto Sans TC', sans-serif";
+      const tw2 = Math.min(220, ctx.measureText(txt).width + 28);
+      if (px + tw2 > W - 70) return;
+      _drawRoundedRect(ctx, px, py, tw2, 40, 8);
+      ctx.fillStyle = isDark ? "rgba(250,204,21,0.16)" : "#FEF3C7";
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "#FACC15" : "#B45309";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = isDark ? "#FEF08A" : "#78350F";
+      ctx.fillText(txt, px + 14, py + 26);
+      px += tw2 + 12;
     });
-    ctx.fillStyle = "#B45309";
-    ctx.font = "800 19px sans-serif";
-    ctx.fillText(skillNames.length ? skillNames.join("  ·  ").slice(0, 44) : "熱血初心・蓄勢待發", 86, 954);
 
-    const hist = season.careerHistory && Array.isArray(season.careerHistory.classicMoments) ? season.careerHistory.classicMoments : [];
-    const lines = hist.slice(-3).map(m => `• ${typeof m === "string" ? m : (m.title || m.desc || "")}`);
-    if (!lines.length && Array.isArray(season.archive) && season.archive.length) {
-      season.archive.slice(-3).forEach(a => {
-        lines.push(`• 第 ${a.year} 季 ${a.teamName}（${a.wl || ""}）場均 ${a.ppg}分 ${a.rpg}板 ${a.apg}助`);
-      });
-    }
-    if (!lines.length) lines.push("• 傳奇才剛起步，下一場比賽將寫下嶄新篇章！");
+    const arc = Array.isArray(season.archive) ? season.archive : [];
+    const latestArc = arc.length ? arc[0] : null;
+    const quoteTxt = latestArc
+      ? `代表賽季：第 ${latestArc.year} 季 ${latestArc.teamName}（${latestArc.wl || ""}）· 場均 ${latestArc.ppg}分 ${latestArc.rpg}板 ${latestArc.apg}助`
+      : "「從 15 歲高校大賽起步，每一球都寫進屬於你的籃球時光。」";
+    ctx.fillStyle = isDark ? "#A8A29E" : "#57534E";
+    ctx.font = "700 17px 'Noto Sans TC', sans-serif";
+    ctx.fillText(quoteTxt.slice(0, 48), 76, by2 + 122);
 
-    ctx.fillStyle = "#222222";
-    ctx.font = "700 18px sans-serif";
-    lines.forEach((ln, idx) => {
-      ctx.fillText(ln.slice(0, 46), 86, 996 + idx * 32);
-    });
-
-    // 9. Footer stamp
-    ctx.fillStyle = "#111111";
-    ctx.font = "900 18px sans-serif";
-    ctx.fillText("籃球時光  ·  熱血籃球傳奇", 62, 1132);
-    ctx.fillStyle = "#666666";
-    ctx.font = "700 16px sans-serif";
-    ctx.fillText(`GENERATED ${new Date().toISOString().slice(0, 10)}`, W - 268, 1132);
+    // 9. Collector Footer Stamp
+    ctx.fillStyle = isDark ? "#FACC15" : "#151311";
+    ctx.font = "900 20px 'Noto Sans TC', sans-serif";
+    ctx.fillText("籃球時光  ·  V2.0 名人堂典藏分享海報", 56, H - 56);
+    ctx.textAlign = "right";
+    ctx.fillStyle = isDark ? "#A8A29E" : "#57534E";
+    ctx.font = "800 17px 'Noto Sans TC', sans-serif";
+    ctx.fillText(new Date().toISOString().slice(0, 10), W - 56, H - 56);
+    ctx.textAlign = "left";
     return true;
   }
 
@@ -3258,6 +3549,16 @@ window.BTUI = (() => {
     const retroModal = document.getElementById("careerRetroModal");
     if (btnCloseRetro && retroModal) btnCloseRetro.addEventListener("click", () => retroModal.classList.add("hidden"));
     if (retroModal) retroModal.addEventListener("click", (e) => { if (e.target.id === "careerRetroModal") retroModal.classList.add("hidden"); });
+    const posterThemeBar = document.getElementById("posterThemeBar");
+    if (posterThemeBar) {
+      posterThemeBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-poster-theme]");
+        if (!b) return;
+        posterThemeBar.querySelectorAll("[data-poster-theme]").forEach(x => x.classList.toggle("active", x === b));
+        renderCareerPosterCanvas(document.getElementById("careerPosterCanvas"), b.dataset.posterTheme);
+        if (typeof SoundFX !== "undefined" && SoundFX.tap) SoundFX.tap();
+      });
+    }
     const retroTabs = document.getElementById("careerRetroTabs");
     if (retroTabs) retroTabs.addEventListener("click", (e) => {
       const b = e.target.closest("[data-crtab]");
