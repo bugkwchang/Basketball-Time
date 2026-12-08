@@ -538,6 +538,98 @@ window.BTUI = (() => {
     openPlayerCard(rec.player, rec.teamName);
   }
 
+  function renderGroupedSkillsHtml(skillIds, opts = {}) {
+    const db = getDB();
+    const allSkills = (db && db.skills && Array.isArray(db.skills.skills)) ? db.skills.skills : [];
+    const skMap = Object.fromEntries(allSkills.map(s => [s.id, s]));
+    const uniqIds = Array.from(new Set(Array.isArray(skillIds) ? skillIds : []));
+    const resolved = uniqIds.map(id => skMap[id]).filter(s => s && s.category !== "SYSTEM");
+
+    const badges = resolved.filter(s => s.category === "BADGE");
+    const blues  = resolved.filter(s => s.category === "BLUE_TRAIT" || s.category === "PHYSICAL");
+    const reds   = resolved.filter(s => s.category === "RED_TRAIT");
+    const hTag   = opts.heightTag || null;
+    const totalCount = badges.length + blues.length + reds.length + (hTag ? 1 : 0);
+
+    if (totalCount === 0) {
+      return `<div class="pd-sk-empty">
+        <span class="pd-sk-empty-ico">🏀</span>
+        <div class="pd-sk-empty-txt">${opts.isUser ? "尚無特殊徽章或特質，可透過【極限特訓】或實戰里程碑解鎖！" : "基礎均衡球風，暫無特殊徽章與特質。"}</div>
+      </div>`;
+    }
+
+    const compact = totalCount > 6;
+    const shortEffect = (sk) => {
+      const raw = String(sk.effectDesc || sk.desc || sk.triggerDesc || "").replace(/^【[^】]+】\s*/, "").trim();
+      return raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
+    };
+
+    const renderGroup = (title, cls, items, extraTag = null, hint = "") => {
+      const count = items.length + (extraTag ? 1 : 0);
+      if (!count) return "";
+      if (compact) {
+        const extraHtml = extraTag ? `<span class="pd-sk-chip is-phys">${extraTag.label}</span>` : "";
+        const pillsHtml = items.map(s =>
+          `<button type="button" class="pd-sk-chip ${cls}" data-skill-id="${escAttr(s.id)}">${_esc(s.name)}</button>`
+        ).join("");
+        return `
+          <div class="pd-sk-group">
+            <div class="pd-sk-ghead"><span class="pd-sk-gtitle ${cls}">${title} (${count})</span>${hint ? `<span class="pd-sk-ghint">${hint}</span>` : ""}</div>
+            <div class="pd-sk-pill-grid">${extraHtml}${pillsHtml}</div>
+          </div>`;
+      }
+      const extraCard = extraTag
+        ? `<div class="pd-sk-card is-phys"><div class="pd-sk-cname">${extraTag.label}</div><div class="pd-sk-cdesc">先天體型與場上對位優勢</div></div>`
+        : "";
+      const cardsHtml = items.map(s => `
+        <button type="button" class="pd-sk-card ${cls}" data-skill-id="${escAttr(s.id)}">
+          <div class="pd-sk-cname">${_esc(s.name)}</div>
+          <div class="pd-sk-cdesc">${_esc(shortEffect(s))}</div>
+        </button>`).join("");
+      return `
+        <div class="pd-sk-group">
+          <div class="pd-sk-ghead"><span class="pd-sk-gtitle ${cls}">${title} (${count})</span>${hint ? `<span class="pd-sk-ghint">${hint}</span>` : ""}</div>
+          <div class="pd-sk-card-grid">${extraCard}${cardsHtml}</div>
+        </div>`;
+    };
+
+    return [
+      renderGroup("🥇 徽章絕技", "is-badge", badges, null, "點擊查看詳情"),
+      renderGroup("💠 天賦與特質", "is-blue", blues, hTag, badges.length ? "" : "點擊查看詳情"),
+      renderGroup("⚠️ 負面紅特", "is-red", reds, null, opts.isUser ? "極限特訓可洗走" : "")
+    ].filter(Boolean).join("");
+  }
+
+  function switchPlayerDetailTab(tab) {
+    const bar = document.getElementById("pdTabBar");
+    const pStats = document.getElementById("pdPanelStats");
+    const pSkills = document.getElementById("pdPanelSkills");
+    if (!bar || !pStats || !pSkills) return;
+    const isSkills = tab === "skills";
+    bar.querySelectorAll("[data-pd-tab]").forEach(b => {
+      const act = b.dataset.pdTab === (isSkills ? "skills" : "stats");
+      b.classList.toggle("active", act);
+      b.setAttribute("aria-selected", act ? "true" : "false");
+    });
+    pStats.classList.toggle("active", !isSkills);
+    pSkills.classList.toggle("active", isSkills);
+  }
+
+  function switchMeStatsTab(tab) {
+    const bar = document.getElementById("meStatsTabBar");
+    const pStats = document.getElementById("meStatsPanelStats");
+    const pSkills = document.getElementById("meStatsPanelSkills");
+    if (!bar || !pStats || !pSkills) return;
+    const isSkills = tab === "skills";
+    bar.querySelectorAll("[data-mestats-tab]").forEach(b => {
+      const act = b.dataset.mestatsTab === (isSkills ? "skills" : "stats");
+      b.classList.toggle("active", act);
+      b.setAttribute("aria-selected", act ? "true" : "false");
+    });
+    pStats.classList.toggle("active", !isSkills);
+    pSkills.classList.toggle("active", isSkills);
+  }
+
   function openPlayerCard(pl, teamName = "") {
     const modal = document.getElementById("playerDetailModal");
     const db = getDB();
@@ -664,11 +756,23 @@ window.BTUI = (() => {
         }).join("")}
       </div>`;
 
-    const skills = Array.isArray(pl.skills) ? pl.skills : [];
-    document.getElementById("pdSkillsBox").innerHTML = skills.length
-      ? skills.map(id => renderSkillChip(id, "font-size:11px; padding:3px 7px;")).join("")
-      : `<span class="s-badge">基礎球風（無特殊徽章）</span>`;
-
+    const rawSkills = pl.isUser && getSeason() && Array.isArray(getSeason().equippedTraits)
+      ? getSeason().equippedTraits
+      : (Array.isArray(pl.skills) ? pl.skills : []);
+    const allSk = (db && db.skills && Array.isArray(db.skills.skills)) ? db.skills.skills : [];
+    const skMap = Object.fromEntries(allSk.map(s => [s.id, s]));
+    const validSkills = Array.from(new Set(rawSkills)).filter(id => skMap[id] && skMap[id].category !== "SYSTEM");
+    const hasRed = validSkills.some(id => skMap[id] && skMap[id].category === "RED_TRAIT");
+    const cntEl = document.getElementById("pdSkillCount");
+    if (cntEl) {
+      cntEl.textContent = String(validSkills.length);
+      cntEl.classList.toggle("has-red", hasRed);
+    }
+    const skBox = document.getElementById("pdSkillsBox");
+    if (skBox) {
+      skBox.innerHTML = renderGroupedSkillsHtml(validSkills, { isUser: Boolean(pl.isUser) });
+    }
+    switchPlayerDetailTab("stats");
     modal.classList.remove("hidden");
   }
 
@@ -3002,6 +3106,24 @@ window.BTUI = (() => {
         if (b) renderSkillCodexTab(b.dataset.codexTab);
       });
     }
+    const pdTabBar = document.getElementById("pdTabBar");
+    if (pdTabBar) {
+      pdTabBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-pd-tab]");
+        if (!b) return;
+        switchPlayerDetailTab(b.dataset.pdTab);
+        if (typeof SoundFX !== "undefined" && SoundFX.tap) SoundFX.tap();
+      });
+    }
+    const meStatsTabBar = document.getElementById("meStatsTabBar");
+    if (meStatsTabBar) {
+      meStatsTabBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-mestats-tab]");
+        if (!b) return;
+        switchMeStatsTab(b.dataset.mestatsTab);
+        if (typeof SoundFX !== "undefined" && SoundFX.tap) SoundFX.tap();
+      });
+    }
 
     const osrOpenBtn = document.getElementById("btnOpenOffseasonReport");
     if (osrOpenBtn) osrOpenBtn.addEventListener("click", () => openOffseasonReport("myteam"));
@@ -3204,6 +3326,9 @@ window.BTUI = (() => {
     syncModalBodyLock,
     openPlayerCardByName,
     openSectionModal,
+    renderGroupedSkillsHtml,
+    switchPlayerDetailTab,
+    switchMeStatsTab,
     closeSectionModal,
     openLiveDetailStats,
     closeLiveDetailStats,

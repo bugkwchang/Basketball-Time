@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p15" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261208v20p2" />
   <script src="./intro-papercraft.js?v=20261208v20p14" defer></script>
 </head>
 <body>
@@ -1004,17 +1004,20 @@
         </div>
 
         <div id="drawerSecStats">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <span class="tag gold" id="hubExpTag">球齡 1 年</span>
+            <span style="font-size:11px; font-weight:800; color:var(--ink-soft);">點擊分頁切換能力／技能</span>
           </div>
           <div id="hubPlayerSummary" style="margin-bottom:8px;"></div>
-          <div style="margin-bottom:10px; padding-top:8px; border-top:1.5px solid var(--ink);">
-            <div style="font-size:11.5px; font-weight:900; margin-bottom:5px;">身高天賦、已持有特質與徽章（點擊查看說明）</div>
-            <div id="hubTraitToggles" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+          <div class="pd-tab-bar" id="meStatsTabBar" role="tablist">
+            <button type="button" class="pd-tab-btn active" data-mestats-tab="stats" role="tab" aria-selected="true">📊 12 項能力</button>
+            <button type="button" class="pd-tab-btn" data-mestats-tab="skills" role="tab" aria-selected="false">🏅 技能與特質 <span class="pd-tab-cnt" id="meStatsSkillCount">0</span></button>
           </div>
-          <div style="padding-top:8px; border-top:1.5px solid var(--ink);">
-            <div style="font-size:11.5px; font-weight:900; margin-bottom:5px;">12 項個人能力（附聯盟同位置平均對比）</div>
+          <div id="meStatsPanelStats" class="pd-tab-panel active">
             <div id="hubPlayerStatsGrid"></div>
+          </div>
+          <div id="meStatsPanelSkills" class="pd-tab-panel">
+            <div id="hubTraitToggles" class="pd-skills-showcase"></div>
           </div>
         </div>
 
@@ -1405,10 +1408,16 @@
         </div>
         <div class="pdetail-meta-chips" id="pdHeroSub"></div>
       </div>
-      <div style="font-size:11.5px; font-weight:900;">📊 12 項技術與身體能力</div>
-      <div id="pdStatsGrid" class="pdetail-stat-grid"></div>
-      <div style="font-size:11.5px; font-weight:900; margin-bottom:5px;">⚡ 持有技能與特質（點擊查看效果）</div>
-      <div id="pdSkillsBox" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px;"></div>
+      <div class="pd-tab-bar" id="pdTabBar" role="tablist">
+        <button type="button" class="pd-tab-btn active" data-pd-tab="stats" role="tab" aria-selected="true">📊 12 項能力</button>
+        <button type="button" class="pd-tab-btn" data-pd-tab="skills" role="tab" aria-selected="false">🏅 技能與特質 <span class="pd-tab-cnt" id="pdSkillCount">0</span></button>
+      </div>
+      <div id="pdPanelStats" class="pd-tab-panel active">
+        <div id="pdStatsGrid" class="pdetail-stat-grid"></div>
+      </div>
+      <div id="pdPanelSkills" class="pd-tab-panel">
+        <div id="pdSkillsBox" class="pd-skills-showcase"></div>
+      </div>
 
     </div>
   </div>
@@ -1494,7 +1503,7 @@
         <div class="setting-row" style="background:#FAF7F0;">
           <div>
             <div class="setting-title">ℹ️ 遊戲版本與離線快取</div>
-            <div class="setting-sub" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.1</div>
+            <div class="setting-sub" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.2</div>
           </div>
           <span class="tag" style="font-size:11px;">最新建置</span>
         </div>
@@ -1602,7 +1611,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261208v20p16"></script>
+  <script src="./ui-refactor.js?v=20261208v20p2"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -3696,7 +3705,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.1";
+    const APP_CACHE_NAME = "bt-cache-v2.0.2";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -5466,10 +5475,19 @@
       const owned = DB.skills.skills.filter(s => s.category !== "SYSTEM" && eqSet.has(s.id));
       const hasPhysInOwned = owned.some(s => s.category === "PHYSICAL");
       const hTag = (!hasPhysInOwned && pObj) ? getHeightSkillTag(pObj.pos, pObj.heightCm) : null;
-      const hBadgeHtml = hTag ? `<span class="s-badge ${hTag.cls}" style="font-size:11px; padding:3px 7px;">${hTag.label}</span>` : "";
-      document.getElementById("hubTraitToggles").innerHTML = hBadgeHtml + (owned.length
-        ? owned.map(s => renderSkillChip(s.id)).join("")
-        : `<span class="s-badge">尚無特質（可透過 2 AP 極限特訓領悟）</span>`);
+      const meSkillCnt = document.getElementById("meStatsSkillCount");
+      if (meSkillCnt) meSkillCnt.textContent = String(owned.length + (hTag ? 1 : 0));
+      const meToggleBox = document.getElementById("hubTraitToggles");
+      if (meToggleBox) {
+        if (window.BTUI && typeof BTUI.renderGroupedSkillsHtml === "function") {
+          meToggleBox.innerHTML = BTUI.renderGroupedSkillsHtml(owned.map(s => s.id), { isUser: true, heightTag: hTag });
+        } else {
+          const hBadgeHtml = hTag ? `<span class="s-badge ${hTag.cls}" style="font-size:11px; padding:3px 7px;">${hTag.label}</span>` : "";
+          meToggleBox.innerHTML = hBadgeHtml + (owned.length
+            ? owned.map(s => renderSkillChip(s.id)).join("")
+            : `<span class="s-badge">尚無特質（可透過 2 AP 極限特訓領悟）</span>`);
+        }
+      }
 
       // Render 8-man Team Roster & Individual Skills Table
       const skNameMap = Object.fromEntries(DB.skills.skills.map(s => [s.id, s.name]));

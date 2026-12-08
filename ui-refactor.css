@@ -3668,10 +3668,10 @@ body.bt-v19-p1 #playerDetailModal .pdetail-sheet > div[style*="font-size:11.5px"
 
 body.bt-v19-p1 #playerDetailModal #pdSkillsBox {
   margin-bottom: 0 !important;
-  padding-top: 6px;
-  border-top: 1.5px dashed #A8A29E;
-  max-height: 62px;
-  overflow: hidden;
+  padding-top: 0 !important;
+  border-top: none !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
 
 /* ============================================================================
@@ -6393,3 +6393,208 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
   text-align: center;
   padding: 10px;
 }
+
+
+/* =========================================================================
+   V2.0 — 球員卡 & 主角球探卡「雙分頁切換 + 技能分類展櫃（零捲動不裁切）」
+   ========================================================================= */
+
+.pd-tab-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 6px 0 8px;
+  padding: 3px;
+  background: #EDE7D9;
+  border: 2px solid #151311;
+  border-radius: 6px;
+}
+
+.pd-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #44403C;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.pd-tab-btn.active {
+  background: #181513;
+  color: #FACC15;
+  border-color: #151311;
+  box-shadow: 2px 2px 0 #C81E1E;
+}
+
+.pd-tab-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(21, 19, 17, 0.14);
+  color: #151311;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pd-tab-btn.active .pd-tab-cnt {
+  background: #C81E1E;
+  color: #FFFFFF;
+}
+
+.pd-tab-cnt.has-red {
+  background: #C81E1E;
+  color: #FFFFFF;
+}
+
+.pd-tab-panel {
+  display: none;
+}
+
+.pd-tab-panel.active {
+  display: block;
+  animation: btPdPanelFade 0.16s ease-out;
+}
+
+@keyframes btPdPanelFade {
+  from { opacity: 0.3; transform: translateY(3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Categorized Skills Showcase */
+.pd-skills-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.pd-sk-group {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 7px 8px;
+  box-shadow: 2px 2px 0 rgba(21, 19, 17, 0.8);
+}
+
+.pd-sk-ghead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.pd-sk-gtitle {
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 3px;
+}
+
+.pd-sk-gtitle.is-badge { background: #FEF3C7; color: #92400E; border: 1px solid #D97706; }
+.pd-sk-gtitle.is-blue  { background: #DBEAFE; color: #1E40AF; border: 1px solid #3B82F6; }
+.pd-sk-gtitle.is-red   { background: #FEE2E2; color: #991B1B; border: 1px solid #DC2626; }
+
+.pd-sk-ghint {
+  font-size: 10px;
+  font-weight: 800;
+  color: #78716C;
+}
+
+/* Rich 2-column skill cards (<= 6 skills) */
+.pd-sk-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pd-sk-card {
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  background: #FAF7F0;
+  border: 1.5px solid #151311;
+  border-left: 4px solid #151311;
+  border-radius: 4px;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #151311;
+}
+
+.pd-sk-card.is-badge { border-left-color: #D97706; background: linear-gradient(135deg, #FFFDF7 0%, #FFFBEB 100%); }
+.pd-sk-card.is-blue  { border-left-color: #2563EB; background: linear-gradient(135deg, #FFFDF7 0%, #EFF6FF 100%); }
+.pd-sk-card.is-phys  { border-left-color: #059669; background: linear-gradient(135deg, #FFFDF7 0%, #ECFDF5 100%); }
+.pd-sk-card.is-red   { border-left-color: #DC2626; background: linear-gradient(135deg, #FFFDF7 0%, #FEF2F2 100%); }
+
+.pd-sk-cname {
+  font-size: 12px;
+  font-weight: 900;
+  color: #151311;
+  line-height: 1.2;
+}
+
+.pd-sk-cdesc {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #57534E;
+  line-height: 1.3;
+}
+
+/* Compact high-density skill pills (> 6 skills, zero-scroll even with 15+ skills!) */
+.pd-sk-pill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pd-sk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1.5px solid #151311;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #151311;
+  cursor: pointer;
+  line-height: 1.15;
+}
+
+.pd-sk-chip.is-badge { background: #FEF3C7; border-color: #B45309; color: #78350F; }
+.pd-sk-chip.is-blue  { background: #DBEAFE; border-color: #1D4ED8; color: #1E3A8A; }
+.pd-sk-chip.is-phys  { background: #D1FAE5; border-color: #047857; color: #065F46; }
+.pd-sk-chip.is-red   { background: #FEE2E2; border-color: #B91C1C; color: #991B1B; }
+
+.pd-sk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 22px 14px;
+  background: #F4EFE4;
+  border: 2px dashed rgba(21, 19, 17, 0.3);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.pd-sk-empty-ico { font-size: 24px; }
+.pd-sk-empty-txt { font-size: 12px; font-weight: 800; color: #57534E; line-height: 1.45; }
