@@ -5793,3 +5793,603 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
     display: none;
   }
 }
+
+
+/* =========================================================================
+   v20.15 — 海外聯賽情報站 & 教練戰術板精修美化
+   ========================================================================= */
+
+/* --- 1. Overseas Leagues Radar (#worldLodBox / .wl-*) --- */
+.wl-banner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  background: #181513;
+  color: #FAF7F0;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  box-shadow: 2px 2px 0 #C81E1E;
+  font-size: 12px;
+}
+
+.wl-banner-lbl {
+  background: #FACC15;
+  color: #151311;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.wl-banner-cur {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-banner-hint {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #D6D3D1;
+  white-space: nowrap;
+}
+
+.wl-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wl-card {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-left: 6px solid #151311;
+  border-radius: 5px;
+  padding: 9px 10px;
+  box-shadow: 2.5px 2.5px 0 rgba(21, 19, 17, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wl-card.wl-hs   { border-left-color: #C81E1E; }
+.wl-card.wl-ncaa { border-left-color: #1D4ED8; }
+.wl-card.wl-asia { border-left-color: #D97706; }
+.wl-card.wl-euro { border-left-color: #15803D; }
+.wl-card.wl-nba  {
+  border-left-color: #7E22CE;
+  background: linear-gradient(135deg, #FFFDF7 0%, #FAF5FF 65%, #FEF3C7 100%);
+}
+.wl-card.wl-fiba {
+  border-left-color: #B45309;
+  background: linear-gradient(135deg, #FFFDF7 0%, #FFFBEB 100%);
+}
+
+.wl-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.wl-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.wl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #181513;
+  color: #FDE68A;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wl-card.wl-ncaa .wl-badge { background: #1E3A8A; color: #DBEAFE; }
+.wl-card.wl-asia .wl-badge { background: #92400E; color: #FEF3C7; }
+.wl-card.wl-euro .wl-badge { background: #14532D; color: #DCFCE7; }
+.wl-card.wl-nba  .wl-badge { background: #581C87; color: #FDE68A; }
+.wl-card.wl-fiba .wl-badge { background: #78350F; color: #FDE68A; }
+
+.wl-title-col {
+  min-width: 0;
+}
+
+.wl-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #151311;
+  line-height: 1.25;
+}
+
+.wl-sub {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #78716C;
+  margin-top: 1px;
+}
+
+.wl-status-pill {
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 3px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1.5px solid #151311;
+}
+
+.wl-status-pill.pre {
+  background: #F4EFE4;
+  color: #57534E;
+  border-color: rgba(21, 19, 17, 0.3);
+}
+
+.wl-status-pill.live {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #D97706;
+}
+
+.wl-top3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 7px;
+  background: rgba(244, 239, 228, 0.72);
+  border-radius: 4px;
+  border: 1px dashed rgba(21, 19, 17, 0.22);
+}
+
+.wl-top3-item {
+  font-size: 11px;
+  font-weight: 700;
+  color: #292524;
+  background: #FFFFFF;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(21, 19, 17, 0.14);
+}
+
+.wl-top3-item b {
+  color: #C81E1E;
+}
+
+.wl-mvp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(21, 19, 17, 0.10);
+  font-size: 11.5px;
+}
+
+.wl-mvp-tag {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #92400E;
+  background: #FEF3C7;
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.wl-mvp-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #151311;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-mvp-stat {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: #57534E;
+  white-space: nowrap;
+}
+
+/* --- 2. Coach Tactics Playbook & Team Ops (#hubTeamOpsBody / .ops-* / .tac-*) --- */
+.ops-meters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.ops-meter-card {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 7px 8px;
+  box-shadow: 2px 2px 0 #151311;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ops-meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.ops-meter-lbl {
+  font-size: 11px;
+  font-weight: 900;
+  color: #292524;
+  white-space: nowrap;
+}
+
+.ops-meter-val {
+  font-size: 15px;
+  font-weight: 900;
+  color: #151311;
+  line-height: 1;
+}
+
+.ops-meter-val span {
+  font-size: 10px;
+  font-weight: 700;
+  color: #78716C;
+}
+
+.ops-meter-card.good .ops-meter-val { color: #15803D; }
+.ops-meter-card.mid  .ops-meter-val { color: #B45309; }
+.ops-meter-card.bad  .ops-meter-val { color: #C81E1E; }
+
+.ops-meter-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(21, 19, 17, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ops-meter-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #D97706;
+}
+
+.ops-meter-card.good .ops-meter-bar > span { background: linear-gradient(90deg, #16A34A, #15803D); }
+.ops-meter-card.bad  .ops-meter-bar > span { background: linear-gradient(90deg, #DC2626, #991B1B); }
+
+.ops-meter-sub {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #57534E;
+  line-height: 1.25;
+}
+
+.ops-playbook-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ops-sec-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.ops-active-hint {
+  font-size: 11px;
+  font-weight: 900;
+  color: #991B1B;
+  background: #FEE2E2;
+  border: 1.5px solid #C81E1E;
+  border-radius: 4px;
+  padding: 1px 7px;
+}
+
+/* 2x2 Tactical Playbook Grid */
+.tac-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.tac-card {
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  background: #FFFDF7;
+  color: #151311;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 8px;
+  box-shadow: 2.5px 2.5px 0 #151311;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tac-card:active {
+  transform: translate(1px, 1px);
+}
+
+.tac-card.is-locked {
+  background: #F4EFE4;
+  opacity: 0.92;
+}
+
+.tac-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tac-card-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.tac-chip {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.tac-chip.active {
+  background: #C81E1E;
+  color: #FFFFFF;
+  border: 1px solid #FACC15;
+}
+
+.tac-chip.ready {
+  background: #DCFCE7;
+  color: #166534;
+  border: 1px solid #86EFAC;
+}
+
+.tac-chip.locked {
+  background: rgba(21, 19, 17, 0.08);
+  color: #57534E;
+}
+
+.tac-card-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tac-stat-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid rgba(217, 119, 6, 0.45);
+}
+
+.tac-card-desc {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #57534E;
+  line-height: 1.35;
+}
+
+/* Active Tactic Card: High-Contrast Ink & Gold */
+.tac-card.is-active {
+  background: #181513;
+  color: #FAF7F0;
+  border-color: #C81E1E;
+  box-shadow: 3px 3px 0 #C81E1E;
+}
+
+.tac-card.is-active .tac-card-title {
+  color: #FACC15;
+}
+
+.tac-card.is-active .tac-stat-pill {
+  background: rgba(250, 204, 21, 0.16);
+  color: #FDE68A;
+  border-color: rgba(250, 204, 21, 0.5);
+}
+
+.tac-card.is-active .tac-card-desc {
+  color: #E7E5E4;
+}
+
+/* Teammate Growth Box */
+.ops-growth-box {
+  background: #F4EFE4;
+  border: 1.5px solid rgba(21, 19, 17, 0.25);
+  border-radius: 5px;
+  padding: 7px 9px;
+  margin-bottom: 9px;
+}
+
+.ops-growth-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.ops-growth-item {
+  font-size: 11px;
+  font-weight: 700;
+  background: #FFFDF7;
+  border: 1px solid rgba(21, 19, 17, 0.2);
+  border-radius: 3px;
+  padding: 2px 6px;
+  color: #292524;
+}
+
+/* HS Roster Notice Card */
+.ops-hs-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #FFFDF7 0%, #F4EFE4 100%);
+  border: 2px dashed rgba(21, 19, 17, 0.35);
+  border-radius: 5px;
+  padding: 9px 10px;
+}
+
+.ops-hs-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.ops-hs-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.ops-hs-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #57534E;
+  line-height: 1.35;
+  margin-top: 1px;
+}
+
+/* Pro Free Agency Section */
+.ops-fa-section {
+  padding-top: 9px;
+  border-top: 2px dashed rgba(21, 19, 17, 0.25);
+}
+
+.ops-fa-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.ops-moves-pill {
+  font-size: 10.5px;
+  font-weight: 900;
+  background: #181513;
+  color: #FACC15;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.ops-fa-hint {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #78716C;
+  margin-bottom: 7px;
+}
+
+.ops-fa-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ops-fa-card {
+  background: #FFFDF7;
+  border: 2px solid #151311;
+  border-radius: 5px;
+  padding: 8px 9px;
+  box-shadow: 2px 2px 0 #151311;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ops-fa-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ops-fa-pos {
+  min-width: 34px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #181513;
+  color: #FACC15;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.ops-fa-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.ops-fa-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: #151311;
+}
+
+.ops-fa-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #57534E;
+}
+
+.ops-fa-ovr {
+  background: #FEF3C7;
+  border: 1.5px solid #D97706;
+  color: #92400E;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.ops-fa-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.ops-fa-btns .manga-btn {
+  min-height: 34px;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.ops-fa-empty {
+  font-size: 12px;
+  font-weight: 700;
+  color: #78716C;
+  text-align: center;
+  padding: 10px;
+}
