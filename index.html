@@ -613,7 +613,7 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p7" />
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p8" />
   <script src="./intro-papercraft.js?v=20261208v20p14" defer></script>
 </head>
 <body>
@@ -1558,7 +1558,7 @@
           </div>
         </div>
 
-        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.7</div>
+        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.8</div>
       </div>
     </div>
   </div>
@@ -1606,7 +1606,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261209v20p7"></script>
+  <script src="./ui-refactor.js?v=20261209v20p8"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1832,36 +1832,15 @@
         if (curLg) {
           const teamById = Object.fromEntries(curLg.teams.map(t => [t.id, t]));
           if (Array.isArray(targetSeason.standings)) {
-            const _yr1 = (targetSeason.careerYear || 1) <= 1;
-            const _curLgRosters = (targetSeason.leagueRosters && targetSeason.leagueRosters[targetSeason.leagueId]) || {};
-            const _liveAceOf = (tid, fallbackAce) => {
-              if (_yr1) return fallbackAce;
-              const rl = _curLgRosters[tid];
-              if (Array.isArray(rl) && rl.length) {
-                const top = [...rl].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))[0];
-                if (top && top.name) return top.name;
-              }
-              return fallbackAce;
-            };
             targetSeason.standings.forEach(st => {
               const t = teamById[st.id];
-              if (t) { st.name = t.name; st.ace = _liveAceOf(st.id, t.ace); if (t.coach) st.coach = t.coach; }
+              if (t) { st.name = t.name; if (t.coach) st.coach = t.coach; }
             });
           }
           if (Array.isArray(targetSeason.schedule)) {
-            const _yr1s = (targetSeason.careerYear || 1) <= 1;
-            const _curLgRs = (targetSeason.leagueRosters && targetSeason.leagueRosters[targetSeason.leagueId]) || {};
             targetSeason.schedule.forEach(g => {
               const t = teamById[g.oppId];
-              if (t) {
-                g.oppName = t.name;
-                if (_yr1s) g.oppAce = t.ace;
-                else {
-                  const rl = _curLgRs[g.oppId];
-                  const top = Array.isArray(rl) && rl.length ? [...rl].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))[0] : null;
-                  if (top && top.name) g.oppAce = top.name;
-                }
-              }
+              if (t) g.oppName = t.name;
             });
           }
           const userTeamStand = (targetSeason.standings || []).find(t => t.isUserTeam);
@@ -1936,8 +1915,10 @@
             }
           });
         }
+        if (typeof syncAllStandingsOvr === "function") syncAllStandingsOvr(targetSeason);
         if (persistAndRender && targetSeason === Season) {
           syncUserTeamRole(false);
+          syncAllStandingsOvr(Season);
           SaveManager.save(Season);
           renderHub();
         }
@@ -3879,20 +3860,43 @@
       return Math.max(58, Math.min(99, finalOvr));
     }
 
-    // Stage A: Single source of truth synchronizing displayed standings OVR with live roster OVR
+    // Stage A: Single source of truth synchronizing displayed standings OVR + live Ace + unplayed schedule oppAce
     function syncAllStandingsOvr(seasonObj = Season) {
       if (!seasonObj || !Array.isArray(seasonObj.standings)) return;
+      const p = seasonObj.player || {};
+      const stTot = seasonObj.seasonTotals || { gp: 0, pts: 0 };
+      const uPpg = stTot.gp > 0 ? (stTot.pts / stTot.gp) : (seasonObj._prevSeasonPpg || 0);
+      const aceByTeamId = {};
       for (const st of seasonObj.standings) {
-        const roster = st.isUserTeam ? seasonObj.userRoster : getLiveTeamRoster(st.id);
+        const roster = st.isUserTeam ? seasonObj.userRoster : getLiveTeamRoster(st.id, seasonObj.leagueId);
         if (Array.isArray(roster) && roster.length >= 5) {
           st.ovr = calcTeamStrength(roster, Boolean(st.isUserTeam));
+          const aceObj = st.isUserTeam
+            ? resolveTeamAce(roster, {
+                includeUser: true,
+                rotationKey: seasonObj.rotationKey || "ROOKIE",
+                ppg: uPpg,
+                coachTrust: typeof p.coachTrust === "number" ? p.coachTrust : 35
+              })
+            : resolveTeamAce(roster, { includeUser: false });
+          if (aceObj && aceObj.name) {
+            st.ace = aceObj.name;
+            aceByTeamId[st.id] = aceObj.name;
+          }
         }
+      }
+      if (Array.isArray(seasonObj.schedule)) {
+        seasonObj.schedule.forEach(g => {
+          if (g && !g.played && g.oppId && aceByTeamId[g.oppId]) {
+            g.oppAce = aceByTeamId[g.oppId];
+          }
+        });
       }
     }
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.7";
+    const APP_CACHE_NAME = "bt-cache-v2.0.8";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -5774,6 +5778,7 @@
 
       // Standings
       document.getElementById("standingsTitle").textContent = `🏆 ${league.name} 積分榜`;
+      syncAllStandingsOvr(Season);
       const sorted = [...Season.standings].sort((a, b) => (b.w - a.w) || ((b.pf - b.pa) - (a.pf - a.pa)));
       const leadW = sorted[0].w, leadL = sorted[0].l;
       document.getElementById("standingsBody").innerHTML = sorted.map((t, idx) => {
