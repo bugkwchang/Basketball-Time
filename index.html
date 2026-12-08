@@ -1494,7 +1494,7 @@
         <div class="setting-row" style="background:#FAF7F0;">
           <div>
             <div class="setting-title">ℹ️ 遊戲版本與離線快取</div>
-            <div class="setting-sub" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0</div>
+            <div class="setting-sub" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.1</div>
           </div>
           <span class="tag" style="font-size:11px;">最新建置</span>
         </div>
@@ -3696,7 +3696,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0";
+    const APP_CACHE_NAME = "bt-cache-v2.0.1";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -10842,7 +10842,7 @@
 
     const EVENT_EFF_LABELS = {
       threePt: "三分", midRange: "中投", inside: "內線", playmaking: "組織",
-      perimDef: "外防", intDef: "內防", rebound: "籃板", speed: "速度",
+      perimDef: "外防", intDef: "護框", rebound: "籃板", speed: "速度",
       vertical: "彈跳", strength: "力量", iq: "球商", grit: "意志",
       condition: "狀態", reputation: "名氣", coachTrust: "教練信任",
       rivalHeat: "宿敵火藥味", heightCm: "身高"
@@ -10851,9 +10851,14 @@
       if (!eff || typeof eff !== "object") return [];
       const items = [];
       for (const [k, v] of Object.entries(eff)) {
-        if (k === "setInjury" && v) { items.push({ text: "🩹 受傷風險", cls: "neg" }); continue; }
+        if (k === "setInjury" && v) { items.push({ text: "🩹 傷勢加重", cls: "neg" }); continue; }
         if (k === "clearInjury" && v) { items.push({ text: "💚 傷勢痊癒", cls: "pos" }); continue; }
         if (k === "midTransfer" && v) { items.push({ text: "🔄 季中轉隊", cls: "neu" }); continue; }
+        if (k === "addTrait" && typeof v === "string") {
+          const sk = DB && DB.skills && DB.skills.skills.find(s => s.id === v);
+          items.push({ text: `⚠️ 染上【${sk ? sk.name : v}】`, cls: "neg" });
+          continue;
+        }
         if (typeof v !== "number" || v === 0) continue;
         const lbl = EVENT_EFF_LABELS[k] || k;
         const unit = k === "heightCm" ? "cm" : (k === "condition" ? "%" : "");
@@ -10912,22 +10917,45 @@
       const ok = Math.random() <= rate;
       const out = ok ? ch.ok : ch.fail;
       const evtDeltas = {};
+      const actualEff = {};
+      const evtXpNotes = [];
       for (const [k, v] of Object.entries(out.eff || {})) {
-        if (k === "heightCm") { const prevH = p.heightCm; const hCap = POS_HEIGHT_CAP[p.pos] || 212; p.heightCm = Math.min(hCap, Math.max(165, p.heightCm + v)); if (p.heightCm !== prevH) evtDeltas.heightCm = p.heightCm - prevH; }
-        else if (p.stats[k] !== undefined) {
+        if (k === "heightCm") {
+          const prevH = p.heightCm;
+          const hCap = POS_HEIGHT_CAP[p.pos] || 212;
+          p.heightCm = Math.min(hCap, Math.max(165, p.heightCm + v));
+          if (p.heightCm !== prevH) { evtDeltas.heightCm = p.heightCm - prevH; actualEff.heightCm = p.heightCm - prevH; }
+        } else if (p.stats[k] !== undefined) {
           if (v > 0) {
             const r = addScaledProtagonistStat(p, k, v * 0.78, v >= 2, "EVENT");
-            if (r.gained > 0) evtDeltas[k] = (evtDeltas[k] || 0) + r.gained;
-          } else {
+            if (r.gained > 0) {
+              evtDeltas[k] = (evtDeltas[k] || 0) + r.gained;
+              actualEff[k] = (actualEff[k] || 0) + r.gained;
+            } else if (r.xpPct > 0) {
+              evtXpNotes.push(`${EVENT_EFF_LABELS[k] || k}熟練度 ${r.curXpPct}%`);
+            } else if (p.stats[k] >= (p.cap || 95)) {
+              evtXpNotes.push(`${EVENT_EFF_LABELS[k] || k}已達上限`);
+            }
+          } else if (v < 0) {
             const prev = p.stats[k];
             p.stats[k] = Math.min(p.cap, Math.max(40, prev + v));
-            if (p.stats[k] !== prev) evtDeltas[k] = p.stats[k] - prev;
+            if (p.stats[k] !== prev) { evtDeltas[k] = p.stats[k] - prev; actualEff[k] = p.stats[k] - prev; }
           }
-        }
-        else if (k === "condition") p.condition = Math.min(100, Math.max(0, (p.condition || 0) + v));
-        else if (k === "reputation") p.reputation = Math.min(100, Math.max(0, p.reputation + v));
-        else if (k === "rivalHeat") {
-          p.rivalHeat = Math.min(100, Math.max(0, (p.rivalHeat || 0) + v));
+        } else if (k === "condition") {
+          const prevC = Math.round(p.condition || 0);
+          p.condition = Math.min(100, Math.max(0, prevC + v));
+          const diffC = Math.round(p.condition) - prevC;
+          if (diffC !== 0) actualEff.condition = diffC;
+        } else if (k === "reputation") {
+          const prevR = Math.round(p.reputation || 0);
+          p.reputation = Math.min(100, Math.max(0, prevR + v));
+          const diffR = Math.round(p.reputation) - prevR;
+          if (diffR !== 0) actualEff.reputation = diffR;
+        } else if (k === "rivalHeat") {
+          const prevRH = Math.round(p.rivalHeat || 0);
+          p.rivalHeat = Math.min(100, Math.max(0, prevRH + v));
+          const diffRH = Math.round(p.rivalHeat) - prevRH;
+          if (diffRH !== 0) actualEff.rivalHeat = diffRH;
           const _evCtx = document.getElementById("evtChoicesBox")._nctx || getEventNameContext();
           const _rName = _evCtx && _evCtx.rivalName;
           if (_rName && _rName !== "對手王牌") {
@@ -10936,16 +10964,26 @@
             _ch.rivalries[_rName].heat = Math.min(100, Math.max(0, (_ch.rivalries[_rName].heat || 0) + v));
             if (_evCtx.rivalTeam) _ch.rivalries[_rName].team = _evCtx.rivalTeam;
           }
-        }
-        else if (k === "coachTrust") p.coachTrust = Math.min(100, Math.max(5, (p.coachTrust || 35) + v));
-        else if (k === "addTrait" && typeof v === "string" && !Season.equippedTraits.includes(v)) {
+        } else if (k === "coachTrust") {
+          const prevT = Math.round(typeof p.coachTrust === "number" ? p.coachTrust : 35);
+          p.coachTrust = Math.min(100, Math.max(5, prevT + v));
+          const diffT = Math.round(p.coachTrust) - prevT;
+          if (diffT !== 0) actualEff.coachTrust = diffT;
+        } else if (k === "addTrait" && typeof v === "string" && !Season.equippedTraits.includes(v)) {
           Season.equippedTraits.push(v);
+          actualEff.addTrait = v;
           const trSk = DB && DB.skills && DB.skills.skills.find(s => s.id === v);
           if (trSk && typeof showToast === "function") showToast(`⚠️ 遭遇挫折影響，染上負面特質【${trSk.name}】！（可透過極限特訓洗走）`);
-        }
-        else if (k === "setInjury") { p.injuryLevel = Math.min(3, getInjuryLevel(p) + 1); p.injured = true; }
-        else if (k === "clearInjury") { p.injuryLevel = 0; p.injured = false; }
-        else if (k === "midTransfer") {
+        } else if (k === "setInjury" && v) {
+          const prevInj = getInjuryLevel(p);
+          p.injuryLevel = Math.min(3, prevInj + 1); p.injured = true;
+          if (p.injuryLevel > prevInj) actualEff.setInjury = true;
+        } else if (k === "clearInjury" && v) {
+          const hadInj = p.injured || getInjuryLevel(p) > 0;
+          p.injuryLevel = 0; p.injured = false;
+          if (hadInj) actualEff.clearInjury = true;
+        } else if (k === "midTransfer" && v) {
+          actualEff.midTransfer = true;
           // Mid-season transfer to top contending team in current league!
           const prevTeam = Season.standings.find(t => t.isUserTeam);
           const topTeam = [...Season.standings].sort((a, b) => b.ovr - a.ovr).find(t => !t.isUserTeam);
@@ -10980,7 +11018,11 @@
       if (!Array.isArray(p.eventLog)) p.eventLog = [];
       const nctx = document.getElementById("evtChoicesBox")._nctx || getEventNameContext();
       const fmtTitle = formatEventText(evt.title, nctx);
-      const effTextLine = formatEventEffText(out.eff);
+      const effParts = [];
+      const baseEffText = formatEventEffText(actualEff);
+      if (baseEffText) effParts.push(baseEffText);
+      if (evtXpNotes.length) effParts.push(evtXpNotes.join("、"));
+      const effTextLine = effParts.join("、");
       const fmtOutNarrative = formatEventText(out.text, nctx);
       const fmtOut = effTextLine ? `${fmtOutNarrative}（實際效果：${effTextLine}）` : fmtOutNarrative;
       p.eventLog.unshift({
@@ -10999,7 +11041,7 @@
         document.getElementById("evtChoicesBox").style.display = "none";
         const rb = document.getElementById("evtResultBox");
         rb.style.display = "block";
-        const effPillsHtml = formatEventEffPills(out.eff, false);
+        const effPillsHtml = formatEventEffPills(actualEff, false);
         rb.innerHTML = `<div style="color:${ok ? "#15803D" : "#C81E1E"}; margin-bottom:4px;">${ok ? "✅ 經歷結果" : "⚠️ 意外波折"}</div><div>${fmtOutNarrative}</div>${effPillsHtml ? `<div class="eff-pills-row">${effPillsHtml}</div>` : ""}`;
         document.getElementById("btnCloseEvent").style.display = "inline-flex";
         const topCloseEvt2 = document.getElementById("btnTopCloseEvent");
