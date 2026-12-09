@@ -5,7 +5,7 @@
   const STYLE_ID = "bt-papercraft-intro-style";
   const OVERLAY_ID = "btPapercraftIntroOverlay";
   const VIDEO_SRC = "./assets/video/intro_opening.mp4?v=20261208v20p14";
-  const POSTER_SRC = "./assets/video/intro_poster.jpg?v=20261209v20p9";
+  const POSTER_SRC = "./assets/video/intro_poster.jpg?v=20261209v20p10";
   const CTA_REVEAL_SEC = 19.85;
 
   function injectStyles() {

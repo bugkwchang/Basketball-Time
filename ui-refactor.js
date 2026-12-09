@@ -558,38 +558,17 @@ window.BTUI = (() => {
       </div>`;
     }
 
-    const compact = totalCount > 6;
-    const shortEffect = (sk) => {
-      const raw = String(sk.effectDesc || sk.desc || sk.triggerDesc || "").replace(/^【[^】]+】\s*/, "").trim();
-      return raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
-    };
-
     const renderGroup = (title, cls, items, extraTag = null, hint = "") => {
       const count = items.length + (extraTag ? 1 : 0);
       if (!count) return "";
-      if (compact) {
-        const extraHtml = extraTag ? `<span class="pd-sk-chip is-phys">${extraTag.label}</span>` : "";
-        const pillsHtml = items.map(s =>
-          `<button type="button" class="pd-sk-chip ${cls}" data-skill-id="${escAttr(s.id)}">${_esc(s.name)}</button>`
-        ).join("");
-        return `
-          <div class="pd-sk-group">
-            <div class="pd-sk-ghead"><span class="pd-sk-gtitle ${cls}">${title} (${count})</span>${hint ? `<span class="pd-sk-ghint">${hint}</span>` : ""}</div>
-            <div class="pd-sk-pill-grid">${extraHtml}${pillsHtml}</div>
-          </div>`;
-      }
-      const extraCard = extraTag
-        ? `<div class="pd-sk-card is-phys"><div class="pd-sk-cname">${extraTag.label}</div><div class="pd-sk-cdesc">先天體型與場上對位優勢</div></div>`
-        : "";
-      const cardsHtml = items.map(s => `
-        <button type="button" class="pd-sk-card ${cls}" data-skill-id="${escAttr(s.id)}">
-          <div class="pd-sk-cname">${_esc(s.name)}</div>
-          <div class="pd-sk-cdesc">${_esc(shortEffect(s))}</div>
-        </button>`).join("");
+      const extraHtml = extraTag ? `<span class="pd-sk-chip is-phys">${_esc(extraTag.label)}</span>` : "";
+      const pillsHtml = items.map(s =>
+        `<button type="button" class="pd-sk-chip ${cls}" data-skill-id="${escAttr(s.id)}">${_esc(s.name)}</button>`
+      ).join("");
       return `
         <div class="pd-sk-group">
           <div class="pd-sk-ghead"><span class="pd-sk-gtitle ${cls}">${title} (${count})</span>${hint ? `<span class="pd-sk-ghint">${hint}</span>` : ""}</div>
-          <div class="pd-sk-card-grid">${extraCard}${cardsHtml}</div>
+          <div class="pd-sk-pill-grid">${extraHtml}${pillsHtml}</div>
         </div>`;
     };
 

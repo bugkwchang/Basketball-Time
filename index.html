@@ -613,8 +613,8 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p9" />
-  <script src="./intro-papercraft.js?v=20261209v20p9" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p10" />
+  <script src="./intro-papercraft.js?v=20261209v20p10" defer></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -841,7 +841,7 @@
       <!-- TAB 1: 【比賽】一頁精簡主頁 -->
       <section id="htab-match" class="hub-panel">
         <div class="next-match-hero">
-          <img src="./assets/images/cover_season_hub.webp?v=20261209v20p9" loading="eager" decoding="async" alt="賽季主視覺" />
+          <img src="./assets/images/cover_season_hub.webp?v=20261209v20p10" loading="eager" decoding="async" alt="賽季主視覺" />
           <div class="next-match-inner">
             <div style="width:100%;">
               <div style="font-size:11px; font-weight:900; color:#FACC15;" id="nmStageTag">例行賽 第 1 輪</div>
@@ -1607,7 +1607,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261209v20p9"></script>
+  <script src="./ui-refactor.js?v=20261209v20p10"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1627,7 +1627,7 @@
     window.escapeHtml = escapeHtml;
 
     const CUTIN_ART_REGISTRY = {
-      default: "./assets/images/cover_season_hub.webp?v=20261209v20p9",
+      default: "./assets/images/cover_season_hub.webp?v=20261209v20p10",
       fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=20261206v20p5",
       corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp?v=20261206v20p5",
       tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp?v=20261206v20p5",
@@ -2283,13 +2283,14 @@
       const catColor = sk.category === "RED_TRAIT" ? "#C81E1E" : (isLegendBadge ? "#92400E" : (sk.category === "BADGE" ? "#B45309" : "#1D4ED8"));
       pop.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px; border-bottom:2px solid var(--ink); padding-bottom:4px;">
-          <strong style="font-size:13.5px;">${sk.name}</strong>
-          <span style="font-size:10.5px; font-weight:900; color:${catColor};">[${catMap[sk.category] || sk.category}]</span>
+          <strong style="font-size:13.5px;">${escapeHtml(sk.name)}</strong>
+          <span style="font-size:10.5px; font-weight:900; color:${catColor};">[${escapeHtml(catMap[sk.category] || sk.category)}]</span>
         </div>
-        <div style="font-size:11px; font-weight:800; color:#555; margin-bottom:4px;">⚡ 觸發條件：${sk.triggerDesc || "符合條件時自動觸發"}</div>
-        <div style="font-size:12px;">${sk.desc || "於比賽中提供對應數值或動作加成。"}</div>
+        <div style="font-size:11px; font-weight:800; color:#555; margin-bottom:4px;">⚡ 觸發條件：${escapeHtml(sk.triggerDesc || "符合條件時自動觸發")}</div>
+        <div style="font-size:12px;">${escapeHtml(sk.desc || "於比賽中提供對應數值或動作加成。")}</div>
         <div style="margin-top:6px; font-size:10px; color:#888; text-align:right;">點擊任意空白處關閉</div>
       `;
+      pop.style.zIndex = "9960";
       pop.classList.remove("hidden");
       const r = anchorEl.getBoundingClientRect();
       const pw = pop.offsetWidth || 270, ph = pop.offsetHeight || 130;
@@ -3914,7 +3915,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.9";
+    const APP_CACHE_NAME = "bt-cache-v2.0.10";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -9139,11 +9140,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261209v20p9";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261209v20p10";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261209v20p9";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261209v20p10";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261209v20p9";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261209v20p10";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
@@ -9485,18 +9486,7 @@
       ctx.restore();
 
       const ox = w * 0.04, oy = h * 0.14, cw = w * 0.92, ch = h * 0.79;
-      if (Match.phase === "BULLET" && Match.activeScenario) {
-        const tagTxt = `📍 ${Match.activeScenario.label}`;
-        const tagFontPx = Math.max(11, Math.round(ch * 0.052));
-        ctx.font = `900 ${tagFontPx}px "Noto Sans TC", sans-serif`;
-        const maxBoxW = Math.max(120, cw - 16);
-        const boxW = Math.min(maxBoxW, Math.max(140, ctx.measureText(tagTxt).width + 22));
-        const boxH = Math.max(22, ch * 0.115);
-        ctx.fillStyle = "rgba(17,17,17,0.92)"; ctx.fillRect(ox + 8, oy + 8, boxW, boxH);
-        ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 2; ctx.strokeRect(ox + 8, oy + 8, boxW, boxH);
-        ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        drawFittedText(ctx, tagTxt, ox + 16, oy + 8 + boxH * 0.5, boxW - 16, 900, tagFontPx, "#FACC15");
-      }
+      // Bullet-time scenario title is already shown cleanly in #bulletBanner below the court (no duplicate canvas box)
       if (Match.userPlayer && !Match.userPlayer.onFloor && Match.phase === "PLAYING") {
         ctx.fillStyle = "rgba(17,17,17,0.82)"; ctx.fillRect(0, h * 0.41, w, h * 0.18);
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
