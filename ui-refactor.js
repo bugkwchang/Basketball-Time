@@ -1032,7 +1032,7 @@ window.BTUI = (() => {
     if (trainBtnTitle) trainBtnTitle.textContent = `🏋️ 培育特訓（剩餘 ${p.ap} 行動力）`;
     if (trainBtnSub) {
       trainBtnSub.textContent = p.ap > 0
-        ? (p.injured ? "⚠️ 輕微拉傷中，點擊理療或特訓" : "點開選擇特訓、恢復與極限 QTE")
+        ? (p.injured ? "⚠️ 輕微拉傷中，點擊理療或特訓" : "點開選擇特訓、恢復與極限挑戰")
         : "本週行動力已用完，下場賽後補滿";
     }
 
@@ -2080,7 +2080,7 @@ window.BTUI = (() => {
     match.phase = "PLAYING";
     match.simAccumulator = 0;
     SoundFX.whistle();
-    broadcast("🎓 【新手教學賽】最後 2 分鐘決勝試訓！留意「子彈時間」選卡與 QTE 黃金區間鎖定！", true);
+    broadcast("🎓 【新手教學賽】最後 2 分鐘決勝試訓！留意「子彈時間」選卡與黃金區間精準鎖定！", true);
     updateHUD();
   }
 
@@ -2104,10 +2104,10 @@ window.BTUI = (() => {
       subTag: `試訓比分 ${match ? match.homeScore : 0} : ${match ? match.awayScore : 0}`,
       mvpBadge: "⭐ 新手引導 3/3 達成",
       mvpTitle: `${season && season.player ? season.player.name : "新秀"} 完成高一入隊試訓！`,
-      mvpSub: `教學賽拿下 ${u.pts} 分 ${(u.oreb || 0) + (u.dreb || 0)} 板 ${u.ast} 助（本場不計入正式戰績）。你已經掌握子彈時間與 QTE 節奏！`,
+      mvpSub: `教學賽拿下 ${u.pts} 分 ${(u.oreb || 0) + (u.dreb || 0)} 板 ${u.ast} 助（本場不計入正式戰績）。你已經掌握子彈時間與出手判定節奏！`,
       gains: [
         { label: "教學賽得分", value: `${u.pts} 分`, dir: u.pts > 0 ? "up" : "flat", note: "試訓手感熱身" },
-        { label: "完美判定次數", value: `${(match && match.perfectsTotal) || 0} 次`, dir: (match && match.perfectsTotal) > 0 ? "up" : "flat", note: "QTE 精準鎖定" },
+        { label: "完美判定次數", value: `${(match && match.perfectsTotal) || 0} 次`, dir: (match && match.perfectsTotal) > 0 ? "up" : "flat", note: "時機精準鎖定" },
         { label: "正式球季 AP", value: "2 / 2 AP↑", dir: "up", note: "已解鎖場外特訓" }
       ],
       nextGoal: "正式踏入日本全國高校大賽！點頂部「開始下一場比賽」或去【培育】。",
