@@ -90,7 +90,7 @@
       "category": "BLUE_TRAIT",
       "iqBonus": 4,
       "triggerDesc": "第 4 節最後 3 分鐘、分差 ≤ 6 分進攻回合",
-      "desc": "關鍵時刻越打越冷靜！命中率 +12%、QTE 完美判定區擴大 25%，臨場判讀更精準。",
+      "desc": "關鍵時刻越打越冷靜！命中率 +12%、完美判定區擴大 25%，臨場判讀更精準。",
       "conditions": [
         {
           "field": "quarter",
@@ -240,7 +240,7 @@
       "category": "BLUE_TRAIT",
       "iqBonus": 2,
       "triggerDesc": "第 4 節防守回合",
-      "desc": "末節專盯傳球路線！第 4 節防守判定成功率 +12%、完美 QTE 範圍 +18%。",
+      "desc": "末節專盯傳球路線！第 4 節防守判定成功率 +12%、完美判定區 +18%。",
       "conditions": [
         {
           "field": "quarter",
@@ -304,7 +304,7 @@
       "category": "RED_TRAIT",
       "iqBonus": -6,
       "triggerDesc": "連續打鐵 ≥ 2 球（可透過 2 AP 極限特訓洗走）",
-      "desc": "手感極易起伏！連失兩球後信心受挫，命中率 -10%、QTE 完美區縮小 18%。",
+      "desc": "手感極易起伏！連失兩球後信心受挫，命中率 -10%、完美判定區縮小 18%。",
       "conditions": [
         {
           "field": "missStreak",
@@ -401,7 +401,7 @@
       "category": "BADGE",
       "iqBonus": 2,
       "triggerDesc": "三分區域進攻出手",
-      "desc": "頂級外線神射手！三分出手命中率 +11%、解鎖專屬【底角冷箭】招牌 Cut-in 大招。",
+      "desc": "頂級外線神射手！三分出手命中率 +11%、解鎖專屬【底角冷箭】招牌特寫大招。",
       "conditions": [
         {
           "field": "shotZone",
@@ -429,7 +429,7 @@
       "category": "BADGE",
       "iqBonus": 1,
       "triggerDesc": "禁區終結進攻",
-      "desc": "內線強攻無解！禁區終結命中率 +10%、解鎖專屬【戰斧隔扣】招牌 Cut-in 大招。",
+      "desc": "內線強攻無解！禁區終結命中率 +10%、解鎖專屬【戰斧隔扣】招牌特寫大招。",
       "conditions": [
         {
           "field": "shotZone",
@@ -457,7 +457,7 @@
       "category": "BADGE",
       "iqBonus": 2,
       "triggerDesc": "所有防守回合",
-      "desc": "窒息式貼防！防守判定 +10%、大幅提高外線抄截率，並解鎖【外線封阻】與【追魂釘板】防守 Cut-in。",
+      "desc": "窒息式貼防！防守判定 +10%、大幅提高外線抄截率，並解鎖【外線封阻】與【追魂釘板】防守特寫。",
       "conditions": [
         {
           "field": "possession",
@@ -490,7 +490,7 @@
       "category": "BADGE",
       "iqBonus": 2,
       "triggerDesc": "中距離跳投與翻身後仰",
-      "desc": "古典中投大師！中距離出手命中率 +12%、QTE 完美區 +18%，解鎖【幻影後仰】Cut-in。",
+      "desc": "古典中投大師！中距離出手命中率 +12%、完美判定區 +18%，解鎖【幻影後仰】特寫。",
       "conditions": [
         {
           "field": "shotZone",
@@ -551,7 +551,7 @@
       "category": "BADGE",
       "iqBonus": 1,
       "triggerDesc": "防守回合護框封阻",
-      "desc": "籃底絕對威懾！防守判定 +12%、封阻成功率大幅提高，解鎖【追魂釘板】Cut-in。",
+      "desc": "籃底絕對威懾！防守判定 +12%、封阻成功率大幅提高，解鎖【追魂釘板】特寫。",
       "conditions": [
         {
           "field": "possession",
@@ -579,7 +579,7 @@
       "category": "BADGE",
       "iqBonus": 0,
       "triggerDesc": "禁區突破與暴扣",
-      "desc": "無視防守強行起飛！禁區終結 +9%、完美 QTE 命中率提升，解鎖【戰斧隔扣】Cut-in。",
+      "desc": "無視防守強行起飛！禁區終結 +9%、完美出手命中率提升，解鎖【戰斧隔扣】特寫。",
       "conditions": [
         {
           "field": "shotZone",
@@ -634,7 +634,7 @@
       "name": "🔥 ZONE 領域覺醒",
       "category": "SYSTEM",
       "iqBonus": 0,
-      "triggerDesc": "連續 2 次 QTE 完美判定自動開啟",
+      "triggerDesc": "連續 2 次完美判定自動開啟",
       "desc": "進入無我境界！全領域命中率 +15%、解鎖第 4 張隱藏金卡【ZONE 無我三分】，持續 3 回合。",
       "conditions": [
         {
@@ -956,7 +956,7 @@
       "category": "BLUE_TRAIT",
       "iqBonus": 5,
       "triggerDesc": "全場常駐",
-      "desc": "完全不受氣氛或連鐵影響心態！大幅提升選項判斷準確度與 QTE 穩定度。",
+      "desc": "完全不受氣氛或連鐵影響心態！大幅提升選項判斷準確度與出手判定穩定度。",
       "conditions": [],
       "modifiers": [
         {
@@ -1166,7 +1166,7 @@
       "category": "RED_TRAIT",
       "iqBonus": -3,
       "triggerDesc": "組織與傳球回合（可極限特訓洗走）",
-      "desc": "受壓迫時護球不穩！傳球組織判定 -9%、QTE 完美區縮小 12%。",
+      "desc": "受壓迫時護球不穩！傳球組織判定 -9%、完美判定區縮小 12%。",
       "conditions": [
         {
           "field": "shotZone",
@@ -1193,7 +1193,7 @@
       "category": "BADGE",
       "iqBonus": 2,
       "triggerDesc": "三分區域出手",
-      "desc": "剛過半場就入射程！三分命中率 +12%、張力累積 +18%，解鎖【底角冷箭】Cut-in。",
+      "desc": "剛過半場就入射程！三分命中率 +12%、張力累積 +18%，解鎖【底角冷箭】特寫。",
       "conditions": [
         {
           "field": "shotZone",
@@ -1219,7 +1219,7 @@
         }
       ],
       "badgeGrade": "LEGEND",
-      "effectDesc": "剛過半場就進入射程！三分命中率 +12%、張力累積 +18%，解鎖【超遠死神三分】Cut-in。"
+      "effectDesc": "剛過半場就進入射程！三分命中率 +12%、張力累積 +18%，解鎖【超遠死神三分】特寫。"
     },
     {
       "id": "ankle_breaker_t3",
@@ -1227,7 +1227,7 @@
       "category": "BADGE",
       "iqBonus": 1,
       "triggerDesc": "中距離或禁區持球單打",
-      "desc": "急停變向晃倒對手！單打命中率 +9%、QTE 完美判定區擴大 18%。",
+      "desc": "急停變向晃倒對手！單打命中率 +9%、完美判定區擴大 18%。",
       "conditions": [
         {
           "field": "shotZone",
@@ -1312,7 +1312,7 @@
       "category": "BADGE",
       "iqBonus": 1,
       "triggerDesc": "三分線出手",
-      "desc": "底角埋伏手起刀落！三分命中率 +9%、解鎖【底角冷箭】Cut-in。",
+      "desc": "底角埋伏手起刀落！三分命中率 +9%、解鎖【底角冷箭】特寫。",
       "conditions": [
         {
           "field": "shotZone",
@@ -1422,7 +1422,7 @@
       "category": "BADGE",
       "iqBonus": 1,
       "triggerDesc": "防守回合",
-      "desc": "快攻回防從天而降釘板封阻！防守判定 +11%，解鎖【追魂釘板】Cut-in。",
+      "desc": "快攻回防從天而降釘板封阻！防守判定 +11%，解鎖【追魂釘板】特寫。",
       "conditions": [
         {
           "field": "possession",
@@ -1473,7 +1473,7 @@
       "category": "BADGE",
       "iqBonus": 0,
       "triggerDesc": "禁區進攻回合",
-      "desc": "衝搶進攻籃板直接補扣得分！禁區終結 +9%、解鎖【戰斧隔扣】Cut-in。",
+      "desc": "衝搶進攻籃板直接補扣得分！禁區終結 +9%、解鎖【戰斧隔扣】特寫。",
       "conditions": [
         {
           "field": "shotZone",
@@ -1494,7 +1494,7 @@
         }
       ],
       "badgeGrade": "SIGNATURE",
-      "effectDesc": "衝搶進攻籃板直接補扣得分！禁區終結 +9%，解鎖【霸王補扣】Cut-in。"
+      "effectDesc": "衝搶進攻籃板直接補扣得分！禁區終結 +9%，解鎖【霸王補扣】特寫。"
     },
     {
       "id": "dream_shake_t4",
@@ -1502,7 +1502,7 @@
       "category": "BADGE",
       "iqBonus": 2,
       "triggerDesc": "中距離與低位背打",
-      "desc": "連環假動作點飛防守者！中投與背打命中率 +11%，解鎖【幻影後仰】Cut-in。",
+      "desc": "連環假動作點飛防守者！中投與背打命中率 +11%，解鎖【幻影後仰】特寫。",
       "conditions": [
         {
           "field": "shotZone",
@@ -1526,7 +1526,7 @@
         }
       ],
       "badgeGrade": "LEGEND",
-      "effectDesc": "連環假動作晃飛防守者！中投與背打命中率 +11%，解鎖【低位夢幻步】Cut-in。"
+      "effectDesc": "連環假動作晃飛防守者！中投與背打命中率 +11%，解鎖【低位夢幻步】特寫。"
     },
     {
       "id": "pullup_shot_t3",
@@ -1534,7 +1534,7 @@
       "category": "BADGE",
       "iqBonus": 1,
       "triggerDesc": "中距離或三分急停跳投",
-      "desc": "高速運球中瞬間急停拔起！中遠投命中率 +8%、完美 QTE 額外加成 +5%。",
+      "desc": "高速運球中瞬間急停拔起！中遠投命中率 +8%、完美出手額外加成 +5%。",
       "conditions": [
         {
           "field": "shotZone",
@@ -1565,7 +1565,7 @@
       "category": "BADGE",
       "iqBonus": 0,
       "triggerDesc": "體力 ≥ 55% 禁區進攻",
-      "desc": "快攻推進無人能擋！禁區終結 +10%、解鎖【戰斧隔扣】Cut-in。",
+      "desc": "快攻推進無人能擋！禁區終結 +10%、解鎖【戰斧隔扣】特寫。",
       "conditions": [
         {
           "field": "staminaPct",
@@ -1598,7 +1598,7 @@
       "category": "BADGE",
       "iqBonus": 3,
       "triggerDesc": "進攻回合",
-      "desc": "忽快忽慢玩弄防守重心！進攻命中率 +6%、QTE 完美區擴大 14%。",
+      "desc": "忽快忽慢玩弄防守重心！進攻命中率 +6%、完美判定區擴大 14%。",
       "conditions": [
         {
           "field": "possession",
