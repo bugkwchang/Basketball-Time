@@ -1,12 +1,12 @@
 /* 籃球時光 Offline Service Worker (PWA V2.0 — Lean Precache + Runtime Cache) */
-const CACHE_NAME = "bt-cache-v2.0.12";
+const CACHE_NAME = "bt-cache-v2.0.13";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261209v20p12",
-  "./ui-refactor.js?v=20261209v20p12",
-  "./intro-papercraft.js?v=20261209v20p12",
-  "./assets/video/intro_poster.jpg?v=20261209v20p12",
+  "./ui-refactor.css?v=20261209v20p13",
+  "./ui-refactor.js?v=20261209v20p13",
+  "./intro-papercraft.js?v=20261209v20p13",
+  "./assets/video/intro_poster.jpg?v=20261209v20p13",
   "./manifest.json",
   "./assets/icon.svg",
   "./i18n/zh-Hant.json",
@@ -18,10 +18,10 @@ const CORE_ASSETS = [
   "./data/origins.json",
   "./data/events.json",
   "./assets/images/cover_title.webp",
-  "./assets/images/cover_season_hub.webp?v=20261209v20p12",
-  "./assets/images/court_25d_horizontal.webp?v=20261209v20p12",
-  "./assets/images/chibi_home_5x2.webp?v=20261209v20p12",
-  "./assets/images/chibi_away_5x2.webp?v=20261209v20p12"
+  "./assets/images/cover_season_hub.webp?v=20261209v20p13",
+  "./assets/images/court_25d_horizontal.webp?v=20261209v20p13",
+  "./assets/images/chibi_home_5x2.webp?v=20261209v20p13",
+  "./assets/images/chibi_away_5x2.webp?v=20261209v20p13"
 ];
 
 self.addEventListener("install", (event) => {

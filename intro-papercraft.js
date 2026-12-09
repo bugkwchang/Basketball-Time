@@ -4,9 +4,9 @@
 
   const STYLE_ID = "bt-papercraft-intro-style";
   const OVERLAY_ID = "btPapercraftIntroOverlay";
-  const VIDEO_SRC = "./assets/video/intro_opening.mp4?v=20261208v20p14";
-  const POSTER_SRC = "./assets/video/intro_poster.jpg?v=20261209v20p12";
-  const CTA_REVEAL_SEC = 19.85;
+  const VIDEO_SRC = "./assets/video/intro_opening.mp4?v=20261209v20p13";
+  const POSTER_SRC = "./assets/video/intro_poster.jpg?v=20261209v20p13";
+  const CTA_REVEAL_SEC = 26.80;
 
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
@@ -278,7 +278,7 @@
       const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 0.016;
       lastTs = now;
 
-      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 21.63;
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 29.02;
       const cur = ended ? dur : (video.currentTime || 0);
       progFill.style.width = `${Math.min(100, (cur / dur) * 100).toFixed(1)}%`;
 
