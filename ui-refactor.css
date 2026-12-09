@@ -7309,3 +7309,88 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
   color: #B91C1C;
   font-weight: 900;
 }
+
+/* =========================================================================
+   V2.0.9 MATCH UI POLISH: COMMENTARY ELLIPSIS/WRAP + READABLE MATCHUP BAR
+   ========================================================================= */
+body.bt-v19-p1 #viewMatch.active #commentaryBox .comm-live-line {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #commentaryBox #commHeadline {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  display: block !important;
+}
+
+body.bt-v19-p1 #viewMatch.active #commentaryBox:not(.compact) #commHeadline {
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  line-height: 1.32 !important;
+  word-break: break-word !important;
+}
+
+/* Readable Matchup Power Bar inside Bottom Tactical Options (#bulletPanel) */
+.bt-matchup-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  margin-bottom: 6px;
+  border-radius: 4px;
+  border: 2px solid #111111;
+  background: #18181B;
+  color: #FAF7F0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  flex-shrink: 0;
+  box-shadow: 2px 2px 0 #111111;
+}
+.bt-matchup-bar .mu-lbl {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #FACC15;
+  flex-shrink: 0;
+}
+.bt-matchup-bar .mu-score {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+.bt-matchup-bar .mu-score strong {
+  font-size: 14px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.bt-matchup-bar .mu-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 11.5px;
+  font-weight: 900;
+  border: 1.5px solid rgba(255,255,255,0.22);
+}
+.bt-matchup-bar.adv { border-color: #0284C7; }
+.bt-matchup-bar.adv .mu-badge { background: rgba(14, 165, 233, 0.24); color: #7DD3FC; border-color: #38BDF8; }
+.bt-matchup-bar.dis { border-color: #DC2626; }
+.bt-matchup-bar.dis .mu-badge { background: rgba(239, 68, 68, 0.24); color: #FCA5A5; border-color: #F87171; }
+.bt-matchup-bar.even { border-color: #D97706; }
+.bt-matchup-bar.even .mu-badge { background: rgba(245, 158, 11, 0.24); color: #FDE68A; border-color: #FBBF24; }

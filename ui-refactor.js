@@ -663,7 +663,7 @@ window.BTUI = (() => {
       const nameLen = Array.from(rawName).length;
       nameEl.classList.toggle("is-long-name", nameLen >= 7 && nameLen <= 9);
       nameEl.classList.toggle("is-xlong-name", nameLen >= 10);
-      nameEl.innerHTML = `<span class="pd-num-badge">${numStr}</span><span class="pd-name-text"></span>`;
+      nameEl.innerHTML = `<span class="pd-num-badge">${_esc(numStr)}</span><span class="pd-name-text"></span>`;
       const txtSpan = nameEl.querySelector(".pd-name-text");
       if (txtSpan) txtSpan.textContent = rawName;
     }
@@ -686,7 +686,7 @@ window.BTUI = (() => {
     if (rankStr) metaChips.push(rankStr);
     const subEl = document.getElementById("pdHeroSub");
     if (subEl) {
-      subEl.innerHTML = metaChips.map(t => `<span class="pd-meta-chip">${t}</span>`).join("");
+      subEl.innerHTML = metaChips.map(t => `<span class="pd-meta-chip">${_esc(t)}</span>`).join("");
     }
     document.getElementById("pdOvrVal").textContent = ovr;
     document.getElementById("pdOvrCmp").textContent = `均${avgOvr} (${diff >= 0 ? "+" : ""}${diff})`;
@@ -1519,9 +1519,9 @@ window.BTUI = (() => {
         fvEl.style.display = "block";
         fvEl.className = `focus-verdict-pill ${fr.met ? "met" : "missed"}`;
         if (fr.met) {
-          fvEl.innerHTML = `${fr.defied ? "⚡ 違背指示但用實力正名！" : "🎯 教練指令達成！"}【${fr.title}】（${fr.progress}）→ 獲得：<strong>${fr.rewardApplied}</strong>${fr.penaltyApplied ? `<br/>⚠️ 開賽磨合代價：${fr.penaltyApplied}` : ""}`;
+          fvEl.innerHTML = `${fr.defied ? "⚡ 違背指示但用實力正名！" : "🎯 教練指令達成！"}【${_esc(fr.title)}】（${_esc(fr.progress)}）→ 獲得：<strong>${_esc(fr.rewardApplied)}</strong>${fr.penaltyApplied ? `<br/>⚠️ 開賽磨合代價：${_esc(fr.penaltyApplied)}` : ""}`;
         } else {
-          fvEl.innerHTML = `${fr.defied ? "🚨 違背教練指示且未達標！" : "📋 教練指令未達標"}【${fr.title}】（${fr.progress} · 目標：${fr.label}）${fr.penaltyApplied ? `<br/>懲罰：<strong>${fr.penaltyApplied}</strong>` : ""}`;
+          fvEl.innerHTML = `${fr.defied ? "🚨 違背教練指示且未達標！" : "📋 教練指令未達標"}【${_esc(fr.title)}】（${_esc(fr.progress)} · 目標：${_esc(fr.label)}）${fr.penaltyApplied ? `<br/>懲罰：<strong>${_esc(fr.penaltyApplied)}</strong>` : ""}`;
         }
       } else {
         fvEl.style.display = "none";
@@ -2145,7 +2145,7 @@ window.BTUI = (() => {
     return season.leaguePlayerTotals;
   }
 
-  function recordMatchToLeagueTotals(teamId, teamName, playerList) {
+  function recordMatchToLeagueTotals(teamId, teamName, playerList, oppName = "") {
     const season = getSeason();
     const totals = ensureLeaguePlayerTotals();
     if (!Array.isArray(playerList)) return;
@@ -2187,12 +2187,12 @@ window.BTUI = (() => {
           name: pl.name, isUser: Boolean(pl.isUser),
           pts: pl.pts || 0, reb: (pl.oreb || 0) + (pl.dreb || 0),
           ast: pl.ast || 0, stl: pl.stl || 0, blk: pl.blk || 0
-        }, { teamName });
+        }, { teamName, oppName: oppName || "" });
       }
     }
   }
 
-  function recordSimulatedTeamGame(teamId, teamName, teamPts, leagueObj) {
+  function recordSimulatedTeamGame(teamId, teamName, teamPts, leagueObj, oppName = "") {
     const db = getDB();
     const lg = leagueObj || (db && db.leagues && db.leagues.leagues.find(l => l.id === (getSeason() && getSeason().leagueId)));
     if (!lg) return;
@@ -2257,7 +2257,7 @@ window.BTUI = (() => {
       pts: ptsArr[i], oreb: Math.floor(rebArr[i] * 0.3), dreb: Math.ceil(rebArr[i] * 0.7),
       ast: astArr[i], stl: stlArr[i], blk: blkArr[i]
     }));
-    recordMatchToLeagueTotals(teamId, teamName, boxList);
+    recordMatchToLeagueTotals(teamId, teamName, boxList, oppName || "");
   }
 
   function backfillTotalsFromLegacySave() {
@@ -2272,8 +2272,8 @@ window.BTUI = (() => {
     // Replay actual recorded boxScores from schedule
     for (const g of (season.schedule || [])) {
       if (g.played && g.boxScore) {
-        recordMatchToLeagueTotals(uTeam.id, uTeam.name, g.boxScore.homeTeam || []);
-        recordMatchToLeagueTotals(g.oppId, g.oppName, g.boxScore.awayTeam || []);
+        recordMatchToLeagueTotals(uTeam.id, uTeam.name, g.boxScore.homeTeam || [], g.oppName || "");
+        recordMatchToLeagueTotals(g.oppId, g.oppName, g.boxScore.awayTeam || [], uTeam.name || "");
       }
     }
     // Backfill remaining teams up to their actual standings GP & PF
@@ -2288,7 +2288,7 @@ window.BTUI = (() => {
       for (let k = 0; k < remGp; k++) {
         const gamePts = k === remGp - 1 ? remPf : Math.max(30, Math.round(remPf / (remGp - k)));
         remPf = Math.max(0, remPf - gamePts);
-        recordSimulatedTeamGame(st.id, st.name, gamePts, league);
+        recordSimulatedTeamGame(st.id, st.name, gamePts, league, "聯盟對手");
       }
     }
   }
@@ -4019,7 +4019,7 @@ window.BTUI = (() => {
             <span class="bt-p1-panel-tag" id="btP1PanelTag">先發主力</span>
           </div>
           <div class="bt-p1-pillar3" id="btP1Pillar3"></div>
-          <div class="bt-p1-pillar-hint" id="btP1PillarHint">點擊查看完整 12 項球探卡 ›</div>
+          <div class="bt-p1-pillar-hint" id="btP1PillarHint">※ 總評 OVR 含位置權重與技能加成 · 點擊看 12 項球探卡 ›</div>
         </div>
         <div class="bt-p1-next-strip" id="btP1NextStrip"></div>
         <button type="button" class="bt-p1-primary-cta" id="btP1BigCta">🏀 開始下一場比賽</button>

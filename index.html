@@ -613,8 +613,8 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p8" />
-  <script src="./intro-papercraft.js?v=20261208v20p14" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=20261209v20p9" />
+  <script src="./intro-papercraft.js?v=20261209v20p9" defer></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -841,7 +841,7 @@
       <!-- TAB 1: 【比賽】一頁精簡主頁 -->
       <section id="htab-match" class="hub-panel">
         <div class="next-match-hero">
-          <img src="./assets/images/cover_season_hub.webp" loading="eager" decoding="async" alt="賽季主視覺" />
+          <img src="./assets/images/cover_season_hub.webp?v=20261209v20p9" loading="eager" decoding="async" alt="賽季主視覺" />
           <div class="next-match-inner">
             <div style="width:100%;">
               <div style="font-size:11px; font-weight:900; color:#FACC15;" id="nmStageTag">例行賽 第 1 輪</div>
@@ -1172,6 +1172,7 @@
             <span class="sit-stamp" id="bulletBanner">⚡ 進攻・持球單打</span>
             <span style="font-size:11.5px; font-weight:900; color:var(--ink-soft);" id="bulletSub">🏀 你持球</span>
           </div>
+          <div class="bt-matchup-bar" id="bulletMatchupBar" style="display:none;"></div>
           <div class="card-grid" id="bulletCardGrid"></div>
         </div>
 
@@ -1606,7 +1607,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261209v20p8"></script>
+  <script src="./ui-refactor.js?v=20261209v20p9"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1626,7 +1627,7 @@
     window.escapeHtml = escapeHtml;
 
     const CUTIN_ART_REGISTRY = {
-      default: "./assets/images/cover_season_hub.webp?v=20261206v20p5",
+      default: "./assets/images/cover_season_hub.webp?v=20261209v20p9",
       fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=20261206v20p5",
       corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp?v=20261206v20p5",
       tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp?v=20261206v20p5",
@@ -1693,9 +1694,19 @@
       cutin_neg_def_blown_p2: "./assets/images/cutin_neg_def_blown_p2.webp?v=20261206v20p5"
     };
     const LoadedImages = {};
-    function preloadCutinImages() {
-      for (const [k, src] of Object.entries(CUTIN_ART_REGISTRY)) {
-        if (LoadedImages[k]) continue;
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    window.escapeHtml = escapeHtml;
+    function getCutinImage(key) {
+      const k = (key && CUTIN_ART_REGISTRY[key]) ? key : "default";
+      if (!LoadedImages[k]) {
+        const src = CUTIN_ART_REGISTRY[k] || CUTIN_ART_REGISTRY.default;
         const im = new Image();
         im.decoding = "async";
         im.onload = () => { im._loaded = true; };
@@ -1705,6 +1716,13 @@
         };
         im.src = src;
         LoadedImages[k] = im;
+      }
+      return LoadedImages[k];
+    }
+    function preloadCutinImages(keys) {
+      const list = Array.isArray(keys) ? keys : [];
+      for (const k of list) {
+        if (k && CUTIN_ART_REGISTRY[k]) getCutinImage(k);
       }
     }
 
@@ -3896,7 +3914,7 @@
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
     const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.8";
+    const APP_CACHE_NAME = "bt-cache-v2.0.9";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -4343,7 +4361,7 @@
         } else {
           map[tm.id] = map[tm.id].map(p => ensureNpcGrowthDNA(p));
         }
-        // v20.3: Strip any ghost "主角 #10" / isUser placeholder on AI teams
+        // v20.3: Strip any ghost "新秀主角" / isUser placeholder on AI teams
         const _uTmId = targetSeason && targetSeason.standings ? ((targetSeason.standings.find(s => s.isUserTeam) || {}).id) : null;
         if (tm.id !== _uTmId) {
           const _usedTeamNames = new Set(map[tm.id].map(x => x && x.name).filter(Boolean));
@@ -5184,8 +5202,8 @@
       else { userTeam.l += 1; oppTeam.w += 1; }
       if (window.BTUI && userMatchResult.boxScore) {
         try {
-          BTUI.recordMatchToLeagueTotals(userTeam.id, userTeam.name, userMatchResult.boxScore.homeTeam || []);
-          BTUI.recordMatchToLeagueTotals(oppTeam.id, oppTeam.name, userMatchResult.boxScore.awayTeam || []);
+          BTUI.recordMatchToLeagueTotals(userTeam.id, userTeam.name, userMatchResult.boxScore.homeTeam || [], oppTeam.name);
+          BTUI.recordMatchToLeagueTotals(oppTeam.id, oppTeam.name, userMatchResult.boxScore.awayTeam || [], userTeam.name);
         } catch (err) { console.error("[LOD0 recordMatchToLeagueTotals]", err); }
       }
 
@@ -5201,8 +5219,8 @@
         if (sa > sb) { a.w += 1; b.l += 1; } else { b.w += 1; a.l += 1; }
         if (window.BTUI) {
           try {
-            BTUI.recordSimulatedTeamGame(a.id, a.name, sa, league);
-            BTUI.recordSimulatedTeamGame(b.id, b.name, sb, league);
+            BTUI.recordSimulatedTeamGame(a.id, a.name, sa, league, b.name);
+            BTUI.recordSimulatedTeamGame(b.id, b.name, sb, league, a.name);
           } catch (err) { console.error("[LOD0 recordSimulatedTeamGame]", err); }
         }
       }
@@ -5664,7 +5682,7 @@
 
       if (Season.retired) {
         document.getElementById("nmStageTag").textContent = `🏛️ 名人堂傳奇謝幕 · 共征戰 ${Season.careerYear} 季`;
-        document.getElementById("nmMatchupText").textContent = `${(Season.player && Season.player.name) || "主角 #10"} 已正式退役`;
+        document.getElementById("nmMatchupText").textContent = `${(Season.player && Season.player.name) || "新秀主角"} 已正式退役`;
         document.getElementById("nmMetaText").textContent = `完整生涯履歷已永久封存於「生涯履歷與名人堂」，隨時可點擊上方「✨ 新建生涯」展開新故事！`;
         document.getElementById("btnPlayNextMatch").style.display = "none";
         document.getElementById("btnSimRound").style.display = "none";
@@ -6191,9 +6209,10 @@
       let pollId = null;
 
       function makeLoop(src, vol) {
-        const a = new Audio(src);
+        const a = new Audio();
+        a._src = src;
         a.loop = true;
-        a.preload = "auto";
+        a.preload = "none";
         a.volume = vol;
         return a;
       }
@@ -6206,6 +6225,7 @@
 
       function safePlay(a) {
         if (!a) return;
+        if (a._src && !a.getAttribute("src")) a.src = a._src;
         const p = a.play();
         if (p && typeof p.catch === "function") p.catch(() => {});
       }
@@ -6296,8 +6316,9 @@
       };
       const sfxCache = {};
       for (const [k, url] of Object.entries(SFX_FILES)) {
-        const a = new Audio(url);
-        a.preload = "auto";
+        const a = new Audio();
+        a._src = url;
+        a.preload = "none";
         sfxCache[k] = a;
       }
 
@@ -6307,6 +6328,7 @@
         try {
           const base = sfxCache[key];
           if (!base) return false;
+          if (base._src && !base.getAttribute("src")) base.src = base._src;
           const inst = base.cloneNode(true);
           const jitterVol = HUMANIZE_KEYS.has(key) ? (0.93 + Math.random() * 0.14) : 1.0;
           inst.volume = Math.max(0.05, Math.min(1.0, vol * jitterVol));
@@ -6630,7 +6652,7 @@
       for (const item of slice) {
         const row = document.createElement("div");
         row.className = "pbp-row";
-        row.innerHTML = `<span class="pbp-time">[${item.ts}]</span><span style="${item.hl ? "font-weight:900; color:#FEF08A;" : ""}">${item.msg}</span>`;
+        row.innerHTML = `<span class="pbp-time">[${escapeHtml(item.ts)}]</span><span style="${item.hl ? "font-weight:900; color:#FEF08A;" : ""}">${escapeHtml(item.msg)}</span>`;
         frag.appendChild(row);
       }
       el.innerHTML = "";
@@ -6648,7 +6670,7 @@
       const el = document.getElementById("pbpLog");
       if (!el) return;
       const row = document.createElement("div"); row.className = "pbp-row";
-      row.innerHTML = `<span class="pbp-time">[${ts}]</span><span style="${hl ? "font-weight:900; color:#FEF08A;" : ""}">${msg}</span>`;
+      row.innerHTML = `<span class="pbp-time">[${escapeHtml(ts)}]</span><span style="${hl ? "font-weight:900; color:#FEF08A;" : ""}">${escapeHtml(msg)}</span>`;
       el.prepend(row);
       while (el.children.length > 30) el.removeChild(el.lastChild);
     }
@@ -6689,9 +6711,16 @@
         bp.style.display = "none";
         qp.style.display = "flex";
       }
-      // 選項面板開關會改變 .stage-shell 高度，立即於下一幀同步 Canvas 解析度防止球場拉扁變形
+      // 選項面板開關會改變 .stage-shell 高度，立即同步 Canvas 解析度並即時重繪一幀，防止子彈時間出現空白深藍畫面
+      resizeCanvas();
+      if (Match.phase === "BULLET" && canvas.width > 0 && canvas.height > 0) {
+        drawCourt(canvas.width, canvas.height, 0);
+      }
       requestAnimationFrame(() => {
         resizeCanvas();
+        if (Match.phase === "BULLET" && canvas.width > 0 && canvas.height > 0) {
+          drawCourt(canvas.width, canvas.height, 0);
+        }
         if (mode === "QTE") resizeQteCanvas();
       });
     }
@@ -6837,7 +6866,7 @@
       for (const item of recentLogs) {
         const row = document.createElement("div");
         row.className = "pbp-row";
-        row.innerHTML = `<span class="pbp-time">[${item.ts}]</span><span style="${item.hl ? "font-weight:900; color:#FEF08A;" : ""}">${item.msg}</span>`;
+        row.innerHTML = `<span class="pbp-time">[${escapeHtml(item.ts)}]</span><span style="${item.hl ? "font-weight:900; color:#FEF08A;" : ""}">${escapeHtml(item.msg)}</span>`;
         pbpEl.appendChild(row);
       }
       if (recentLogs[0]) document.getElementById("commHeadline").textContent = recentLogs[0].msg;
@@ -7621,8 +7650,8 @@
           if (!g.stage) stepOtherTeamsLOD0(g);
           else if (window.BTUI && g.boxScore) {
             const ut = Season.standings.find(t => t.isUserTeam);
-            if (ut) BTUI.recordMatchToLeagueTotals(ut.id, ut.name, g.boxScore.homeTeam || []);
-            BTUI.recordMatchToLeagueTotals(g.oppId, g.oppName, g.boxScore.awayTeam || []);
+            if (ut) BTUI.recordMatchToLeagueTotals(ut.id, ut.name, g.boxScore.homeTeam || [], g.oppName || "");
+            BTUI.recordMatchToLeagueTotals(g.oppId, g.oppName, g.boxScore.awayTeam || [], ut ? ut.name : "");
           }
           Season.currentRoundIdx += 1;
           advancePlayoffBracketIfNeeded(g);
@@ -7918,6 +7947,25 @@
       const noiseBand = getJudgmentNoiseBand(Season.careerYear, eqSet, stamina);
       document.getElementById("bulletBanner").textContent = `${triggerTag} · ${scenario.label}`;
       document.getElementById("bulletSub").textContent = `${scenario.ballHolder === "USER" ? "🏀 你持球" : (side === "OFFENSE" ? "🏃 無球走位" : "🛡️ 防守站位")} ｜ 👁️ 判斷誤差 ±${noiseBand}% ｜ 📋 信任 ${trust}(${trustProf.label})${sitTags.length ? " · " + sitTags.join(" ") : ""}`;
+      const _muBar = document.getElementById("bulletMatchupBar");
+      if (_muBar && Match.userPlayer) {
+        const _awayOn = activeLineup(Match.awayTeam);
+        let _def = null, _bestD = 99;
+        for (const _ap of _awayOn) {
+          const _dd = Math.hypot((_ap.x || 0) - (Match.userPlayer.x || 0), (_ap.y || 0) - (Match.userPlayer.y || 0));
+          if (_dd < _bestD) { _bestD = _dd; _def = _ap; }
+        }
+        if (!_def) _def = _awayOn.find(a => a.pos === Match.userPlayer.pos) || _awayOn[0];
+        const _uOvr = Match.userPlayer.ovr || 78;
+        const _dOvr = (_def && _def.ovr) || 76;
+        const _diff = _uOvr - _dOvr;
+        const _cls = _diff >= 2 ? "adv" : (_diff <= -2 ? "dis" : "even");
+        const _diffTxt = _diff > 0 ? `優勢 +${_diff}` : (_diff < 0 ? `劣勢 ${_diff}` : "勢均力敵");
+        const _defLabel = _def ? `${escapeHtml(_def.name)} (${escapeHtml(_def.pos || "")})` : "對手";
+        _muBar.className = `bt-matchup-bar ${_cls}`;
+        _muBar.innerHTML = `<span class="mu-lbl">⚔️ 對位戰力</span><span class="mu-score">我方 <strong>${_uOvr}</strong> vs ${_defLabel} <strong>${_dOvr}</strong></span><span class="mu-badge">${_diffTxt}</span>`;
+        _muBar.style.display = "flex";
+      }
 
       const riskLabelMap = { LOW: ["low", "🟢 穩健"], MID: ["mid", "🟡 中險"], HIGH: ["high", "🔥 高險"] };
       const grid = document.getElementById("bulletCardGrid");
@@ -8992,7 +9040,7 @@
       const rw = document.getElementById("bsRosterWrap"), lw = document.getElementById("bsCommLogWrap");
       if (activePauseTab === "LOG") {
         rw.style.display = "none"; lw.style.display = "flex";
-        lw.innerHTML = (src.commHistory || []).map(e => `<div class="pbp-row"><span class="pbp-time">[${e.ts}]</span><span style="${e.hl ? "font-weight:900; color:#FACC15;" : ""}">${e.msg}</span></div>`).join("") || "暫無旁述";
+        lw.innerHTML = (src.commHistory || []).map(e => `<div class="pbp-row"><span class="pbp-time">[${escapeHtml(e.ts)}]</span><span style="${e.hl ? "font-weight:900; color:#FACC15;" : ""}">${escapeHtml(e.msg)}</span></div>`).join("") || "暫無旁述";
         return;
       }
       rw.style.display = "block"; lw.style.display = "none";
@@ -9091,11 +9139,11 @@
 
     // PHASE 5 (v19.5): Pre-Rendered 55-deg Vertical 2.5D Court + Transparent Anime Chibi Sprite Sheet (60 FPS)
     const _p5CourtImg = new Image();
-    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261205v20p20";
+    _p5CourtImg.src = "assets/images/court_25d_horizontal.webp?v=20261209v20p9";
     const _p5HomeSheet = new Image();
-    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261205v20p20";
+    _p5HomeSheet.src = "assets/images/chibi_home_5x2.webp?v=20261209v20p9";
     const _p5AwaySheet = new Image();
-    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261205v20p20";
+    _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261209v20p9";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     function drawCourt(w, h, dt) {
@@ -9109,7 +9157,7 @@
       const imgR = imgReady ? (_p5CourtImg.naturalWidth / _p5CourtImg.naturalHeight) : (16 / 9);
       const isBullet = (Match.phase === "BULLET" || Match.phase === "QTE");
       const targetZoom = isBullet ? 1.07 : 1.0;
-      if (typeof Match._camZoom !== "number") Match._camZoom = 1.0;
+      if (typeof Match._camZoom !== "number" || !Number.isFinite(Match._camZoom)) Match._camZoom = 1.0;
       Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, (dt || 0.016) * 6);
 
       const baseDh = h * Match._camZoom;
@@ -9131,7 +9179,7 @@
         focusNx = Match.userPlayer.x;
       }
 
-      if (typeof Match._camNx !== "number") Match._camNx = focusNx;
+      if (typeof Match._camNx !== "number" || !Number.isFinite(Match._camNx)) Match._camNx = focusNx;
       const panLerp = 1 - Math.pow(1 - 0.09, Math.min(2.5, (dt || 0.016) * 60));
       Match._camNx += (focusNx - Match._camNx) * panLerp;
 
@@ -9379,24 +9427,7 @@
         }
       }
 
-      // Live Stats-Driven Matchup HUD Pill anchored cleanly in top-right corner of court (never obscures sprites)
-      if (Match.phase === "BULLET" && Match.userPlayer && closestDef) {
-        const uOvr = Match.userPlayer.ovr || 78, dOvr = closestDef.ovr || 76;
-        const mTxt = `對位 ${uOvr} vs ${dOvr}`;
-        ctx.save(); ctx.font = `900 11px "Noto Sans TC", sans-serif`;
-        const mw = ctx.measureText(mTxt).width + 16;
-        const mx = w - mw - 8;
-        const my = 8;
-        ctx.fillStyle = "rgba(17,17,17,0.92)";
-        ctx.fillRect(mx, my, mw, 20);
-        ctx.strokeStyle = uOvr >= dOvr ? "#38BDF8" : "#EF4444";
-        ctx.lineWidth = 1.8;
-        ctx.strokeRect(mx, my, mw, 20);
-        ctx.fillStyle = uOvr >= dOvr ? "#7DD3FC" : "#FCA5A5";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(mTxt, mx + mw / 2, my + 10.5);
-        ctx.restore();
-      }
+      // Matchup Power HUD moved to bottom options panel (#bulletMatchupBar) for large, crisp mobile readability
 
       // 3. 2.5D Basketball Shot Arc & Pooled VFX
       if (Match.shotAnim) {
@@ -9779,8 +9810,8 @@
       ];
       const gap = Math.max(5, w * 0.011);
 
-      const im1 = LoadedImages[data.panel1] || LoadedImages[data.artAsset] || LoadedImages.default;
-      const im2 = LoadedImages[data.panel2] || LoadedImages[data.artAsset] || LoadedImages.default;
+      const im1 = getCutinImage(data.panel1 || data.artAsset);
+      const im2 = getCutinImage(data.panel2 || data.artAsset);
 
       // ---- PANEL 1 (LEFT IRREGULAR FRAME): ANTICIPATION ----
       const p1In = easeOutCubic(t / 0.20);
@@ -9949,44 +9980,49 @@
         ctx.restore();
       }
 
-      // Stage C: Top-left player jersey & team nameplate (bridges hand-drawn art with player's real team/number)
+      // Top-right skill activation tag & tap-to-skip hint (measured first so left badge never collides on 390px screens)
+      let _rightBadgeLeft = w - 10;
+      {
+        const qLeft = Array.isArray(Match.cutinQueue) ? Match.cutinQueue.length : 0;
+        const posTag = data.badgeTag ? (data.isNegative ? data.badgeTag : `✨ ${data.badgeTag}`) : (data.isNegative ? "⚠️ 負面發動" : "✨ 正面大招");
+        const tagTxt = `${posTag}${qLeft > 0 ? ` (+${qLeft})` : ""} · 略過 ▸`;
+        const tagPx = Math.max(10, Math.min(13, Math.round(h * 0.034)));
+        ctx.save();
+        ctx.font = `800 ${tagPx}px "Noto Sans TC", sans-serif`;
+        const maxRightW = Math.floor(w * 0.46);
+        const tw = Math.min(maxRightW, Math.ceil(ctx.measureText(tagTxt).width) + 16);
+        const th = Math.max(22, Math.round(h * 0.068));
+        const rx = w - tw - 10, ry = 10;
+        _rightBadgeLeft = rx;
+        ctx.fillStyle = data.isNegative ? "rgba(153,27,27,0.94)" : "rgba(21,128,61,0.90)";
+        ctx.strokeStyle = data.isNegative ? "#FCA5A5" : "#FDE047";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(rx, ry, tw, th);
+        ctx.strokeRect(rx, ry, tw, th);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        drawFittedText(ctx, tagTxt, rx + tw / 2, ry + th / 2 + 0.5, tw - 12, 800, tagPx, "#FAF6EE");
+        ctx.restore();
+      }
+
+      // Stage C: Top-left player jersey & team nameplate (clamped to never overlap top-right skip pill)
       if (Season && Season.player) {
         const _pNum = Season.player.jerseyNum ?? (Match.userPlayer ? Match.userPlayer.num : 16);
         const _tName = Match.homeName || "主隊";
         const _badgeTxt = `#${_pNum} ${Season.player.name} · ${_tName}`;
+        const badgePx = Math.max(10, Math.min(14, Math.round(h * 0.036)));
         ctx.save();
-        ctx.font = `900 ${Math.max(11, Math.round(h * 0.04))}px "Noto Sans TC", sans-serif`;
-        const _bw = Math.min(w * 0.52, ctx.measureText(_badgeTxt).width + 20);
-        const _bh = Math.max(22, Math.round(h * 0.072));
+        ctx.font = `900 ${badgePx}px "Noto Sans TC", sans-serif`;
+        const maxLeftW = Math.max(88, _rightBadgeLeft - 18);
+        const _bw = Math.min(maxLeftW, Math.ceil(ctx.measureText(_badgeTxt).width) + 18);
+        const _bh = Math.max(22, Math.round(h * 0.068));
         ctx.fillStyle = "rgba(17,17,17,0.92)";
         ctx.strokeStyle = "#FACC15";
         ctx.lineWidth = 2;
         ctx.fillRect(10, 10, _bw, _bh);
         ctx.strokeRect(10, 10, _bw, _bh);
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        drawFittedText(ctx, _badgeTxt, 18, 10 + _bh * 0.5, _bw - 16, 900, Math.max(11, Math.round(h * 0.04)), "#FAF7F0");
-        ctx.restore();
-      }
-
-      // Top-right skill activation tag & tap-to-skip hint
-      {
-        const qLeft = Array.isArray(Match.cutinQueue) ? Match.cutinQueue.length : 0;
-        const posTag = data.badgeTag ? (data.isNegative ? data.badgeTag : `✨ ${data.badgeTag}`) : (data.isNegative ? "⚠️ 負面發動" : "✨ 正面大招");
-        const tagTxt = `${posTag} · ` + (qLeft > 0 ? `尚餘 ${qLeft} 項 · ` : "") + "點擊略過 ▸";
-        ctx.save();
-        ctx.font = `700 ${Math.max(10, Math.round(h * 0.036))}px sans-serif`;
-        const tw = ctx.measureText(tagTxt).width + 18;
-        const th = Math.max(20, Math.round(h * 0.068));
-        const rx = w - tw - 10, ry = 10;
-        ctx.fillStyle = data.isNegative ? "rgba(153,27,27,0.94)" : "rgba(21,128,61,0.88)";
-        ctx.strokeStyle = data.isNegative ? "#FCA5A5" : "#FDE047";
-        ctx.lineWidth = 1.4;
-        ctx.fillRect(rx, ry, tw, th);
-        ctx.strokeRect(rx, ry, tw, th);
-        ctx.fillStyle = "#FAF6EE";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(tagTxt, rx + tw / 2, ry + th / 2 + 0.5);
+        drawFittedText(ctx, _badgeTxt, 18, 10 + _bh * 0.5, _bw - 14, 900, badgePx, "#FAF7F0");
         ctx.restore();
       }
 
@@ -10039,7 +10075,7 @@
       ctx.save();
       ctx.beginPath(); ctx.rect(kx, ky, kw, kh); ctx.clip();
 
-      const im = LoadedImages[sp.artKey] || LoadedImages.default;
+      const im = getCutinImage(sp.artKey);
       if (im && im._loaded) {
         const sc = Math.max(kw / im.width, kh / im.height);
         ctx.save();
@@ -10102,6 +10138,7 @@
     function gameLoop(now) {
       const dt = Math.min(0.1, (now - (lastMs || now)) / 1000); lastMs = now;
       if (Match.phase !== "IDLE") {
+        resizeCanvas();
         if (Match.popupTimer > 0) Match.popupTimer = Math.max(0, Match.popupTimer - dt);
         if (Match.phase === "PLAYING") {
           const interval = (Match.userPlayer && !Match.userPlayer.onFloor) ? 0.10 : (0.60 / simSpeedMul);
@@ -10396,7 +10433,7 @@
       const heightMap = { PG: 176, SG: 183, SF: 189, PF: 195, C: 201 };
       const skills = Array.from(new Set([heightTrait.id, ...rarity.skills, ...bg.skills]));
       createDraft = {
-        name: (document.getElementById("inpPlayerName").value || "主角 #10").trim().replace(/[<>]/g, "").slice(0, 24) || "主角 #10",
+        name: (document.getElementById("inpPlayerName").value || "新秀主角").trim().replace(/[<>]/g, "").slice(0, 24) || "新秀主角",
         pos, rarity, bg, heightTrait, archetype, hiddenPerk, hotStats, cap: rarity.cap, stats, skills,
         heightCm: Math.max(166, (heightMap[pos] || 184) + (heightTrait.deltaCm || 0)),
         flags: [...bg.flags], startingCutIn: rarity.cutin
@@ -10494,9 +10531,9 @@
       const posSel = document.getElementById("inpPlayerPos");
       window.__btSelectedPos = (posSel && ["PG","SG","SF","PF","C"].includes(posSel.value)) ? posSel.value : "SG";
       if (posSel) posSel.value = window.__btSelectedPos;
-      document.getElementById("inpCustomRarity").innerHTML = DB.origins.rarities.map(r => `<option value="${r.id}">${r.name} (上限 ${r.cap})</option>`).join("");
-      document.getElementById("inpCustomBg").innerHTML = DB.origins.backgrounds.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
-      document.getElementById("inpCustomHeight").innerHTML = DB.origins.heightTraits.map(h => `<option value="${h.id}">${h.name}</option>`).join("");
+      document.getElementById("inpCustomRarity").innerHTML = DB.origins.rarities.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)} (上限 ${escapeHtml(r.cap)})</option>`).join("");
+      document.getElementById("inpCustomBg").innerHTML = DB.origins.backgrounds.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join("");
+      document.getElementById("inpCustomHeight").innerHTML = DB.origins.heightTraits.map(h => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`).join("");
       buildCreationDraft(false);
       const vt = document.getElementById("viewTitle"); if (vt) vt.classList.remove("active");
       document.getElementById("viewHub").classList.remove("active");
@@ -10508,7 +10545,7 @@
     function confirmStartNewCareer() {
       const activePos = getSelectedCreatePos();
       if (!createDraft || createDraft.pos !== activePos) buildCreationDraft(false);
-      createDraft.name = (document.getElementById("inpPlayerName").value || "主角 #10").trim();
+      createDraft.name = (document.getElementById("inpPlayerName").value || "新秀主角").replace(/[<>]/g, "").trim() || "新秀主角";
       const customRoster = JSON.parse(JSON.stringify(DB.leagues.defaultUserRoster));
       const u = customRoster.find(p => p.isUser);
       const rookieNum = pickUnusedJerseyNumber(customRoster, null);
@@ -10547,7 +10584,7 @@
       if (!Season.player || !Season.player.stats || Season.player.stats.threePt === undefined) {
         const tpl = DB.origins.posTemplates.SG;
         Season.player = {
-          name: "主角 #10", pos: "SG", age: 15, heightCm: 185, rarityName: "地區良才", bgName: "籃球世家",
+          name: "新秀主角", pos: "SG", age: 15, heightCm: 185, rarityName: "地區良才", bgName: "籃球世家",
           cap: 91, stars: 3, condition: 100, injured: false, reputation: 50,
           coachTrust: 38, growthCheckCounter: 0, lastDelta: {}, eventLog: [],
           stats: { ...tpl }, flags: ["hoop_lineage"], ap: 2, rivalHeat: 40, eventTriggeredThisRound: false
@@ -10584,7 +10621,7 @@
       }[tier] || { bg: "#FFF", bd: "#111", fg: "#111" };
       b.style.display = "block";
       b.style.background = styles.bg; b.style.borderColor = styles.bd; b.style.color = styles.fg;
-      b.innerHTML = `<div style="font-size:14px; font-weight:900; margin-bottom:2px;">${title}</div><div>${detail}</div>`;
+      b.innerHTML = `<div style="font-size:14px; font-weight:900; margin-bottom:2px;">${escapeHtml(title)}</div><div>${escapeHtml(detail)}</div>`;
     }
 
     const FLAG_DISPLAY_MAP = {
@@ -11189,7 +11226,7 @@
     }
 
     function getEventNameContext() {
-      const p = Season && Season.player ? Season.player : { name: "主角 #10" };
+      const p = Season && Season.player ? Season.player : { name: "新秀主角" };
       const league = DB.leagues.leagues.find(l => l.id === Season.leagueId) || DB.leagues.leagues[0];
       const uStand = (Season.standings && Season.standings.find(t => t.isUserTeam)) || league.teams[0];
       const uTeamData = league.teams.find(t => t.id === uStand.id) || league.teams[0];
@@ -11206,7 +11243,7 @@
       const vetMate = [...teammates].sort((a, b) => ((b.stats && b.stats.iq) || b.ovr || 0) - ((a.stats && a.stats.iq) || a.ovr || 0))[0] || topMate;
       const pgMate = teammates.find(x => x.pos === "PG") || topMate;
       return {
-        playerName: p.name || "主角 #10",
+        playerName: p.name || "新秀主角",
         teamName: uStand.name || uTeamData.name,
         coachName: uStand.coach || uTeamData.coach || "總教練",
         rivalName: liveRivalAce.name || dynRiv.name || "對手王牌",
@@ -12337,7 +12374,7 @@
       }
 
       // 背景預載外部 WebP 必殺技插圖（不阻塞首屏互動）
-      preloadCutinImages();
+      // Cut-in & splash images load lazily on demand (Runtime Cache)
 
       buildWoodTexture();
       const allSlots = await SaveManager.listSlots();

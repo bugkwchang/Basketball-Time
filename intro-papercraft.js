@@ -5,7 +5,7 @@
   const STYLE_ID = "bt-papercraft-intro-style";
   const OVERLAY_ID = "btPapercraftIntroOverlay";
   const VIDEO_SRC = "./assets/video/intro_opening.mp4?v=20261208v20p14";
-  const POSTER_SRC = "./assets/video/intro_poster.jpg?v=20261202v19intro";
+  const POSTER_SRC = "./assets/video/intro_poster.jpg?v=20261209v20p9";
   const CTA_REVEAL_SEC = 19.85;
 
   function injectStyles() {
@@ -179,7 +179,7 @@
             id="btIntroVideo"
             playsinline
             webkit-playsinline
-            preload="auto"
+            preload="metadata"
             poster="${POSTER_SRC}"
             src="${VIDEO_SRC}"
           ></video>
