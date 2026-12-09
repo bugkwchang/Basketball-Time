@@ -147,7 +147,11 @@ window.BTUI = (() => {
     }
     activeDrawerSectionId = sectionId;
     document.getElementById("hubDetailModalTitle").textContent = title;
-    document.getElementById("hubDetailModalBadge").textContent = badge || "詳細資訊";
+    const badgeEl = document.getElementById("hubDetailModalBadge");
+    if (badgeEl) {
+      badgeEl.textContent = badge || "";
+      badgeEl.style.display = badge ? "" : "none";
+    }
     host.appendChild(sec);
     modal.classList.remove("hidden");
   }
@@ -3196,7 +3200,7 @@ window.BTUI = (() => {
       ["btnOpenFullSched", "📅 本季完整賽程表", "本季逐場戰果", "drawerSecSched"],
       ["btnOpenStandings", "🏆 本聯賽積分榜", "即時排名", "drawerSecStandings"],
       ["btnOpenLeaders", "📊 賽季各項數據榜", "五大數據領跑", "drawerSecLeaders"],
-      ["btnOpenWorldLod", "🌏 海外聯賽動態", "海外五大聯賽", "drawerSecWorld"],
+      ["btnOpenWorldLod", "🌏 海外聯賽動態", "", "drawerSecWorld"],
       ["btnOpenTeamOps", "🧠 教練戰術與陣容異動／補強", "化學反應與輪換", "drawerSecTeamOps"]
     ];
     for (const [btnId, title, badge, secId] of drawerBindings) {
