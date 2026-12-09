@@ -1,5 +1,5 @@
 /* 籃球時光 Offline Service Worker (PWA V2.0 — Lean Precache + Runtime Cache) */
-const CACHE_NAME = "bt-cache-v2.0.13";
+const CACHE_NAME = "bt-cache-v2.0.15";
 const CORE_ASSETS = [
   "./",
   "./index.html",
