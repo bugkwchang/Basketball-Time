@@ -1559,7 +1559,7 @@
           </div>
         </div>
 
-        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.8</div>
+        <div class="set-ver-foot" id="settingAppVersionText">V2.5.0 (2026-12-10) · 快取 bt-cache-v2.5.0</div>
       </div>
     </div>
   </div>
@@ -1628,11 +1628,11 @@
 
     const CUTIN_ART_REGISTRY = {
       default: "./assets/images/cover_season_hub.webp?v=20261209v20p13",
-      fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=20261209v20p15",
+      fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=20261210v25p0",
       corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp?v=20261209v20p15",
       tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp?v=20261209v20p15",
       chasedown_reject: "./assets/images/cutin_chasedown_reject_p2.webp?v=20261209v20p15",
-      zone_awakening: "./assets/images/cutin_zone_awakening_p2.webp?v=20261209v20p15",
+      zone_awakening: "./assets/images/cutin_zone_awakening_p2.webp?v=20261210v25p0",
       result_swish: "./assets/images/splash_swish.webp?v=20261209v20p15",
       result_steal: "./assets/images/splash_steal.webp?v=20261209v20p15",
       result_assist: "./assets/images/splash_assist.webp?v=20261209v20p15",
@@ -9146,9 +9146,142 @@
     const _p5AwaySheet = new Image();
     _p5AwaySheet.src = "assets/images/chibi_away_5x2.webp?v=20261209v20p13";
     const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
+    // PHASE 6 (v2.5.0): Q-Version 4-Frame Pull-Up Jump Shot + Live Team Jersey Palette Swap + Dual Verlet Physics Nets
+    const _v25UserShotSheet = new Image();
+    _v25UserShotSheet.src = "assets/images/chibi_user_shot_4x1.webp?v=20261210v25p0";
+    const _v25ShotTintCache = {};
+    function _v25ResolveTeamTheme(team) {
+      const tag = ((team && (team.id || "") + " " + (team.name || "")) || "").toLowerCase();
+      if (/藍|blue|duke|ryonan|陵南/.test(tag)) return "blue";
+      if (/紫|purple|kainan|laker|海南/.test(tag)) return "purple";
+      if (/綠|green|celtic/.test(tag)) return "green";
+      if (/黑|black|sannoh|山王/.test(tag)) return "black";
+      return "red";
+    }
+    function _v25GetShotSheet(team) {
+      if (!_v25UserShotSheet.complete || !_v25UserShotSheet.naturalWidth) return null;
+      const theme = _v25ResolveTeamTheme(team);
+      if (theme === "red") return _v25UserShotSheet;
+      if (_v25ShotTintCache[theme]) return _v25ShotTintCache[theme];
+      try {
+        const c = document.createElement("canvas");
+        c.width = _v25UserShotSheet.naturalWidth;
+        c.height = _v25UserShotSheet.naturalHeight;
+        const g = c.getContext("2d");
+        g.drawImage(_v25UserShotSheet, 0, 0);
+        const im = g.getImageData(0, 0, c.width, c.height);
+        const d = im.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 40) continue;
+          const r = d[i], gr = d[i + 1], b = d[i + 2];
+          if (r > 115 && r > gr * 1.65 && r > b * 1.65 && gr < 110) {
+            if (theme === "blue") { d[i] = Math.round(gr * 0.85 + 20); d[i + 1] = Math.round(gr * 1.05 + 45); d[i + 2] = Math.min(255, Math.round(r * 1.05 + 20)); }
+            else if (theme === "purple") { d[i] = Math.min(255, Math.round(r * 0.72 + 40)); d[i + 1] = Math.round(gr * 0.65 + 15); d[i + 2] = Math.min(255, Math.round(r * 0.95 + 35)); }
+            else if (theme === "green") { d[i] = Math.round(gr * 0.75 + 15); d[i + 1] = Math.min(255, Math.round(r * 0.82 + 25)); d[i + 2] = Math.round(b * 0.85 + 25); }
+            else if (theme === "black") { const v = Math.round(r * 0.24 + gr * 0.18 + 12); d[i] = v; d[i + 1] = v; d[i + 2] = Math.min(255, v + 6); }
+          }
+        }
+        g.putImageData(im, 0, 0);
+        _v25ShotTintCache[theme] = c;
+        return c;
+      } catch (_) { return _v25UserShotSheet; }
+    }
+    function _v25CreateVerletNet() {
+      const cols = 4, rows = 4, nodes = [], links = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          nodes.push({ x: 0, y: 0, ox: 0, oy: 0, pinned: r === 0, r, c });
+        }
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          if (c < cols - 1) links.push({ a: i, b: i + 1 });
+          if (r < rows - 1) {
+            links.push({ a: i, b: i + cols });
+            if (c < cols - 1) links.push({ a: i, b: i + cols + 1 });
+          }
+        }
+      }
+      return { cols, rows, nodes, links, inited: false, rimX: 0, rimY: 0, rimW: 26 };
+    }
+    const _v25Nets = { L: _v25CreateVerletNet(), R: _v25CreateVerletNet() };
+    function _v25ImpulseNet(side, vx, vy) {
+      const net = _v25Nets[side];
+      if (!net || !net.inited) return;
+      for (const n of net.nodes) {
+        if (!n.pinned) {
+          n.ox -= vx * (0.6 + Math.random() * 0.5);
+          n.oy -= vy * (0.5 + Math.random() * 0.6);
+        }
+      }
+    }
+    function _v25UpdateAndDrawNet(net, rimX, rimY, rimW) {
+      const rowStep = Math.max(5, rimW * 0.27);
+      if (!net.inited || Math.hypot(rimX - net.rimX, rimY - net.rimY) > 36) {
+        for (const n of net.nodes) {
+          const taper = 1 - n.r * 0.14;
+          const rw = rimW * taper;
+          n.x = rimX - rw / 2 + (rw / (net.cols - 1)) * n.c;
+          n.y = rimY + n.r * rowStep;
+          n.ox = n.x; n.oy = n.y;
+        }
+        net.inited = true;
+      } else {
+        const shiftX = rimX - net.rimX, shiftY = rimY - net.rimY;
+        for (const n of net.nodes) {
+          if (n.pinned) {
+            const rw = rimW;
+            n.x = rimX - rw / 2 + (rw / (net.cols - 1)) * n.c;
+            n.y = rimY; n.ox = n.x; n.oy = n.y;
+          } else {
+            n.x += shiftX; n.ox += shiftX;
+            n.y += shiftY; n.oy += shiftY;
+            const vx = (n.x - n.ox) * 0.90;
+            const vy = (n.y - n.oy) * 0.90;
+            n.ox = n.x; n.oy = n.y;
+            n.x += vx; n.y += vy + 0.38;
+          }
+        }
+        for (let iter = 0; iter < 3; iter++) {
+          for (const l of net.links) {
+            const a = net.nodes[l.a], b = net.nodes[l.b];
+            const rest = (a.r === b.r) ? (rimW * (1 - a.r * 0.14)) / (net.cols - 1) : rowStep;
+            const dx2 = b.x - a.x, dy2 = b.y - a.y;
+            const dist = Math.hypot(dx2, dy2) || 0.001;
+            const diff = ((dist - rest) / dist) * 0.48;
+            if (!a.pinned) { a.x += dx2 * diff; a.y += dy2 * diff; }
+            if (!b.pinned) { b.x -= dx2 * diff; b.y -= dy2 * diff; }
+          }
+        }
+      }
+      net.rimX = rimX; net.rimY = rimY; net.rimW = rimW;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.86)";
+      ctx.lineWidth = Math.max(1.2, rimW * 0.055);
+      ctx.beginPath();
+      for (const l of net.links) {
+        const a = net.nodes[l.a], b = net.nodes[l.b];
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = "#F97316";
+      ctx.lineWidth = Math.max(2.4, rimW * 0.11);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(rimX - rimW * 0.54, rimY);
+      ctx.lineTo(rimX + rimW * 0.54, rimY);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     function drawCourt(w, h, dt) {
       ctx.save();
+      if (!Match._v25Fx) Match._v25Fx = { shake: 0, flash: 0 };
+      if (Match._v25Fx.shake > 0.1) {
+        ctx.translate((Math.random() - 0.5) * Match._v25Fx.shake, (Math.random() - 0.5) * Match._v25Fx.shake);
+        Match._v25Fx.shake = Math.max(0, Match._v25Fx.shake - (dt || 0.016) * 38);
+      }
       ctx.fillStyle = "#161922";
       ctx.fillRect(0, 0, w, h);
 
@@ -9192,6 +9325,10 @@
       } else {
         ctx.fillStyle = "#D8AE7A"; ctx.fillRect(dx + dw * 0.05, dy + dh * 0.48, dw * 0.90, dh * 0.44);
       }
+      // v2.5.0: Dual Verlet Physics Basketball Nets anchored to left & right rims
+      const _v25RimW = Math.max(18, dw * 0.024);
+      _v25UpdateAndDrawNet(_v25Nets.L, dx + dw * 0.105, dy + dh * 0.382, _v25RimW);
+      _v25UpdateAndDrawNet(_v25Nets.R, dx + dw * 0.895, dy + dh * 0.382, _v25RimW);
 
       // Horizontal 40-deg TV Broadcast Perspective Projection (tracks dynamic camera dx, dy, dw, dh automatically!)
       function proj(nx, ny) {
@@ -9237,7 +9374,8 @@
       }
 
       // 2. Y-Sorted Illustrated Anime Chibi Players (Real Transparent Sprite Sheet!)
-      if (!Match._vfx) Match._vfx = { particles: [], rings: [] };
+      if (!Match._vfx) Match._vfx = { particles: [], dust: [], rings: [] };
+      if (!Match._vfx.dust) Match._vfx.dust = [];
       const activePlayers = [...activeLineup(Match.homeTeam), ...activeLineup(Match.awayTeam)];
       const _pLerp = 1 - Math.pow(1 - 0.16, Math.min(2.5, (dt || 0.016) * 60));
       for (const p of activePlayers) {
@@ -9300,8 +9438,8 @@
         else if (p._faceLeft === undefined) p._faceLeft = (p.team !== 'HOME');
 
         // Emit subtle sneaker dust puff on sharp cuts
-        if (isMoving && moveSpd > 0.035 && Math.random() < 0.14 && Match._vfx.particles.length < 28) {
-          Match._vfx.particles.push({ x: px, y: py, vx: (Math.random() - 0.5) * 18, vy: -8 - Math.random() * 10, r: 2.2 + Math.random() * 2, life: 0.28, maxLife: 0.28 });
+        if (isMoving && moveSpd > 0.035 && Math.random() < 0.14 && Match._vfx.dust.length < 28) {
+          Match._vfx.dust.push({ x: px, y: py, vx: (Math.random() - 0.5) * 18, vy: -8 - Math.random() * 10, r: 2.2 + Math.random() * 2, life: 0.28, maxLife: 0.28 });
         }
 
         _projectedPlayers.push({ p, px, py, sc, sprH, sprW });
@@ -9339,12 +9477,30 @@
           const stretchY = isMoving ? (1 + Math.sin(stridePhase * 2) * 0.035) : (isJumping ? 1.06 : 1);
           const stretchX = isMoving ? (1 - Math.sin(stridePhase * 2) * 0.025) : (isJumping ? 0.95 : 1);
 
-          ctx.save();
-          ctx.translate(px, py - bob - jumpLift);
-          if (lean) ctx.rotate(lean);
-          ctx.scale((p._faceLeft ? -1 : 1) * stretchX, stretchY);
-          ctx.drawImage(sheet, col * 256, row * 256, 256, 256, -sprW * 0.5, -sprH * 0.94, sprW, sprH);
-          ctx.restore();
+          const _v25ShotStrip = p.isUser ? _v25GetShotSheet(Match.homeTeam) : null;
+          const _v25IsUserShotQte = !!(p.isUser && Match.phase === "QTE" && Match.ballHolder === p);
+          if (_v25ShotStrip && (isJumping || _v25IsUserShotQte)) {
+            let sFrame = 0;
+            if (isJumping && Match.shotAnim) {
+              const uShot = Math.min(1, Match.shotAnim.t / Math.max(0.1, Match.shotAnim.dur));
+              sFrame = uShot < 0.24 ? 1 : (uShot < 0.72 ? 2 : 3);
+            }
+            const sfW = _v25ShotStrip.width / 4, sfH = _v25ShotStrip.height;
+            const sDrawW = sprW * 1.18, sDrawH = sprH * 1.18;
+            const faceHoopLeft = Match.shotAnim ? (Match.shotAnim.ex < 0.5) : p._faceLeft;
+            ctx.save();
+            ctx.translate(px, py - (sFrame === 0 ? 0 : jumpLift * 0.28));
+            ctx.scale(faceHoopLeft ? -1 : 1, 1);
+            ctx.drawImage(_v25ShotStrip, sFrame * sfW, 0, sfW, sfH, -sDrawW * 0.5, -sDrawH * 0.94, sDrawW, sDrawH);
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.translate(px, py - bob - jumpLift);
+            if (lean) ctx.rotate(lean);
+            ctx.scale((p._faceLeft ? -1 : 1) * stretchX, stretchY);
+            ctx.drawImage(sheet, col * 256, row * 256, 256, 256, -sprW * 0.5, -sprH * 0.94, sprW, sprH);
+            ctx.restore();
+          }
         } else {
           ctx.fillStyle = isHome ? "#C81E1E" : "#FAF7F0";
           ctx.strokeStyle = "#111"; ctx.lineWidth = 2;
@@ -9375,12 +9531,12 @@
       }
 
       // Render subtle sneaker dust puffs
-      if (Match._vfx.particles.length) {
+      if (Match._vfx.dust.length) {
         ctx.save();
-        for (let i = Match._vfx.particles.length - 1; i >= 0; i--) {
-          const pt = Match._vfx.particles[i];
+        for (let i = Match._vfx.dust.length - 1; i >= 0; i--) {
+          const pt = Match._vfx.dust[i];
           pt.life -= (dt || 0.016);
-          if (pt.life <= 0) { Match._vfx.particles.splice(i, 1); continue; }
+          if (pt.life <= 0) { Match._vfx.dust.splice(i, 1); continue; }
           pt.x += pt.vx * (dt || 0.016);
           pt.y += pt.vy * (dt || 0.016);
           ctx.fillStyle = `rgba(255,250,240,${(pt.life / pt.maxLife * 0.55).toFixed(2)})`;
@@ -9447,6 +9603,15 @@
         ctx.fillStyle = "#EA580C"; ctx.strokeStyle = "#1C1917"; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(bx, by, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (t >= 1) {
+          const _netSide = s.ex > 0.5 ? "R" : "L";
+          if (s.made) {
+            _v25ImpulseNet(_netSide, 0, 12);
+            if (Match._v25Fx) { Match._v25Fx.shake = 7; Match._v25Fx.flash = 0.08; }
+          } else if (s.blocked) {
+            if (Match._v25Fx) { Match._v25Fx.shake = 11; Match._v25Fx.flash = 0.10; }
+          } else {
+            _v25ImpulseNet(_netSide, 5, 3);
+          }
           if (Match._vfx) {
             const burstColor = s.blocked ? "#FFFFFF" : (s.made ? "#FACC15" : "#FB923C");
             Match._vfx.rings.push({ x: bx, y: by, r: 6, maxR: s.made ? 36 : 24, color: burstColor, t: 0, dur: 0.36 });
@@ -9482,6 +9647,11 @@
           ctx.fillRect(pt.x - pt.sz * 0.5, pt.y - pt.sz * 0.5, pt.sz, pt.sz); ctx.restore();
           return true;
         });
+      }
+      if (Match._v25Fx && Match._v25Fx.flash > 0) {
+        ctx.fillStyle = `rgba(255,255,255,${Math.min(0.45, Match._v25Fx.flash * 4.5).toFixed(2)})`;
+        ctx.fillRect(0, 0, w, h);
+        Match._v25Fx.flash = Math.max(0, Match._v25Fx.flash - (dt || 0.016));
       }
       ctx.restore();
 

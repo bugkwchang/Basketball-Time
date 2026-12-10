@@ -1,5 +1,5 @@
 /* 籃球時光 Offline Service Worker (PWA V2.0.16 — Lean Precache + Runtime Cache + PNG Icons) */
-const CACHE_NAME = "bt-cache-v2.0.16";
+const CACHE_NAME = "bt-cache-v2.5.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -24,7 +24,8 @@ const CORE_ASSETS = [
   "./assets/images/cover_season_hub.webp?v=20261209v20p13",
   "./assets/images/court_25d_horizontal.webp?v=20261209v20p13",
   "./assets/images/chibi_home_5x2.webp?v=20261209v20p13",
-  "./assets/images/chibi_away_5x2.webp?v=20261209v20p13"
+  "./assets/images/chibi_away_5x2.webp?v=20261209v20p13",
+  "./assets/images/chibi_user_shot_4x1.webp?v=20261210v25p0"
 ];
 
 self.addEventListener("install", (event) => {
