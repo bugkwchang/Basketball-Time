@@ -8768,7 +8768,7 @@
           if (success) {
             u.fgm += 1; if (card.pts === 3) u.tpm += 1; u.pts += card.pts; addScore("HOME", card.pts); Match.makeStreak += 1; Match.missStreak = 0;
             let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; addScore("HOME", 1); and1 = true; }
-            SoundFX.swish(); Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.55, made: true };
+            Match.ballHolder = u; Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.95, made: true, shooter: u, playSwishAtEnd: true };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`, true);
             splash = { art: "result_swish", head: and1 ? `AND-1! 打成 2+1 (+3)` : `SWISH! 空心入網 +${card.pts}`, sub: `#${u.num} ${u.name} PTS +${and1 ? 3 : card.pts} ｜ 累計 ${u.pts} 分 (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && (and1 || card.pts === 3 || Match.isZone) && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
@@ -8786,7 +8786,7 @@
             }
           } else {
             Match.makeStreak = 0; Match.missStreak += 1; pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.52, made: false };
+            Match.ballHolder = u; Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.92, made: false, shooter: u, playClankAtEnd: true };
             broadcast(`差一點！#${u.num} ${u.name} 的【${card.name}】彈框而出！`);
             splash = { art: "result_clank", head: `CLANK! 彈框而出`, sub: `對手收下防守籃板 (${grade})`, good: false };
           }
@@ -8877,7 +8877,14 @@
       else if (card.isZoneCard || Match.isZone) { tier = "ZONE"; tierLabel = "🔥 ZONE 領域特殊技"; }
       else if (card.cutinId || hadCutIn) { tier = "SIGNATURE"; const condSk = (card.triggeredSkills || []).find(s => s && !isAlwaysOnSkill(s)); tierLabel = condSk ? `⚡ ${condSk.name} 觸發` : "⚡ 徽章／招牌大招"; }
       else if (grade === "PERFECT") { tier = "NORMAL"; tierLabel = "✨ 完美判定"; }
-      showResultSplash(splash.art, splash.head, splash.sub, tier, tierLabel, tier === "ZONE" ? 1300 : (tier === "SIGNATURE" ? 1050 : 980));
+      const _resDur = tier === "ZONE" ? 1300 : (tier === "SIGNATURE" ? 1050 : 980);
+      if (Match.shotAnim && Match.shotAnim.shooter === u) {
+        Match._pendingResultSplash = { art: splash.art, head: splash.head, sub: splash.sub, tier, tierLabel, durMs: _resDur };
+        Match._v25ShotHold = 0;
+        Match.phase = "SHOT_SHOWCASE";
+      } else {
+        showResultSplash(splash.art, splash.head, splash.sub, tier, tierLabel, _resDur);
+      }
     }
 
     function updateHUD() {
@@ -9430,7 +9437,8 @@
         const isMoving = Match.phase === "PLAYING" && moveSpd > 0.004;
         const stridePhase = _nowMs * 0.015 + (p.num || 1) * 1.7;
         const bob = isMoving ? Math.abs(Math.sin(stridePhase)) * (sprH * 0.075) : Math.sin(_nowMs * 0.005 + (p.num || 1)) * (sprH * 0.014);
-        const isJumping = !!(Match.shotAnim && Match.ballHolder === p);
+        const isJumping = !!(Match.shotAnim && (Match.shotAnim.shooter === p || Match.ballHolder === p));
+        const isLandingHold = !!(p.isUser && Match.phase === "SHOT_SHOWCASE" && !Match.shotAnim && Match._v25ShotHold > 0);
         const jumpLift = isJumping ? Math.sin(Math.min(1, Match.shotAnim.t / Math.max(0.1, Match.shotAnim.dur)) * Math.PI) * (sprH * 0.34) : 0;
 
         // Remember natural horizontal facing direction (dvy < 0 means moving left on screen)
@@ -9479,17 +9487,19 @@
 
           const _v25ShotStrip = p.isUser ? _v25GetShotSheet(Match.homeTeam) : null;
           const _v25IsUserShotQte = !!(p.isUser && Match.phase === "QTE" && Match.ballHolder === p);
-          if (_v25ShotStrip && (isJumping || _v25IsUserShotQte)) {
+          if (_v25ShotStrip && (isJumping || isLandingHold || _v25IsUserShotQte)) {
             let sFrame = 0;
-            if (isJumping && Match.shotAnim) {
+            if (isLandingHold) {
+              sFrame = 3;
+            } else if (isJumping && Match.shotAnim) {
               const uShot = Math.min(1, Match.shotAnim.t / Math.max(0.1, Match.shotAnim.dur));
-              sFrame = uShot < 0.24 ? 1 : (uShot < 0.72 ? 2 : 3);
+              sFrame = uShot < 0.18 ? 0 : (uShot < 0.42 ? 1 : (uShot < 0.80 ? 2 : 3));
             }
             const sfW = _v25ShotStrip.width / 4, sfH = _v25ShotStrip.height;
-            const sDrawW = sprW * 1.18, sDrawH = sprH * 1.18;
+            const sDrawW = sprW * 1.45, sDrawH = sprH * 1.45;
             const faceHoopLeft = Match.shotAnim ? (Match.shotAnim.ex < 0.5) : p._faceLeft;
             ctx.save();
-            ctx.translate(px, py - (sFrame === 0 ? 0 : jumpLift * 0.28));
+            ctx.translate(px, py - (sFrame === 0 || sFrame === 3 ? 0 : jumpLift * 0.25));
             ctx.scale(faceHoopLeft ? -1 : 1, 1);
             ctx.drawImage(_v25ShotStrip, sFrame * sfW, 0, sfW, sfH, -sDrawW * 0.5, -sDrawH * 0.94, sDrawW, sDrawH);
             ctx.restore();
@@ -9590,39 +9600,56 @@
       if (Match.shotAnim) {
         const s = Match.shotAnim; s.t += dt;
         const t = Math.min(1, s.t / s.dur);
-        const lift = Math.sin(t * Math.PI) * (s.blocked ? h * 0.16 : h * 0.28);
+        const isUserJump = Boolean(s.shooter && s.shooter.isUser);
+        const relStart = isUserJump ? 0.36 : 0.0;
+        const flyT = isUserJump ? Math.max(0, Math.min(1, (t - relStart) / (1 - relStart))) : t;
         const sp = proj(s.sx, s.sy);
         const ep = (s.ex > 0.5)
           ? { x: dx + dw * 0.895, y: dy + dh * 0.382 }
           : { x: dx + dw * 0.105, y: dy + dh * 0.382 };
-        const bx = sp.x + (ep.x - sp.x) * t;
-        const by = (sp.y + (ep.y - sp.y) * t) - baseSpriteH * 0.45 - lift;
-        ctx.strokeStyle = s.made ? "#FACC15" : "#EF4444"; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(sp.x, sp.y - baseSpriteH * 0.45);
-        ctx.quadraticCurveTo((sp.x + ep.x) / 2, (sp.y + ep.y) / 2 - h * 0.30, bx, by); ctx.stroke();
-        ctx.fillStyle = "#EA580C"; ctx.strokeStyle = "#1C1917"; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(bx, by, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        let bx = ep.x, by = ep.y;
+        if (t >= relStart) {
+          const lift = Math.sin(flyT * Math.PI) * (s.blocked ? h * 0.16 : h * 0.28);
+          const startY = sp.y - baseSpriteH * (isUserJump ? 0.92 : 0.45);
+          bx = sp.x + (ep.x - sp.x) * flyT;
+          by = (startY + (ep.y - startY) * flyT) - lift;
+          ctx.strokeStyle = s.made ? "#FACC15" : "#EF4444"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(sp.x, startY);
+          ctx.quadraticCurveTo((sp.x + ep.x) / 2, (startY + ep.y) / 2 - h * 0.28, bx, by); ctx.stroke();
+          ctx.fillStyle = "#EA580C"; ctx.strokeStyle = "#1C1917"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
         if (t >= 1) {
           const _netSide = s.ex > 0.5 ? "R" : "L";
+          if (s.playSwishAtEnd && typeof SoundFX !== "undefined") SoundFX.swish();
+          if (s.playClankAtEnd && typeof SoundFX !== "undefined") SoundFX.clank();
           if (s.made) {
-            _v25ImpulseNet(_netSide, 0, 12);
-            if (Match._v25Fx) { Match._v25Fx.shake = 7; Match._v25Fx.flash = 0.08; }
+            _v25ImpulseNet(_netSide, 0, 14);
+            if (Match._v25Fx) { Match._v25Fx.shake = 8; Match._v25Fx.flash = 0.09; }
           } else if (s.blocked) {
             if (Match._v25Fx) { Match._v25Fx.shake = 11; Match._v25Fx.flash = 0.10; }
           } else {
-            _v25ImpulseNet(_netSide, 5, 3);
+            _v25ImpulseNet(_netSide, 6, 4);
           }
           if (Match._vfx) {
             const burstColor = s.blocked ? "#FFFFFF" : (s.made ? "#FACC15" : "#FB923C");
-            Match._vfx.rings.push({ x: bx, y: by, r: 6, maxR: s.made ? 36 : 24, color: burstColor, t: 0, dur: 0.36 });
-            const cnt = s.made ? 14 : 7;
+            Match._vfx.rings.push({ x: ep.x, y: ep.y, r: 6, maxR: s.made ? 38 : 24, color: burstColor, t: 0, dur: 0.36 });
+            const cnt = s.made ? 16 : 8;
             for (let k = 0; k < cnt && Match._vfx.particles.length < 48; k++) {
               const a = (Math.PI * 2 * k / cnt) + Math.random() * 0.4;
               const spd = (45 + Math.random() * 95) * (s.made ? 1.15 : 0.8);
-              Match._vfx.particles.push({ x: bx, y: by, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, sz: 2.2 + Math.random() * 2.6, color: k % 3 === 0 ? "#FAF7F0" : burstColor, t: 0, dur: 0.42 + Math.random() * 0.22 });
+              Match._vfx.particles.push({ x: ep.x, y: ep.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, sz: 2.2 + Math.random() * 2.6, color: k % 3 === 0 ? "#FAF7F0" : burstColor, t: 0, dur: 0.42 + Math.random() * 0.22 });
             }
           }
           Match.shotAnim = null;
+          if (Match.phase === "SHOT_SHOWCASE") Match._v25ShotHold = 0.38;
+        }
+      } else if (Match.phase === "SHOT_SHOWCASE") {
+        Match._v25ShotHold = Math.max(0, (Match._v25ShotHold || 0) - (dt || 0.016));
+        if (Match._v25ShotHold <= 0 && Match._pendingResultSplash) {
+          const ps = Match._pendingResultSplash;
+          Match._pendingResultSplash = null;
+          showResultSplash(ps.art, ps.head, ps.sub, ps.tier, ps.tierLabel, ps.durMs);
         }
       } else if (Match.ballHolder) {
         const _bLerp = 1 - Math.pow(1 - 0.25, Math.min(2.5, (dt || 0.016) * 60));
