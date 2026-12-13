@@ -10048,26 +10048,6 @@
         drawFittedText(ctx, Match.popupText, w / 2, h * 0.28, w * 0.90, 900, Math.max(16, ch * 0.13), Match.popupColor, Math.max(4, ch * 0.025), "#111");
         ctx.restore();
       }
-    }
-
-    // Stage 6: Pooled Sumi-Ink Splatter Particles for 2-Panel 90s Manga Cut-In (zero GC)
-    const CUTIN_INK_POOL = Array.from({ length: 48 }, () => ({
-      active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, r: 4, col: "#141210", stretch: 1.8
-    }));
-    function spawnCutInInkBurst(cx, cy, count = 40) {
-      let n = 0;
-      for (let i = 0; i < CUTIN_INK_POOL.length && n < count; i++) {
-        const d = CUTIN_INK_POOL[i];
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 160 + Math.random() * 520;
-        d.active = true; d.x = cx; d.y = cy;
-        d.vx = Math.cos(ang) * spd; d.vy = Math.sin(ang) * spd;
-        d.life = 0.28 + Math.random() * 0.42; d.maxLife = d.life;
-        d.r = 2.5 + Math.random() * 6.0;
-        d.col = n % 5 === 0 ? "#B91C1C" : (n % 9 === 0 ? "#D97706" : "#141210");
-        d.stretch = 1.4 + Math.random() * 2.0;
-        n++;
-      }
       // v2.5.3: 動畫電影上下黑邊（QTE／特寫演出時平滑浮現）
       const _wantBar = (Match.phase === "QTE" || Match.phase === "SHOT_SHOWCASE" || Match.phase === "RESULT_SPLASH") ? 1 : 0;
       Match._v25BarK = (Match._v25BarK || 0) + (_wantBar - (Match._v25BarK || 0)) * Math.min(1, (dt || 0.016) * 8);
@@ -10098,6 +10078,26 @@
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         drawFittedText(ctx, fb.txt, w * 0.5, h * 0.24 - (1 - fb.t / fb.maxT) * 18, w * 0.80, 900, Math.max(18, h * 0.08), col, 4, "#111111");
         ctx.restore();
+      }
+    }
+
+    // Stage 6: Pooled Sumi-Ink Splatter Particles for 2-Panel 90s Manga Cut-In (zero GC)
+    const CUTIN_INK_POOL = Array.from({ length: 48 }, () => ({
+      active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, r: 4, col: "#141210", stretch: 1.8
+    }));
+    function spawnCutInInkBurst(cx, cy, count = 40) {
+      let n = 0;
+      for (let i = 0; i < CUTIN_INK_POOL.length && n < count; i++) {
+        const d = CUTIN_INK_POOL[i];
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 160 + Math.random() * 520;
+        d.active = true; d.x = cx; d.y = cy;
+        d.vx = Math.cos(ang) * spd; d.vy = Math.sin(ang) * spd;
+        d.life = 0.28 + Math.random() * 0.42; d.maxLife = d.life;
+        d.r = 2.5 + Math.random() * 6.0;
+        d.col = n % 5 === 0 ? "#B91C1C" : (n % 9 === 0 ? "#D97706" : "#141210");
+        d.stretch = 1.4 + Math.random() * 2.0;
+        n++;
       }
     }
 
@@ -10652,24 +10652,28 @@
 
     let lastMs = 0;
     function gameLoop(now) {
-      const dt = Math.min(0.1, (now - (lastMs || now)) / 1000); lastMs = now;
-      if (Match.phase !== "IDLE") {
-        resizeCanvas();
-        if (Match.popupTimer > 0) Match.popupTimer = Math.max(0, Match.popupTimer - dt);
-        if (Match.phase === "PLAYING") {
-          const interval = (Match.userPlayer && !Match.userPlayer.onFloor) ? 0.10 : (0.60 / simSpeedMul);
-          Match.simAccumulator += dt;
-          if (Match.simAccumulator >= interval) { Match.simAccumulator = 0; simulateNormalPossession(); }
-        }
+      try {
+        const dt = Math.min(0.1, (now - (lastMs || now)) / 1000); lastMs = now;
+        if (Match.phase !== "IDLE") {
+          resizeCanvas();
+          if (Match.popupTimer > 0) Match.popupTimer = Math.max(0, Match.popupTimer - dt);
+          if (Match.phase === "PLAYING") {
+            const interval = (Match.userPlayer && !Match.userPlayer.onFloor) ? 0.10 : (0.60 / simSpeedMul);
+            Match.simAccumulator += dt;
+            if (Match.simAccumulator >= interval) { Match.simAccumulator = 0; simulateNormalPossession(); }
+          }
 
-        if (Match.phase === "CUTIN") drawCutIn(canvas.width, canvas.height, now);
-        else if (Match.phase === "QTE") {
-          drawCourt(canvas.width, canvas.height, dt);
-          drawLiveCourtQTE(ctx, canvas.width, canvas.height, dt);
-        } else if (Match.phase === "RESULT_SPLASH") {
-          drawCourt(canvas.width, canvas.height, dt);
-          drawResultSplash(canvas.width, canvas.height, now);
-        } else drawCourt(canvas.width, canvas.height, dt);
+          if (Match.phase === "CUTIN") drawCutIn(canvas.width, canvas.height, now);
+          else if (Match.phase === "QTE") {
+            drawCourt(canvas.width, canvas.height, dt);
+            drawLiveCourtQTE(ctx, canvas.width, canvas.height, dt);
+          } else if (Match.phase === "RESULT_SPLASH") {
+            drawCourt(canvas.width, canvas.height, dt);
+            drawResultSplash(canvas.width, canvas.height, now);
+          } else drawCourt(canvas.width, canvas.height, dt);
+        }
+      } catch (err) {
+        console.error("[v25 gameLoop error]", err);
       }
       requestAnimationFrame(gameLoop);
     }
