@@ -8768,7 +8768,7 @@
           if (success) {
             u.fgm += 1; if (card.pts === 3) u.tpm += 1; u.pts += card.pts; addScore("HOME", card.pts); Match.makeStreak += 1; Match.missStreak = 0;
             let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; addScore("HOME", 1); and1 = true; }
-            SoundFX.swish(); Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.68, made: true, kind: (card.zone === "PAINT" ? (card.pts === 2 && /扣|暴|隔/.test(card.name || "") ? "dunk" : "layup") : "shot"), actor: u };
+            SoundFX.swish(); const _isDunk = card.zone === "PAINT" && card.pts === 2 && /扣|暴|隔/.test(card.name || ""); if (_isDunk) { _v30Shake = 9; _v30Hitstop = 0.055; } Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: _isDunk ? 0.86 : 0.88, made: true, kind: (card.zone === "PAINT" ? (_isDunk ? "dunk" : "layup") : "shot"), actor: u };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`, true);
             splash = { art: "result_swish", head: and1 ? `AND-1! 打成 2+1 (+3)` : `SWISH! 空心入網 +${card.pts}`, sub: `#${u.num} ${u.name} PTS +${and1 ? 3 : card.pts} ｜ 累計 ${u.pts} 分 (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && (and1 || card.pts === 3 || Match.isZone) && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
@@ -8786,7 +8786,7 @@
             }
           } else {
             Match.makeStreak = 0; Match.missStreak += 1; pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.64, made: false, kind: (card.zone === "PAINT" ? "layup" : "shot"), actor: u };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.84, made: false, kind: (card.zone === "PAINT" ? "layup" : "shot"), actor: u };
             broadcast(`差一點！#${u.num} ${u.name} 的【${card.name}】彈框而出！`);
             splash = { art: "result_clank", head: `CLANK! 彈框而出`, sub: `對手收下防守籃板 (${grade})`, good: false };
           }
@@ -8795,7 +8795,7 @@
         if (success) {
           if (card.statType === "BLOCK") {
             u.blk += 1; r.fga += 1; pickWeighted(home5, "rebW").dreb += 1; SoundFX.block();
-            Match.shotAnim = { sx: 0.14, sy: 0.5, ex: 0.36, ey: 0.18, t: 0, dur: 0.55, blocked: true, kind: "block", actor: u };
+            _v30Shake = 7; _v30Hitstop = 0.05; Match.shotAnim = { sx: 0.14, sy: 0.5, ex: 0.36, ey: 0.18, t: 0, dur: 0.72, blocked: true, kind: "block", actor: u };
             broadcast(`太誇張啦！#${u.num} ${u.name} 騰空釘板大帽封殺 ${r.name}！`, true);
             splash = { art: card.id === "def_close_swat3" ? "def_perimeter_contest" : "chasedown_reject", head: card.id === "def_close_swat3" ? `SWAT! 外線封阻` : `BLOCK! 釘板大帽`, sub: `#${u.num} ${u.name} BLK +1 ｜ 成功封殺 ${r.name} (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
@@ -9139,7 +9139,7 @@
     }
 
     // V3.0 REAL-COURT BROADCAST ENGINE: Bare-Rim Gymnasium + Split Back/Front Verlet Nets + 11x8-Frame 3.5-Head Sprites
-    const _v30Ver = "?v=20261213v30p22";
+    const _v30Ver = "?v=20261214v30p3";
     const _v30Assets = {
       court:     "assets/v30/court_v30_bare_rims.webp",
       ball:      "assets/v30/anime_ball.webp",
@@ -9195,6 +9195,10 @@
     const _v30NetL = _v30CreateNet(_V30_RIM_L);
     let _v30DropBall = null;
     let _v30BounceRings = [];
+    let _v30Dust = [];
+    let _v30Shake = 0;
+    let _v30Hitstop = 0;
+    const _V30_POS_ACCENT = { PG: "#38bdf8", SG: "#facc15", SF: "#f472b6", PF: "#fb923c", C: "#a78bfa" };
 
     function _v30ImpulseNet(net, vx, vy) {
       for (const p of net.pts) if (!p.pinned) {
@@ -9277,10 +9281,16 @@
     }
 
     function drawCourt(w, h, dt) {
-      const stepDt = Math.min(0.05, dt || 0.016);
+      const rawStep = Math.min(0.05, dt || 0.016);
+      if (_v30Hitstop > 0) { _v30Hitstop = Math.max(0, _v30Hitstop - rawStep); return; }
+      const stepDt = rawStep;
       ctx.save();
       ctx.fillStyle = "#161922";
       ctx.fillRect(0, 0, w, h);
+      if (_v30Shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * _v30Shake, (Math.random() - 0.5) * _v30Shake);
+        _v30Shake = Math.max(0, _v30Shake - stepDt * 28);
+      }
 
       const imgReady = _v30Ready("court");
       const imgR = imgReady ? (_v30Imgs.court.naturalWidth / _v30Imgs.court.naturalHeight) : (16 / 9);
@@ -9480,9 +9490,9 @@
         }
         p._facing = facing;
 
-        // Sneaker dust puff on hard cuts
-        if (p._moving && p._spd > 0.14 && Math.random() < 0.10 && Match._vfx.particles.length < 28) {
-          Match._vfx.particles.push({ x: px, y: py, vx: (Math.random() - 0.5) * 16, vy: -7 - Math.random() * 8, r: 2.0 + Math.random() * 1.8, life: 0.26, maxLife: 0.26 });
+        // Sneaker dust puff on hard cuts (isolated in _v30Dust to avoid colliding with Match._vfx.particles)
+        if (p._moving && p._spd > 0.14 && Math.random() < 0.10 && _v30Dust.length < 28) {
+          _v30Dust.push({ x: px, y: py, vx: (Math.random() - 0.5) * 16, vy: -7 - Math.random() * 8, r: 2.0 + Math.random() * 1.8, life: 0.26, maxLife: 0.26 });
         }
 
         _projectedPlayers.push({ p, px, py, sc, sprH: drawH * 0.72, sprW: drawW });
@@ -9493,13 +9503,20 @@
         ctx.fillStyle = `rgba(14,10,6,${(0.36 * shScale).toFixed(2)})`;
         ctx.beginPath(); ctx.ellipse(px, py + 1, drawW * 0.22 * shScale, drawW * 0.075 * shScale, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Active floor ring
+        // Active floor ring + subtle position-accent ring for Home teammates
         if (p.isUser || isHolder || (p === closestDef && Match.phase === "BULLET")) {
           ctx.save();
           ctx.strokeStyle = p.isUser ? (Match.isZone ? "#FACC15" : "#38BDF8") : (isHolder ? "#38BDF8" : "#EF4444");
           ctx.lineWidth = p.isUser ? 2.2 : 1.7;
           ctx.beginPath();
           ctx.ellipse(px, py + 1, drawW * (0.25 + _pulse * 0.03), drawW * (0.088 + _pulse * 0.01), 0, 0, Math.PI * 2);
+          ctx.stroke(); ctx.restore();
+        } else if (isHome && _V30_POS_ACCENT[p.pos]) {
+          ctx.save();
+          ctx.strokeStyle = _V30_POS_ACCENT[p.pos] + "80";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.ellipse(px, py + 1, drawW * 0.21, drawW * 0.072, 0, 0, Math.PI * 2);
           ctx.stroke(); ctx.restore();
         }
 
@@ -9538,12 +9555,12 @@
       }
 
       // Sneaker dust puffs
-      if (Match._vfx.particles.length) {
+      if (_v30Dust.length) {
         ctx.save();
-        for (let i = Match._vfx.particles.length - 1; i >= 0; i--) {
-          const pt = Match._vfx.particles[i];
+        for (let i = _v30Dust.length - 1; i >= 0; i--) {
+          const pt = _v30Dust[i];
           pt.life -= stepDt;
-          if (pt.life <= 0) { Match._vfx.particles.splice(i, 1); continue; }
+          if (pt.life <= 0) { _v30Dust.splice(i, 1); continue; }
           pt.x += pt.vx * stepDt; pt.y += pt.vy * stepDt;
           ctx.fillStyle = `rgba(255,250,240,${(pt.life / pt.maxLife * 0.52).toFixed(2)})`;
           ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
@@ -9640,6 +9657,47 @@
       // Draw FRONT layer of Verlet nets + front orange rim lip OVER the ball so made shots visibly pass INSIDE the net!
       _v30DrawNet(_v30NetR, dx, dy, dw, dh, "front");
       _v30DrawNet(_v30NetL, dx, dy, dw, dh, "front");
+
+      // Phase 3: Live On-Court Real-Time QTE Overlay directly beside player / target on the 2.5D court!
+      if (Match.phase === "QTE" && Match.qte && Match.userPlayer) {
+        const q = Match.qte;
+        const uPt = proj(Match.userPlayer.x, Match.userPlayer.y);
+        ctx.save();
+        if (q.type === "SHOT_ARC") {
+          const mx = uPt.x + Math.max(24, uPt.meterPx * 0.95);
+          const my = uPt.y - Math.max(66, uPt.meterPx * 2.45);
+          const mh = Math.max(54, uPt.meterPx * 1.95), mw = 9;
+          ctx.fillStyle = "rgba(10,14,23,0.90)";
+          ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 4); ctx.fill(); ctx.stroke();
+          // Good & Perfect green/gold sweet zones
+          const gTop = my + mh * (1 - q.goodEnd), gH = mh * (q.goodEnd - q.goodStart);
+          ctx.fillStyle = "rgba(250,204,21,0.55)"; ctx.fillRect(mx + 1, gTop, mw - 2, gH);
+          const pTop = my + mh * (1 - q.perfEnd), pH = mh * (q.perfEnd - q.perfStart);
+          ctx.fillStyle = "#22C55E"; ctx.fillRect(mx + 1, pTop, mw - 2, pH);
+          const py = my + mh * (1 - Math.max(0, Math.min(1, q.pos || 0)));
+          ctx.fillStyle = "#FFFFFF"; ctx.fillRect(mx - 3, py - 2, mw + 6, 4);
+        } else if (q.type === "RING_TIMING" || q.type === "DOUBLE_RING") {
+          const isOff = Match.selectedAction && Match.selectedAction.side === "OFFENSE";
+          const tx = isOff ? (dx + _V30_RIM_R.u * dw) : uPt.x;
+          const ty = isOff ? (dy + _V30_RIM_R.v * dh) : (uPt.y - uPt.meterPx * 1.5);
+          const maxR = Math.max(42, dh * 0.075);
+          const tR = maxR * (q.targetR || 0.35);
+          const cR = maxR * Math.max(0.08, q.ringR || 0.5);
+          const inPerf = Math.abs((q.ringR || 0) - (q.targetR || 0.35)) <= (q.perfTol || 0.06);
+          ctx.strokeStyle = inPerf ? "#4ADE80" : "#FACC15"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(tx, ty, tR, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(tx, ty, cR, 0, Math.PI * 2); ctx.stroke();
+        } else if (q.type === "MASH_CLASH") {
+          const bw = 64, bh = 8, bx = uPt.x - bw * 0.5, by = uPt.y - Math.max(72, uPt.meterPx * 2.6);
+          ctx.fillStyle = "rgba(10,14,23,0.9)"; ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = (q.power || 0) >= 0.76 ? "#4ADE80" : "#F59E0B";
+          ctx.fillRect(bx + 1, by + 1, (bw - 2) * Math.max(0, Math.min(1, q.power || 0)), bh - 2);
+          ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.4; ctx.strokeRect(bx, by, bw, bh);
+        }
+        ctx.restore();
+      }
 
       if (Match._vfx) {
         const stepDt = Math.min(0.05, dt || 0.016);
