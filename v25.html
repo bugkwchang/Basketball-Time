@@ -6709,10 +6709,11 @@
         bp.style.display = "flex";
         qp.style.display = "none";
       } else if (mode === "QTE") {
-        comm.classList.add("compact");
-        dock.classList.add("active", "mode-qte");
+        // v2.5.3: 拆掉遮屏黑窗，QTE 直接透明疊加在推鏡後的實景球場 Canvas 上！
+        dock.classList.remove("active");
         bp.style.display = "none";
-        qp.style.display = "flex";
+        qp.style.display = "none";
+        comm.classList.add("compact");
       }
       // 選項面板開關會改變 .stage-shell 高度，立即同步 Canvas 解析度並即時重繪一幀，防止子彈時間出現空白深藍畫面
       resizeCanvas();
@@ -8092,13 +8093,14 @@
         };
       }
 
-      // 統一進入「預備停頓說明」狀態，待玩家看完玩法並點擊後才開始計時／移動
-      Match.qte.awaitingStart = true; Match.qte._wMul = wMul;
-      Match.qte.readyAt = now + 180;
-      const guide = QTE_PREP_GUIDE[Match.qte.type] || { title: "🎯 動作判定", tip: "準備好後點擊開始！" };
-      document.getElementById("qteSub").textContent = `⏸ 預備中 · ${guide.title}`;
-      btn.style.display = "block";
-      btn.textContent = "▶ 準備好了！開始判定 (SPACE)";
+      // v2.5.3: 0.55 秒電影慢動作蓄力預告（不需多按一次「準備好了」），倒數結束自動開打！
+      Match.qte.awaitingStart = false;
+      Match.qte.telegraphT = 0.55;
+      Match.qte.telegraphMax = 0.55;
+      Match.qte._wMul = wMul;
+      Match.qte.readyAt = now + 520;
+      Match.qte.cardName = card.name || "關鍵動作";
+      Match.qte.actionKey = _v25ResolveActionKey(card);
       if (dirRow) dirRow.classList.remove("active");
     }
 
@@ -8118,11 +8120,13 @@
     }
 
     function handleQteInput(cx = null, cy = null) {
-      if (Match.phase !== "QTE" || !Match.qte || performance.now() < Match.qte.readyAt) return;
+      if (Match.phase !== "QTE" || !Match.qte) return;
       const q = Match.qte;
+      if ((q.telegraphT || 0) > 0 || performance.now() < (q.readyAt || 0)) return;
       if (q.awaitingStart) { if (window.Haptics) window.Haptics.tap(); beginActiveQTE(); return; }
       if (window.Haptics) window.Haptics.tap();
       const showTimingFb = (txt, tone) => {
+        Match._v25CourtFb = { txt, tone, t: 0.85, maxT: 0.85 };
         const fb = document.getElementById("qteFeedbackPill");
         if (!fb) return;
         fb.textContent = txt;
@@ -8649,6 +8653,157 @@
       }
     }
 
+    function drawLiveCourtQTE(ctx, w, h, dt) {
+      const q = Match.qte;
+      if (!q) return;
+      const minDim = Math.min(w, h);
+      const guide = QTE_PREP_GUIDE[q.type] || { title: "🎯 動作判定", tip: "準備出手！" };
+
+      ctx.save();
+      const gradV = ctx.createRadialGradient(w * 0.5, h * 0.5, minDim * 0.30, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      gradV.addColorStop(0, "rgba(0,0,0,0)");
+      gradV.addColorStop(1, "rgba(10,12,20,0.44)");
+      ctx.fillStyle = gradV;
+      ctx.fillRect(0, 0, w, h);
+
+      // Top sleek angled anime ribbon showing move name & gesture cue
+      const barH = Math.max(28, h * 0.11);
+      const barW = Math.min(w * 0.82, 330);
+      const bx0 = (w - barW) * 0.5, by0 = Math.max(10, h * 0.068);
+      ctx.fillStyle = "rgba(17,17,22,0.88)";
+      ctx.strokeStyle = "#FACC15";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(bx0 + 10, by0); ctx.lineTo(bx0 + barW, by0);
+      ctx.lineTo(bx0 + barW - 10, by0 + barH); ctx.lineTo(bx0, by0 + barH);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      drawFittedText(ctx, `${q.cardName || ""} · ${guide.title}`, w * 0.5, by0 + barH * 0.52, barW - 24, 900, Math.max(12, barH * 0.48), "#FEF08A");
+
+      // 0.55s Automatic Slow-Motion Telegraph
+      if ((q.telegraphT || 0) > 0) {
+        q.telegraphT = Math.max(0, q.telegraphT - dt);
+        const ratio = q.telegraphT / Math.max(0.01, q.telegraphMax || 0.55);
+        const cw = Math.min(w * 0.74, 290), ch = Math.max(42, h * 0.16);
+        const cx0 = (w - cw) * 0.5, cy0 = h * 0.72;
+        ctx.fillStyle = "rgba(200,30,30,0.92)";
+        ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 2.5;
+        ctx.fillRect(cx0, cy0, cw, ch); ctx.strokeRect(cx0, cy0, cw, ch);
+        drawFittedText(ctx, "⚡ 蓄力預備！準備判定...", w * 0.5, cy0 + ch * 0.36, cw - 20, 900, Math.max(13, ch * 0.36), "#FFFFFF");
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.fillRect(cx0 + 12, cy0 + ch * 0.68, cw - 24, 6);
+        ctx.fillStyle = "#FACC15";
+        ctx.fillRect(cx0 + 12, cy0 + ch * 0.68, (cw - 24) * ratio, 6);
+        ctx.restore();
+        return;
+      }
+
+      const effDt = (typeof q.readyAt === "number" && performance.now() < q.readyAt) ? 0 : dt;
+
+      if (q.type === "SHOT_ARC") {
+        q.elapsed = (q.elapsed || 0) + effDt;
+        if (q.elapsed >= 5.5) { finishQTE("MISS", "⏱️ 出手逾時"); ctx.restore(); return; }
+        q.pos += q.dir * q.speed * effDt;
+        if (q.pos >= 1) { q.pos = 1; q.dir = -1; } else if (q.pos <= 0) { q.pos = 0; q.dir = 1; }
+        const r = Math.min(w * 0.34, h * 0.43);
+        const cx = w * 0.5, cy = h * 0.80;
+        const ang = t => Math.PI + t * Math.PI;
+        const lw = Math.max(10, r * 0.11);
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(9,8,7,0.82)"; ctx.lineWidth = lw + 7;
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(63,58,54,0.85)"; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#16A34A"; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.arc(cx, cy, r, ang(q.goodStart), ang(q.goodEnd)); ctx.stroke();
+        ctx.save();
+        ctx.shadowColor = "rgba(250,204,21,0.9)"; ctx.shadowBlur = 14;
+        ctx.strokeStyle = "#FACC15"; ctx.lineWidth = lw + 3;
+        ctx.beginPath(); ctx.arc(cx, cy, r, ang(q.perfStart), ang(q.perfEnd)); ctx.stroke();
+        ctx.restore();
+        const aBall = ang(q.pos);
+        const bx = cx + Math.cos(aBall) * r, by = cy + Math.sin(aBall) * r;
+        _v25DrawMangaBall(ctx, bx, by, lw * 0.84, q.pos * Math.PI * 3);
+        drawFittedText(ctx, "★ 金點最高處點擊畫面 (SPACE)", w * 0.5, h * 0.89, w * 0.82, 900, Math.max(13, minDim * 0.052), "#FEF08A", 3, "#111");
+      } else if (q.type === "RANDOM_3TAP" || q.type === "DUAL_SNAP") {
+        const labels = ["①", "②", "③"];
+        q.nodeTimer -= effDt;
+        if (q.nodeTimer <= 0) {
+          finishQTE(q.hits >= 2 ? "GOOD" : "MISS", q.hits >= 2 ? "⏱️ 命中 2/3" : "⏱️ 逾時失手");
+          ctx.restore(); return;
+        }
+        const node = Array.isArray(q.nodes) ? q.nodes[q.step] : null;
+        if (!node) { finishQTE(q.hits >= 3 ? "PERFECT" : (q.hits >= 2 ? "GOOD" : "MISS")); ctx.restore(); return; }
+        const nx = node.x * w, ny = node.y * h, ratio = Math.max(0, q.nodeTimer / q.maxNodeTime);
+        const targetR = Math.max(22, minDim * 0.115);
+
+        const pR = Math.max(10, minDim * 0.038), pGap = pR * 2.4;
+        const pY = by0 + barH * 0.5, pX0 = w - pGap * 2.8;
+        for (let i = 0; i < q.nodes.length; i++) {
+          const px = pX0 + i * pGap;
+          ctx.fillStyle = i < q.hits ? "#22C55E" : (i === q.step ? "#FACC15" : "rgba(255,255,255,0.22)");
+          ctx.beginPath(); ctx.arc(px, pY, pR, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = i <= q.step ? "#111" : "#FFF";
+          ctx.font = `900 ${Math.round(pR * 1.15)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(String(i + 1), px, pY + 1);
+        }
+
+        if (Array.isArray(q.hitPop)) {
+          for (let i = q.hitPop.length - 1; i >= 0; i--) {
+            const hp = q.hitPop[i]; hp.t -= effDt;
+            if (hp.t <= 0) { q.hitPop.splice(i, 1); continue; }
+            const k = 1 - hp.t / 0.35;
+            ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(hp.x * w, hp.y * h, targetR * (1 + k * 0.9), 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        if (q.nodes[q.step + 1]) {
+          const n2x = q.nodes[q.step + 1].x * w, n2y = q.nodes[q.step + 1].y * h;
+          ctx.save(); ctx.setLineDash([7, 5]); ctx.strokeStyle = "rgba(250,204,21,0.65)"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(n2x, n2y); ctx.stroke();
+          ctx.setLineDash([]); ctx.fillStyle = "rgba(17,17,22,0.55)"; ctx.strokeStyle = "rgba(250,247,240,0.55)";
+          ctx.beginPath(); ctx.arc(n2x, n2y, targetR * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          drawFittedText(ctx, labels[q.step + 1] || "②", n2x, n2y, targetR, 900, targetR * 0.75, "rgba(250,247,240,0.75)");
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.shadowColor = "rgba(250,204,21,0.9)"; ctx.shadowBlur = 14;
+        ctx.strokeStyle = ratio < 0.28 ? "#EF4444" : "#FACC15"; ctx.lineWidth = Math.max(4, minDim * 0.018);
+        ctx.beginPath(); ctx.arc(nx, ny, targetR + ratio * targetR * 0.92, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "rgba(200,30,30,0.92)"; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(nx, ny, targetR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        drawFittedText(ctx, labels[q.step] || "①", nx, ny, targetR * 1.3, 900, targetR * 0.95, "#FFFFFF");
+        drawFittedText(ctx, `⚡ 依序點擊 ${labels[q.step]}（或按 SPACE）`, w * 0.5, h * 0.89, w * 0.82, 900, Math.max(13, minDim * 0.052), "#FEF08A", 3, "#111");
+      } else if (q.type === "MASH_CLASH") {
+        q.timeLeft -= effDt;
+        q.power = Math.max(0.06, q.power - q.drainPerSec * effDt);
+        q.tapFlash = Math.max(0, (q.tapFlash || 0) - effDt * 4);
+        if (q.timeLeft <= 0) {
+          finishQTE(q.power >= 0.76 ? "PERFECT" : (q.power >= 0.52 ? "GOOD" : "MISS"));
+          ctx.restore(); return;
+        }
+        const bw = Math.min(w * 0.80, 320), bh = Math.max(22, h * 0.10);
+        const bx = (w - bw) * 0.5 + (q.tapFlash > 0.2 ? (Math.random() - 0.5) * 6 : 0);
+        const by = h * 0.72;
+        ctx.fillStyle = "rgba(17,17,22,0.84)"; ctx.fillRect(bx, by, bw, bh);
+        const fillCol = q.power >= 0.76 ? "#FACC15" : (q.power >= 0.52 ? "#22C55E" : "#EF4444");
+        ctx.fillStyle = fillCol; ctx.fillRect(bx, by, bw * Math.min(1, q.power), bh);
+        ctx.strokeStyle = q.tapFlash > 0.2 ? "#FACC15" : "#FFFFFF"; ctx.lineWidth = 3; ctx.strokeRect(bx, by, bw, bh);
+        const gx = bx + bw * 0.52, px = bx + bw * 0.76;
+        ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(gx, by - 6); ctx.lineTo(gx, by + bh + 6); ctx.stroke();
+        ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, by - 8); ctx.lineTo(px, by + bh + 8); ctx.stroke();
+        drawFittedText(ctx, `💪 狂點畫面搶板！ ${Math.round(q.power * 100)}% ｜ ${q.timeLeft.toFixed(1)}s`, w * 0.5, by - 14, bw, 900, Math.max(13, minDim * 0.052), "#FFFFFF", 3, "#111");
+        ctx.textAlign = "right"; drawFittedText(ctx, "GOOD 52%", gx - 5, by + bh + 14, bw * 0.34, 900, Math.max(11, minDim * 0.040), "#4ADE80", 2, "#111");
+        ctx.textAlign = "left"; drawFittedText(ctx, "★ 76% PERFECT", px + 5, by + bh + 14, bw * 0.40, 900, Math.max(11, minDim * 0.040), "#FACC15", 2, "#111");
+      }
+      ctx.restore();
+    }
+
     function finishQTE(grade, timingLabel = "") {
       setDockMode("NONE");
       const card = Match.selectedAction;
@@ -8928,14 +9083,30 @@
       else if (card.isZoneCard || Match.isZone) { tier = "ZONE"; tierLabel = "🔥 ZONE 領域特殊技"; }
       else if (card.cutinId || hadCutIn) { tier = "SIGNATURE"; const condSk = (card.triggeredSkills || []).find(s => s && !isAlwaysOnSkill(s)); tierLabel = condSk ? `⚡ ${condSk.name} 觸發` : "⚡ 徽章／招牌大招"; }
       else if (grade === "PERFECT") { tier = "NORMAL"; tierLabel = "✨ 完美判定"; }
-      const _resDur = tier === "ZONE" ? 1300 : (tier === "SIGNATURE" ? 1050 : 980);
-      if (Match.shotAnim && Match.shotAnim.shooter === u) {
-        Match._pendingResultSplash = { art: splash.art, head: splash.head, sub: splash.sub, tier, tierLabel, durMs: _resDur };
-        Match._v25ShotHold = 0;
-        Match.phase = "SHOT_SHOWCASE";
-      } else {
-        showResultSplash(splash.art, splash.head, splash.sub, tier, tierLabel, _resDur);
+      const _resDur = tier === "ZONE" ? 1050 : (tier === "SIGNATURE" ? 900 : 820);
+      const _actKeyAll = _v25ResolveActionKey(card);
+      if (!Match.shotAnim || Match.shotAnim.shooter !== u) {
+        Match.shotAnim = {
+          sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0,
+          dur: (_actKeyAll === "dribble" || _actKeyAll === "steal" || _actKeyAll === "rebound") ? 0.80 : 0.90,
+          made: Boolean(success), blocked: (_actKeyAll === "block" && Boolean(success)),
+          shooter: u, actionKey: _actKeyAll
+        };
       }
+      const _sfxMap = {
+        shot: success ? "唰!!" : "框!!",
+        layup: success ? "挑!!" : "偏!!",
+        dunk: success ? "轟!!" : "彈!!",
+        block: success ? "啪!!" : "犯!!",
+        steal: success ? "斷!!" : "漏!!",
+        rebound: success ? "抓!!" : "失!!",
+        dribble: success ? "穿!!" : "截!!"
+      };
+      Match.shotAnim.sfxWord = _sfxMap[_actKeyAll] || (success ? "好球!!" : "可惜!!");
+      Match.shotAnim.hitstopDone = false;
+      Match._pendingResultSplash = { art: splash.art, head: splash.head, sub: splash.sub, tier, tierLabel, durMs: _resDur };
+      Match._v25ShotHold = 0;
+      Match.phase = "SHOT_SHOWCASE";
     }
 
     function updateHUD() {
@@ -9394,9 +9565,10 @@
       const imgReady = _p5CourtImg.complete && _p5CourtImg.naturalWidth > 0;
       const imgR = imgReady ? (_p5CourtImg.naturalWidth / _p5CourtImg.naturalHeight) : (16 / 9);
       const isBullet = (Match.phase === "BULLET" || Match.phase === "QTE");
-      const targetZoom = isBullet ? 1.07 : 1.0;
+      const isShowcase = (Match.phase === "SHOT_SHOWCASE" || Match.phase === "RESULT_SPLASH");
+      const targetZoom = Match.phase === "QTE" ? 1.44 : (isShowcase ? 1.54 : (Match.phase === "BULLET" ? 1.18 : 1.0));
       if (typeof Match._camZoom !== "number" || !Number.isFinite(Match._camZoom)) Match._camZoom = 1.0;
-      Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, (dt || 0.016) * 6);
+      Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, (dt || 0.016) * 6.5);
 
       const baseDh = h * Match._camZoom;
       const dw = Math.max(w * Match._camZoom, baseDh * imgR);
@@ -9406,7 +9578,10 @@
       // Determine normalized focus X (0 = left hoop/baseline, 1 = right hoop/baseline)
       let focusNx = 0.5;
       if (Match.shotAnim) {
-        focusNx = Match.shotAnim.ex > 0.5 ? 0.88 : 0.12;
+        const _ft = Math.min(1, Match.shotAnim.t / Math.max(0.1, Match.shotAnim.dur));
+        const _startFx = Match.shotAnim.shooter ? Match.shotAnim.shooter.x : Match.shotAnim.sx;
+        const _endFx = Match.shotAnim.ex > 0.5 ? 0.88 : 0.12;
+        focusNx = _startFx + (_endFx - _startFx) * Math.pow(_ft, 1.4);
       } else if (isBullet && Match.userPlayer) {
         focusNx = Match.userPlayer.x * 0.72 + (Match.userPlayer.x > 0.5 ? 0.28 : 0.0);
       } else if (Match.ballHolder) {
@@ -9615,11 +9790,21 @@
                 sFrame = Math.floor((_nowMs * 0.011)) % 8;
                 yLift = bob * 0.35;
               }
+              const _normTbl = { dribble: 0.98, shot: 1.03, layup: 1.01, dunk: 1.01, steal: 0.96, rebound: 1.06, block: 1.02 };
+              const _scNorm = _normTbl[_actKey] || 1.0;
               const sfW = _strip8.width / 8, sfH = _strip8.height;
-              const sDrawW = sprW * 1.48, sDrawH = sprH * 1.48;
+              // 1:1 精準等比身高（依實測像素高度微調，與場上其他球員完全一致，絕不忽大忽小！）
+              const sDrawW = sprW * _scNorm, sDrawH = sprH * _scNorm;
               const faceLeft = _isUserAction && Match.shotAnim ? (Match.shotAnim.ex < 0.5) : p._faceLeft;
+              let xGlide = 0;
+              if (_isUserAction && Match.shotAnim) {
+                const uG = Math.min(1, Match.shotAnim.t / Math.max(0.1, Match.shotAnim.dur));
+                const dirX = faceLeft ? -1 : 1;
+                if (_actKey === "dunk" || _actKey === "layup") xGlide = dirX * Math.sin(uG * Math.PI) * sprW * 0.55;
+                else if (_actKey === "steal" || _actKey === "dribble") xGlide = dirX * Math.sin(uG * Math.PI) * sprW * 0.36;
+              }
               ctx.save();
-              ctx.translate(px, py - yLift);
+              ctx.translate(px + xGlide, py - yLift);
               ctx.scale(faceLeft ? -1 : 1, 1);
               ctx.drawImage(_strip8, sFrame * sfW, 0, sfW, sfH, -sDrawW * 0.5, -sDrawH * 0.94, sDrawW, sDrawH);
               ctx.restore();
@@ -9711,9 +9896,21 @@
 
       // Matchup Power HUD moved to bottom options panel (#bulletMatchupBar) for large, crisp mobile readability
 
-      // 3. 2.5D Basketball Shot Arc & Pooled VFX (uses extracted manga basketball anime_ball.webp + exact release anchors)
+      // 3. 2.5D Basketball Shot Arc & Pooled VFX (uses extracted manga basketball anime_ball.webp + exact release anchors + 55ms Hitstop)
       if (Match.shotAnim) {
-        const s = Match.shotAnim; s.t += dt;
+        const s = Match.shotAnim;
+        if ((Match._v25Hitstop || 0) > 0) {
+          Match._v25Hitstop = Math.max(0, Match._v25Hitstop - (dt || 0.016));
+        } else {
+          s.t += dt;
+        }
+        const _peakT = (s.actionKey === "dunk" || s.actionKey === "block" || s.actionKey === "steal" || s.actionKey === "rebound") ? 0.54 : 0.62;
+        if (!s.hitstopDone && (s.t / Math.max(0.1, s.dur)) >= _peakT) {
+          s.hitstopDone = true;
+          Match._v25Hitstop = 0.055;
+          if (Match._v25Fx) { Match._v25Fx.shake = Math.max(Match._v25Fx.shake || 0, s.made || s.blocked ? 7 : 4); Match._v25Fx.flash = 0.07; }
+          if (s.sfxWord) Match._v25SfxBanner = { txt: s.sfxWord, color: s.blocked ? "#38BDF8" : (s.made ? "#FACC15" : "#F87171"), t: 0.65, maxT: 0.65 };
+        }
         const t = Math.min(1, s.t / s.dur);
         const isUserJump = Boolean(s.shooter && s.shooter.isUser);
         const anchor = isUserJump ? _v25ReleaseAnchors[s.actionKey || "shot"] : null;
@@ -9727,7 +9924,7 @@
         const showBall = (s.actionKey !== "rebound" && s.actionKey !== "steal") ? (t >= relStart) : (t >= 0.55);
         if (showBall) {
           const faceLeft = (s.ex < 0.5);
-          const sDrawH = baseSpriteH * 1.48;
+          const sDrawH = baseSpriteH * 1.02;
           const startX = anchor ? (sp.x + (faceLeft ? -1 : 1) * (anchor.cx - 0.5) * sDrawH) : sp.x;
           const startY = anchor ? (sp.y - (0.94 - anchor.cy) * sDrawH - baseSpriteH * 0.22) : (sp.y - baseSpriteH * (isUserJump ? 0.92 : 0.45));
           const arcPeak = s.blocked ? h * 0.14 : (s.actionKey === "dunk" ? h * 0.08 : (s.actionKey === "layup" ? h * 0.16 : h * 0.27));
@@ -9870,6 +10067,37 @@
         d.col = n % 5 === 0 ? "#B91C1C" : (n % 9 === 0 ? "#D97706" : "#141210");
         d.stretch = 1.4 + Math.random() * 2.0;
         n++;
+      }
+      // v2.5.3: 動畫電影上下黑邊（QTE／特寫演出時平滑浮現）
+      const _wantBar = (Match.phase === "QTE" || Match.phase === "SHOT_SHOWCASE" || Match.phase === "RESULT_SPLASH") ? 1 : 0;
+      Match._v25BarK = (Match._v25BarK || 0) + (_wantBar - (Match._v25BarK || 0)) * Math.min(1, (dt || 0.016) * 8);
+      if (Match._v25BarK > 0.02) {
+        const barH = h * 0.058 * Match._v25BarK;
+        ctx.fillStyle = "rgba(10,10,14,0.92)";
+        ctx.fillRect(0, 0, w, barH);
+        ctx.fillRect(0, h - barH, w, barH);
+      }
+      if (Match._v25SfxBanner && Match._v25SfxBanner.t > 0) {
+        const sb = Match._v25SfxBanner; sb.t -= (dt || 0.016);
+        const k = Math.min(1, (sb.maxT - sb.t) / 0.12);
+        const scPop = 1.45 - 0.45 * k;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, sb.t / 0.22);
+        ctx.translate(w * 0.78, h * 0.26);
+        ctx.rotate(-0.14);
+        ctx.scale(scPop, scPop);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        drawFittedText(ctx, sb.txt, 0, 0, w * 0.34, 900, Math.max(30, h * 0.16), sb.color, 6, "#111111");
+        ctx.restore();
+      }
+      if (Match._v25CourtFb && Match._v25CourtFb.t > 0) {
+        const fb = Match._v25CourtFb; fb.t -= (dt || 0.016);
+        const col = fb.tone === "perf" ? "#FACC15" : (fb.tone === "good" ? "#4ADE80" : "#F87171");
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fb.t / 0.25);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        drawFittedText(ctx, fb.txt, w * 0.5, h * 0.24 - (1 - fb.t / fb.maxT) * 18, w * 0.80, 900, Math.max(18, h * 0.08), col, 4, "#111111");
+        ctx.restore();
       }
     }
 
@@ -10395,77 +10623,30 @@
       const isSig = sp.tier === "SIGNATURE";
       const isFail = sp.tier === "FAIL";
 
+      // v2.5.3: 動畫過場橫幅（保留實景球場與主角落地收招姿勢，不再蓋黑全屏！）
       ctx.save();
-      ctx.fillStyle = isZone ? "rgba(10, 8, 22, 0.82)" : (isSig ? "rgba(28, 8, 8, 0.78)" : "rgba(17, 17, 17, 0.62)");
-      ctx.fillRect(0, 0, w, h);
+      const rh = Math.max(66, h * 0.28);
+      const ry = h - rh - h * 0.07;
+      const rx = (1 - slide) * w * 0.18;
+      const accent = isZone ? "#FACC15" : (isSig ? "#EF4444" : (isFail ? "#991B1B" : "#38BDF8"));
 
-      // Size & drama scales strictly by tier (NORMAL = clean compact card; SIGNATURE/ZONE = bold wide manga koma)
-      const kw = isZone || isSig ? Math.min(w * 0.86, h * 1.48) : Math.min(w * 0.70, h * 1.24);
-      const kh = isZone || isSig ? h * 0.74 : h * 0.62;
-      const kx = (w - kw) / 2 + (1 - slide) * w * 0.10, ky = (h - kh) / 2;
+      ctx.fillStyle = "rgba(14, 14, 20, 0.88)";
+      ctx.beginPath();
+      ctx.moveTo(rx + 18, ry); ctx.lineTo(w - 10 + rx, ry);
+      ctx.lineTo(w - 22 + rx, ry + rh); ctx.lineTo(rx + 6, ry + rh);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = accent; ctx.lineWidth = 3.2; ctx.stroke();
 
-      ctx.fillStyle = isZone ? "#C81E1E" : "#111";
-      ctx.fillRect(kx + 7, ky + 7, kw, kh);
-
-      ctx.save();
-      ctx.beginPath(); ctx.rect(kx, ky, kw, kh); ctx.clip();
-
-      const im = getCutinImage(sp.artKey);
-      if (im && im._loaded) {
-        const sc = Math.max(kw / im.width, kh / im.height);
-        ctx.save();
-        ctx.filter = isFail ? "grayscale(1) contrast(1.45) brightness(0.68)" : (isZone ? "contrast(1.3) saturate(1.2)" : "contrast(1.14)");
-        ctx.drawImage(im, kx + (kw - im.width * sc) / 2, ky + (kh - im.height * sc) / 2, im.width * sc, im.height * sc);
-        ctx.restore();
-      }
-
-      // ZONE / SIGNATURE extra dramatic tint & lightning
-      if (isZone) {
-        ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 3;
-        for (let i = 0; i < 3; i++) {
-          ctx.beginPath();
-          let lx = kx + kw * (0.18 + i * 0.3);
-          ctx.moveTo(lx, ky);
-          for (let s = 1; s <= 4; s++) { lx += Math.sin(elapsed * 0.05 + i + s) * 18; ctx.lineTo(lx, ky + (kh * s) / 4); }
-          ctx.stroke();
-        }
-      }
-
-      const g = ctx.createLinearGradient(0, ky + kh * 0.48, 0, ky + kh);
-      g.addColorStop(0, "rgba(17,17,17,0.0)");
-      g.addColorStop(0.45, "rgba(17,17,17,0.82)");
-      g.addColorStop(1, "rgba(17,17,17,0.97)");
-      ctx.fillStyle = g;
-      ctx.fillRect(kx, ky + kh * 0.48, kw, kh * 0.52);
-      ctx.restore();
-
-      // Tier-distinct border
-      ctx.strokeStyle = isZone ? "#FACC15" : (isSig ? "#EF4444" : (isFail ? "#991B1B" : "#FAF7F0"));
-      ctx.lineWidth = isZone || isSig ? 5.5 : 3.5;
-      ctx.strokeRect(kx, ky, kw, kh);
-
-      // Top-left Tier Distinction Stamp (依文字實測動態計算框寬，絕不衝出右側)
-      const badgeBg = isZone ? "#FACC15" : (isSig ? "#C81E1E" : (isFail ? "#374151" : "#111111"));
-      const badgeFg = isZone ? "#111111" : "#FFFFFF";
-      const bh = Math.max(24, kh * 0.13);
-      const badgeFontPx = Math.max(11, Math.round(bh * 0.54));
-      ctx.font = `900 ${badgeFontPx}px "Noto Sans TC", sans-serif`;
-      const bw = Math.min(kw - 20, Math.max(110, ctx.measureText(sp.tierLabel || "").width + 20));
-      ctx.fillStyle = badgeBg; ctx.fillRect(kx + 10, ky + 10, bw, bh);
-      ctx.strokeStyle = "#111"; ctx.lineWidth = 2; ctx.strokeRect(kx + 10, ky + 10, bw, bh);
+      ctx.fillStyle = accent;
+      ctx.fillRect(rx + 24, ry + 8, Math.min(132, w * 0.36), Math.max(18, rh * 0.25));
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      drawFittedText(ctx, sp.tierLabel, kx + 18, ky + 10 + bh / 2, bw - 16, 900, badgeFontPx, badgeFg);
+      drawFittedText(ctx, sp.tierLabel || "回合結算", rx + 30, ry + 8 + Math.max(9, rh * 0.125), Math.min(120, w * 0.33), 900, Math.max(11, rh * 0.17), isZone ? "#111" : "#FFF");
 
-      // Result Headline & Stat Subline (嚴格限制於卡片內寬 92%)
-      const innerMaxW = Math.max(100, kw * 0.91);
-      const headPx = Math.min(kh * (isZone || isSig ? 0.15 : 0.135), kw * 0.095);
-      const subPx = Math.min(kh * 0.078, kw * 0.048);
       drawFittedText(
-        ctx, sp.headline, kx + kw * 0.042, ky + kh * 0.73, innerMaxW, 900, headPx,
-        isZone ? "#FACC15" : (isSig ? "#FEF08A" : (isFail ? "#F87171" : "#FFFFFF")),
-        Math.max(4, headPx * 0.14), "#111"
+        ctx, sp.headline, rx + 24, ry + rh * 0.56, w - 58, 900, Math.min(26, rh * 0.34),
+        isZone ? "#FACC15" : (isSig ? "#FEF08A" : (isFail ? "#F87171" : "#FFFFFF")), 3, "#111"
       );
-      drawFittedText(ctx, sp.subline, kx + kw * 0.042, ky + kh * 0.89, innerMaxW, 800, subPx, "#E7DFCE");
+      drawFittedText(ctx, sp.subline, rx + 24, ry + rh * 0.84, w - 58, 800, Math.min(14, rh * 0.19), "#E7DFCE");
       ctx.restore();
     }
 
@@ -10479,10 +10660,13 @@
           const interval = (Match.userPlayer && !Match.userPlayer.onFloor) ? 0.10 : (0.60 / simSpeedMul);
           Match.simAccumulator += dt;
           if (Match.simAccumulator >= interval) { Match.simAccumulator = 0; simulateNormalPossession(); }
-        } else if (Match.phase === "QTE") updateAndDrawQTE(dt);
+        }
 
         if (Match.phase === "CUTIN") drawCutIn(canvas.width, canvas.height, now);
-        else if (Match.phase === "RESULT_SPLASH") {
+        else if (Match.phase === "QTE") {
+          drawCourt(canvas.width, canvas.height, dt);
+          drawLiveCourtQTE(ctx, canvas.width, canvas.height, dt);
+        } else if (Match.phase === "RESULT_SPLASH") {
           drawCourt(canvas.width, canvas.height, dt);
           drawResultSplash(canvas.width, canvas.height, now);
         } else drawCourt(canvas.width, canvas.height, dt);
@@ -12633,8 +12817,17 @@
           if (b) handleQteDirection(Number(b.dataset.qdir));
         });
       }
-      canvas.addEventListener("pointerdown", () => {
-        if (Match.phase === "CUTIN" && (performance.now() - Match.cutinStartMs) >= 220) advanceCutIn();
+      canvas.addEventListener("pointerdown", (e) => {
+        if (Match.phase === "CUTIN" && (performance.now() - Match.cutinStartMs) >= 220) { advanceCutIn(); return; }
+        if (Match.phase === "RESULT_SPLASH") { Match.resultSplash = null; Match.phase = "PLAYING"; return; }
+        if (Match.phase === "QTE") {
+          const r = canvas.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            handleQteInput((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+          } else {
+            handleQteInput(null, null);
+          }
+        }
       });
       document.getElementById("qteArena").addEventListener("pointerdown", (e) => {
         const r = qteCanvas.getBoundingClientRect();
