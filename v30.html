@@ -7346,7 +7346,7 @@
         away5.forEach((p, i) => { p.tx = right ? (0.68 + (i % 3) * 0.08) : (0.24 + (i % 3) * 0.11 + (Math.random() - 0.5) * 0.06); p.ty = 0.16 + i * 0.17; });
         Match.ballHolder = right ? home5[Math.floor(Math.random() * home5.length)] : away5[Math.floor(Math.random() * away5.length)];
       }
-      if (scenarioId) { [...home5, ...away5].forEach(p => { p.x = p.tx; p.y = p.ty; }); if (Match.ballHolder) { Match.ball.x = Match.ballHolder.x; Match.ball.y = Match.ballHolder.y; } }
+      [...home5, ...away5].forEach(p => { if (typeof p.x !== "number" || !Number.isFinite(p.x)) { p.x = p.tx; p.y = p.ty; } });
     }
 
     function simulateNormalPossession(skipHighlights = false) {
@@ -8744,7 +8744,7 @@
           const pts = card.pts || 2;
           if (success) {
             mate.fgm += 1; if (pts === 3) { mate.tpa += 1; mate.tpm += 1; } mate.pts += pts; u.ast += 1; addScore("HOME", pts); SoundFX.swish();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.72, made: true, animType: 'pass', actor: u, receiver: mate };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.325, t: 0, dur: 1.15, made: true, animType: 'pass', actor: u, receiver: mate };
             broadcast(`神來之筆！#${u.num} ${u.name} 施展【${card.name}】助攻 ${mate.name} 命中 ${pts} 分！`, true);
             splash = { art: "result_assist", head: `ASSIST! 妙傳助攻 +${pts}`, sub: `${mate.name} 接球得分 ｜ #${u.num} ${u.name} AST +1 (${grade})`, good: true };
           } else {
@@ -8755,7 +8755,7 @@
         } else if (card.statType === "OREB_PUTBACK") {
           if (success) {
             u.oreb += 1; u.fga += 1; u.fgm += 1; u.pts += 2; addScore("HOME", 2); SoundFX.swish();
-            Match.shotAnim = { sx: 0.84, sy: 0.5, ex: hoopX, ey: 0.5, t: 0, dur: 0.82, made: true, animType: 'rebound', actor: u };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.325, t: 0, dur: 1.25, made: true, animType: 'rebound', actor: u };
             broadcast(`熱血沸騰！#${u.num} ${u.name} 摘下前場板二次補籃得手！`, true);
             splash = { art: "result_rebound", head: `OREB +2! 前場板補籃`, sub: `#${u.num} ${u.name} OREB +1 · PTS +2 (${grade})`, good: true };
           } else {
@@ -8768,7 +8768,7 @@
           if (success) {
             u.fgm += 1; if (card.pts === 3) u.tpm += 1; u.pts += card.pts; addScore("HOME", card.pts); Match.makeStreak += 1; Match.missStreak = 0;
             let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; addScore("HOME", 1); and1 = true; }
-            SoundFX.swish(); Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.82, made: true, animType: (card.zone === 'PAINT' ? ((card.name && (card.name.includes('扣') || card.name.includes('灌'))) ? 'dunk' : 'layup') : 'shot'), actor: u };
+            SoundFX.swish(); Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.325, t: 0, dur: 1.12, made: true, animType: (card.zone === 'PAINT' ? ((card.name && (card.name.includes('扣') || card.name.includes('灌'))) ? 'dunk' : 'layup') : 'shot'), actor: u };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`, true);
             splash = { art: "result_swish", head: and1 ? `AND-1! 打成 2+1 (+3)` : `SWISH! 空心入網 +${card.pts}`, sub: `#${u.num} ${u.name} PTS +${and1 ? 3 : card.pts} ｜ 累計 ${u.pts} 分 (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && (and1 || card.pts === 3 || Match.isZone) && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
@@ -8786,7 +8786,7 @@
             }
           } else {
             Match.makeStreak = 0; Match.missStreak += 1; pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.78, made: false, animType: (card.zone === 'PAINT' ? 'layup' : 'shot'), actor: u };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.325, t: 0, dur: 1.08, made: false, animType: (card.zone === 'PAINT' ? 'layup' : 'shot'), actor: u };
             broadcast(`差一點！#${u.num} ${u.name} 的【${card.name}】彈框而出！`);
             splash = { art: "result_clank", head: `CLANK! 彈框而出`, sub: `對手收下防守籃板 (${grade})`, good: false };
           }
@@ -8795,7 +8795,7 @@
         if (success) {
           if (card.statType === "BLOCK") {
             u.blk += 1; r.fga += 1; pickWeighted(home5, "rebW").dreb += 1; SoundFX.block();
-            Match.shotAnim = { sx: 0.14, sy: 0.5, ex: 0.38, ey: 0.22, t: 0, dur: 0.72, blocked: true, animType: 'block', actor: u };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.40, ey: 0.84, t: 0, dur: 1.05, blocked: true, animType: 'block', actor: u };
             broadcast(`太誇張啦！#${u.num} ${u.name} 騰空釘板大帽封殺 ${r.name}！`, true);
             splash = { art: card.id === "def_close_swat3" ? "def_perimeter_contest" : "chasedown_reject", head: card.id === "def_close_swat3" ? `SWAT! 外線封阻` : `BLOCK! 釘板大帽`, sub: `#${u.num} ${u.name} BLK +1 ｜ 成功封殺 ${r.name} (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
@@ -8810,7 +8810,7 @@
             }
           } else if (card.statType === "STEAL") {
             u.stl += 1; r.tov += 1; u.fga += 1; u.fgm += 1; u.pts += 2; addScore("HOME", 2); SoundFX.swish();
-            Match.shotAnim = { sx: 0.38, sy: 0.46, ex: 0.945, ey: 0.5, t: 0, dur: 0.88, made: true, animType: 'steal', actor: u };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.9465, ey: 0.325, t: 0, dur: 1.35, made: true, animType: 'steal', actor: u };
             broadcast(`閃電偷球！#${u.num} ${u.name} 斷球成功，一條龍反擊上籃得分！`, true);
             splash = { art: "result_steal", head: `STEAL! 偷球反擊 +2`, sub: `#${u.num} ${u.name} STL +1 · PTS +2 (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
@@ -8829,6 +8829,7 @@
             splash = { art: "result_charge", head: `CHARGE! 造進攻犯規`, sub: `${r.name} 失誤 +1 · 犯規 +1 (${grade})`, good: true };
           } else {
             r.fga += 1; u.dreb += 1; SoundFX.swish();
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.0535, ey: 0.325, t: 0, dur: 1.15, made: false, animType: 'rebound', actor: u };
             broadcast(`銅牆鐵壁！#${u.num} ${u.name} 守住對手並摘下防守板！`);
             splash = { art: card.statType === "CONTEST" ? "def_perimeter_contest" : "result_rebound", head: card.statType === "CONTEST" ? `CLAMPED! 死亡纏繞` : `REBOUND! 防守籃板`, sub: `#${u.num} ${u.name} DREB +1 ｜ 成功守住回合 (${grade})`, good: true };
           }
@@ -9338,72 +9339,288 @@
         return true;
       });
 
-      // 4. Depth-sorted 10 Players with Zero-Jitter Velocity Smoothing & Forward-Sprinting Defenders
+      // 4. Depth-sorted 10 Players — Smooth Non-Teleport Pursuit, Zero-Jitter AI & Multi-Phase Action Sync
       const activePlayers = [...activeLineup(Match.homeTeam), ...activeLineup(Match.awayTeam)];
-      activePlayers.sort((a, b) => a.y - b.y);
       const footRatio = 326 / 336, spriteMH = 2.688 * 1.12;
+      const _lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+
+      function _handWorldPos(pl, aKey, fr, pz, fc) {
+        const anc = (_v30Anchors[aKey] || _v30Anchors.h_run)[fr] || [0.64, 0.56];
+        const wH = spriteMH * (_v30PosScale[pl.pos] || 1.0), wW = wH * (280 / 336);
+        return {
+          wx: pl.x + fc * (anc[0] - 0.5) * wW * 0.034,
+          wy: pl.y,
+          wz: Math.max(0.14, pz + (footRatio - anc[1]) * wH)
+        };
+      }
+
+      // Advance Match.shotAnim clock BEFORE drawing players so actor & ball share exact synchronized u!
+      let _s = Match.shotAnim;
+      let _su = 0;
+      if (_s) {
+        _s.t += safeDt;
+        _su = Math.min(1, _s.t / Math.max(0.12, _s.dur));
+        if (_s.actor && typeof _s._ax0 !== "number") { _s._ax0 = _s.actor.x; _s._ay0 = _s.actor.y; }
+        if (_s.receiver && typeof _s._rx0 !== "number") { _s._rx0 = _s.receiver.x; _s._ry0 = _s.receiver.y; }
+      }
+
+      // Smoothly move non-actor players toward (p.tx, p.ty) — ZERO teleporting!
+      const moveScale = (Match.phase === "PLAYING" || Match.phase === "RESULT_SPLASH") ? 1.0 : (Match.phase === "BULLET" ? 0.55 : 0.0);
+      for (const p of activePlayers) {
+        const isActor = Boolean(_s && (_s.actor === p || _s.receiver === p));
+        if (typeof p._v30Px !== "number") {
+          p._v30Px = p.x; p._v30Py = p.y; p._v30Vx = 0; p._v30Vy = 0;
+          p._v30Stride = 0; p._v30Face = p.team === "HOME" ? 1 : -1; p._v30Moving = false;
+        }
+        if (!isActor && moveScale > 0 && typeof p.tx === "number" && typeof p.ty === "number") {
+          const dx = p.tx - p.x, dy = p.ty - p.y, dist = Math.hypot(dx, dy);
+          if (!p._v30Moving && dist > 0.016) p._v30Moving = true;
+          if (p._v30Moving && dist < 0.005) p._v30Moving = false;
+          let tvx = 0, tvy = 0;
+          if (p._v30Moving && dist > 1e-4) {
+            const maxSpd = 0.28 * moveScale;
+            const spd = Math.min(maxSpd, dist * 4.6 * moveScale);
+            tvx = (dx / dist) * spd; tvy = (dy / dist) * spd;
+          }
+          const bl = Math.min(1, safeDt * 10);
+          p._v30Vx += (tvx - p._v30Vx) * bl;
+          p._v30Vy += (tvy - p._v30Vy) * bl;
+          p.x += p._v30Vx * safeDt;
+          p.y += p._v30Vy * safeDt;
+        } else if (!isActor) {
+          p._v30Vx *= 0.8; p._v30Vy *= 0.8; p._v30Moving = false;
+        }
+      }
+
+      activePlayers.sort((a, b) => a.y - b.y);
       let heldBallDraw = null;
+      let animBallPos = null; // World-space flying ball computed cleanly per action phase!
 
       for (const p of activePlayers) {
         const isHome = p.team === "HOME";
         const hScale = _v30PosScale[p.pos] || 1.0;
-
-        // Smooth velocity estimation with hysteresis (eliminates AI vibration!)
-        if (typeof p._v30Px !== "number") { p._v30Px = p.x; p._v30Py = p.y; p._v30Vx = 0; p._v30Vy = 0; p._v30Stride = 0; p._v30Face = isHome ? 1 : -1; p._v30Moving = false; }
-        const rawVx = (p.x - p._v30Px) / safeDt, rawVy = (p.y - p._v30Py) / safeDt;
-        p._v30Px = p.x; p._v30Py = p.y;
-        p._v30Vx += (rawVx - p._v30Vx) * Math.min(1, safeDt * 10);
-        p._v30Vy += (rawVy - p._v30Vy) * Math.min(1, safeDt * 10);
         const spd = Math.hypot(p._v30Vx, p._v30Vy);
-        if (!p._v30Moving && spd > 0.032) p._v30Moving = true;
-        if (p._v30Moving && spd < 0.012) p._v30Moving = false;
 
         let animKey = isHome ? "h_run" : "a_slide";
         let frame = 0, wz = 0, facing = p._v30Face;
-        const isHolder = (Match.ballHolder === p && !Match.shotAnim);
-        const isActor = (Match.shotAnim && (Match.shotAnim.actor === p || (!Match.shotAnim.actor && Match.ballHolder === p)));
+        let holdsBallNow = (Match.ballHolder === p && !_s);
 
-        if (isActor && Match.shotAnim) {
-          const s = Match.shotAnim;
-          const u = Math.min(1, s.t / Math.max(0.12, s.dur));
-          const at = s.animType || "shot";
-          if (at === "dunk") {
+        const isMainActor = Boolean(_s && _s.actor === p);
+        const isReceiver = Boolean(_s && _s.receiver === p && _s.animType === "pass");
+
+        if (isMainActor) {
+          const at = _s.animType || "shot";
+          const targetHoop = _s.ex > 0.5 ? _v30HoopR : _v30HoopL;
+          const dirToHoop = targetHoop.wx >= p.x ? 1 : -1;
+
+          if (at === "shot") {
+            animKey = isHome ? "h_shot" : "a_cont";
+            facing = dirToHoop;
+            if (_su < 0.42) {
+              const lu = _su / 0.42;
+              frame = Math.min(4, Math.floor(lu * 4.5));
+              wz = Math.sin(Math.max(0, (lu - 0.18) / 0.82) * Math.PI * 0.5) * 0.72;
+              holdsBallNow = true;
+            } else {
+              const fu = (_su - 0.42) / 0.58;
+              frame = Math.min(7, 4 + Math.floor(fu * 4));
+              wz = Math.max(0, Math.cos(Math.min(1, fu * 1.45) * Math.PI * 0.5) * 0.72);
+              holdsBallNow = false;
+              if (!_s._rel) _s._rel = _handWorldPos(p, animKey, 4, 0.72, facing);
+              animBallPos = {
+                wx: _lerp(_s._rel.wx, targetHoop.wx, fu),
+                wy: _lerp(_s._rel.wy, targetHoop.wy, fu),
+                wz: _lerp(_s._rel.wz, targetHoop.wz, fu) + 4 * 2.1 * fu * (1 - fu)
+              };
+            }
+          } else if (at === "dunk") {
             animKey = isHome ? "h_dunk" : "a_cont";
-            frame = Math.min(7, Math.floor(u * 8));
-            wz = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.5) / 5.0) * Math.PI) * 1.35 : 0;
-            facing = s.ex >= p.x ? 1 : -1;
+            facing = dirToHoop;
+            const rimSideX = targetHoop.wx - dirToHoop * 0.036;
+            const rimSideY = targetHoop.wy + 0.015;
+            if (_su < 0.52) {
+              const lu = _su / 0.52;
+              p.x = _lerp(_s._ax0, rimSideX, lu);
+              p.y = _lerp(_s._ay0, rimSideY, lu);
+              frame = Math.min(4, Math.floor(lu * 4.6));
+              wz = Math.sin(Math.max(0, (lu - 0.15) / 0.85) * Math.PI * 0.5) * 1.42;
+              holdsBallNow = true;
+            } else {
+              const fu = (_su - 0.52) / 0.48;
+              frame = Math.min(7, 4 + Math.floor(fu * 4));
+              wz = Math.max(0, Math.cos(Math.min(1, fu * 1.3) * Math.PI * 0.5) * 1.42);
+              holdsBallNow = false;
+              if (!_s._dunkHit) {
+                _s._dunkHit = true;
+                _v30ImpulseNet(_s.ex > 0.5 ? _v30NetR : _v30NetL, dirToHoop * 1.8, 3.6);
+                _v30SwishDrop = { wx: targetHoop.wx, wy: targetHoop.wy, wz: targetHoop.wz, vx: -dirToHoop * 0.014, vy: 0.012, vz: -4.2, life: 1.0 };
+              }
+            }
           } else if (at === "layup") {
             animKey = isHome ? "h_layup" : "a_cont";
-            frame = Math.min(7, Math.floor(u * 8));
-            wz = (frame >= 3 && frame <= 6) ? Math.sin(((frame - 2.5) / 4.2) * Math.PI) * 1.05 : 0;
-            facing = s.ex >= p.x ? 1 : -1;
+            facing = dirToHoop;
+            const layX = targetHoop.wx - dirToHoop * 0.055;
+            const layY = targetHoop.wy + 0.025;
+            if (_su < 0.56) {
+              const lu = _su / 0.56;
+              p.x = _lerp(_s._ax0, layX, lu);
+              p.y = _lerp(_s._ay0, layY, lu);
+              frame = Math.min(5, Math.floor(lu * 5.6));
+              wz = Math.sin(Math.max(0, (lu - 0.25) / 0.75) * Math.PI * 0.5) * 1.05;
+              holdsBallNow = true;
+            } else {
+              const fu = (_su - 0.56) / 0.44;
+              frame = Math.min(7, 5 + Math.floor(fu * 3));
+              wz = Math.max(0, Math.cos(Math.min(1, fu * 1.4) * Math.PI * 0.5) * 1.05);
+              holdsBallNow = false;
+              if (!_s._rel) _s._rel = _handWorldPos(p, animKey, 5, 1.05, facing);
+              animBallPos = {
+                wx: _lerp(_s._rel.wx, targetHoop.wx, fu),
+                wy: _lerp(_s._rel.wy, targetHoop.wy, fu),
+                wz: _lerp(_s._rel.wz, targetHoop.wz, fu) + 4 * 0.65 * fu * (1 - fu)
+              };
+            }
+          } else if (at === "rebound") {
+            // TRUE 3-phase Rebound: (A) Ball bounces off rim toward leaping rebounder -> (B) F4 apex 2-hand grab -> (C) Putback or clean landing!
+            animKey = isHome ? "h_rebound" : "a_cont";
+            facing = dirToHoop;
+            const rebX = targetHoop.wx - dirToHoop * 0.075;
+            const rebY = targetHoop.wy + 0.045;
+            if (_su < 0.44) {
+              const lu = _su / 0.44;
+              p.x = _lerp(_s._ax0, rebX, Math.min(1, lu * 1.25));
+              p.y = _lerp(_s._ay0, rebY, Math.min(1, lu * 1.25));
+              frame = Math.min(4, Math.floor(lu * 4.5));
+              wz = Math.sin(Math.max(0, (lu - 0.20) / 0.80) * Math.PI * 0.5) * 1.12;
+              holdsBallNow = false;
+              // Ball arcs cleanly from rim down into rebounder's apex hands!
+              const grabTarget = _handWorldPos({ x: rebX, y: rebY, pos: p.pos }, animKey, 4, 1.12, facing);
+              animBallPos = {
+                wx: _lerp(targetHoop.wx, grabTarget.wx, lu),
+                wy: _lerp(targetHoop.wy, grabTarget.wy, lu),
+                wz: _lerp(targetHoop.wz, grabTarget.wz, lu) + 4 * 0.72 * lu * (1 - lu)
+              };
+            } else if (_su < 0.66 || !_s.made) {
+              const du = (_su - 0.44) / 0.56;
+              frame = Math.min(7, 4 + Math.floor(du * 4));
+              wz = Math.max(0, Math.cos(Math.min(1, du * 1.5) * Math.PI * 0.5) * 1.12);
+              holdsBallNow = true; // Cleanly chinned in both hands!
+            } else {
+              // OREB Putback smoothly into rim!
+              const pu = (_su - 0.66) / 0.34;
+              animKey = isHome ? "h_layup" : "a_cont";
+              frame = Math.min(7, 4 + Math.floor(pu * 4));
+              wz = Math.sin(pu * Math.PI) * 0.92;
+              holdsBallNow = false;
+              if (!_s._rel) _s._rel = _handWorldPos(p, "h_rebound", 4, 0.95, facing);
+              animBallPos = {
+                wx: _lerp(_s._rel.wx, targetHoop.wx, pu),
+                wy: _lerp(_s._rel.wy, targetHoop.wy, pu),
+                wz: _lerp(_s._rel.wz, targetHoop.wz, pu) + 4 * 0.55 * pu * (1 - pu)
+              };
+            }
           } else if (at === "pass") {
             animKey = isHome ? "h_pass" : "a_slide";
-            frame = Math.min(7, Math.floor(u * 8));
-            facing = s.ex >= p.x ? 1 : -1;
-          } else if (at === "rebound") {
-            // COMPLETE 8-frame rebound: F0..F3 leap -> F4 grab -> F5 pull down -> F6 land & chin -> F7 pivot!
-            animKey = isHome ? "h_rebound" : "a_cont";
-            frame = Math.min(7, Math.floor(u * 8));
-            wz = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * 1.15 : 0;
-            facing = s.ex >= p.x ? 1 : -1;
+            const rcv = _s.receiver;
+            facing = (rcv ? rcv.x : targetHoop.wx) >= p.x ? 1 : -1;
+            if (_su < 0.30) {
+              frame = Math.min(3, Math.floor((_su / 0.30) * 3.8));
+              holdsBallNow = true;
+            } else {
+              frame = Math.min(7, 3 + Math.floor(((_su - 0.30) / 0.70) * 5));
+              holdsBallNow = false;
+              if (_su < 0.56 && rcv) {
+                const pu = (_su - 0.30) / 0.26;
+                if (!_s._rel) _s._rel = _handWorldPos(p, animKey, 3, 0, facing);
+                animBallPos = {
+                  wx: _lerp(_s._rel.wx, rcv.x, pu),
+                  wy: _lerp(_s._rel.wy, rcv.y, pu),
+                  wz: _lerp(_s._rel.wz, 1.35, pu) + 4 * 0.35 * pu * (1 - pu)
+                };
+              }
+            }
+          } else if (at === "steal") {
+            facing = 1;
+            if (_su < 0.22) {
+              animKey = "h_steal";
+              frame = Math.min(4, Math.floor((_su / 0.22) * 5));
+              holdsBallNow = frame >= 2;
+            } else if (_su < 0.68) {
+              const du = (_su - 0.22) / 0.46;
+              animKey = "h_dribble";
+              p.x = _lerp(_s._ax0, 0.85, du);
+              p.y = _lerp(_s._ay0, 0.36, du);
+              frame = Math.floor(du * 12) % 8;
+              holdsBallNow = true;
+            } else {
+              const lu = (_su - 0.68) / 0.32;
+              animKey = "h_layup";
+              p.x = _lerp(0.85, 0.90, Math.min(1, lu * 1.4));
+              p.y = _lerp(0.36, _v30HoopR.wy + 0.02, Math.min(1, lu * 1.4));
+              frame = Math.min(7, 2 + Math.floor(lu * 6));
+              wz = Math.sin(lu * Math.PI) * 1.02;
+              if (lu < 0.45) {
+                holdsBallNow = true;
+              } else {
+                holdsBallNow = false;
+                const fu = (lu - 0.45) / 0.55;
+                if (!_s._rel) _s._rel = _handWorldPos(p, "h_layup", 5, 1.0, 1);
+                animBallPos = {
+                  wx: _lerp(_s._rel.wx, _v30HoopR.wx, fu),
+                  wy: _lerp(_s._rel.wy, _v30HoopR.wy, fu),
+                  wz: _lerp(_s._rel.wz, _v30HoopR.wz, fu) + 4 * 0.45 * fu * (1 - fu)
+                };
+              }
+            }
           } else if (at === "block") {
             animKey = isHome ? "h_block" : "a_cont";
-            frame = Math.min(7, Math.floor(u * 8));
-            wz = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * 1.25 : 0;
-            facing = -1; // Defending LEFT hoop!
-          } else if (at === "steal") {
-            animKey = u < 0.35 ? "h_steal" : (u < 0.72 ? "h_dribble" : "h_layup");
-            frame = Math.min(7, Math.floor((u * 14) % 8));
-            wz = animKey === "h_layup" && frame >= 3 ? 0.9 : 0;
-            facing = 1; // Sprinting LEFT -> RIGHT to opponent's RIGHT hoop!
-          } else {
-            animKey = isHome ? "h_shot" : "a_cont";
-            frame = Math.min(7, Math.floor(u * 8));
-            wz = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * 0.72 : 0;
-            facing = s.ex >= p.x ? 1 : -1;
+            facing = -1;
+            const blkX = Math.max(0.11, Math.min(0.22, _s._ax0));
+            const blkY = _v30HoopL.wy + 0.04;
+            p.x = _lerp(_s._ax0, blkX, Math.min(1, _su * 2.2));
+            p.y = _lerp(_s._ay0, blkY, Math.min(1, _su * 2.2));
+            frame = Math.min(7, Math.floor(_su * 8));
+            wz = Math.sin(Math.min(1, _su * 1.15) * Math.PI) * 1.22;
+            holdsBallNow = false;
+            if (_su < 0.45) {
+              const bu = _su / 0.45;
+              const apexH = _handWorldPos({ x: blkX, y: blkY, pos: p.pos }, animKey, 4, 1.22, -1);
+              animBallPos = { wx: _lerp(blkX + 0.06, apexH.wx, bu), wy: blkY, wz: _lerp(1.4, apexH.wz, bu) };
+            } else {
+              const su2 = (_su - 0.45) / 0.55;
+              if (!_s._rel) _s._rel = _handWorldPos(p, animKey, 4, 1.22, -1);
+              animBallPos = {
+                wx: _lerp(_s._rel.wx, _s.ex, su2),
+                wy: _lerp(_s._rel.wy, _s.ey, su2),
+                wz: Math.max(0.16, _lerp(_s._rel.wz, 0.20, su2) + 4 * 0.75 * su2 * (1 - su2))
+              };
+            }
           }
-        } else if (isHolder) {
+        } else if (isReceiver) {
+          // Teammate catches chest pass and finishes cleanly!
+          const targetHoop = _s.ex > 0.5 ? _v30HoopR : _v30HoopL;
+          facing = targetHoop.wx >= p.x ? 1 : -1;
+          animKey = isHome ? "h_shot" : "a_cont";
+          if (_su < 0.56) {
+            frame = 0; holdsBallNow = false;
+          } else if (_su < 0.72) {
+            const cu = (_su - 0.56) / 0.16;
+            frame = Math.min(4, Math.floor(cu * 4.5));
+            wz = Math.sin(cu * Math.PI * 0.5) * 0.70;
+            holdsBallNow = true;
+          } else {
+            const fu = (_su - 0.72) / 0.28;
+            frame = Math.min(7, 4 + Math.floor(fu * 4));
+            wz = Math.max(0, Math.cos(Math.min(1, fu * 1.4) * Math.PI * 0.5) * 0.70);
+            holdsBallNow = false;
+            if (!_s._recRel) _s._recRel = _handWorldPos(p, animKey, 4, 0.70, facing);
+            animBallPos = {
+              wx: _lerp(_s._recRel.wx, targetHoop.wx, fu),
+              wy: _lerp(_s._recRel.wy, targetHoop.wy, fu),
+              wz: _lerp(_s._recRel.wz, targetHoop.wz, fu) + 4 * 1.4 * fu * (1 - fu)
+            };
+          }
+        } else if (holdsBallNow) {
           animKey = isHome ? "h_dribble" : "a_slide";
           p._v30Stride += safeDt * (Match.phase === "PLAYING" ? 8.5 : 2.2);
           frame = isHome ? (Math.floor(p._v30Stride) % 8) : ([0,1,2,3][Math.floor(p._v30Stride) % 4]);
@@ -9413,7 +9630,7 @@
             p._v30LastB = frame;
             _v30BounceRings.push({ wx: p.x, wy: p.y, life: 1 });
           } else if (frame !== 2 && frame !== 6) p._v30LastB = -1;
-        } else if (p._v30Moving && Match.phase === "PLAYING") {
+        } else if (p._v30Moving && spd > 0.025) {
           p._v30Stride += spd * safeDt * 38;
           if (isHome) {
             animKey = "h_run"; frame = Math.floor(p._v30Stride) % 8;
@@ -9423,7 +9640,6 @@
             const bwx = Match.ball ? Match.ball.x : 0.5;
             const movingAway = (p._v30Vx * (bwx - p.x) < -0.002);
             if (spd > 0.10 || movingAway) {
-              // Turn hips & sprint FORWARD! (a_slide F4/F5 face LEFT natively -> mirror when running RIGHT)
               frame = [4, 5][Math.floor(p._v30Stride * 0.95) % 2];
               if (Math.abs(p._v30Vx) > 0.02) facing = p._v30Vx > 0 ? -1 : 1;
             } else {
@@ -9433,7 +9649,6 @@
             }
           }
         } else {
-          // Steady athletic stance (ZERO frame jitter!)
           animKey = isHome ? "h_run" : "a_slide"; frame = 0;
           const lookX = Match.ball ? Match.ball.x : 0.5;
           if (Math.abs(lookX - p.x) > 0.04) facing = lookX > p.x ? 1 : -1;
@@ -9445,13 +9660,12 @@
         const drawW = drawH * (280 / 336);
         const breathSy = (wz === 0 && !p._v30Moving) ? (1 + Math.sin(_v30Clock * 2.1 + p.x * 8) * 0.008) : 1;
 
-        // Ground shadow
         const shS = Math.max(0.45, 1 - wz * 0.28);
         ctx.save();
         ctx.fillStyle = "rgba(8,10,16,0.38)";
         ctx.beginPath(); ctx.ellipse(pr.x, pr.gy, drawW * 0.22 * shS, drawW * 0.075 * shS, 0, 0, Math.PI * 2); ctx.fill();
 
-        if (p.isUser || isHolder) {
+        if (p.isUser || holdsBallNow) {
           ctx.strokeStyle = p.isUser ? (Match.isZone ? "#fb923c" : "#facc15") : "#38bdf8";
           ctx.lineWidth = Math.max(1.4, pr.sc * 1.8);
           ctx.beginPath(); ctx.ellipse(pr.x, pr.gy, drawW * 0.25, drawW * 0.088, 0, 0, Math.PI * 2); ctx.stroke();
@@ -9465,8 +9679,7 @@
         }
         ctx.restore();
 
-        // Compact micro-badge ONLY for User, Ball Holder & Rival
-        if (p.isUser || isHolder || p.isRival) {
+        if (p.isUser || holdsBallNow || p.isRival) {
           ctx.save();
           const invZ = 1 / Math.max(1, Match._camZoom);
           const fsz = Math.round((p.isUser ? 9.5 : 8) * invZ * 10) / 10;
@@ -9482,7 +9695,7 @@
           ctx.restore();
         }
 
-        if (isHolder) {
+        if (holdsBallNow) {
           const anc = (_v30Anchors[animKey] || _v30Anchors.h_run)[frame] || [0.64, 0.56];
           heldBallDraw = {
             x: pr.x + facing * (anc[0] - 0.5) * drawW,
@@ -9494,7 +9707,7 @@
         }
       }
 
-      // 5. Basketball (Pixel-locked held ball, flying shot arc, or post-swish drop INSIDE the net!)
+      // 5. Basketball (Pixel-locked held ball, multi-phase action ball, or post-swish drop INSIDE Verlet net!)
       const ballIm = _v30Imgs.ball;
       function _drawBall(x, y, gy, r, rot, sq) {
         const shS = Math.max(0.35, 1 - Math.max(0, gy - y) / (r * 14));
@@ -9509,24 +9722,22 @@
         ctx.restore();
       }
 
-      if (Match.shotAnim) {
-        const s = Match.shotAnim;
-        s.t += safeDt;
-        const u = Math.min(1, s.t / Math.max(0.12, s.dur));
-        const targetHoop = s.ex > 0.5 ? _v30HoopR : _v30HoopL;
-        const bxw = s.sx + (targetHoop.wx - s.sx) * u;
-        const byw = s.sy + (targetHoop.wy - s.sy) * u;
-        const bzw = (1.9 + (targetHoop.wz - 1.9) * u) + 4 * (s.blocked ? 0.8 : 2.0) * u * (1 - u);
-        const bp = proj(bxw, byw, bzw);
-        _drawBall(bp.x, bp.y, bp.gy, bp.meterPx * 0.145, _v30Clock * 11, false);
-        if (u >= 1) {
-          const net = s.ex > 0.5 ? _v30NetR : _v30NetL;
-          if (s.made) {
-            _v30ImpulseNet(net, s.ex > 0.5 ? 0.9 : -0.9, 2.7);
-            _v30SwishDrop = { wx: targetHoop.wx, wy: targetHoop.wy, wz: targetHoop.wz, vx: s.ex > 0.5 ? -0.014 : 0.014, vy: 0.012, vz: -2.9, life: 1.1 };
-          } else if (!s.blocked) {
-            _v30ImpulseNet(net, s.ex > 0.5 ? 0.35 : -0.35, 0.8);
-            _v30SwishDrop = { wx: targetHoop.wx, wy: targetHoop.wy, wz: targetHoop.wz + 0.08, vx: s.ex > 0.5 ? -0.09 : 0.09, vy: 0.06, vz: 1.4, life: 0.9 };
+      if (_s) {
+        if (heldBallDraw) {
+          _drawBall(heldBallDraw.x, heldBallDraw.y, heldBallDraw.gy, heldBallDraw.r, _v30Clock * 4, heldBallDraw.squash);
+        } else if (animBallPos) {
+          const bp = proj(animBallPos.wx, animBallPos.wy, animBallPos.wz);
+          _drawBall(bp.x, bp.y, bp.gy, bp.meterPx * 0.145, _v30Clock * 11, false);
+        }
+        if (_su >= 1) {
+          const targetHoop = _s.ex > 0.5 ? _v30HoopR : _v30HoopL;
+          const net = _s.ex > 0.5 ? _v30NetR : _v30NetL;
+          if (_s.made && !_s._dunkHit) {
+            _v30ImpulseNet(net, _s.ex > 0.5 ? 0.9 : -0.9, 2.7);
+            _v30SwishDrop = { wx: targetHoop.wx, wy: targetHoop.wy, wz: targetHoop.wz, vx: _s.ex > 0.5 ? -0.014 : 0.014, vy: 0.012, vz: -2.9, life: 1.1 };
+          } else if (!_s.made && !_s.blocked && _s.animType !== "rebound") {
+            _v30ImpulseNet(net, _s.ex > 0.5 ? 0.35 : -0.35, 0.8);
+            _v30SwishDrop = { wx: targetHoop.wx, wy: targetHoop.wy, wz: targetHoop.wz + 0.08, vx: _s.ex > 0.5 ? -0.09 : 0.09, vy: 0.06, vz: 1.4, life: 0.9 };
           }
           Match.shotAnim = null;
         }
@@ -9567,6 +9778,8 @@
       }
       ctx.restore();
     }
+
+    const CUTIN_INK_POOL = Array.from({ length: 64 }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, r: 4, col: "#141210", stretch: 1.5 }));
 
     function spawnCutInInkBurst(cx, cy, count = 40) {
       let n = 0;
