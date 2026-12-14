@@ -613,8 +613,8 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=20261213v30p4" />
-  <script src="./intro-papercraft.js?v=20261209v20p13" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=3.0.4" />
+  <script src="./intro-papercraft.js?v=3.0.4" defer></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -841,7 +841,7 @@
       <!-- TAB 1: 【比賽】一頁精簡主頁 -->
       <section id="htab-match" class="hub-panel">
         <div class="next-match-hero">
-          <img src="./assets/images/cover_season_hub.webp?v=20261209v20p13" loading="eager" decoding="async" alt="賽季主視覺" />
+          <img src="./assets/images/cover_season_hub.webp?v=3.0.4" loading="eager" decoding="async" alt="賽季主視覺" />
           <div class="next-match-inner">
             <div style="width:100%;">
               <div style="font-size:11px; font-weight:900; color:#FACC15;" id="nmStageTag">例行賽 第 1 輪</div>
@@ -1607,7 +1607,10 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=20261209v20p13"></script>
+  <script src="./ui-refactor.js?v=3.0.4"></script>
+  <script src="./js/match-v3-vfx.js?v=3.0.5"></script>
+  <script src="./js/match-v3-qte.js?v=3.0.5"></script>
+  <script src="./js/match-v3-director.js?v=3.0.5"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -1627,71 +1630,71 @@
     window.escapeHtml = escapeHtml;
 
     const CUTIN_ART_REGISTRY = {
-      default: "./assets/images/cover_season_hub.webp?v=20261209v20p13",
-      fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=20261209v20p15",
-      corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp?v=20261209v20p15",
-      tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp?v=20261209v20p15",
-      chasedown_reject: "./assets/images/cutin_chasedown_reject_p2.webp?v=20261209v20p15",
-      zone_awakening: "./assets/images/cutin_zone_awakening_p2.webp?v=20261209v20p15",
-      result_swish: "./assets/images/splash_swish.webp?v=20261209v20p15",
-      result_steal: "./assets/images/splash_steal.webp?v=20261209v20p15",
-      result_assist: "./assets/images/splash_assist.webp?v=20261209v20p15",
-      result_rebound: "./assets/images/splash_rebound.webp?v=20261209v20p15",
-      def_perimeter_contest: "./assets/images/cutin_perimeter_closeout_p2.webp?v=20261209v20p15",
-      result_charge: "./assets/images/splash_charge.webp?v=20261209v20p15",
-      result_clank: "./assets/images/splash_clank.webp?v=20261209v20p15",
-      cutin_tomahawk_poster_p1: "./assets/images/cutin_tomahawk_poster_p1.webp?v=20261209v20p15",
-      cutin_tomahawk_poster_p2: "./assets/images/cutin_tomahawk_poster_p2.webp?v=20261209v20p15",
-      cutin_corner_sniper_p1: "./assets/images/cutin_corner_sniper_p1.webp?v=20261209v20p15",
-      cutin_corner_sniper_p2: "./assets/images/cutin_corner_sniper_p2.webp?v=20261209v20p15",
-      cutin_logo_deadeye_p1: "./assets/images/cutin_logo_deadeye_p1.webp?v=20261209v20p15",
-      cutin_logo_deadeye_p2: "./assets/images/cutin_logo_deadeye_p2.webp?v=20261209v20p15",
-      cutin_fadeaway_phantom_p1: "./assets/images/cutin_fadeaway_phantom_p1.webp?v=20261209v20p15",
-      cutin_fadeaway_phantom_p2: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=20261209v20p15",
-      cutin_dream_shake_p1: "./assets/images/cutin_dream_shake_p1.webp?v=20261209v20p15",
-      cutin_dream_shake_p2: "./assets/images/cutin_dream_shake_p2.webp?v=20261209v20p15",
-      cutin_magic_pass_p1: "./assets/images/cutin_magic_pass_p1.webp?v=20261209v20p15",
-      cutin_magic_pass_p2: "./assets/images/cutin_magic_pass_p2.webp?v=20261209v20p15",
-      cutin_chasedown_reject_p1: "./assets/images/cutin_chasedown_reject_p1.webp?v=20261209v20p15",
-      cutin_chasedown_reject_p2: "./assets/images/cutin_chasedown_reject_p2.webp?v=20261209v20p15",
-      cutin_perimeter_closeout_p1: "./assets/images/cutin_perimeter_closeout_p1.webp?v=20261209v20p15",
-      cutin_perimeter_closeout_p2: "./assets/images/cutin_perimeter_closeout_p2.webp?v=20261209v20p15",
-      cutin_glove_steal_p1: "./assets/images/cutin_glove_steal_p1.webp?v=20261209v20p15",
-      cutin_glove_steal_p2: "./assets/images/cutin_glove_steal_p2.webp?v=20261209v20p15",
-      cutin_putback_beast_p1: "./assets/images/cutin_putback_beast_p1.webp?v=20261209v20p15",
-      cutin_putback_beast_p2: "./assets/images/cutin_putback_beast_p2.webp?v=20261209v20p15",
-      cutin_zone_awakening_p1: "./assets/images/cutin_zone_awakening_p1.webp?v=20261209v20p15",
-      cutin_zone_awakening_p2: "./assets/images/cutin_zone_awakening_p2.webp?v=20261209v20p15",
-      cutin_stamina_motor_p1: "./assets/images/cutin_stamina_motor_p1.webp?v=20261209v20p15",
-      cutin_stamina_motor_p2: "./assets/images/cutin_stamina_motor_p2.webp?v=20261209v20p15",
-      cutin_home_roar_p1: "./assets/images/cutin_home_roar_p1.webp?v=20261209v20p15",
-      cutin_home_roar_p2: "./assets/images/cutin_home_roar_p2.webp?v=20261209v20p15",
-      cutin_ice_clutch_p1: "./assets/images/cutin_ice_clutch_p1.webp?v=20261209v20p15",
-      cutin_ice_clutch_p2: "./assets/images/cutin_ice_clutch_p2.webp?v=20261209v20p15",
-      cutin_ankle_crossover_p1: "./assets/images/cutin_ankle_crossover_p1.webp?v=20261209v20p15",
-      cutin_ankle_crossover_p2: "./assets/images/cutin_ankle_crossover_p2.webp?v=20261209v20p15",
-      cutin_floater_touch_p1: "./assets/images/cutin_floater_touch_p1.webp?v=20261209v20p15",
-      cutin_floater_touch_p2: "./assets/images/cutin_floater_touch_p2.webp?v=20261209v20p15",
-      cutin_rebound_boxout_p1: "./assets/images/cutin_rebound_boxout_p1.webp?v=20261209v20p15",
-      cutin_rebound_boxout_p2: "./assets/images/cutin_rebound_boxout_p2.webp?v=20261209v20p15",
-      cutin_foul_craft_p1: "./assets/images/cutin_foul_craft_p1.webp?v=20261209v20p15",
-      cutin_foul_craft_p2: "./assets/images/cutin_foul_craft_p2.webp?v=20261209v20p15",
-      cutin_court_general_p1: "./assets/images/cutin_court_general_p1.webp?v=20261209v20p15",
-      cutin_court_general_p2: "./assets/images/cutin_court_general_p2.webp?v=20261209v20p15",
-      cutin_grit_willpower_p1: "./assets/images/cutin_grit_willpower_p1.webp?v=20261209v20p15",
-      cutin_grit_willpower_p2: "./assets/images/cutin_grit_willpower_p2.webp?v=20261209v20p15",
-      cutin_physical_aura_p1: "./assets/images/cutin_physical_aura_p1.webp?v=20261209v20p15",
-      cutin_physical_aura_p2: "./assets/images/cutin_physical_aura_p2.webp?v=20261209v20p15",
-      cutin_neg_brick_cold_p1: "./assets/images/cutin_neg_brick_cold_p1.webp?v=20261209v20p15",
-      cutin_neg_brick_cold_p2: "./assets/images/cutin_neg_brick_cold_p2.webp?v=20261209v20p15",
-      cutin_neg_foul_tilt_p1: "./assets/images/cutin_neg_foul_tilt_p1.webp?v=20261209v20p15",
-      cutin_neg_foul_tilt_p2: "./assets/images/cutin_neg_foul_tilt_p2.webp?v=20261209v20p15",
-      cutin_neg_fatigue_pain_p1: "./assets/images/cutin_neg_fatigue_pain_p1.webp?v=20261209v20p15",
-      cutin_neg_fatigue_pain_p2: "./assets/images/cutin_neg_fatigue_pain_p2.webp?v=20261209v20p15",
-      cutin_neg_turnover_tunnel_p1: "./assets/images/cutin_neg_turnover_tunnel_p1.webp?v=20261209v20p15",
-      cutin_neg_turnover_tunnel_p2: "./assets/images/cutin_neg_turnover_tunnel_p2.webp?v=20261209v20p15",
-      cutin_neg_def_blown_p1: "./assets/images/cutin_neg_def_blown_p1.webp?v=20261209v20p15",
-      cutin_neg_def_blown_p2: "./assets/images/cutin_neg_def_blown_p2.webp?v=20261209v20p15"
+      default: "./assets/images/cover_season_hub.webp?v=3.0.4",
+      fadeaway_phantom: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=3.0.4",
+      corner_sniper: "./assets/images/cutin_corner_sniper_p2.webp?v=3.0.4",
+      tomahawk_poster: "./assets/images/cutin_tomahawk_poster_p2.webp?v=3.0.4",
+      chasedown_reject: "./assets/images/cutin_chasedown_reject_p2.webp?v=3.0.4",
+      zone_awakening: "./assets/images/cutin_zone_awakening_p2.webp?v=3.0.4",
+      result_swish: "./assets/images/splash_swish.webp?v=3.0.4",
+      result_steal: "./assets/images/splash_steal.webp?v=3.0.4",
+      result_assist: "./assets/images/splash_assist.webp?v=3.0.4",
+      result_rebound: "./assets/images/splash_rebound.webp?v=3.0.4",
+      def_perimeter_contest: "./assets/images/cutin_perimeter_closeout_p2.webp?v=3.0.4",
+      result_charge: "./assets/images/splash_charge.webp?v=3.0.4",
+      result_clank: "./assets/images/splash_clank.webp?v=3.0.4",
+      cutin_tomahawk_poster_p1: "./assets/images/cutin_tomahawk_poster_p1.webp?v=3.0.4",
+      cutin_tomahawk_poster_p2: "./assets/images/cutin_tomahawk_poster_p2.webp?v=3.0.4",
+      cutin_corner_sniper_p1: "./assets/images/cutin_corner_sniper_p1.webp?v=3.0.4",
+      cutin_corner_sniper_p2: "./assets/images/cutin_corner_sniper_p2.webp?v=3.0.4",
+      cutin_logo_deadeye_p1: "./assets/images/cutin_logo_deadeye_p1.webp?v=3.0.4",
+      cutin_logo_deadeye_p2: "./assets/images/cutin_logo_deadeye_p2.webp?v=3.0.4",
+      cutin_fadeaway_phantom_p1: "./assets/images/cutin_fadeaway_phantom_p1.webp?v=3.0.4",
+      cutin_fadeaway_phantom_p2: "./assets/images/cutin_fadeaway_phantom_p2.webp?v=3.0.4",
+      cutin_dream_shake_p1: "./assets/images/cutin_dream_shake_p1.webp?v=3.0.4",
+      cutin_dream_shake_p2: "./assets/images/cutin_dream_shake_p2.webp?v=3.0.4",
+      cutin_magic_pass_p1: "./assets/images/cutin_magic_pass_p1.webp?v=3.0.4",
+      cutin_magic_pass_p2: "./assets/images/cutin_magic_pass_p2.webp?v=3.0.4",
+      cutin_chasedown_reject_p1: "./assets/images/cutin_chasedown_reject_p1.webp?v=3.0.4",
+      cutin_chasedown_reject_p2: "./assets/images/cutin_chasedown_reject_p2.webp?v=3.0.4",
+      cutin_perimeter_closeout_p1: "./assets/images/cutin_perimeter_closeout_p1.webp?v=3.0.4",
+      cutin_perimeter_closeout_p2: "./assets/images/cutin_perimeter_closeout_p2.webp?v=3.0.4",
+      cutin_glove_steal_p1: "./assets/images/cutin_glove_steal_p1.webp?v=3.0.4",
+      cutin_glove_steal_p2: "./assets/images/cutin_glove_steal_p2.webp?v=3.0.4",
+      cutin_putback_beast_p1: "./assets/images/cutin_putback_beast_p1.webp?v=3.0.4",
+      cutin_putback_beast_p2: "./assets/images/cutin_putback_beast_p2.webp?v=3.0.4",
+      cutin_zone_awakening_p1: "./assets/images/cutin_zone_awakening_p1.webp?v=3.0.4",
+      cutin_zone_awakening_p2: "./assets/images/cutin_zone_awakening_p2.webp?v=3.0.4",
+      cutin_stamina_motor_p1: "./assets/images/cutin_stamina_motor_p1.webp?v=3.0.4",
+      cutin_stamina_motor_p2: "./assets/images/cutin_stamina_motor_p2.webp?v=3.0.4",
+      cutin_home_roar_p1: "./assets/images/cutin_home_roar_p1.webp?v=3.0.4",
+      cutin_home_roar_p2: "./assets/images/cutin_home_roar_p2.webp?v=3.0.4",
+      cutin_ice_clutch_p1: "./assets/images/cutin_ice_clutch_p1.webp?v=3.0.4",
+      cutin_ice_clutch_p2: "./assets/images/cutin_ice_clutch_p2.webp?v=3.0.4",
+      cutin_ankle_crossover_p1: "./assets/images/cutin_ankle_crossover_p1.webp?v=3.0.4",
+      cutin_ankle_crossover_p2: "./assets/images/cutin_ankle_crossover_p2.webp?v=3.0.4",
+      cutin_floater_touch_p1: "./assets/images/cutin_floater_touch_p1.webp?v=3.0.4",
+      cutin_floater_touch_p2: "./assets/images/cutin_floater_touch_p2.webp?v=3.0.4",
+      cutin_rebound_boxout_p1: "./assets/images/cutin_rebound_boxout_p1.webp?v=3.0.4",
+      cutin_rebound_boxout_p2: "./assets/images/cutin_rebound_boxout_p2.webp?v=3.0.4",
+      cutin_foul_craft_p1: "./assets/images/cutin_foul_craft_p1.webp?v=3.0.4",
+      cutin_foul_craft_p2: "./assets/images/cutin_foul_craft_p2.webp?v=3.0.4",
+      cutin_court_general_p1: "./assets/images/cutin_court_general_p1.webp?v=3.0.4",
+      cutin_court_general_p2: "./assets/images/cutin_court_general_p2.webp?v=3.0.4",
+      cutin_grit_willpower_p1: "./assets/images/cutin_grit_willpower_p1.webp?v=3.0.4",
+      cutin_grit_willpower_p2: "./assets/images/cutin_grit_willpower_p2.webp?v=3.0.4",
+      cutin_physical_aura_p1: "./assets/images/cutin_physical_aura_p1.webp?v=3.0.4",
+      cutin_physical_aura_p2: "./assets/images/cutin_physical_aura_p2.webp?v=3.0.4",
+      cutin_neg_brick_cold_p1: "./assets/images/cutin_neg_brick_cold_p1.webp?v=3.0.4",
+      cutin_neg_brick_cold_p2: "./assets/images/cutin_neg_brick_cold_p2.webp?v=3.0.4",
+      cutin_neg_foul_tilt_p1: "./assets/images/cutin_neg_foul_tilt_p1.webp?v=3.0.4",
+      cutin_neg_foul_tilt_p2: "./assets/images/cutin_neg_foul_tilt_p2.webp?v=3.0.4",
+      cutin_neg_fatigue_pain_p1: "./assets/images/cutin_neg_fatigue_pain_p1.webp?v=3.0.4",
+      cutin_neg_fatigue_pain_p2: "./assets/images/cutin_neg_fatigue_pain_p2.webp?v=3.0.4",
+      cutin_neg_turnover_tunnel_p1: "./assets/images/cutin_neg_turnover_tunnel_p1.webp?v=3.0.4",
+      cutin_neg_turnover_tunnel_p2: "./assets/images/cutin_neg_turnover_tunnel_p2.webp?v=3.0.4",
+      cutin_neg_def_blown_p1: "./assets/images/cutin_neg_def_blown_p1.webp?v=3.0.4",
+      cutin_neg_def_blown_p2: "./assets/images/cutin_neg_def_blown_p2.webp?v=3.0.4"
     };
     const LoadedImages = {};
     function escapeHtml(str) {
@@ -8014,6 +8017,7 @@
       SHOT_ARC:       { title: "🎯 弧線出手判定",   tip: "橘球滑過金色最高點時，點擊畫面或按 SPACE 出手！" },
       RING_TIMING:    { title: "💥 縮圈精準鎖定",   tip: "白色外圈縮小到與金色圓環重疊瞬間，點擊鎖定！" },
       DOUBLE_RING:    { title: "⚡ 二段時機縮圈",   tip: "連續鎖定 2 次：① 起跳假動作 → ② 加速縮圈終結！" },
+      DOUBLE_TAP:     { title: "💪 連續雙擊搶板",   tip: "縮圈對準金環瞬間，快速連續雙擊（① 卡位起跳 → ② 高空收板）！" },
       DIRECTION_SNAP: { title: "🧭 三路方向判斷",   tip: "開始後看準金色亮起的方向，立刻點擊按鈕或按 ← ↑ →！" },
       MASH_CLASH:     { title: "💪 極限角力連打",   tip: "開始後快速連點按鈕或連按 SPACE，將能量推過金線！" },
       DUAL_SNAP:      { title: "⚡ 雙點快速鎖定",   tip: "開始後依序快速點擊 ① → ② 紅點（或按 SPACE）！" }
@@ -8081,13 +8085,24 @@
           targetR: 0.34, perfTol: tol, goodTol: tol * 2.0,
           activeSub: "縮圈重疊金環瞬間精準鎖定", activeBtnText: "💥 鎖定 (SPACE)"
         };
-      } else if (card.qteType === "MASH_CLASH") {
-        // v20.11: Fix mathematically impossible 16+ cps requirement; tune to realistic human mobile thumb speed (5-7.5 cps), still stats/tier driven!
+      } else if (card.qteType === "DOUBLE_TAP") {
+        const tol = Math.min(0.11, Math.max(0.045, 0.068 * wMul));
+        Match.qte = {
+          type: "DOUBLE_TAP", stage: 1, stage1Grade: null,
+          ringR: 1.0, speed: (Match.isZone ? 0.85 : 1.05) * tierMul,
+          targetR: 0.36, perfTol: tol, goodTol: tol * 2.1,
+          tap2Max: 0.54, tap2Left: 0.54, tap1At: 0,
+          activeSub: "連續雙擊：① 抓準金環起跳 → ② 0.5秒內再點一次收板！",
+          activeBtnText: "💪 連續雙擊搶板 ① 起跳！(SPACE)"
+        };
+      } else if (card.qteType === "MASH_CLASH" || card.statType === "OREB_PUTBACK" || card.statType === "BOXOUT_DREB") {
+        const isReb = (card.statType === "OREB_PUTBACK" || card.statType === "BOXOUT_DREB");
         Match.qte = {
           type: "MASH_CLASH", power: 0.32, timeLeft: 1.80, maxTime: 1.80, tapFlash: 0,
           drainPerSec: (Match.isGrit ? 0.24 : 0.22) * tierMul,
           gainPerTap: 0.088 * Math.min(1.22, Math.max(0.78, wMul)),
-          activeSub: "極限連打推過 76% 金線", activeBtnText: "💪 連打發力！(SPACE)"
+          activeSub: isReb ? "連續連環點擊卡位搶板！（推過 76% 金線）" : "極限連打推過 76% 金線",
+          activeBtnText: isReb ? "💪 連環狂點搶板！(SPACE)" : "💪 連打發力！(SPACE)"
         };
       } else {
         // v20.11: Fair reactive window (no longer eaten by 120ms readyAt lockout!)
@@ -8177,6 +8192,27 @@
           handleQteDirection(pickedDir);
         }
       }
+      else if (q.type === "DOUBLE_TAP") {
+        if (q.stage === 1) {
+          const d = Math.abs(q.ringR - q.targetR);
+          q.stage1Grade = d <= q.perfTol ? "PERFECT" : d <= q.goodTol ? "GOOD" : "MISS";
+          q.stage = 2;
+          q.tap2Left = q.tap2Max;
+          q.tap1At = performance.now();
+          q.readyAt = q.tap1At + 55; // crisp 55ms anti-bounce so rapid double-tap registers immediately!
+          SoundFX.tap();
+          showTimingFb("⚡ ① 起跳！快按第 2 擊！", "good");
+          document.getElementById("btnQteAction").textContent = "🔥 再點一下！② 雙手收板！(SPACE)";
+        } else {
+          const elapsed = (performance.now() - (q.tap1At || 0)) / 1000;
+          const fastSecond = elapsed <= 0.36;
+          const gr = (q.stage1Grade === "PERFECT" || (q.stage1Grade === "GOOD" && fastSecond)) ? "PERFECT" : "GOOD";
+          const fbTxt = gr === "PERFECT" ? "🔥 連續雙擊！高空雙手收板！" : "💪 雙擊收板成功！";
+          showTimingFb(fbTxt, gr === "PERFECT" ? "perf" : "good");
+          SoundFX.tap();
+          finishQTE(gr, fbTxt);
+        }
+      }
       else if (q.type === "MASH_CLASH") { q.power = Math.min(1.0, q.power + q.gainPerTap); q.tapFlash = 1.0; SoundFX.tap(); }
       else if (q.type === "DUAL_SNAP") {
         const node = Array.isArray(q.nodes) ? q.nodes[q.step] : null;
@@ -8242,6 +8278,7 @@
     }
 
     function drawMiniBasketball(ctx, bx, by, r) {
+      if (!Number.isFinite(bx) || !Number.isFinite(by) || !Number.isFinite(r) || r <= 0) return;
       ctx.save();
       ctx.shadowColor = "rgba(250, 204, 21, 0.72)";
       ctx.shadowBlur = r * 0.85;
@@ -8495,6 +8532,47 @@
         qCtx.textAlign = "center"; qCtx.textBaseline = "top";
         drawFittedText(qCtx, "PERFECT 線", pTickX, barY + barH + 8, barW * 0.35, 900, Math.max(13, minDim * 0.036), "#FACC15");
         qCtx.restore();
+      } else if (q.type === "DOUBLE_TAP") {
+        const cx = w * 0.5, cy = h * 0.52, maxR = Math.min(w * 0.36, h * 0.38);
+        if (q.stage === 1) {
+          q.ringR -= q.speed * effDt;
+          if (q.ringR <= 0.08) {
+            showTimingFb("⚠️ 錯過起跳時機", "miss");
+            finishQTE("MISS", "⚠️ 錯過起跳時機");
+            return;
+          }
+          qCtx.save();
+          // Target gold ring
+          qCtx.strokeStyle = "#FACC15"; qCtx.lineWidth = Math.max(4, minDim * 0.032);
+          qCtx.beginPath(); qCtx.arc(cx, cy, maxR * q.targetR, 0, Math.PI * 2); qCtx.stroke();
+          // Shrinking outer white ring
+          const inSweet = Math.abs(q.ringR - q.targetR) <= q.perfTol;
+          qCtx.strokeStyle = inSweet ? "#4ADE80" : "#FFFFFF"; qCtx.lineWidth = Math.max(3, minDim * 0.024);
+          qCtx.beginPath(); qCtx.arc(cx, cy, maxR * q.ringR, 0, Math.PI * 2); qCtx.stroke();
+          qCtx.textAlign = "center"; qCtx.textBaseline = "middle";
+          drawFittedText(qCtx, "① 雙擊起跳", cx, cy, maxR * 0.9, 900, Math.max(16, minDim * 0.14), inSweet ? "#4ADE80" : "#FACC15");
+          qCtx.restore();
+        } else {
+          q.tap2Left -= effDt;
+          if (q.tap2Left <= 0) {
+            const gr = q.stage1Grade === "PERFECT" ? "GOOD" : "MISS";
+            const fb = gr === "GOOD" ? "⏱️ 單手勉強撈回" : "⚠️ 沒接上第 2 擊";
+            showTimingFb(fb, gr === "GOOD" ? "good" : "miss");
+            finishQTE(gr, fb);
+            return;
+          }
+          const frac = Math.max(0, q.tap2Left / q.tap2Max);
+          const pulse = 1 + 0.14 * Math.sin(performance.now() * 0.035);
+          qCtx.save();
+          // Glowing green/gold rapid double-tap countdown ring
+          qCtx.strokeStyle = "rgba(74,222,128,0.30)"; qCtx.lineWidth = Math.max(8, minDim * 0.055);
+          qCtx.beginPath(); qCtx.arc(cx, cy, maxR * 0.44 * pulse, 0, Math.PI * 2); qCtx.stroke();
+          qCtx.strokeStyle = "#4ADE80"; qCtx.lineWidth = Math.max(6, minDim * 0.045);
+          qCtx.beginPath(); qCtx.arc(cx, cy, maxR * 0.44 * pulse, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * frac); qCtx.stroke();
+          qCtx.textAlign = "center"; qCtx.textBaseline = "middle";
+          drawFittedText(qCtx, "② 連點收板!", cx, cy, maxR * 1.1, 900, Math.max(18, minDim * 0.16), "#4ADE80");
+          qCtx.restore();
+        }
       } else if (q.type === "MASH_CLASH") {
         q.timeLeft -= effDt; q.power = Math.max(0.05, q.power - q.drainPerSec * effDt);
         q.tapFlash = Math.max(0, (q.tapFlash || 0) - dt * 6);
@@ -8770,13 +8848,13 @@
           if (success) {
             u.fgm += 1; if (card.pts === 3) u.tpm += 1; u.pts += card.pts; addScore("HOME", card.pts); Match.makeStreak += 1; Match.missStreak = 0;
             let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; addScore("HOME", 1); and1 = true; }
-            SoundFX.swish(); const _isDunk = card.zone === "PAINT" && card.pts === 2 && /扣|暴|隔/.test(card.name || ""); if (_isDunk) { _v30Shake = 9; _v30Hitstop = 0.055; } Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: _isDunk ? 0.86 : 0.88, made: true, kind: (card.zone === "PAINT" ? (_isDunk ? "dunk" : "layup") : "shot"), actor: u };
+            SoundFX.swish(); const _isDunk = card.zone === "PAINT" && card.pts === 2 && /扣|暴|隔/.test(card.name || ""); if (_isDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); } Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: _isDunk ? 0.86 : 0.88, made: true, kind: (card.zone === "PAINT" ? (_isDunk ? "dunk" : "layup") : "shot"), actor: u };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`, true);
             splash = { art: "result_swish", head: and1 ? `AND-1! 打成 2+1 (+3)` : `SWISH! 空心入網 +${card.pts}`, sub: `#${u.num} ${u.name} PTS +${and1 ? 3 : card.pts} ｜ 累計 ${u.pts} 分 (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && (and1 || card.pts === 3 || Match.isZone) && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
               const _p4Cid = card.cutinId || (card.zone === "THREE" ? "corner_sniper" : (card.zone === "MID" ? "fadeaway_phantom" : "floater_touch"));
               const _p4ArtKey = `cutin_${_p4Cid}_p2`;
-              const _p4Art = CUTIN_ART_REGISTRY[_p4ArtKey] || CUTIN_ART_REGISTRY[_p4Cid] || "./assets/images/cutin_zone_awakening_p2.webp?v=20261209v20p15";
+              const _p4Art = CUTIN_ART_REGISTRY[_p4ArtKey] || CUTIN_ART_REGISTRY[_p4Cid] || "./assets/images/cutin_zone_awakening_p2.webp?v=3.0.4";
               window.BTPhase4.triggerMangaCutIn({
                 kanji: and1 ? "2+1!!" : (card.pts === 3 ? "穿!!" : "貫!!"),
                 tag: card.name || "關鍵得分",
@@ -8797,7 +8875,7 @@
         if (success) {
           if (card.statType === "BLOCK") {
             u.blk += 1; r.fga += 1; pickWeighted(home5, "rebW").dreb += 1; SoundFX.block();
-            _v30Shake = 7; _v30Hitstop = 0.05; Match.shotAnim = { sx: 0.14, sy: 0.5, ex: 0.36, ey: 0.18, t: 0, dur: 0.72, blocked: true, kind: "block", actor: u };
+            if (window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(7, 0.05, 0.20); } Match.shotAnim = { sx: 0.14, sy: 0.5, ex: 0.36, ey: 0.18, t: 0, dur: 0.72, blocked: true, kind: "block", actor: u };
             broadcast(`太誇張啦！#${u.num} ${u.name} 騰空釘板大帽封殺 ${r.name}！`, true);
             splash = { art: card.id === "def_close_swat3" ? "def_perimeter_contest" : "chasedown_reject", head: card.id === "def_close_swat3" ? `SWAT! 外線封阻` : `BLOCK! 釘板大帽`, sub: `#${u.num} ${u.name} BLK +1 ｜ 成功封殺 ${r.name} (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
@@ -9153,524 +9231,14 @@
       }
     }
 
-    // V3.0 REAL-COURT BROADCAST ENGINE: Bare-Rim Gymnasium + Split Back/Front Verlet Nets + 11x8-Frame 3.5-Head Sprites
-    const _v30Ver = "?v=20261214v30p3";
-    const _v30Assets = {
-      court:     "assets/v30/court_v30_bare_rims.webp",
-      ball:      "assets/v30/anime_ball.webp",
-      h_shot:    "assets/v30/home_shot_8x1.webp",
-      h_pass:    "assets/v30/home_pass_8x1.webp",
-      h_layup:   "assets/v30/home_layup_8x1.webp",
-      h_dunk:    "assets/v30/home_dunk_8x1.webp",
-      h_dribble: "assets/v30/home_dribble_8x1.webp",
-      h_run:     "assets/v30/home_run_8x1.webp",
-      h_steal:   "assets/v30/home_steal_8x1.webp",
-      h_rebound: "assets/v30/home_rebound_8x1.webp",
-      h_block:   "assets/v30/home_block_8x1.webp",
-      a_cont:    "assets/v30/away_contest_8x1.webp",
-      a_slide:   "assets/v30/away_run_slide_8x1.webp"
-    };
-    const _v30Imgs = {};
-    Object.entries(_v30Assets).forEach(([k, u]) => { const im = new Image(); im.src = u + _v30Ver; _v30Imgs[k] = im; });
-    const _v30Ready = k => _v30Imgs[k] && _v30Imgs[k].complete && _v30Imgs[k].naturalWidth > 0;
-
-    // Pixel-audited per-frame hand anchors (280x336 frame, foot baseline v = 326/336)
-    const _V30_HANDS = {
-      h_shot:    [[0.64,0.60],[0.70,0.52],[0.71,0.34],[0.66,0.29],[0.72,0.14],[0.73,0.18],[0.65,0.58],[0.64,0.60]],
-      h_pass:    [[0.65,0.54],[0.61,0.55],[0.76,0.46],[0.83,0.40],[0.85,0.44],[0.84,0.44],[0.68,0.55],[0.63,0.59]],
-      h_layup:   [[0.71,0.52],[0.72,0.51],[0.73,0.48],[0.72,0.42],[0.75,0.25],[0.77,0.16],[0.74,0.33],[0.66,0.56]],
-      h_dunk:    [[0.74,0.56],[0.58,0.67],[0.82,0.24],[0.20,0.29],[0.86,0.50],[0.76,0.58],[0.62,0.56],[0.60,0.58]],
-      h_dribble: [[0.69,0.58],[0.69,0.72],[0.67,0.91],[0.75,0.62],[0.76,0.50],[0.76,0.68],[0.66,0.91],[0.70,0.60]],
-      h_rebound: [[0.62,0.55],[0.58,0.58],[0.60,0.24],[0.58,0.14],[0.56,0.12],[0.58,0.43],[0.54,0.54],[0.54,0.54]],
-      h_steal:   [[0.66,0.56],[0.66,0.56],[0.84,0.48],[0.60,0.54],[0.78,0.50],[0.56,0.58],[0.62,0.55],[0.62,0.55]],
-      h_run:     [[0.64,0.54],[0.62,0.55],[0.64,0.54],[0.64,0.54],[0.64,0.54],[0.62,0.55],[0.64,0.54],[0.64,0.54]],
-      h_block:   [[0.62,0.56],[0.64,0.52],[0.72,0.22],[0.74,0.14],[0.78,0.20],[0.72,0.46],[0.62,0.56],[0.62,0.56]],
-      a_cont:    [[0.58,0.56],[0.58,0.54],[0.62,0.36],[0.64,0.20],[0.66,0.18],[0.64,0.36],[0.58,0.54],[0.58,0.56]],
-      a_slide:   [[0.66,0.58],[0.66,0.74],[0.66,0.91],[0.66,0.64],[0.50,0.56],[0.50,0.56],[0.66,0.91],[0.66,0.62]]
-    };
-
-    const _V30_RIM_R = { u: 0.9094, v: 0.4089, uw: 0.0250, vh: 0.0133 };
-    const _V30_RIM_L = { u: 0.0906, v: 0.4089, uw: 0.0250, vh: 0.0133 };
-    const _V30_FOOT_R = 326 / 336;
-    const _p5PosColMap = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
-
-    function _v30CreateNet(rim) {
-      const cols = 6, rows = 4, pts = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const fx = c / (cols - 1), taper = 1 - r * 0.13;
-          const u = rim.u + (fx - 0.5) * rim.uw * taper;
-          const v = rim.v + r * 0.0115;
-          pts.push({ u, v, pu: u, pv: v, pinned: r === 0, r, c });
-        }
-      }
-      return { rim, cols, rows, pts };
-    }
-    const _v30NetR = _v30CreateNet(_V30_RIM_R);
-    const _v30NetL = _v30CreateNet(_V30_RIM_L);
-    let _v30DropBall = null;
-    let _v30BounceRings = [];
-    let _v30Dust = [];
-    let _v30Shake = 0;
-    let _v30Hitstop = 0;
-    const _V30_POS_ACCENT = { PG: "#38bdf8", SG: "#facc15", SF: "#f472b6", PF: "#fb923c", C: "#a78bfa" };
-
-    function _v30ImpulseNet(net, vx, vy) {
-      for (const p of net.pts) if (!p.pinned) {
-        const w = p.r / (net.rows - 1);
-        p.pu -= vx * w * 0.0045; p.pv -= vy * w * 0.0045;
-      }
-    }
-    function _v30StepNet(net, dt) {
-      const damp = 0.90;
-      for (const p of net.pts) {
-        if (p.pinned) continue;
-        const vx = (p.u - p.pu) * damp, vy = (p.v - p.pv) * damp;
-        p.pu = p.u; p.pv = p.v;
-        p.u += vx; p.v += vy + 0.00055 * (dt * 60);
-      }
-      const { cols, rows, pts } = net;
-      for (let it = 0; it < 5; it++) {
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const p1 = pts[r * cols + c];
-            if (r + 1 < rows) {
-              const p2 = pts[(r + 1) * cols + c];
-              const dx = p2.u - p1.u, dy = p2.v - p1.v, d = Math.hypot(dx, dy) || 1e-6, diff = (d - 0.0115) / d;
-              if (!p1.pinned) { p1.u += dx * diff * 0.5; p1.v += dy * diff * 0.5; }
-              if (!p2.pinned) { p2.u -= dx * diff * (p1.pinned ? 1 : 0.5); p2.v -= dy * diff * (p1.pinned ? 1 : 0.5); }
-            }
-            if (c + 1 < cols) {
-              const p2 = pts[r * cols + c + 1];
-              const rest = (net.rim.uw * (1 - r * 0.13)) / (cols - 1);
-              const dx = p2.u - p1.u, dy = p2.v - p1.v, d = Math.hypot(dx, dy) || 1e-6, diff = (d - rest) / d;
-              if (!p1.pinned) { p1.u += dx * diff * 0.45; p1.v += dy * diff * 0.45; }
-              if (!p2.pinned) { p2.u -= dx * diff * 0.45; p2.v -= dy * diff * 0.45; }
-            }
-          }
-        }
-      }
-    }
-    function _v30DrawNet(net, dx, dy, dw, dh, layer) {
-      const { cols, rows, pts, rim } = net;
-      ctx.save(); ctx.lineCap = "round";
-      if (layer === "back") {
-        ctx.strokeStyle = "rgba(215,222,232,0.72)";
-        ctx.lineWidth = Math.max(1.0, dh * 0.0020);
-        for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) {
-          const p1 = pts[r * cols + c], p2 = pts[(r + 1) * cols + c];
-          ctx.beginPath(); ctx.moveTo(dx + p1.u * dw, dy + p1.v * dh); ctx.lineTo(dx + p2.u * dw, dy + p2.v * dh); ctx.stroke();
-        }
-      } else {
-        ctx.strokeStyle = "rgba(255,255,255,0.95)";
-        ctx.lineWidth = Math.max(1.15, dh * 0.0023);
-        for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) {
-          const p1 = pts[r * cols + c];
-          if (c + 1 < cols) { const p3 = pts[(r + 1) * cols + c + 1]; ctx.beginPath(); ctx.moveTo(dx + p1.u * dw, dy + p1.v * dh); ctx.lineTo(dx + p3.u * dw, dy + p3.v * dh); ctx.stroke(); }
-          if (c - 1 >= 0) { const p4 = pts[(r + 1) * cols + c - 1]; ctx.beginPath(); ctx.moveTo(dx + p1.u * dw, dy + p1.v * dh); ctx.lineTo(dx + p4.u * dw, dy + p4.v * dh); ctx.stroke(); }
-        }
-        ctx.strokeStyle = "#d94e1f";
-        ctx.lineWidth = Math.max(1.8, dh * 0.0036);
-        ctx.beginPath();
-        ctx.ellipse(dx + rim.u * dw, dy + rim.v * dh, rim.uw * dw * 0.52, rim.vh * dh * 0.34, 0, 0.05 * Math.PI, 0.95 * Math.PI);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    function _v30DrawBall(x, y, gy, r, rot, squash) {
-      const hGap = Math.max(0, gy - y);
-      const shS = Math.max(0.35, 1 - hGap / (r * 14));
-      ctx.save();
-      ctx.fillStyle = `rgba(12,8,4,${(0.30 * shS).toFixed(2)})`;
-      ctx.beginPath(); ctx.ellipse(x, gy, r * 0.95 * shS, r * 0.34 * shS, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.translate(x, y);
-      if (squash) ctx.scale(1.14, 0.86);
-      ctx.rotate(rot || 0);
-      if (_v30Ready("ball")) {
-        ctx.drawImage(_v30Imgs.ball, -r, -r, r * 2, r * 2);
-      } else {
-        ctx.fillStyle = "#F97316"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      }
-      ctx.restore();
-    }
-
+    // V3.0 MODULAR REAL-COURT BROADCAST ENGINE (js/match-v3-vfx.js + js/match-v3-qte.js + js/match-v3-director.js)
     function drawCourt(w, h, dt) {
-      const rawStep = Math.min(0.05, dt || 0.016);
-      if (_v30Hitstop > 0) { _v30Hitstop = Math.max(0, _v30Hitstop - rawStep); return; }
-      const stepDt = rawStep;
-      ctx.save();
-      ctx.fillStyle = "#161922";
-      ctx.fillRect(0, 0, w, h);
-      if (_v30Shake > 0.2) {
-        ctx.translate((Math.random() - 0.5) * _v30Shake, (Math.random() - 0.5) * _v30Shake);
-        _v30Shake = Math.max(0, _v30Shake - stepDt * 28);
+      const stepDt = Math.min(0.05, dt || 0.016);
+      if (window.MatchV3Director) {
+        window.MatchV3Director.renderCourt(ctx, w, h, dt, Match, activeLineup, drawFittedText);
       }
 
-      const imgReady = _v30Ready("court");
-      const imgR = imgReady ? (_v30Imgs.court.naturalWidth / _v30Imgs.court.naturalHeight) : (16 / 9);
-      const isBullet = (Match.phase === "BULLET" || Match.phase === "QTE");
-      const targetZoom = isBullet ? 1.14 : 1.05;
-      if (typeof Match._camZoom !== "number" || !Number.isFinite(Match._camZoom)) Match._camZoom = 1.05;
-      Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, stepDt * 5.5);
-
-      const baseDh = h * Match._camZoom;
-      const dw = Math.max(w * Match._camZoom, baseDh * imgR);
-      const dh = dw / imgR;
-      const maxPan = Math.max(0, dw - w);
-
-      let focusNx = 0.5;
-      if (Match.shotAnim) {
-        focusNx = Match.shotAnim.ex > 0.5 ? 0.92 : 0.08;
-      } else if (isBullet && Match.userPlayer) {
-        focusNx = Match.userPlayer.x * 0.72 + (Match.userPlayer.x > 0.5 ? 0.28 : 0.0);
-      } else if (Match.ballHolder) {
-        const atkBias = Match.ballHolder.team === "HOME" ? 0.14 : -0.14;
-        focusNx = Math.max(0.04, Math.min(0.96, Match.ballHolder.x + atkBias));
-      } else if (Match.userPlayer) {
-        focusNx = Match.userPlayer.x;
-      }
-
-      if (typeof Match._camNx !== "number" || !Number.isFinite(Match._camNx)) Match._camNx = focusNx;
-      const panLerp = 1 - Math.pow(1 - 0.09, Math.min(2.5, stepDt * 60));
-      Match._camNx += (focusNx - Match._camNx) * panLerp;
-
-      const dx = -maxPan * Math.max(0, Math.min(1, Match._camNx));
-      const dy = (h - dh) * 0.56;
-
-      if (imgReady) {
-        ctx.drawImage(_v30Imgs.court, dx, dy, dw, dh);
-      } else {
-        ctx.fillStyle = "#D8AE7A"; ctx.fillRect(dx + dw * 0.05, dy + dh * 0.48, dw * 0.90, dh * 0.44);
-      }
-
-      // Step & draw BACK half of Verlet nets (drawn behind ball so swish passes INSIDE net!)
-      _v30StepNet(_v30NetR, stepDt);
-      _v30StepNet(_v30NetL, stepDt);
-      _v30DrawNet(_v30NetR, dx, dy, dw, dh, "back");
-      _v30DrawNet(_v30NetL, dx, dy, dw, dh, "back");
-
-      // Exact perspective projection calibrated to court_v30_bare_rims.webp (1600x900)
-      function proj(nx, ny) {
-        const lat = Math.max(0.02, Math.min(0.98, nx));
-        const depth = Math.max(0.03, Math.min(0.97, ny));
-        const leftX = dx + dw * (0.165 + depth * (-0.380));
-        const rightX = dx + dw * (0.835 + depth * (0.380));
-        const px = leftX + lat * (rightX - leftX);
-        const py = dy + dh * (0.4578 + depth * (0.9400 - 0.4578));
-        const sc = 0.78 + depth * 0.38;
-        const meterPx = dh * 0.072 * sc;
-        return { x: px, y: py, sc, depth, meterPx };
-      }
-
-      const _nowMs = performance.now();
-      const _nowS = _nowMs * 0.001;
-      const _pulse = 0.5 + 0.5 * Math.sin(_nowMs * 0.008);
-
-      // 1. Animated Dashed Tactical Trajectory on Hardwood during Bullet-Time
-      if (Match.phase === "BULLET" && Match.activeScenario && Match.userPlayer) {
-        const u = Match.userPlayer, bh = Match.ballHolder;
-        let pA = null, pB = null;
-        if (Match.activeScenario.arrow === "PG_TO_USER" && bh) { pA = proj(bh.x, bh.y); pB = proj(u.x, u.y); }
-        else if (Match.activeScenario.arrow === "USER_TO_RIM") { pA = proj(u.x, u.y); pB = proj(0.94, 0.33); }
-        else if (bh) { pA = proj(bh.x, bh.y); pB = proj(0.06, 0.33); }
-        if (pA && pB) {
-          ctx.save();
-          ctx.setLineDash([7, 5]); ctx.lineDashOffset = -(_nowMs * 0.04);
-          ctx.strokeStyle = Match.activeScenario.side === "OFFENSE" ? "#38BDF8" : "#EF4444";
-          ctx.lineWidth = 3.0;
-          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
-          const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
-          ctx.setLineDash([]); ctx.fillStyle = ctx.strokeStyle;
-          ctx.beginPath(); ctx.moveTo(pB.x, pB.y);
-          ctx.lineTo(pB.x - Math.cos(ang - 0.45) * 10, pB.y - Math.sin(ang - 0.45) * 10);
-          ctx.lineTo(pB.x - Math.cos(ang + 0.45) * 10, pB.y - Math.sin(ang + 0.45) * 10);
-          ctx.closePath(); ctx.fill(); ctx.restore();
-        }
-      }
-
-      // Floor dribble bounce rings
-      for (let i = _v30BounceRings.length - 1; i >= 0; i--) {
-        const br = _v30BounceRings[i];
-        br.life -= stepDt * 3.2;
-        if (br.life <= 0) { _v30BounceRings.splice(i, 1); continue; }
-        const rad = (1 - br.life) * 13 + 4;
-        ctx.save();
-        ctx.strokeStyle = `rgba(255,213,114,${(br.life * 0.65).toFixed(2)})`;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.ellipse(br.x, br.y, rad, rad * 0.35, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-      }
-
-      // 2. Smooth Velocity-Damped 10 Players (ZERO Jitter + Forward-Sprinting Defenders!)
-      if (!Match._vfx) Match._vfx = { particles: [], rings: [] };
-      const activePlayers = [...activeLineup(Match.homeTeam), ...activeLineup(Match.awayTeam)];
-      const _pLerp = 1 - Math.pow(1 - 0.14, Math.min(2.5, stepDt * 60));
-      for (const p of activePlayers) {
-        const prevX = p.x, prevY = p.y;
-        p.x += (p.tx - p.x) * _pLerp;
-        p.y += (p.ty - p.y) * _pLerp;
-        const ivx = (p.x - prevX) / Math.max(stepDt, 0.008);
-        const ivy = (p.y - prevY) / Math.max(stepDt, 0.008);
-        p._vx = (p._vx || 0) + (ivx - (p._vx || 0)) * Math.min(1, stepDt * 12);
-        p._vy = (p._vy || 0) + (ivy - (p._vy || 0)) * Math.min(1, stepDt * 12);
-        p._spd = Math.hypot(p._vx, p._vy);
-        // Hysteresis moving state prevents start/stop vibration
-        if (!p._moving && p._spd > 0.032) p._moving = true;
-        if (p._moving && p._spd < 0.014) p._moving = false;
-      }
-      activePlayers.sort((a, b) => a.y - b.y);
-
-      let closestDef = null, closestDist = 99;
-      if (Match.userPlayer) {
-        for (const p of activeLineup(Match.awayTeam)) {
-          const d = Math.hypot(p.x - Match.userPlayer.x, p.y - Match.userPlayer.y);
-          if (d < closestDist) { closestDist = d; closestDef = p; }
-        }
-      }
-
-      const bwx = Match.ballHolder ? Match.ballHolder.x : (Match.ball ? Match.ball.x : 0.5);
-      // v3.0.4: Always advance Match.shotAnim.t BEFORE the player loop so held-ball pre-release frames (t < 0.38*dur) never deadlock!
-      if (Match.shotAnim) Match.shotAnim.t += stepDt;
-      const _projectedPlayers = [];
-      let _userPt = null;
-      let _heldBall = null;
-
-      for (const p of activePlayers) {
-        const pt = proj(p.x, p.y);
-        const px = pt.x, py = pt.y, sc = pt.sc;
-        const hScale = p.heightCm ? Math.max(0.92, Math.min(1.12, 0.93 + ((p.heightCm - 175) / 30) * 0.17)) : (p.pos === "C" ? 1.10 : (p.pos === "PF" ? 1.05 : (p.pos === "PG" ? 0.94 : 1.0)));
-        const drawH = pt.meterPx * 2.688 * 1.08 * hScale;
-        const drawW = drawH * (280 / 336);
-
-        const isHome = p.team === "HOME";
-        const isHolder = (Match.ballHolder === p);
-        const isShotActor = !!(Match.shotAnim && (Match.shotAnim.actor === p || (isHolder && !Match.shotAnim.actor)));
-        const isShotOpp = !!(Match.shotAnim && (Match.shotAnim.oppActor === p || Match.shotAnim.defActor === p));
-
-        // Choose exact 8-frame sheet & frame cleanly
-        let animKey = isHome ? "h_run" : "a_slide";
-        let frame = 0;
-        let facing = (p._facing !== undefined) ? p._facing : (isHome ? 1 : -1);
-        let jumpLift = 0;
-
-        if ((isShotActor || isShotOpp) && Match.shotAnim) {
-          const s = Match.shotAnim;
-          const u = Math.min(1, s.t / Math.max(0.1, s.dur));
-          const k = s.kind || "shot";
-          if (isShotActor) {
-            if (isHome) {
-              animKey = k === "dunk" ? "h_dunk" : (k === "layup" ? "h_layup" : (k === "pass" ? "h_pass" : (k === "rebound" ? "h_rebound" : (k === "block" ? "h_block" : (k === "steal" ? "h_steal" : "h_shot")))));
-            } else {
-              animKey = "a_cont";
-            }
-          } else {
-            animKey = isHome ? "h_block" : "a_cont";
-          }
-          frame = Math.min(7, Math.floor(u * 8));
-          facing = (s.ex >= p.x) ? 1 : -1;
-          if (animKey === "h_shot" || animKey === "a_cont") {
-            jumpLift = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * (pt.meterPx * 0.78) : 0;
-          } else if (animKey === "h_dunk") {
-            jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.5) / 5.0) * Math.PI) * (pt.meterPx * 1.42) : 0;
-          } else if (animKey === "h_layup" || animKey === "h_rebound" || animKey === "h_block") {
-            jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.8) / 4.5) * Math.PI) * (pt.meterPx * 1.12) : 0;
-          }
-        } else if (isHolder && !Match.shotAnim) {
-          // Authentic floor-bounce dribbling!
-          animKey = isHome ? "h_dribble" : "a_slide";
-          const rate = (Match.phase === "BULLET" || Match.phase === "QTE") ? 2.6 : 8.8;
-          p._dribT = (p._dribT || 0) + stepDt * rate;
-          frame = isHome ? (Math.floor(p._dribT) % 8) : ([0,1,2,3][Math.floor(p._dribT) % 4]);
-          if (Math.abs(p._vx) > 0.028) facing = p._vx > 0 ? 1 : -1;
-          else facing = isHome ? 1 : -1;
-        } else if (p._moving && Match.phase === "PLAYING") {
-          p._stride = (p._stride || 0) + p._spd * stepDt * 38;
-          if (isHome) {
-            animKey = "h_run";
-            frame = Math.floor(p._stride) % 8;
-            if (Math.abs(p._vx) > 0.025) facing = p._vx > 0 ? 1 : -1;
-          } else {
-            animKey = "a_slide";
-            const movingAwayFromBall = (p._vx * (bwx - p.x) < -0.002);
-            if (p._spd > 0.105 || movingAwayFromBall) {
-              // Sprint FORWARD in velocity direction (a_slide F4/F5 natively face LEFT -> flip -1 to run RIGHT!)
-              frame = [4, 5][Math.floor(p._stride * 0.9) % 2];
-              if (Math.abs(p._vx) > 0.02) facing = p._vx > 0 ? -1 : 1;
-            } else {
-              const sf = [0, 1, 2, 3, 6, 7];
-              frame = sf[Math.floor(p._stride * 0.85) % sf.length];
-              if (Math.abs(bwx - p.x) > 0.035) facing = bwx > p.x ? 1 : -1;
-            }
-          }
-        } else {
-          // Clean settled athletic stance (single frame F0 — ZERO vibration!)
-          animKey = isHome ? "h_run" : "a_slide";
-          frame = 0;
-          const lookX = (Match.ballHolder && Match.ballHolder.team === p.team) ? (isHome ? 0.94 : 0.06) : bwx;
-          if (Math.abs(lookX - p.x) > 0.04) facing = lookX > p.x ? 1 : -1;
-        }
-        p._facing = facing;
-
-        // Sneaker dust puff on hard cuts (isolated in _v30Dust to avoid colliding with Match._vfx.particles)
-        if (p._moving && p._spd > 0.14 && Math.random() < 0.10 && _v30Dust.length < 28) {
-          _v30Dust.push({ x: px, y: py, vx: (Math.random() - 0.5) * 16, vy: -7 - Math.random() * 8, r: 2.0 + Math.random() * 1.8, life: 0.26, maxLife: 0.26 });
-        }
-
-        _projectedPlayers.push({ p, px, py, sc, sprH: drawH * 0.72, sprW: drawW });
-        if (p.isUser) _userPt = { px, py, sprH: drawH * 0.72 };
-
-        // Ground shadow
-        const shScale = Math.max(0.45, 1 - (jumpLift / Math.max(1, drawH * 0.65)));
-        ctx.fillStyle = `rgba(14,10,6,${(0.36 * shScale).toFixed(2)})`;
-        ctx.beginPath(); ctx.ellipse(px, py + 1, drawW * 0.22 * shScale, drawW * 0.075 * shScale, 0, 0, Math.PI * 2); ctx.fill();
-
-        // Active floor ring + subtle position-accent ring for Home teammates
-        if (p.isUser || isHolder || (p === closestDef && Match.phase === "BULLET")) {
-          ctx.save();
-          ctx.strokeStyle = p.isUser ? (Match.isZone ? "#FACC15" : "#38BDF8") : (isHolder ? "#38BDF8" : "#EF4444");
-          ctx.lineWidth = p.isUser ? 2.2 : 1.7;
-          ctx.beginPath();
-          ctx.ellipse(px, py + 1, drawW * (0.25 + _pulse * 0.03), drawW * (0.088 + _pulse * 0.01), 0, 0, Math.PI * 2);
-          ctx.stroke(); ctx.restore();
-        } else if (isHome && _V30_POS_ACCENT[p.pos]) {
-          ctx.save();
-          ctx.strokeStyle = _V30_POS_ACCENT[p.pos] + "80";
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.ellipse(px, py + 1, drawW * 0.21, drawW * 0.072, 0, 0, Math.PI * 2);
-          ctx.stroke(); ctx.restore();
-        }
-
-        // Draw 8-frame 3.5-head sprite with calm 0.8% breathing scale when stationary
-        const breathSy = (!p._moving && jumpLift === 0) ? (1 + Math.sin(_nowS * 2.2 + (p.num || 1) * 1.3) * 0.008) : 1;
-        if (_v30Ready(animKey)) {
-          ctx.save();
-          ctx.translate(px, py - jumpLift);
-          ctx.scale(facing, breathSy);
-          ctx.drawImage(_v30Imgs[animKey], frame * 280, 0, 280, 336, -drawW * 0.5, -drawH * _V30_FOOT_R, drawW, drawH);
-          ctx.restore();
-        } else {
-          ctx.fillStyle = isHome ? "#C81E1E" : "#FAF7F0";
-          ctx.strokeStyle = "#111"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(px, py - drawH * 0.35, drawW * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        }
-
-        // Pixel-locked hand basketball (for dribbling OR pre-release frames of shot/dunk/pass/layup!)
-        const showHeld = (isHolder && !Match.shotAnim) || (isShotActor && Match.shotAnim && Match.shotAnim.t < Match.shotAnim.dur * 0.38);
-        if (showHeld) {
-          const anc = (_V30_HANDS[animKey] || _V30_HANDS.h_run)[frame] || [0.64, 0.56];
-          const hx = px + facing * (anc[0] - 0.5) * drawW;
-          const hy = (py - jumpLift) + (anc[1] - _V30_FOOT_R) * drawH * breathSy;
-          const isBounce = (animKey === "h_dribble" || animKey === "a_slide") && (frame === 2 || frame === 6);
-          if (isBounce && p._lastBF !== frame) {
-            p._lastBF = frame;
-            _v30BounceRings.push({ x: hx, y: py + 1, life: 1.0 });
-          } else if (!isBounce) {
-            p._lastBF = -1;
-          }
-          _heldBall = { x: hx, y: hy, gy: py + 1, r: pt.meterPx * 0.145, squash: isBounce };
-          if (isShotActor && Match.shotAnim) {
-            Match.shotAnim._relX = hx; Match.shotAnim._relY = hy; Match.shotAnim._relGy = py + 1;
-          }
-        }
-      }
-
-      // Sneaker dust puffs
-      if (_v30Dust.length) {
-        ctx.save();
-        for (let i = _v30Dust.length - 1; i >= 0; i--) {
-          const pt = _v30Dust[i];
-          pt.life -= stepDt;
-          if (pt.life <= 0) { _v30Dust.splice(i, 1); continue; }
-          pt.x += pt.vx * stepDt; pt.y += pt.vy * stepDt;
-          ctx.fillStyle = `rgba(255,250,240,${(pt.life / pt.maxLife * 0.52).toFixed(2)})`;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      // Sleek non-overlapping Nameplates (User, Ball-Holder, Rival only + tiny jersey circles for others)
-      for (const item of _projectedPlayers) {
-        const { p, px, py, sc, sprH } = item;
-        const showFull = p.isUser || p === Match.ballHolder || p.isRival;
-        const numTxt = String(p.num ?? "");
-        const fz = Math.max(8.5, Math.round(9 * sc));
-        const aboveUser = !p.isUser && showFull && _userPt && Math.abs(px - _userPt.px) < 48 && py < _userPt.py && (_userPt.py - py) < _userPt.sprH * 1.4;
-        const ny = aboveUser ? (py - sprH * 0.98) : (py + 10);
-        if (showFull) {
-          ctx.font = `900 ${fz}px "Noto Sans TC", sans-serif`;
-          const tw = Math.min(68, ctx.measureText(p.name || "").width + 18);
-          ctx.fillStyle = p.isUser ? "rgba(17,17,17,0.92)" : "rgba(24,20,18,0.84)";
-          ctx.fillRect(px - tw / 2, ny - 6, tw, 12);
-          if (p.isUser) { ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.2; ctx.strokeRect(px - tw / 2, ny - 6, tw, 12); }
-          ctx.fillStyle = p.isUser ? "#FACC15" : (p.team === "HOME" ? "#C81E1E" : "#1D4ED8");
-          ctx.beginPath(); ctx.arc(px - tw / 2 + 6, ny, 5.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = p.isUser ? "#111111" : "#FFFFFF";
-          ctx.font = `900 ${Math.max(7.5, fz - 1)}px "Plus Jakarta Sans", sans-serif`;
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(numTxt, px - tw / 2 + 6, ny + 0.5);
-          ctx.fillStyle = p.isUser ? "#FACC15" : "#FAF7F0";
-          ctx.font = `900 ${fz}px "Noto Sans TC", sans-serif`;
-          ctx.textAlign = "left";
-          ctx.fillText((p.name || "").slice(0, 5), px - tw / 2 + 13.5, ny + 0.5);
-        }
-      }
-
-      // 3. Draw Basketball (Held OR Arcing directly into exact Bare Rim -> Dropping THROUGH Verlet Net!)
-      if (_heldBall) {
-        _v30DrawBall(_heldBall.x, _heldBall.y, _heldBall.gy, _heldBall.r, _nowS * 4, _heldBall.squash);
-      } else if (Match.shotAnim) {
-        const s = Match.shotAnim;
-        const relT = 0.38;
-        const flyU = Math.max(0, Math.min(1, (s.t / Math.max(0.1, s.dur) - relT) / (1 - relT)));
-        const sp = proj(s.sx, s.sy);
-        const startX = s._relX !== undefined ? s._relX : sp.x;
-        const startY = s._relY !== undefined ? s._relY : (sp.y - sp.meterPx * 1.7);
-        const targetRim = s.ex > 0.5 ? _V30_RIM_R : _V30_RIM_L;
-        const endX = s.blocked ? proj(s.ex, s.ey).x : (dx + targetRim.u * dw);
-        const endY = s.blocked ? (proj(s.ex, s.ey).y - sp.meterPx * 1.2) : (dy + targetRim.v * dh);
-        const lift = Math.sin(flyU * Math.PI) * (s.blocked ? dh * 0.14 : (s.kind === "dunk" ? dh * 0.04 : dh * 0.24));
-        const bx = startX + (endX - startX) * flyU;
-        const by = startY + (endY - startY) * flyU - lift;
-        const gy = sp.y + ((dy + dh * 0.6145) - sp.y) * flyU;
-        const br = Math.max(5.5, dh * 0.0105);
-        _v30DrawBall(bx, by, gy, br, _nowS * 12, false);
-
-        if (s.t >= s.dur) {
-          if (!s.blocked) {
-            const hitNet = s.ex > 0.5 ? _v30NetR : _v30NetL;
-            _v30ImpulseNet(hitNet, s.made ? (s.ex > 0.5 ? 0.9 : -0.9) : 0.4, s.made ? 2.8 : 0.9);
-            _v30DropBall = {
-              x: endX, y: endY,
-              gy: dy + dh * 0.6145,
-              vx: s.made ? (s.ex > 0.5 ? -10 : 10) : (s.ex > 0.5 ? -75 : 75),
-              vy: s.made ? 90 : -95,
-              r: br, life: 0.95
-            };
-          }
-          if (Match._vfx) {
-            const burstColor = s.blocked ? "#FFFFFF" : (s.made ? "#FACC15" : "#FB923C");
-            Match._vfx.rings.push({ x: endX, y: endY, r: 6, maxR: s.made ? 34 : 22, color: burstColor, t: 0, dur: 0.34 });
-          }
-          Match.shotAnim = null;
-        }
-      } else if (_v30DropBall) {
-        const db = _v30DropBall;
-        db.life -= stepDt;
-        const inNet = (db.y - (dy + dh * 0.4089)) < dh * 0.055;
-        db.vy += (inNet ? 260 : 620) * stepDt;
-        db.x += db.vx * stepDt; db.y += db.vy * stepDt;
-        if (db.y >= db.gy) {
-          db.y = db.gy;
-          if (Math.abs(db.vy) > 65) { db.vy = -db.vy * 0.52; _v30BounceRings.push({ x: db.x, y: db.gy, life: 0.9 }); }
-          else db.vy = 0;
-        }
-        _v30DrawBall(db.x, db.y, db.gy, db.r, _nowS * 6, false);
-        if (db.life <= 0) _v30DropBall = null;
-      }
-
-      // v3.0.4: Advance deferred ResultSplash cleanly AFTER Match.shotAnim + net swish drop!
+      // Advance deferred ResultSplash cleanly AFTER Match.shotAnim + net swish drop
       if (Match.phase === "ACTION_ANIM" && !Match.shotAnim) {
         if (Match._pendingSplash) {
           Match._pendingSplash.holdAfterRim = (Match._pendingSplash.holdAfterRim || 0) - stepDt;
@@ -9684,116 +9252,7 @@
         }
       }
 
-      if (!Match.shotAnim && Match.ballHolder) {
-        const _bLerp = 1 - Math.pow(1 - 0.25, Math.min(2.5, stepDt * 60));
-        Match.ball.x += (Match.ballHolder.x - Match.ball.x) * _bLerp;
-        Match.ball.y += (Match.ballHolder.y - Match.ball.y) * _bLerp;
-      }
-
-      // Draw FRONT layer of Verlet nets + front orange rim lip OVER the ball so made shots visibly pass INSIDE the net!
-      _v30DrawNet(_v30NetR, dx, dy, dw, dh, "front");
-      _v30DrawNet(_v30NetL, dx, dy, dw, dh, "front");
-
-      // Phase 3: Live On-Court Real-Time QTE Overlay directly beside player / target on the 2.5D court!
-      if (Match.phase === "QTE" && Match.qte && Match.userPlayer) {
-        const q = Match.qte;
-        const uPt = proj(Match.userPlayer.x, Match.userPlayer.y);
-        ctx.save();
-        if (q.type === "SHOT_ARC") {
-          const mx = uPt.x + Math.max(24, uPt.meterPx * 0.95);
-          const my = uPt.y - Math.max(66, uPt.meterPx * 2.45);
-          const mh = Math.max(54, uPt.meterPx * 1.95), mw = 9;
-          ctx.fillStyle = "rgba(10,14,23,0.90)";
-          ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 4); ctx.fill(); ctx.stroke();
-          // Good & Perfect green/gold sweet zones
-          const gTop = my + mh * (1 - q.goodEnd), gH = mh * (q.goodEnd - q.goodStart);
-          ctx.fillStyle = "rgba(250,204,21,0.55)"; ctx.fillRect(mx + 1, gTop, mw - 2, gH);
-          const pTop = my + mh * (1 - q.perfEnd), pH = mh * (q.perfEnd - q.perfStart);
-          ctx.fillStyle = "#22C55E"; ctx.fillRect(mx + 1, pTop, mw - 2, pH);
-          const py = my + mh * (1 - Math.max(0, Math.min(1, q.pos || 0)));
-          ctx.fillStyle = "#FFFFFF"; ctx.fillRect(mx - 3, py - 2, mw + 6, 4);
-        } else if (q.type === "RING_TIMING" || q.type === "DOUBLE_RING") {
-          const isOff = Match.selectedAction && Match.selectedAction.side === "OFFENSE";
-          const tx = isOff ? (dx + _V30_RIM_R.u * dw) : uPt.x;
-          const ty = isOff ? (dy + _V30_RIM_R.v * dh) : (uPt.y - uPt.meterPx * 1.5);
-          const maxR = Math.max(42, dh * 0.075);
-          const tR = maxR * (q.targetR || 0.35);
-          const cR = maxR * Math.max(0.08, q.ringR || 0.5);
-          const inPerf = Math.abs((q.ringR || 0) - (q.targetR || 0.35)) <= (q.perfTol || 0.06);
-          ctx.strokeStyle = inPerf ? "#4ADE80" : "#FACC15"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(tx, ty, tR, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.arc(tx, ty, cR, 0, Math.PI * 2); ctx.stroke();
-        } else if (q.type === "MASH_CLASH") {
-          const bw = 64, bh = 8, bx = uPt.x - bw * 0.5, by = uPt.y - Math.max(72, uPt.meterPx * 2.6);
-          ctx.fillStyle = "rgba(10,14,23,0.9)"; ctx.fillRect(bx, by, bw, bh);
-          ctx.fillStyle = (q.power || 0) >= 0.76 ? "#4ADE80" : "#F59E0B";
-          ctx.fillRect(bx + 1, by + 1, (bw - 2) * Math.max(0, Math.min(1, q.power || 0)), bh - 2);
-          ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.4; ctx.strokeRect(bx, by, bw, bh);
-        } else if (q.type === "DIRECTION_SNAP") {
-          const arrows = ["◀", "▲", "▶"];
-          const offs = [[-36, -16], [0, -52], [36, -16]];
-          for (let di = 0; di < 3; di++) {
-            const isTgt = !q.awaitingStart && q.targetDir === di;
-            const ax = uPt.x + offs[di][0], ay = uPt.y - Math.max(24, uPt.meterPx * 1.1) + offs[di][1];
-            ctx.fillStyle = isTgt ? "#FACC15" : "rgba(15,23,42,0.78)";
-            ctx.strokeStyle = isTgt ? "#FFFFFF" : "rgba(250,204,21,0.55)";
-            ctx.lineWidth = isTgt ? 2.6 : 1.4;
-            ctx.beginPath(); ctx.arc(ax, ay, isTgt ? 14 : 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = isTgt ? "#111111" : "#FAF7F0";
-            ctx.font = `900 ${isTgt ? 13 : 11}px "Noto Sans TC", sans-serif`;
-            ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText(arrows[di], ax, ay + 0.5);
-          }
-        } else if (q.type === "DUAL_SNAP" && Array.isArray(q.nodes)) {
-          q.nodes.forEach((nd, idx) => {
-            const nx = dx + nd.x * dw, ny = dy + nd.y * dh;
-            const active = !q.awaitingStart && q.step === idx;
-            ctx.fillStyle = active ? "#EF4444" : "rgba(15,23,42,0.75)";
-            ctx.strokeStyle = active ? "#FACC15" : "#94A3B8";
-            ctx.lineWidth = active ? 2.6 : 1.5;
-            ctx.beginPath(); ctx.arc(nx, ny, active ? 15 : 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#FFFFFF"; ctx.font = '900 12px "Plus Jakarta Sans", sans-serif';
-            ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText(idx === 0 ? "1" : "2", nx, ny + 0.5);
-          });
-        }
-        if (q.awaitingStart) {
-          const bw = 126, bh = 22, bx = Math.max(dx + 8, Math.min(dx + dw - bw - 8, uPt.x - bw * 0.5));
-          const by = Math.max(dy + 8, uPt.y - Math.max(82, uPt.meterPx * 2.9));
-          ctx.fillStyle = "rgba(200,30,30,0.94)"; ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#FFFFFF"; ctx.font = '900 11px "Noto Sans TC", sans-serif';
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText("▶ 點擊開始 QTE", bx + bw * 0.5, by + bh * 0.52);
-        }
-        ctx.restore();
-      }
-
-
-
-      if (Match._vfx) {
-        const stepDt = Math.min(0.05, dt || 0.016);
-        Match._vfx.rings = Match._vfx.rings.filter(rg => {
-          rg.t += stepDt; const k = rg.t / rg.dur;
-          if (k >= 1) return false;
-          ctx.save(); ctx.strokeStyle = rg.color; ctx.lineWidth = Math.max(1, 3.2 * (1 - k)); ctx.globalAlpha = 1 - k;
-          ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * k, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-          return true;
-        });
-        Match._vfx.particles = Match._vfx.particles.filter(pt => {
-          pt.t += stepDt; const k = pt.t / pt.dur;
-          if (k >= 1) return false;
-          pt.x += pt.vx * stepDt; pt.y += pt.vy * stepDt; pt.vx *= 0.92; pt.vy *= 0.92;
-          ctx.save(); ctx.fillStyle = pt.color; ctx.globalAlpha = 1 - k;
-          ctx.fillRect(pt.x - pt.sz * 0.5, pt.y - pt.sz * 0.5, pt.sz, pt.sz); ctx.restore();
-          return true;
-        });
-      }
-      ctx.restore();
-
-      // v3.0.4: Unclipped screen-space top banner during live 8-frame ACTION_ANIM
+      // Unclipped screen-space top banner during live 8-frame ACTION_ANIM
       if (Match.phase === "ACTION_ANIM" && (Match.shotAnim || Match._pendingSplash)) {
         const bHead = (Match.shotAnim && Match.shotAnim.bannerHead) || (Match._pendingSplash && Match._pendingSplash.head) || "";
         const bGood = Match.shotAnim ? Match.shotAnim.bannerGood : (Match._pendingSplash ? Match._pendingSplash.tier !== "FAIL" : true);
@@ -9814,47 +9273,8 @@
         }
       }
 
-      const ox = w * 0.04, oy = h * 0.14, cw = w * 0.92, ch = h * 0.79;
-      // Bullet-time scenario title is already shown cleanly in #bulletBanner below the court (no duplicate canvas box)
-      if (Match.userPlayer && !Match.userPlayer.onFloor && Match.phase === "PLAYING") {
-        ctx.fillStyle = "rgba(17,17,17,0.82)"; ctx.fillRect(0, h * 0.41, w, h * 0.18);
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        drawFittedText(ctx, `⏩ 板凳 7x 快進 · ${Match.benchReason} (體力 ${Math.round(Match.userPlayer.stamina)}%)`, w / 2, h / 2, w * 0.92, 900, Math.max(12, ch * 0.068), "#FACC15");
-      }
-      if (Match.isGrit) {
-        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
-        const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.72);
-        vg.addColorStop(0, "rgba(0,0,0,0)");
-        vg.addColorStop(0.72, `rgba(127,29,29,${(0.14 + pulse * 0.08).toFixed(3)})`);
-        vg.addColorStop(1, `rgba(24,18,16,${(0.42 + pulse * 0.10).toFixed(3)})`);
-        ctx.fillStyle = vg;
-        ctx.fillRect(0, 0, w, h);
-        ctx.save();
-        ctx.strokeStyle = `rgba(254,243,199,${(0.14 + pulse * 0.08).toFixed(3)})`;
-        ctx.lineWidth = 1.6;
-        for (let i = 0; i < 16; i++) {
-          const ang = (i / 16) * Math.PI * 2;
-          const r1 = Math.max(w, h) * 0.44;
-          const r2 = Math.max(w, h) * 0.68;
-          ctx.beginPath();
-          ctx.moveTo(w / 2 + Math.cos(ang) * r1, h / 2 + Math.sin(ang) * r1);
-          ctx.lineTo(w / 2 + Math.cos(ang) * r2, h / 2 + Math.sin(ang) * r2);
-          ctx.stroke();
-        }
-        const gw = 128, gh = 22, gx = (w - gw) / 2, gy = 8;
-        ctx.fillStyle = "rgba(24,22,20,0.82)";
-        ctx.strokeStyle = "#F59E0B";
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(gx, gy, gw, gh);
-        ctx.strokeRect(gx, gy, gw, gh);
-        ctx.fillStyle = "#FDE68A";
-        ctx.font = "900 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("🔥 GRIT 極限意志", gx + gw / 2, gy + gh / 2 + 0.5);
-        ctx.restore();
-      }
       if (Match.popupTimer > 0) {
+        const ch = h * 0.79;
         ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
         drawFittedText(ctx, Match.popupText, w / 2, h * 0.28, w * 0.90, 900, Math.max(16, ch * 0.13), Match.popupColor, Math.max(4, ch * 0.025), "#111");
         ctx.restore();
