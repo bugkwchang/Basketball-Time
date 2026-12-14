@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  const VER = "?v=20261214v307";
+  const VER = "?v=20261214v308";
   const ASSET_URLS = {
     court:       "assets/v30/court_v30_bare_rims.webp",
     ball:        "assets/v30/anime_ball.webp",
@@ -102,7 +102,7 @@
     const targetFocus = isFrozen ? 1.0 : 0.0;
     focusAlpha += (targetFocus - focusAlpha) * Math.min(1, stepDt * (isFrozen ? 7.5 : 8.5));
 
-    const targetZoom = isQte ? 1.68 : (isBullet ? 1.52 : 1.06);
+    const targetZoom = isQte ? 1.78 : (isBullet ? 1.56 : 1.06);
     if (typeof Match._camZoom !== "number" || !Number.isFinite(Match._camZoom)) Match._camZoom = 1.06;
     Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, stepDt * 6.5);
 
@@ -275,6 +275,18 @@
             const e = easeOutCubic((u - 0.34) / 0.56);
             ax = s.sx + (0.855 - s.sx) * e;
             ay = s.sy + (0.46 - s.sy) * e;
+          }
+        } else if (k === "shot" && s.zone === "MID") {
+          const midX = toRight ? Math.max(0.755, Math.min(0.815, s.sx + 0.09)) : Math.min(0.245, Math.max(0.185, s.sx - 0.09));
+          const midY = s.sy < 0.28 ? 0.31 : (s.sy > 0.72 ? 0.69 : s.sy);
+          const e = easeOutCubic(Math.min(1, u / 0.38));
+          ax = s.sx + (midX - s.sx) * e;
+          ay = s.sy + (midY - s.sy) * e;
+        } else if (k === "shot" && s.zone === "THREE") {
+          const inCorner = (s.sy <= 0.16 || s.sy >= 0.84);
+          if (!inCorner && toRight && s.sx > 0.69) {
+            const e = easeOutCubic(Math.min(1, u / 0.34));
+            ax = s.sx + (0.665 - s.sx) * e;
           }
         } else if (k === "rebound") {
           const rebX = toRight ? 0.855 : 0.145;
