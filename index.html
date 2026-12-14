@@ -1608,9 +1608,9 @@
   </div>
 
   <script src="./ui-refactor.js?v=3.0.4"></script>
-  <script src="./js/match-v3-vfx.js?v=3.0.6"></script>
-  <script src="./js/match-v3-qte.js?v=3.0.6"></script>
-  <script src="./js/match-v3-director.js?v=3.0.6"></script>
+  <script src="./js/match-v3-vfx.js?v=3.0.7"></script>
+  <script src="./js/match-v3-qte.js?v=3.0.7"></script>
+  <script src="./js/match-v3-director.js?v=3.0.7"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -6928,7 +6928,7 @@
           feel: { text: "領域支配", tone: "#FACC15" },
           riskLevel: "LOW", gritBonusPct: 0, isCoachPlay: false, trustWin: 3, trustFail: 0,
           rewardTxt: "🔥+3分 🤝+3", riskTxt: "極低風險",
-          perfectRate: 98, pts: 3, statType: "SHOT", qteWidthMul: 1.48, isZoneCard: true, zoneTag: "ZONE"
+          perfectRate: 98, pts: 3, statType: "SHOT", qteWidthMul: 1.48, qteSpeedMul: 0.85, isZoneCard: true, zoneTag: "ZONE"
         };
       }
       if (ins >= mid) {
@@ -6938,7 +6938,7 @@
           feel: { text: "禁區絕對統治", tone: "#FACC15" },
           riskLevel: "LOW", gritBonusPct: 0, isCoachPlay: false, trustWin: 3, trustFail: 0,
           rewardTxt: "🔥+2+1 🤝+3", riskTxt: "極低風險",
-          perfectRate: 98, pts: 2, statType: "AND1", qteWidthMul: 1.48, isZoneCard: true, zoneTag: "ZONE"
+          perfectRate: 98, pts: 2, statType: "AND1", qteWidthMul: 1.48, qteSpeedMul: 0.85, isZoneCard: true, zoneTag: "ZONE"
         };
       }
       return {
@@ -6947,7 +6947,7 @@
         feel: { text: "無解中距離", tone: "#FACC15" },
         riskLevel: "LOW", gritBonusPct: 0, isCoachPlay: false, trustWin: 3, trustFail: 0,
         rewardTxt: "🔥+2分 🤝+3", riskTxt: "極低風險",
-        perfectRate: 98, pts: 2, statType: "SHOT", qteWidthMul: 1.48, isZoneCard: true, zoneTag: "ZONE"
+        perfectRate: 98, pts: 2, statType: "SHOT", qteWidthMul: 1.48, qteSpeedMul: 0.85, isZoneCard: true, zoneTag: "ZONE"
       };
     }
 
@@ -7853,17 +7853,30 @@
         let relStat = 65;
         if (pst) {
           if (side === "DEFENSE") {
-            relStat = a.statType === "BLOCK" ? (pst.intDef * 0.6 + pst.vertical * 0.4)
-              : a.statType === "BOXOUT_DREB" ? (pst.rebound * 0.6 + pst.strength * 0.4)
+            relStat = a.statType === "BLOCK" ? (pst.intDef * 0.60 + pst.vertical * 0.40)
+              : a.statType === "BOXOUT_DREB" ? (pst.rebound * 0.60 + pst.strength * 0.40)
+              : a.statType === "STEAL" ? (pst.perimDef * 0.50 + pst.speed * 0.30 + pst.iq * 0.20)
+              : a.statType === "CHARGE" ? (pst.iq * 0.45 + pst.perimDef * 0.35 + pst.grit * 0.20)
               : (pst.perimDef * 0.65 + pst.speed * 0.35);
           } else if (a.zone === "THREE") relStat = pst.threePt;
           else if (a.zone === "MID") relStat = pst.midRange;
-          else if (a.zone === "PASS") relStat = pst.playmaking * 0.6 + pst.iq * 0.4;
+          else if (a.zone === "PASS") relStat = pst.playmaking * 0.60 + pst.iq * 0.40;
           else relStat = a.statType === "OREB_PUTBACK" ? (pst.rebound * 0.55 + pst.vertical * 0.45) : (pst.inside * 0.55 + pst.vertical * 0.25 + pst.strength * 0.20);
         }
         const oppDef = activeLineup(Match.awayTeam).find(pl => pl.pos === Match.userPlayer.pos) || activeLineup(Match.awayTeam)[0];
+        const _isDef3 = side === "DEFENSE" && (/close_contest3|close_swat3|closeout_chop|close_contest_hand/.test(a.id || "") || /三分/.test(a.name || ""));
         const oppVal = oppDef && oppDef.stats
-          ? (side === "DEFENSE" ? (oppDef.stats.inside + oppDef.stats.threePt + oppDef.stats.midRange) / 3 : (a.zone === "THREE" ? oppDef.stats.perimDef : (a.zone === "MID" ? (oppDef.stats.perimDef * 0.65 + oppDef.stats.intDef * 0.35) : oppDef.stats.intDef)))
+          ? (side === "DEFENSE"
+              ? (a.statType === "BOXOUT_DREB" ? (oppDef.stats.rebound * 0.60 + oppDef.stats.strength * 0.40)
+                : a.statType === "STEAL" ? (oppDef.stats.playmaking * 0.55 + oppDef.stats.iq * 0.45)
+                : _isDef3 ? oppDef.stats.threePt
+                : a.statType === "BLOCK" ? (oppDef.stats.inside * 0.65 + oppDef.stats.strength * 0.35)
+                : (oppDef.stats.inside + oppDef.stats.threePt + oppDef.stats.midRange) / 3)
+              : (a.zone === "THREE" ? oppDef.stats.perimDef
+                : a.zone === "MID" ? (oppDef.stats.perimDef * 0.65 + oppDef.stats.intDef * 0.35)
+                : a.zone === "PASS" ? (oppDef.stats.perimDef * 0.60 + oppDef.stats.iq * 0.40)
+                : a.statType === "OREB_PUTBACK" ? (oppDef.stats.rebound * 0.60 + oppDef.stats.strength * 0.40)
+                : oppDef.stats.intDef))
           : 78;
         const uH = p.heightCm || Match.userPlayer.heightCm || 185;
         const oH = (oppDef && oppDef.heightCm) || 188;
@@ -7921,7 +7934,7 @@
         let assignedQte = a.qteType;
         if (a.qteType === "RING_TIMING" && (a.zone === "PAINT" || a.statType === "AND1" || a.statType === "OREB_PUTBACK")) {
           assignedQte = "DOUBLE_RING";
-        } else if (a.qteType !== "DUAL_SNAP" && (a.statType === "ASSIST" || a.statType === "STEAL" || a.statType === "CONTEST")) {
+        } else if (a.qteType !== "DUAL_SNAP" && a.qteType !== "MASH_CLASH" && (a.statType === "ASSIST" || a.statType === "STEAL" || a.statType === "CONTEST")) {
           assignedQte = "DIRECTION_SNAP";
         }
 
@@ -8091,7 +8104,7 @@
           type: "DOUBLE_TAP", stage: 1, stage1Grade: null,
           ringR: 1.0, speed: (Match.isZone ? 0.85 : 1.05) * tierMul,
           targetR: 0.36, perfTol: tol, goodTol: tol * 2.1,
-          tap2Max: 0.54, tap2Left: 0.54, tap1At: 0,
+          tap2Max: Math.max(0.42, Math.min(0.72, 0.54 * Math.min(1.22, Math.max(0.82, wMul)))), tap2Left: Math.max(0.42, Math.min(0.72, 0.54 * Math.min(1.22, Math.max(0.82, wMul)))), tap1At: 0,
           activeSub: "連續雙擊：① 抓準金環起跳 → ② 0.5秒內再點一次收板！",
           activeBtnText: "💪 連續雙擊搶板 ① 起跳！(SPACE)"
         };
@@ -8106,7 +8119,7 @@
         };
       } else {
         // v20.11: Fair reactive window (no longer eaten by 120ms readyAt lockout!)
-        const nt = Math.max(0.66, 0.85 / tierMul);
+        const nt = Math.max(0.62, (0.88 / tierMul) * Math.min(1.22, Math.max(0.78, wMul)));
         Match.qte = {
           type: "DUAL_SNAP", step: 0, hits: 0,
           nodes: [{ x: 0.26 + Math.random() * 0.14, y: 0.36 + Math.random() * 0.28 }, { x: 0.60 + Math.random() * 0.16, y: 0.32 + Math.random() * 0.32 }],
@@ -8710,7 +8723,7 @@
         if (act.statType === "OREB_PUTBACK") return "putback_beast";
         if (act.statType === "BLOCK") return act.id === "def_close_swat3" ? "perimeter_closeout" : "chasedown_reject";
         if (act.zone === "THREE") return (act.id && act.id.includes("logo")) ? "logo_deadeye" : "corner_sniper";
-        if (act.zone === "PAINT") return "floater_touch";
+        if (act.zone === "PAINT") return isDunkAction(act) ? "tomahawk_poster" : "floater_touch";
         return "fadeaway_phantom";
       };
 
@@ -8773,6 +8786,20 @@
       Match.phase = "RESULT_SPLASH";
     }
 
+    function isDunkAction(card) {
+      if (!card || card.zone !== "PAINT") return false;
+      return card.cutinId === "tomahawk_poster"
+        || /扣|暴|隔|炸框|空接|空中接力|補扣/.test(card.name || "")
+        || card.id === "pnr_reject_dunk"
+        || card.id === "slob_alley_oop"
+        || card.id === "act_tip_slap_putback"
+        || card.id === "act_zone_dunk";
+    }
+    function isDefThreeAction(card) {
+      if (!card || card.side !== "DEFENSE") return false;
+      return /close_contest3|close_swat3|closeout_chop|close_contest_hand/.test(card.id || "") || /三分/.test(card.name || "");
+    }
+
     function applyActionOutcome(card, grade, success, hadCutIn = false) {
       const u = Match.userPlayer, r = Match.rivalPlayer;
       const home5 = activeLineup(Match.homeTeam), away5 = activeLineup(Match.awayTeam);
@@ -8822,7 +8849,7 @@
           const pts = card.pts || 2;
           if (success) {
             mate.fgm += 1; if (pts === 3) { mate.tpa += 1; mate.tpm += 1; } mate.pts += pts; u.ast += 1; addScore("HOME", pts); SoundFX.swish();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.62, made: true, kind: "pass", actor: u };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: mate.x, ey: mate.y, t: 0, dur: 1.05, made: true, kind: "pass", finishKind: (pts === 3 ? "shot" : "layup"), actor: u, targetActor: mate };
             broadcast(`神來之筆！#${u.num} ${u.name} 施展【${card.name}】助攻 ${mate.name} 命中 ${pts} 分！`, true);
             splash = { art: "result_assist", head: `ASSIST! 妙傳助攻 +${pts}`, sub: `${mate.name} 接球得分 ｜ #${u.num} ${u.name} AST +1 (${grade})`, good: true };
           } else {
@@ -8832,56 +8859,68 @@
             splash = { art: "result_steal", head: `TURNOVER! 傳球被斷`, sub: `#${u.num} ${u.name} TOV +1 ｜ 球權轉換 (${grade})`, good: false };
           }
         } else if (card.statType === "OREB_PUTBACK") {
+          const _isPutbackDunk = isDunkAction(card);
           if (success) {
             u.oreb += 1; u.fga += 1; u.fgm += 1; u.pts += 2; addScore("HOME", 2); SoundFX.swish();
-            Match.shotAnim = { sx: 0.84, sy: 0.5, ex: hoopX, ey: 0.5, t: 0, dur: 0.58, made: true, kind: "rebound", actor: u };
-            broadcast(`熱血沸騰！#${u.num} ${u.name} 摘下前場板二次補籃得手！`, true);
-            splash = { art: "result_rebound", head: `OREB +2! 前場板補籃`, sub: `#${u.num} ${u.name} OREB +1 · PTS +2 (${grade})`, good: true };
+            if (_isPutbackDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); }
+            Match.shotAnim = { sx: Math.max(0.76, u.x), sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isPutbackDunk ? 0.82 : 0.68, made: true, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r };
+            broadcast(_isPutbackDunk ? `炸裂補扣！#${u.num} ${u.name} 凌空摘下前場板雙手暴扣得手！` : `熱血沸騰！#${u.num} ${u.name} 摘下前場板二次補籃得手！`, true);
+            splash = { art: _isPutbackDunk ? "tomahawk_poster" : "result_rebound", head: _isPutbackDunk ? `PUTBACK DUNK! 凌空補扣 +2` : `OREB +2! 前場板補籃`, sub: `#${u.num} ${u.name} OREB +1 · PTS +2 (${grade})`, good: true };
           } else {
             pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: 0.84, sy: 0.5, ex: hoopX, ey: 0.5, t: 0, dur: 0.78, made: false, kind: "rebound", actor: u, oppActor: r };
+            Match.shotAnim = { sx: Math.max(0.76, u.x), sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: 0.78, made: false, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r };
             broadcast(`禁區卡位太硬，對方搶先保護住防守籃板。`);
             splash = { art: "result_rebound", head: `BOXED OUT! 卡位失利`, sub: `對手保護住防守籃板 (${grade})`, good: false };
           }
         } else {
           u.fga += 1; if (card.pts === 3) u.tpa += 1;
+          const _isDunk = isDunkAction(card);
+          const _offKind = card.zone === "PAINT" ? (_isDunk ? "dunk" : "layup") : "shot";
           if (success) {
             u.fgm += 1; if (card.pts === 3) u.tpm += 1; u.pts += card.pts; addScore("HOME", card.pts); Match.makeStreak += 1; Match.missStreak = 0;
             let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; addScore("HOME", 1); and1 = true; }
-            SoundFX.swish(); const _isDunk = card.zone === "PAINT" && card.pts === 2 && /扣|暴|隔/.test(card.name || ""); if (_isDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); } Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: _isDunk ? 0.86 : 0.88, made: true, kind: (card.zone === "PAINT" ? (_isDunk ? "dunk" : "layup") : "shot"), actor: u };
-            broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`, true);
-            splash = { art: "result_swish", head: and1 ? `AND-1! 打成 2+1 (+3)` : `SWISH! 空心入網 +${card.pts}`, sub: `#${u.num} ${u.name} PTS +${and1 ? 3 : card.pts} ｜ 累計 ${u.pts} 分 (${grade})`, good: true };
-            if (!Match.fastSimming && !hadCutIn && (and1 || card.pts === 3 || Match.isZone) && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
-              const _p4Cid = card.cutinId || (card.zone === "THREE" ? "corner_sniper" : (card.zone === "MID" ? "fadeaway_phantom" : "floater_touch"));
+            SoundFX.swish();
+            if (_isDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); }
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.92 : (_offKind === "layup" ? 0.88 : 0.86), made: true, kind: _offKind, actor: u, oppActor: r };
+            broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : (_isDunk ? `轟炸籃框！#${u.num} ${u.name} 施展【${card.name}】霸氣暴扣拿下 ${card.pts} 分！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`), true);
+            splash = {
+              art: _isDunk ? "tomahawk_poster" : "result_swish",
+              head: and1 ? (_isDunk ? `AND-1 DUNK! 隔扣 2+1 (+3)` : `AND-1! 打成 2+1 (+3)`) : (_isDunk ? `POSTER DUNK! 暴扣炸框 +${card.pts}` : `SWISH! 空心入網 +${card.pts}`),
+              sub: `#${u.num} ${u.name} PTS +${and1 ? 3 : card.pts} ｜ 累計 ${u.pts} 分 (${grade})`,
+              good: true
+            };
+            if (!Match.fastSimming && !hadCutIn && (_isDunk || and1 || card.pts === 3 || Match.isZone) && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
+              const _p4Cid = card.cutinId || (_isDunk ? "tomahawk_poster" : (card.zone === "THREE" ? "corner_sniper" : (card.zone === "MID" ? "fadeaway_phantom" : "floater_touch")));
               const _p4ArtKey = `cutin_${_p4Cid}_p2`;
               const _p4Art = CUTIN_ART_REGISTRY[_p4ArtKey] || CUTIN_ART_REGISTRY[_p4Cid] || "./assets/images/cutin_zone_awakening_p2.webp?v=3.0.4";
               window.BTPhase4.triggerMangaCutIn({
-                kanji: and1 ? "2+1!!" : (card.pts === 3 ? "穿!!" : "貫!!"),
+                kanji: and1 ? "2+1!!" : (_isDunk ? "扣!!" : (card.pts === 3 ? "穿!!" : "貫!!")),
                 tag: card.name || "關鍵得分",
                 statCheck: `進攻判定 ${u.ovr || 78} vs ${r.ovr || 76} · 成功！`,
-                commentary: and1 ? `全場炸裂！${u.name} 頂著防守強行打成 2+1！` : `空心刷網！${u.name} 施展【${card.name}】精準命中 ${card.pts} 分！`,
+                commentary: and1 ? `全場炸裂！${u.name} 頂著防守強行打成 2+1！` : (_isDunk ? `震懾全場！${u.name} 騰空而起【${card.name}】狠狠砸進籃框！` : `空心刷網！${u.name} 施展【${card.name}】精準命中 ${card.pts} 分！`),
                 artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || _p4Art,
-                isClutch: Boolean(Match.isZone || and1 || (Match.quarter >= 4 && (Match.timeLeftSec || 0) <= 90))
+                isClutch: Boolean(Match.isZone || and1 || _isDunk || (Match.quarter >= 4 && (Match.timeLeftSec || 0) <= 90))
               });
             }
           } else {
             Match.makeStreak = 0; Match.missStreak += 1; pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.5, t: 0, dur: 0.84, made: false, kind: (card.zone === "PAINT" ? "layup" : "shot"), actor: u };
-            broadcast(`差一點！#${u.num} ${u.name} 的【${card.name}】彈框而出！`);
-            splash = { art: "result_clank", head: `CLANK! 彈框而出`, sub: `對手收下防守籃板 (${grade})`, good: false };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.88 : 0.84, made: false, kind: _offKind, actor: u, oppActor: r };
+            broadcast(_isDunk ? `扣飛了！#${u.num} ${u.name} 的【${card.name}】砸在籃框後沿彈出！` : `差一點！#${u.num} ${u.name} 的【${card.name}】彈框而出！`);
+            splash = { art: "result_clank", head: _isDunk ? `RIM OUT! 扣籃砸框` : `CLANK! 彈框而出`, sub: `對手收下防守籃板 (${grade})`, good: false };
           }
         }
       } else {
         if (success) {
           if (card.statType === "BLOCK") {
             u.blk += 1; r.fga += 1; pickWeighted(home5, "rebW").dreb += 1; SoundFX.block();
-            if (window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(7, 0.05, 0.20); } Match.shotAnim = { sx: 0.14, sy: 0.5, ex: 0.36, ey: 0.18, t: 0, dur: 0.72, blocked: true, kind: "block", actor: u };
+            if (window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(7, 0.05, 0.20); }
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: Math.min(0.45, r.x + 0.16), ey: Math.max(0.18, r.y - 0.14), t: 0, dur: 0.78, blocked: true, made: false, kind: "block", actor: u, oppActor: r };
             broadcast(`太誇張啦！#${u.num} ${u.name} 騰空釘板大帽封殺 ${r.name}！`, true);
             splash = { art: card.id === "def_close_swat3" ? "def_perimeter_contest" : "chasedown_reject", head: card.id === "def_close_swat3" ? `SWAT! 外線封阻` : `BLOCK! 釘板大帽`, sub: `#${u.num} ${u.name} BLK +1 ｜ 成功封殺 ${r.name} (${grade})`, good: true };
             if (!Match.fastSimming && !hadCutIn && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
               window.BTPhase4.triggerMangaCutIn({
                 kanji: "蓋!!",
-                tag: "鐵壁護框",
+                tag: card.name || "鐵壁護框",
                 statCheck: `封阻判定 ${u.ovr || 78} vs ${r.ovr || 76} · 成功！`,
                 commentary: `太誇張啦！${u.name} 騰空釘板大帽直接封殺 ${r.name}！`,
                 artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || CUTIN_ART_REGISTRY.cutin_chasedown_reject_p2,
@@ -8889,14 +8928,24 @@
               });
             }
           } else if (card.statType === "STEAL") {
-            u.stl += 1; r.tov += 1; u.fga += 1; u.fgm += 1; u.pts += 2; addScore("HOME", 2); SoundFX.swish();
-            Match.shotAnim = { sx: 0.5, sy: 0.45, ex: 0.945, ey: 0.5, t: 0, dur: 0.62, made: true, kind: "steal", actor: u };
-            broadcast(`閃電偷球！#${u.num} ${u.name} 斷球成功，一條龍反擊上籃得分！`, true);
-            splash = { art: "result_steal", head: `STEAL! 偷球反擊 +2`, sub: `#${u.num} ${u.name} STL +1 · PTS +2 (${grade})`, good: true };
+            const stealPts = card.pts || 0;
+            u.stl += 1; r.tov += 1;
+            if (stealPts >= 2) {
+              u.fga += 1; u.fgm += 1; u.pts += stealPts; addScore("HOME", stealPts); SoundFX.swish();
+              Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.945, ey: 0.46, t: 0, dur: 0.96, made: true, kind: "steal", actor: u, oppActor: r };
+              broadcast(`閃電偷球！#${u.num} ${u.name} 斷球成功，一條龍反擊上籃得分！`, true);
+              splash = { art: "result_steal", head: `STEAL! 偷球反擊 +${stealPts}`, sub: `#${u.num} ${u.name} STL +1 · PTS +${stealPts} (${grade})`, good: true };
+            } else {
+              SoundFX.tap();
+              Match.shotAnim = { sx: u.x, sy: u.y, ex: Math.min(0.60, u.x + 0.14), ey: Math.max(0.22, u.y - 0.08), t: 0, dur: 0.76, blocked: true, made: false, kind: "steal", actor: u, oppActor: r };
+              const is5Sec = /五秒|5\s*秒/.test(card.name || "");
+              broadcast(is5Sec ? `窒息壓迫！#${u.num} ${u.name} 逼出對手五秒違例，奪回球權！` : `精準抄截！#${u.num} ${u.name} 施展【${card.name}】直接斷下球權！`, true);
+              splash = { art: "result_steal", head: is5Sec ? `5-SEC VIOLATION! 逼出違例` : `STEAL! 成功抄截`, sub: `#${u.num} ${u.name} STL +1 ｜ 成功轉換球權 (${grade})`, good: true };
+            }
             if (!Match.fastSimming && !hadCutIn && window.BTPhase4 && window.BTPhase4.triggerMangaCutIn) {
               window.BTPhase4.triggerMangaCutIn({
                 kanji: "斷!!",
-                tag: "冷靜球商",
+                tag: card.name || "冷靜球商",
                 statCheck: `抄截判定 ${u.ovr || 78} vs ${r.ovr || 76} · 成功！`,
                 commentary: `看穿路線！${u.name} 鬼手一掏生生從 ${r.name} 手中斷下球權！`,
                 artUrl: (window.LeagueModManager && window.LeagueModManager.getPortraitFor(u.name)) || CUTIN_ART_REGISTRY.cutin_glove_steal_p2,
@@ -8905,19 +8954,24 @@
             }
           } else if (card.statType === "CHARGE") {
             r.tov += 1; if (r.pf < Match.league.foulOutLimit) r.pf += 1; SoundFX.whistle();
-            Match.shotAnim = { sx: r.x, sy: r.y, ex: Math.min(0.46, r.x + 0.18), ey: Math.max(0.24, r.y - 0.10), t: 0, dur: 0.80, blocked: true, made: false, kind: "steal", actor: u, oppActor: r };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: Math.min(0.46, r.x + 0.14), ey: Math.max(0.24, r.y - 0.08), t: 0, dur: 0.82, blocked: true, made: false, kind: "charge", actor: u, oppActor: r };
             broadcast(`裁判吹哨！#${u.num} ${u.name} 成功製造 ${r.name} 進攻犯規！`, true);
             splash = { art: "result_charge", head: `CHARGE! 造進攻犯規`, sub: `${r.name} 失誤 +1 · 犯規 +1 (${grade})`, good: true };
           } else {
-            r.fga += 1; u.dreb += 1; SoundFX.swish();
+            r.fga += 1; u.dreb += 1; SoundFX.clank();
             const isContest = card.statType === "CONTEST";
-            Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.5, t: 0, dur: 0.88, made: false, kind: isContest ? "block" : "rebound", actor: u, oppActor: r };
-            broadcast(`銅牆鐵壁！#${u.num} ${u.name} 守住對手並摘下防守板！`);
+            if (isContest) {
+              Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.88, made: false, kind: "contest", actor: r, defActor: u };
+            } else {
+              Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.84, made: false, kind: "rebound", actor: u, oppActor: r };
+            }
+            broadcast(isContest ? `銅牆鐵壁！#${u.num} ${u.name} 死亡干擾逼迫 ${r.name} 打鐵，收下防守板！` : `制霸禁區！#${u.num} ${u.name} 鐵血卡位摘下關鍵防守籃板！`);
             splash = { art: isContest ? "def_perimeter_contest" : "result_rebound", head: isContest ? `CLAMPED! 死亡纏繞` : `REBOUND! 防守籃板`, sub: `#${u.num} ${u.name} DREB +1 ｜ 成功守住回合 (${grade})`, good: true };
           }
         } else {
-          r.fga += 1; r.fgm += 1; r.pts += 2; addScore("AWAY", 2);
-          Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.5, t: 0, dur: 0.90, made: true, kind: "opp_shot", actor: r, defActor: u };
+          const awayPts = isDefThreeAction(card) ? 3 : 2;
+          r.fga += 1; r.fgm += 1; if (awayPts === 3) { r.tpa += 1; r.tpm += 1; } r.pts += awayPts; addScore("AWAY", awayPts);
+          Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.90, made: true, kind: "opp_shot", actor: r, defActor: u };
           const defFailFoulProb = (card.statType === "BLOCK" || card.statType === "CHARGE") ? 0.58 : (card.statType === "STEAL" ? 0.38 : 0.18);
           if (Math.random() < defFailFoulProb && u.pf < Match.league.foulOutLimit) {
             u.pf += 1;
@@ -8928,8 +8982,9 @@
               manageTeamSubstitutions(Match.homeTeam, true);
             }
           }
-          SoundFX.clank(); broadcast(`無解！宿敵 ${r.name} 硬打得手 2 分！`);
-          splash = { art: "result_swish", head: `SCORED! 對手硬打 +2`, sub: `${r.name} 得分 ｜ 防守被突破 (${grade})`, good: false };
+          SoundFX.clank();
+          broadcast(awayPts === 3 ? `糟糕！撲防慢了一拍，宿敵 ${r.name} 飆進外線三分！` : `無解！宿敵 ${r.name} 硬打得手 2 分！`);
+          splash = { art: "result_swish", head: awayPts === 3 ? `3PT SCORED! 對手飆進三分 +3` : `SCORED! 對手硬打 +2`, sub: `${r.name} 得分 ｜ 防守被突破 (${grade})`, good: false };
         }
       }
 
