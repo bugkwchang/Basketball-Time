@@ -1612,9 +1612,9 @@
   </div>
 
   <script src="./ui-refactor.js?v=3.0.4"></script>
-  <script src="./js/match-v3-vfx.js?v=3.0.8"></script>
-  <script src="./js/match-v3-qte.js?v=3.0.8"></script>
-  <script src="./js/match-v3-director.js?v=3.0.8"></script>
+  <script src="./js/match-v3-vfx.js?v=3.0.9"></script>
+  <script src="./js/match-v3-qte.js?v=3.0.9"></script>
+  <script src="./js/match-v3-director.js?v=3.0.9"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -7355,7 +7355,7 @@
         away5.forEach((p, i) => { p.tx = right ? (0.68 + (i % 3) * 0.08) : (0.24 + (i % 3) * 0.11 + (Math.random() - 0.5) * 0.06); p.ty = 0.16 + i * 0.17; });
         Match.ballHolder = right ? home5[Math.floor(Math.random() * home5.length)] : away5[Math.floor(Math.random() * away5.length)];
       }
-      if (scenarioId) { [...home5, ...away5].forEach(p => { p.x = p.tx; p.y = p.ty; }); if (Match.ballHolder) { Match.ball.x = Match.ballHolder.x; Match.ball.y = Match.ballHolder.y; } }
+      if (scenarioId) { [...home5, ...away5].forEach(p => { if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) { p.x = p.tx; p.y = p.ty; } }); Match._bulletGlideT = 0.38; }
     }
 
     function simulateNormalPossession(skipHighlights = false) {
@@ -8877,12 +8877,12 @@
           if (success) {
             u.oreb += 1; u.fga += 1; u.fgm += 1; u.pts += 2; addScore("HOME", 2); SoundFX.swish();
             if (_isPutbackDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); }
-            Match.shotAnim = { sx: Math.max(0.76, u.x), sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isPutbackDunk ? 0.82 : 0.68, made: true, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isPutbackDunk ? 0.86 : 0.72, made: true, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r };
             broadcast(_isPutbackDunk ? `炸裂補扣！#${u.num} ${u.name} 凌空摘下前場板雙手暴扣得手！` : `熱血沸騰！#${u.num} ${u.name} 摘下前場板二次補籃得手！`, true);
             splash = { art: _isPutbackDunk ? "tomahawk_poster" : "result_rebound", head: _isPutbackDunk ? `PUTBACK DUNK! 凌空補扣 +2` : `OREB +2! 前場板補籃`, sub: `#${u.num} ${u.name} OREB +1 · PTS +2 (${grade})`, good: true };
           } else {
             pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: Math.max(0.76, u.x), sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: 0.78, made: false, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: 0.82, made: false, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r };
             broadcast(`禁區卡位太硬，對方搶先保護住防守籃板。`);
             splash = { art: "result_rebound", head: `BOXED OUT! 卡位失利`, sub: `對手保護住防守籃板 (${grade})`, good: false };
           }
