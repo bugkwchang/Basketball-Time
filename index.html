@@ -1612,9 +1612,9 @@
   </div>
 
   <script src="./ui-refactor.js?v=3.0.4"></script>
-  <script src="./js/match-v3-vfx.js?v=3.0.9"></script>
-  <script src="./js/match-v3-qte.js?v=3.0.9"></script>
-  <script src="./js/match-v3-director.js?v=3.0.9"></script>
+  <script src="./js/match-v3-vfx.js?v=3.0.11"></script>
+  <script src="./js/match-v3-qte.js?v=3.0.11"></script>
+  <script src="./js/match-v3-director.js?v=3.0.11"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -8863,7 +8863,7 @@
           const pts = card.pts || 2;
           if (success) {
             mate.fgm += 1; if (pts === 3) { mate.tpa += 1; mate.tpm += 1; } mate.pts += pts; u.ast += 1; addScore("HOME", pts); SoundFX.swish();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: mate.x, ey: mate.y, t: 0, dur: 1.05, made: true, kind: "pass", finishKind: (pts === 3 ? "shot" : "layup"), actor: u, targetActor: mate };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: mate.x, ey: mate.y, t: 0, dur: 1.05, made: true, kind: "pass", pts, finishKind: (pts === 3 ? "shot" : "layup"), actor: u, targetActor: mate };
             broadcast(`神來之筆！#${u.num} ${u.name} 施展【${card.name}】助攻 ${mate.name} 命中 ${pts} 分！`, true);
             splash = { art: "result_assist", head: `ASSIST! 妙傳助攻 +${pts}`, sub: `${mate.name} 接球得分 ｜ #${u.num} ${u.name} AST +1 (${grade})`, good: true };
           } else {
@@ -8895,7 +8895,7 @@
             let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; addScore("HOME", 1); and1 = true; }
             SoundFX.swish();
             if (_isDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); }
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.92 : (_offKind === "layup" ? 0.88 : 0.86), made: true, kind: _offKind, zone: card.zone, actor: u, oppActor: r };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.92 : (_offKind === "layup" ? 0.88 : 0.86), made: true, kind: _offKind, zone: card.zone, pts: card.pts || 2, and1, actor: u, oppActor: r };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : (_isDunk ? `轟炸籃框！#${u.num} ${u.name} 施展【${card.name}】霸氣暴扣拿下 ${card.pts} 分！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`), true);
             splash = {
               art: _isDunk ? "tomahawk_poster" : "result_swish",
@@ -8946,7 +8946,7 @@
             u.stl += 1; r.tov += 1;
             if (stealPts >= 2) {
               u.fga += 1; u.fgm += 1; u.pts += stealPts; addScore("HOME", stealPts); SoundFX.swish();
-              Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.945, ey: 0.46, t: 0, dur: 0.96, made: true, kind: "steal", actor: u, oppActor: r };
+              Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.945, ey: 0.46, t: 0, dur: 0.96, made: true, kind: "steal", pts: stealPts, actor: u, oppActor: r };
               broadcast(`閃電偷球！#${u.num} ${u.name} 斷球成功，一條龍反擊上籃得分！`, true);
               splash = { art: "result_steal", head: `STEAL! 偷球反擊 +${stealPts}`, sub: `#${u.num} ${u.name} STL +1 · PTS +${stealPts} (${grade})`, good: true };
             } else {
@@ -8985,7 +8985,7 @@
         } else {
           const awayPts = isDefThreeAction(card) ? 3 : 2;
           r.fga += 1; r.fgm += 1; if (awayPts === 3) { r.tpa += 1; r.tpm += 1; } r.pts += awayPts; addScore("AWAY", awayPts);
-          Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.90, made: true, kind: "opp_shot", actor: r, defActor: u };
+          Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.90, made: true, kind: "opp_shot", pts: awayPts, actor: r, defActor: u };
           const defFailFoulProb = (card.statType === "BLOCK" || card.statType === "CHARGE") ? 0.58 : (card.statType === "STEAL" ? 0.38 : 0.18);
           if (Math.random() < defFailFoulProb && u.pf < Match.league.foulOutLimit) {
             u.pf += 1;
