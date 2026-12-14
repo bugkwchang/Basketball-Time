@@ -371,10 +371,14 @@
     .ac-title { font-size: 14px; font-weight: 900; line-height: 1.25; }
 
     .qte-wrap { display: flex; flex-direction: column; align-items: center; gap: 7px; }
-    .qte-arena {
-      position: relative; width: 100%; max-width: 540px; height: 118px;
-      background: #181614; border: 2.5px solid var(--ink); cursor: pointer; overflow: hidden;
+    .qte-arena { display: none !important; }
+    #viewMatch.qte-focus-mode .commentary-box { display: none; }
+    #viewMatch.qte-focus-mode .stage-shell {
+      flex: 1 1 56dvh; min-height: 270px; max-height: 60dvh;
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 2px #111, 0 8px 24px rgba(0,0,0,0.45);
     }
+    #viewMatch.qte-focus-mode .command-dock { padding: 8px 10px; }
     #qteCanvas { width: 100%; height: 100%; display: block; }
     .qte-fire-btn {
       width: 100%; max-width: 540px; padding: 8px; font-size: 13.5px; font-weight: 900;
@@ -1608,9 +1612,9 @@
   </div>
 
   <script src="./ui-refactor.js?v=3.0.4"></script>
-  <script src="./js/match-v3-vfx.js?v=3.0.7"></script>
-  <script src="./js/match-v3-qte.js?v=3.0.7"></script>
-  <script src="./js/match-v3-director.js?v=3.0.7"></script>
+  <script src="./js/match-v3-vfx.js?v=3.0.8"></script>
+  <script src="./js/match-v3-qte.js?v=3.0.8"></script>
+  <script src="./js/match-v3-director.js?v=3.0.8"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -6698,7 +6702,9 @@
     function setDockMode(mode) {
       const dock = document.getElementById("commandDock"), comm = document.getElementById("commentaryBox");
       const bp = document.getElementById("bulletPanel"), qp = document.getElementById("qtePanel");
+      const vm = document.getElementById("viewMatch");
       dock.classList.remove("mode-bullet", "mode-qte");
+      if (vm) vm.classList.toggle("qte-focus-mode", mode === "QTE");
       if (mode === "NONE") {
         dock.classList.remove("active");
         bp.style.display = "none";
@@ -8050,7 +8056,7 @@
         if (dirRow) dirRow.classList.add("active");
       } else {
         btn.style.display = "block";
-        btn.textContent = q.activeBtnText || "💥 鎖定 (SPACE)";
+        btn.textContent = (q.activeBtnText || "💥 鎖定 (SPACE)").replace("(SPACE)", "(點擊球場 / SPACE)");
         if (dirRow) dirRow.classList.remove("active");
       }
       SoundFX.tap();
@@ -8134,7 +8140,7 @@
       const guide = QTE_PREP_GUIDE[Match.qte.type] || { title: "🎯 動作判定", tip: "準備好後點擊開始！" };
       document.getElementById("qteSub").textContent = `⏸ 預備中 · ${guide.title}`;
       btn.style.display = "block";
-      btn.textContent = "▶ 準備好了！開始判定 (SPACE)";
+      btn.textContent = "▶ 準備好了！點擊球場或按此開始";
       if (dirRow) dirRow.classList.remove("active");
     }
 
@@ -8200,8 +8206,15 @@
         }
       }
       else if (q.type === "DIRECTION_SNAP") {
-        if (cx !== null) {
-          const pickedDir = cx < 0.333 ? 0 : (cx < 0.666 ? 1 : 2);
+        if (cx !== null && cy !== null) {
+          let pickedDir = cx < 0.333 ? 0 : (cx < 0.666 ? 1 : 2);
+          if (Array.isArray(q._screenDirs) && q._screenDirs.length === 3) {
+            let bestD = 99;
+            q._screenDirs.forEach((d, idx) => {
+              const dist = Math.hypot(cx - d.nx, (cy - d.ny) * 0.75);
+              if (dist < bestD) { bestD = dist; pickedDir = idx; }
+            });
+          }
           handleQteDirection(pickedDir);
         }
       }
@@ -8228,10 +8241,11 @@
       }
       else if (q.type === "MASH_CLASH") { q.power = Math.min(1.0, q.power + q.gainPerTap); q.tapFlash = 1.0; SoundFX.tap(); }
       else if (q.type === "DUAL_SNAP") {
-        const node = Array.isArray(q.nodes) ? q.nodes[q.step] : null;
+        const sNode = Array.isArray(q._screenNodes) ? q._screenNodes[q.step] : null;
+        const node = sNode ? { x: sNode.nx, y: sNode.ny } : (Array.isArray(q.nodes) ? q.nodes[q.step] : null);
         if (!node) { finishQTE(q.hits >= 2 ? "PERFECT" : (q.hits >= 1 ? "GOOD" : "MISS")); return; }
-        const ok = (cx === null) || Math.hypot(cx - node.x, (cy - node.y) * 0.55) <= 0.24;
-        if (ok) { q.hits += 1; SoundFX.tap(); if (q.step === 0) { q.step = 1; q.nodeTimer = q.maxNodeTime; document.getElementById("btnQteAction").textContent = "⚡ 鎖定 ② (SPACE)"; } else finishQTE(q.hits >= 2 ? "PERFECT" : "GOOD"); }
+        const ok = (cx === null) || Math.hypot(cx - node.x, (cy - node.y) * 0.75) <= 0.22;
+        if (ok) { q.hits += 1; SoundFX.tap(); if (q.step === 0) { q.step = 1; q.nodeTimer = q.maxNodeTime; document.getElementById("btnQteAction").textContent = "⚡ 鎖定 ② (點擊球場 / SPACE)"; } else finishQTE(q.hits >= 2 ? "PERFECT" : "GOOD"); }
         else { SoundFX.clank(); finishQTE(q.hits >= 1 ? "GOOD" : "MISS"); }
       }
     }
@@ -8881,7 +8895,7 @@
             let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; addScore("HOME", 1); and1 = true; }
             SoundFX.swish();
             if (_isDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); }
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.92 : (_offKind === "layup" ? 0.88 : 0.86), made: true, kind: _offKind, actor: u, oppActor: r };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.92 : (_offKind === "layup" ? 0.88 : 0.86), made: true, kind: _offKind, zone: card.zone, actor: u, oppActor: r };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : (_isDunk ? `轟炸籃框！#${u.num} ${u.name} 施展【${card.name}】霸氣暴扣拿下 ${card.pts} 分！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`), true);
             splash = {
               art: _isDunk ? "tomahawk_poster" : "result_swish",
@@ -8904,7 +8918,7 @@
             }
           } else {
             Match.makeStreak = 0; Match.missStreak += 1; pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.88 : 0.84, made: false, kind: _offKind, actor: u, oppActor: r };
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.88 : 0.84, made: false, kind: _offKind, zone: card.zone, actor: u, oppActor: r };
             broadcast(_isDunk ? `扣飛了！#${u.num} ${u.name} 的【${card.name}】砸在籃框後沿彈出！` : `差一點！#${u.num} ${u.name} 的【${card.name}】彈框而出！`);
             splash = { art: "result_clank", head: _isDunk ? `RIM OUT! 扣籃砸框` : `CLANK! 彈框而出`, sub: `對手收下防守籃板 (${grade})`, good: false };
           }
