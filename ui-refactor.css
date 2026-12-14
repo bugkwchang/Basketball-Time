@@ -4546,14 +4546,18 @@ body.bt-v19-p1 #viewMatch.active #qtePanel .qte-modal-sheet #qteSub {
   font-weight: 900 !important;
 }
 
-/* v3.0: Hide legacy mini QTE canvas box — live QTE meter/ring is rendered directly on #courtCanvas! */
+/* v3.0.4: Restore high-contrast manga QTE canvas alongside live on-court QTE overlay */
 body.bt-v19-p1 #viewMatch.active #qtePanel .qte-arena {
-  display: none !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  border: none !important;
+  display: block !important;
+  width: 100% !important;
+  height: 112px !important;
+  min-height: 108px !important;
+  border: 2.5px solid #111111 !important;
+  border-radius: 5px !important;
+  background: #141210 !important;
   margin: 0 !important;
   padding: 0 !important;
+  overflow: hidden !important;
 }
 
 body.bt-v19-p1 #viewMatch.active #qtePanel .qte-fire-btn {
@@ -4607,9 +4611,10 @@ body.bt-v19-p1 #viewMatch.active #qtePanel .qte-dir-btn {
     font-size: 13.5px !important;
   }
   body.bt-v19-p1 #viewMatch.active #qtePanel .qte-arena {
-    display: none !important;
-    height: 0 !important;
-    min-height: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 94px !important;
+    min-height: 90px !important;
   }
   body.bt-v19-p1 #viewMatch.active #qtePanel .qte-fire-btn {
     min-height: 68px !important;

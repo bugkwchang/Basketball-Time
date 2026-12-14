@@ -1,9 +1,9 @@
 /* 籃球時光 Offline Service Worker (PWA V2.0.17 — Lean Precache + Runtime Cache + PNG Icons) */
-const CACHE_NAME = "bt-cache-v3.0.3";
+const CACHE_NAME = "bt-cache-v3.0.4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=20261209v20p13",
+  "./ui-refactor.css?v=20261213v30p4",
   "./ui-refactor.js?v=20261209v20p13",
   "./intro-papercraft.js?v=20261209v20p13",
   "./assets/video/intro_poster.jpg?v=20261209v20p13",
