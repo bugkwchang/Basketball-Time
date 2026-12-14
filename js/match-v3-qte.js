@@ -1,4 +1,4 @@
-/* Basketball Time v3.0.6 — Enlarged, High-Contrast, Player-First On-Court QTE Overlay */
+/* Basketball Time v3.0.7 — Enlarged, High-Contrast, Player-First On-Court QTE Overlay (All 7 QTE Types) */
 (function (global) {
   "use strict";
 
@@ -9,6 +9,7 @@
   function drawOnCourtQTE(ctx, Match, proj, dx, dy, dw, dh, viewW, viewH) {
     if (!Match || Match.phase !== "QTE" || !Match.qte || !Match.userPlayer) return;
     const q = Match.qte;
+    if (q.awaitingStart) return;
     const uPt = proj(Match.userPlayer.x, Match.userPlayer.y);
     const rimR = global.MatchV3VFX ? global.MatchV3VFX.RIM_R : { u: 0.9094, v: 0.4089 };
     const W = viewW || ctx.canvas.width || 480;
@@ -30,7 +31,6 @@
       const inPerf = pos >= q.perfStart && pos <= q.perfEnd;
       const inGood = pos >= q.goodStart && pos <= q.goodEnd;
 
-      // Outer dark backing + glow halo
       ctx.save();
       ctx.shadowColor = inPerf ? "#4ADE80" : "#FACC15";
       ctx.shadowBlur = inPerf ? 18 : 10;
@@ -43,24 +43,20 @@
       ctx.stroke();
       ctx.restore();
 
-      // Amber GOOD zone
       const gTop = my + mh * (1 - q.goodEnd);
       const gH = Math.max(4, mh * (q.goodEnd - q.goodStart));
       ctx.fillStyle = "rgba(250,204,21,0.62)";
       ctx.fillRect(mx + 2, gTop, mw - 4, gH);
 
-      // Neon-green PERFECT zone
       const pTop = my + mh * (1 - q.perfEnd);
       const pH = Math.max(4, mh * (q.perfEnd - q.perfStart));
       ctx.fillStyle = "#22C55E";
       ctx.fillRect(mx + 2, pTop, mw - 4, pH);
 
-      // Crisp center hairline inside PERFECT
       const pMid = pTop + pH * 0.5;
       ctx.fillStyle = "rgba(255,255,255,0.85)";
       ctx.fillRect(mx + 2, pMid - 1, mw - 4, 2);
 
-      // Enlarged glowing pointer bar
       const py = my + mh * (1 - pos);
       ctx.save();
       ctx.shadowColor = inPerf ? "#4ADE80" : "#FFFFFF";
@@ -74,7 +70,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Crisp micro-tag above meter
       const tagTxt = inPerf ? "★ 最高點!" : (inGood ? "出手!" : "壓腕");
       ctx.font = `900 ${clamp(Math.round(W * 0.026), 11, 14)}px "Noto Sans TC", sans-serif`;
       const tw = ctx.measureText(tagTxt).width + 12;
@@ -89,7 +84,6 @@
       ctx.fillText(tagTxt, tx + tw * 0.5, ty + 9.5);
 
     } else if (q.type === "RING_TIMING" || q.type === "DOUBLE_RING") {
-      // Enlarged 1.8x luminous shrinking timing ring (clamped inside safe screen margin!)
       const isOff = Match.selectedAction && Match.selectedAction.side === "OFFENSE";
       const rawTx = isOff ? ((dx + rimR.u * dw) * 0.45 + uPt.x * 0.55) : uPt.x;
       const rawTy = isOff ? ((dy + rimR.v * dh) * 0.45 + (uPt.y - uPt.meterPx * 1.45) * 0.55) : (uPt.y - uPt.meterPx * 1.45);
@@ -103,11 +97,9 @@
       const inPerf = diff <= (q.perfTol || 0.06);
       const inGood = diff <= (q.goodTol || 0.12);
 
-      // Soft dark contrast disc behind ring so it pops against bright wood/sky
       ctx.fillStyle = "rgba(8,12,22,0.42)";
       ctx.beginPath(); ctx.arc(tx, ty, maxR * 0.92, 0, Math.PI * 2); ctx.fill();
 
-      // Target sweet zone band (thick glowing ring)
       ctx.save();
       ctx.shadowColor = inPerf ? "#4ADE80" : "#FACC15";
       ctx.shadowBlur = inPerf ? 20 : 12;
@@ -116,7 +108,6 @@
       ctx.beginPath(); ctx.arc(tx, ty, tR, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // Outer shrinking white ring
       ctx.save();
       ctx.shadowColor = "#FFFFFF";
       ctx.shadowBlur = 10;
@@ -125,17 +116,110 @@
       ctx.beginPath(); ctx.arc(tx, ty, cR, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // Center stage/status label
-      const lbl = q.type === "DOUBLE_RING" ? (q.stage === 1 ? "①" : "②") : (inPerf ? "★" : "鎖定");
-      ctx.font = `900 ${clamp(Math.round(W * 0.032), 13, 17)}px "Noto Sans TC", sans-serif`;
+      const lbl = q.type === "DOUBLE_RING" ? (q.stage === 1 ? "① 起跳" : "② 終結!") : (inPerf ? "★" : "鎖定");
+      ctx.font = `900 ${clamp(Math.round(W * 0.030), 12, 16)}px "Noto Sans TC", sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.strokeStyle = "#0B0F19"; ctx.lineWidth = 3.5;
       ctx.strokeText(lbl, tx, ty);
-      ctx.fillStyle = inPerf ? "#4ADE80" : "#FDE047";
+      ctx.fillStyle = inPerf ? "#4ADE80" : (q.stage === 2 ? "#FB7185" : "#FDE047");
       ctx.fillText(lbl, tx, ty);
 
+    } else if (q.type === "DOUBLE_TAP") {
+      // Stage 1: shrinking takeoff ring; Stage 2: rapid double-tap rebound countdown arc
+      const maxR = clamp(Math.round(Math.min(W, H) * 0.24), 54, 80);
+      const tx = clamp(uPt.x, maxR + 12, W - maxR - 12);
+      const ty = clamp(uPt.y - uPt.meterPx * 1.45, maxR + 12, H - maxR - 12);
+
+      ctx.fillStyle = "rgba(8,12,22,0.44)";
+      ctx.beginPath(); ctx.arc(tx, ty, maxR * 0.88, 0, Math.PI * 2); ctx.fill();
+
+      if (q.stage === 1) {
+        const tR = maxR * (q.targetR || 0.36);
+        const cR = maxR * Math.max(0.08, q.ringR || 0.5);
+        const inPerf = Math.abs((q.ringR || 0) - (q.targetR || 0.36)) <= (q.perfTol || 0.07);
+        ctx.strokeStyle = inPerf ? "#4ADE80" : "#FACC15";
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(tx, ty, tR, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(tx, ty, cR, 0, Math.PI * 2); ctx.stroke();
+        ctx.font = `900 ${clamp(Math.round(W * 0.028), 11, 15)}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeStyle = "#0B0F19"; ctx.lineWidth = 3.5;
+        ctx.strokeText("① 起跳", tx, ty);
+        ctx.fillStyle = inPerf ? "#4ADE80" : "#FACC15";
+        ctx.fillText("① 起跳", tx, ty);
+      } else {
+        const frac = clamp((q.tap2Left || 0) / Math.max(0.1, q.tap2Max || 0.54), 0, 1);
+        const rPulse = maxR * (0.46 + pulse * 0.08);
+        ctx.strokeStyle = "rgba(74,222,128,0.32)";
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(tx, ty, rPulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.save();
+        ctx.shadowColor = "#4ADE80"; ctx.shadowBlur = 14;
+        ctx.strokeStyle = "#4ADE80";
+        ctx.lineWidth = 5.5;
+        ctx.beginPath(); ctx.arc(tx, ty, rPulse, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * frac); ctx.stroke();
+        ctx.restore();
+        ctx.font = `900 ${clamp(Math.round(W * 0.030), 12, 16)}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeStyle = "#0B0F19"; ctx.lineWidth = 3.5;
+        ctx.strokeText("② 連點收板!", tx, ty);
+        ctx.fillStyle = "#4ADE80";
+        ctx.fillText("② 連點收板!", tx, ty);
+      }
+
+    } else if (q.type === "DUAL_SNAP") {
+      // Sequential glowing ① -> ② lock-on nodes around protagonist (viewport-clamped!)
+      const nodes = Array.isArray(q.nodes) ? q.nodes : [];
+      const cx = clamp(uPt.x, 86, W - 86);
+      const cy = clamp(uPt.y - uPt.meterPx * 1.35, 58, H - 46);
+      const pts = [
+        { x: clamp(cx - 46, 30, W - 30), y: clamp(cy - 10, 30, H - 30), lbl: "①" },
+        { x: clamp(cx + 46, 30, W - 30), y: clamp(cy - 24, 30, H - 30), lbl: "②" }
+      ];
+      if (nodes.length >= 2) {
+        const ratio = clamp((q.nodeTimer || 0) / Math.max(0.1, q.maxNodeTime || 0.8), 0, 1);
+        const curIdx = q.step === 0 ? 0 : 1;
+        const cur = pts[curIdx];
+        const nxt = pts[1];
+
+        if (curIdx === 0) {
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = "rgba(250,204,21,0.55)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(cur.x, cur.y); ctx.lineTo(nxt.x, nxt.y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(15,23,42,0.78)";
+          ctx.strokeStyle = "rgba(250,247,240,0.45)";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(nxt.x, nxt.y, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "rgba(250,247,240,0.65)";
+          ctx.font = '900 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("②", nxt.x, nxt.y + 0.5);
+          ctx.restore();
+        }
+
+        const baseR = 19;
+        ctx.save();
+        ctx.shadowColor = "#FACC15"; ctx.shadowBlur = 16;
+        ctx.strokeStyle = "#FACC15";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(cur.x, cur.y, baseR + ratio * 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#C81E1E";
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(cur.x, cur.y, baseR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = '900 16px "Noto Sans TC", sans-serif';
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(cur.lbl, cur.x, cur.y + 0.5);
+        ctx.restore();
+      }
+
     } else if (q.type === "DIRECTION_SNAP") {
-      // Enlarged 1.8x directional tactical pips with golden pulse halo
       const cx = clamp(uPt.x, 76, W - 76);
       const cy = clamp(uPt.y - uPt.meterPx * 1.25, 76, H - 36);
       const dirs = [
@@ -160,7 +244,6 @@
       });
 
     } else if (q.type === "MASH_CLASH") {
-      // Enlarged 1.85x glowing power clash gauge above protagonist
       const bw = clamp(Math.round(W * 0.30), 112, 152);
       const bh = 18;
       const bx = clamp(uPt.x - bw * 0.5, 14, W - bw - 14);
@@ -180,7 +263,6 @@
       ctx.fillStyle = win ? "#22C55E" : "#F59E0B";
       ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, Math.max(4, (bw - 4) * pw), bh - 4, 4); ctx.fill();
 
-      // 76% gold threshold marker
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(bx + bw * 0.76 - 1.5, by - 4, 3, bh + 8);
     }
