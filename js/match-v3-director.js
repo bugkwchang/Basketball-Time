@@ -62,6 +62,7 @@
   const POS_ACCENT = { PG: "#38bdf8", SG: "#facc15", SF: "#f472b6", PF: "#fb923c", C: "#a78bfa" };
   let dropBall = null;
   let celebrateT = 0;
+  let focusAlpha = 0;
 
   function triggerCelebration(sec) {
     celebrateT = Math.max(celebrateT, sec || 1.15);
@@ -90,34 +91,59 @@
 
     const imgReady = isReady("court");
     const imgR = imgReady ? (IMGS.court.naturalWidth / IMGS.court.naturalHeight) : (16 / 9);
-    const isBullet = (Match.phase === "BULLET" || Match.phase === "QTE");
-    const targetZoom = isBullet ? 1.14 : 1.05;
-    if (typeof Match._camZoom !== "number" || !Number.isFinite(Match._camZoom)) Match._camZoom = 1.05;
-    Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, stepDt * 5.5);
+    const isBullet = (Match.phase === "BULLET");
+    const isQte = (Match.phase === "QTE");
+    const isFrozen = (isBullet || isQte);
+    // TRUE TIME-FREEZE: world physics freeze at 0 during BULLET / QTE while camera & spotlight animate smoothly!
+    const worldDt = isFrozen ? 0 : stepDt;
+
+    // Smooth spotlight fade in/out
+    const targetFocus = isFrozen ? 1.0 : 0.0;
+    focusAlpha += (targetFocus - focusAlpha) * Math.min(1, stepDt * (isFrozen ? 7.5 : 8.5));
+
+    // Dramatic close-up zoom onto protagonist during Decision (1.52x) & QTE (1.68x)!
+    const targetZoom = isQte ? 1.68 : (isBullet ? 1.52 : 1.06);
+    if (typeof Match._camZoom !== "number" || !Number.isFinite(Match._camZoom)) Match._camZoom = 1.06;
+    Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, stepDt * 6.5);
 
     const baseDh = h * Match._camZoom;
     const dw = Math.max(w * Match._camZoom, baseDh * imgR);
     const dh = dw / imgR;
-    const maxPan = Math.max(0, dw - w);
+    const maxPanX = Math.max(0, dw - w);
+    const maxPanY = Math.max(0, dh - h);
 
-    let focusNx = 0.5;
+    // Compute exact normalized court (u, v) of focus target so protagonist sits dead-center in close-up!
+    let focusNx = 0.5, focusNy = 0.56;
     if (Match.shotAnim) {
       focusNx = Match.shotAnim.ex > 0.5 ? 0.92 : 0.08;
-    } else if (isBullet && Match.userPlayer) {
-      focusNx = Match.userPlayer.x * 0.72 + (Match.userPlayer.x > 0.5 ? 0.28 : 0.0);
+      focusNy = 0.52;
+    } else if (isFrozen && Match.userPlayer) {
+      const u = Match.userPlayer;
+      const depth = Math.max(0.03, Math.min(0.97, u.y));
+      const leftU = 0.165 + depth * (-0.380);
+      const rightU = 0.835 + depth * (0.380);
+      const userU = leftU + Math.max(0.02, Math.min(0.98, u.x)) * (rightU - leftU);
+      const userV = 0.4578 + depth * (0.9400 - 0.4578) - 0.075; // frame torso/head cleanly in center
+      // Convert target (userU, userV) into exact pan ratio [0, 1]
+      focusNx = maxPanX > 1 ? Math.max(0, Math.min(1, (userU * dw - w * 0.5) / maxPanX)) : 0.5;
+      focusNy = maxPanY > 1 ? Math.max(0, Math.min(1, (userV * dh - h * 0.54) / maxPanY)) : 0.56;
     } else if (Match.ballHolder) {
       const atkBias = Match.ballHolder.team === "HOME" ? 0.14 : -0.14;
       focusNx = Math.max(0.04, Math.min(0.96, Match.ballHolder.x + atkBias));
+      focusNy = 0.56;
     } else if (Match.userPlayer) {
       focusNx = Match.userPlayer.x;
+      focusNy = 0.56;
     }
 
     if (typeof Match._camNx !== "number" || !Number.isFinite(Match._camNx)) Match._camNx = focusNx;
-    const panLerp = 1 - Math.pow(1 - 0.09, Math.min(2.5, stepDt * 60));
+    if (typeof Match._camNy !== "number" || !Number.isFinite(Match._camNy)) Match._camNy = focusNy;
+    const panLerp = 1 - Math.pow(1 - (isFrozen ? 0.14 : 0.09), Math.min(2.5, stepDt * 60));
     Match._camNx += (focusNx - Match._camNx) * panLerp;
+    Match._camNy += (focusNy - Match._camNy) * panLerp;
 
-    const dx = -maxPan * Math.max(0, Math.min(1, Match._camNx));
-    const dy = (h - dh) * 0.56;
+    const dx = -maxPanX * Math.max(0, Math.min(1, Match._camNx));
+    const dy = -maxPanY * Math.max(0, Math.min(1, Match._camNy));
 
     if (imgReady) {
       ctx.drawImage(IMGS.court, dx, dy, dw, dh);
@@ -128,8 +154,8 @@
 
     // Back half of Verlet nets (drawn BEHIND ball so swish passes INSIDE net!)
     if (VFX) {
-      VFX.stepNet(VFX.state.netR, stepDt);
-      VFX.stepNet(VFX.state.netL, stepDt);
+      VFX.stepNet(VFX.state.netR, worldDt);
+      VFX.stepNet(VFX.state.netL, worldDt);
       VFX.drawNetLayer(ctx, VFX.state.netR, dx, dy, dw, dh, "back");
       VFX.drawNetLayer(ctx, VFX.state.netL, dx, dy, dw, dh, "back");
     }
@@ -173,22 +199,26 @@
       }
     }
 
-    if (VFX) VFX.stepAndDrawFloorFX(ctx, stepDt);
+    if (VFX) VFX.stepAndDrawFloorFX(ctx, worldDt);
 
     // Smooth velocity-damped 10 players (ZERO jitter + full 18-sheet offense/defense selection!)
     const activePlayers = [...activeLineup(Match.homeTeam), ...activeLineup(Match.awayTeam)];
-    const pLerp = 1 - Math.pow(1 - 0.14, Math.min(2.5, stepDt * 60));
-    for (const p of activePlayers) {
-      const prevX = p.x, prevY = p.y;
-      p.x += (p.tx - p.x) * pLerp;
-      p.y += (p.ty - p.y) * pLerp;
-      const ivx = (p.x - prevX) / Math.max(stepDt, 0.008);
-      const ivy = (p.y - prevY) / Math.max(stepDt, 0.008);
-      p._vx = (p._vx || 0) + (ivx - (p._vx || 0)) * Math.min(1, stepDt * 12);
-      p._vy = (p._vy || 0) + (ivy - (p._vy || 0)) * Math.min(1, stepDt * 12);
-      p._spd = Math.hypot(p._vx, p._vy);
-      if (!p._moving && p._spd > 0.032) p._moving = true;
-      if (p._moving && p._spd < 0.014) p._moving = false;
+    if (!isFrozen) {
+      const pLerp = 1 - Math.pow(1 - 0.14, Math.min(2.5, worldDt * 60));
+      for (const p of activePlayers) {
+        const prevX = p.x, prevY = p.y;
+        const tx = Number.isFinite(p.tx) ? p.tx : p.x;
+        const ty = Number.isFinite(p.ty) ? p.ty : p.y;
+        p.x += (tx - p.x) * pLerp;
+        p.y += (ty - p.y) * pLerp;
+        const ivx = (p.x - prevX) / Math.max(worldDt, 0.008);
+        const ivy = (p.y - prevY) / Math.max(worldDt, 0.008);
+        p._vx = (p._vx || 0) + (ivx - (p._vx || 0)) * Math.min(1, worldDt * 12);
+        p._vy = (p._vy || 0) + (ivy - (p._vy || 0)) * Math.min(1, worldDt * 12);
+        p._spd = Math.hypot(p._vx, p._vy);
+        if (!p._moving && p._spd > 0.032) p._moving = true;
+        if (p._moving && p._spd < 0.014) p._moving = false;
+      }
     }
     activePlayers.sort((a, b) => a.y - b.y);
 
@@ -204,6 +234,8 @@
     const bwx = Match.ballHolder ? Match.ballHolder.x : (Match.ball ? Match.ball.x : 0.5);
     const projectedPlayers = [];
     let userPt = null;
+    let userHeroDraw = null;
+    let userHeldBall = null;
     if (Match.shotAnim) Match.shotAnim.t += stepDt;
     let heldBall = null;
 
@@ -262,8 +294,8 @@
       } else if (isHolder && !Match.shotAnim) {
         // Real floor-bounce dribbling for BOTH Home (#10) AND Away (#7)!
         animKey = isHome ? "h_dribble" : "a_dribble";
-        const rate = (Match.phase === "BULLET" || Match.phase === "QTE") ? 2.6 : 8.8;
-        p._dribT = (p._dribT || 0) + stepDt * rate;
+        const rate = isFrozen ? 0 : 8.8;
+        p._dribT = (p._dribT || 0) + worldDt * rate;
         frame = Math.floor(p._dribT) % 8;
         if (Math.abs(p._vx) > 0.028) facing = p._vx > 0 ? 1 : -1;
         else facing = isHome ? 1 : -1;
@@ -340,7 +372,8 @@
       }
 
       // Draw 8-frame 3.5-head sprite with calm 0.8% breathing scale when stationary
-      const breathSy = (!p._moving && jumpLift === 0) ? (1 + Math.sin(nowS * 2.2 + (p.num || 1) * 1.3) * 0.008) : 1;
+      const breathSy = (!isFrozen && !p._moving && jumpLift === 0) ? (1 + Math.sin(nowS * 2.2 + (p.num || 1) * 1.3) * 0.008) : 1;
+      if (p.isUser) userHeroDraw = { p, px, py, sc, drawW, drawH, animKey, frame, facing, jumpLift, breathSy };
       if (isReady(animKey)) {
         ctx.save();
         ctx.translate(px, py - jumpLift);
@@ -367,6 +400,7 @@
           p._lastBF = -1;
         }
         heldBall = { x: hx, y: hy, gy: py + 1, r: pt.meterPx * 0.145, squash: isBounce };
+        if (p.isUser) userHeldBall = heldBall;
         if (isShotActor && Match.shotAnim) {
           Match.shotAnim._relU = (hx - dx) / Math.max(1, dw);
           Match.shotAnim._relV = (hy - dy) / Math.max(1, dh);
@@ -466,8 +500,105 @@
       VFX.drawNetLayer(ctx, VFX.state.netL, dx, dy, dw, dh, "front");
     }
 
-    // Live On-Court Real-Time QTE Overlay
-    if (QTE) QTE.drawOnCourtQTE(ctx, Match, proj, dx, dy, dw, dh);
+    // Cinematic Time-Freeze Protagonist Spotlight Highlight (Dims stadium, illuminates #10 Hero!)
+    if (focusAlpha > 0.02 && userHeroDraw) {
+      const uh = userHeroDraw;
+      const spotX = uh.px;
+      const spotY = uh.py - uh.drawH * 0.42 - uh.jumpLift;
+      const spotR = Math.max(66, uh.drawH * 0.72);
+
+      // 1) Theatrical darkened radial vignette with bright cutout around protagonist
+      ctx.save();
+      const dimGrad = ctx.createRadialGradient(spotX, spotY, spotR * 0.48, spotX, spotY, Math.max(w, h) * 0.85);
+      dimGrad.addColorStop(0, "rgba(6, 9, 18, 0)");
+      dimGrad.addColorStop(0.42, `rgba(6, 9, 18, ${(0.42 * focusAlpha).toFixed(3)})`);
+      dimGrad.addColorStop(1, `rgba(4, 7, 15, ${(0.72 * focusAlpha).toFixed(3)})`);
+      ctx.fillStyle = dimGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2) Warm descending overhead gymnasium spotlight cone onto protagonist
+      const beamTopX = spotX - w * 0.08;
+      const beamGrad = ctx.createLinearGradient(beamTopX, 0, spotX, uh.py + 16);
+      beamGrad.addColorStop(0, `rgba(254, 240, 138, ${(0.22 * focusAlpha).toFixed(3)})`);
+      beamGrad.addColorStop(0.65, `rgba(254, 240, 138, ${(0.10 * focusAlpha).toFixed(3)})`);
+      beamGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(beamTopX - spotR * 0.45, 0);
+      ctx.lineTo(beamTopX + spotR * 0.45, 0);
+      ctx.lineTo(spotX + spotR * 0.95, uh.py + 16);
+      ctx.lineTo(spotX - spotR * 0.95, uh.py + 16);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3) Pulsing golden spotlight floor halo under #10
+      const haloGrad = ctx.createRadialGradient(uh.px, uh.py + 1, 2, uh.px, uh.py + 1, uh.drawW * 0.42);
+      haloGrad.addColorStop(0, `rgba(250, 204, 21, ${(0.36 * focusAlpha).toFixed(3)})`);
+      haloGrad.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.ellipse(uh.px, uh.py + 1, uh.drawW * 0.42, uh.drawW * 0.14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(253, 224, 71, ${((0.68 + pulse * 0.30) * focusAlpha).toFixed(3)})`;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(uh.px, uh.py + 1, uh.drawW * (0.28 + pulse * 0.03), uh.drawW * (0.095 + pulse * 0.01), 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4) Re-draw #10 Protagonist (and held ball) CRISP & SUNLIT ON TOP of the dimmed stadium!
+      if (isReady(uh.animKey)) {
+        ctx.save();
+        ctx.shadowColor = "rgba(253, 224, 71, 0.55)";
+        ctx.shadowBlur = 14 * focusAlpha;
+        ctx.translate(uh.px, uh.py - uh.jumpLift);
+        ctx.scale(uh.facing, uh.breathSy);
+        ctx.drawImage(IMGS[uh.animKey], uh.frame * 280, 0, 280, 336, -uh.drawW * 0.5, -uh.drawH * FOOT_R, uh.drawW, uh.drawH);
+        ctx.restore();
+      }
+      if (userHeldBall && VFX) {
+        VFX.drawBall(ctx, IMGS.ball, userHeldBall.x, userHeldBall.y, userHeldBall.gy, userHeldBall.r, 0, userHeldBall.squash);
+      }
+      // Crisp sunlit #10 badge ON TOP of the spotlight ring (never crossed by ring!)
+      {
+        const uName = uh.p.name || "主角";
+        const uNum = String(uh.p.num ?? "10");
+        const uFz = Math.max(9, Math.round(9.5 * uh.sc));
+        ctx.font = `900 ${uFz}px "Noto Sans TC", sans-serif`;
+        const uTw = Math.min(76, ctx.measureText(uName).width + 20);
+        const uNy = Math.min(h - 10, uh.py + 13);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.strokeStyle = "#FACC15";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(uh.px - uTw / 2, uNy - 7, uTw, 14, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FACC15";
+        ctx.beginPath(); ctx.arc(uh.px - uTw / 2 + 7, uNy, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#111111";
+        ctx.font = `900 ${Math.max(7.5, uFz - 1)}px sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(uNum, uh.px - uTw / 2 + 7, uNy + 0.5);
+        ctx.fillStyle = "#FACC15";
+        ctx.font = `900 ${uFz}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = "left";
+        ctx.fillText(uName, uh.px - uTw / 2 + 15, uNy + 0.5, uTw - 17);
+      }
+
+      // Subtle top-left cinematic TIME FREEZE pill
+      if (isBullet) {
+        ctx.fillStyle = `rgba(15, 23, 42, ${(0.82 * focusAlpha).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(250, 204, 21, ${(0.90 * focusAlpha).toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(10, 10, 128, 22, 11); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = `rgba(253, 224, 71, ${focusAlpha.toFixed(3)})`;
+        ctx.font = '900 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("⏱ 時間凍結 · 主角聚焦", 74, 21.5);
+      }
+      ctx.restore();
+    }
+
+    // Live Enlarged On-Court Real-Time QTE Overlay (viewport-clamped!)
+    if (QTE) QTE.drawOnCourtQTE(ctx, Match, proj, dx, dy, dw, dh, w, h);
 
     if (VFX) VFX.stepAndDrawAirFX(ctx, stepDt, w, h, Boolean(Match.isZone), nowS);
     ctx.restore();
