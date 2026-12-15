@@ -1614,7 +1614,7 @@
   <script src="./ui-refactor.js?v=3.1.4"></script>
   <script src="./js/match-v3-vfx.js?v=3.1.3"></script>
   <script src="./js/match-v3-qte.js?v=3.1.3"></script>
-  <script src="./js/match-v3-director.js?v=3.1.3"></script>
+  <script src="./js/match-v3-director.js?v=3.1.5"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -9229,11 +9229,15 @@
           mate.fga += 1;
           if (success) {
             mate.fgm += 1; if (pts === 3) { mate.tpa += 1; mate.tpm += 1; } mate.pts += pts; u.ast += 1;
-            const isLobOrBig = (mate.pos === "C" || mate.pos === "PF") && (((mate.stats && mate.stats.vertical) || 70) >= 72 || /空接|扣/.test(card.name || ""));
+            const isExplicitOop = /空接|空中接力|alley.?oop/i.test((card.name || "") + " " + (card.id || ""));
+            const isLobOrBig = isExplicitOop || ((mate.pos === "C" || mate.pos === "PF") && (((mate.stats && mate.stats.vertical) || 70) >= 72 || /扣/.test(card.name || "")));
             const curZoneM = _cg ? _cg.getCourtZone(mate.x, mate.y, true) : "MID";
             const finishKind = pts === 3 ? "shot" : (isLobOrBig ? "dunk" : (curZoneM === "MID" && Math.random() < 0.45 ? "shot" : "layup"));
+            const isAlleyOop = Boolean(finishKind === "dunk");
             const targetZone = pts === 3 ? "THREE" : (finishKind === "shot" ? "MID" : "PAINT");
-            const catchSpot = _cg ? _cg.getShotSpotForZone(mate.x, mate.y, targetZone, true) : { x: mate.x, y: mate.y };
+            const catchSpot = isAlleyOop
+              ? { x: 0.874, y: 0.438 }
+              : (_cg ? _cg.getShotSpotForZone(mate.x, mate.y, targetZone, true) : { x: mate.x, y: mate.y });
             const onRimImpact = deferImpact(() => {
               addScore("HOME", pts);
               if (finishKind === "dunk") SoundFX.dunk(); else SoundFX.swish();
@@ -9241,7 +9245,7 @@
             Match.shotAnim = {
               sx: u.x, sy: u.y, ex: catchSpot.x, ey: catchSpot.y,
               rx0: mate.x, ry0: mate.y, catchX: catchSpot.x, catchY: catchSpot.y,
-              t: 0, dur: 1.42, made: true, kind: "pass", pts, finishKind,
+              t: 0, dur: isAlleyOop ? 1.54 : 1.42, made: true, kind: "pass", pts, finishKind, isAlleyOop,
               actor: u, targetActor: mate, onRimImpact
             };
             broadcast(`神來之筆！#${u.num} ${u.name} 施展【${card.name}】助攻 ${mate.name} ${finishKind === "dunk" ? "空接暴扣" : (pts === 3 ? "接球飆進三分" : "切入得手")} +${pts} 分！`, true);
@@ -9254,19 +9258,34 @@
           }
         } else if (card.statType === "OREB_PUTBACK") {
           const _isPutbackDunk = isDunkAction(card);
+          const _shootMates = home5.filter(p => !p.isUser);
+          const _shooterMate = _shootMates.reduce((best, cur) => (!best || cur.x < best.x) ? cur : best, _shootMates[0]) || u;
+          const _onRimClank = () => { if (!Match.fastSimming) SoundFX.clank(); };
           if (success) {
             u.oreb += 1; u.fga += 1; u.fgm += 1; u.pts += 2;
             const onRimImpact = deferImpact(() => {
               addScore("HOME", 2);
               if (_isPutbackDunk) SoundFX.dunk(); else SoundFX.swish();
             });
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isPutbackDunk ? 0.90 : 0.76, made: true, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r, onRimImpact };
+            Match.shotAnim = {
+              sx: u.x, sy: u.y, ex: hoopX, ey: 0.45,
+              shX0: _shooterMate.x, shY0: _shooterMate.y,
+              defStartX: r ? r.x : 0.88, defStartY: r ? r.y : 0.46,
+              t: 0, dur: 1.50, made: true, kind: "oreb_putback", putbackDunk: _isPutbackDunk, pts: 2,
+              actor: u, shooterActor: _shooterMate, oppActor: r, onRimClank: _onRimClank, onRimImpact
+            };
             broadcast(_isPutbackDunk ? `炸裂補扣！#${u.num} ${u.name} 凌空摘下前場板雙手暴扣得手！` : `熱血沸騰！#${u.num} ${u.name} 摘下前場板二次補籃得手！`, true);
             splash = { art: _isPutbackDunk ? "tomahawk_poster" : "result_rebound", head: _isPutbackDunk ? `PUTBACK DUNK! 凌空補扣 +2` : `OREB +2! 前場板補籃`, sub: `#${u.num} ${u.name} OREB +1 · PTS +2 (${grade})`, good: true };
           } else {
-            pickWeighted(away5, "rebW").dreb += 1;
-            const onRimImpact = deferImpact(() => { SoundFX.clank(); });
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: 0.82, made: false, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r, onRimImpact };
+            const _awayReb = pickWeighted(away5, "rebW");
+            _awayReb.dreb += 1;
+            Match.shotAnim = {
+              sx: u.x, sy: u.y, ex: hoopX, ey: 0.45,
+              shX0: _shooterMate.x, shY0: _shooterMate.y,
+              defStartX: _awayReb.x, defStartY: _awayReb.y,
+              t: 0, dur: 1.42, made: false, kind: "oreb_putback", putbackDunk: _isPutbackDunk,
+              actor: u, shooterActor: _shooterMate, oppActor: _awayReb, onRimClank: _onRimClank
+            };
             broadcast(`禁區卡位太硬，對方搶先保護住防守籃板。`);
             splash = { art: "result_rebound", head: `BOXED OUT! 卡位失利`, sub: `對手保護住防守籃板 (${grade})`, good: false };
           }
@@ -9376,12 +9395,17 @@
             broadcast(`裁判吹哨！#${u.num} ${u.name} 成功製造 ${r.name} 進攻犯規！`, true);
             splash = { art: "result_charge", head: `CHARGE! 造進攻犯規`, sub: `${r.name} 失誤 +1 · 犯規 +1 (${grade})`, good: true };
           } else {
-            r.fga += 1; u.dreb += 1; SoundFX.clank();
+            r.fga += 1; u.dreb += 1;
             const isContest = card.statType === "CONTEST";
+            const _onRimClank = () => { if (!Match.fastSimming) SoundFX.clank(); };
             if (isContest) {
-              Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.88, made: false, kind: "contest", actor: r, defActor: u };
+              Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.94, made: false, kind: "contest", actor: r, defActor: u, onRimImpact: _onRimClank };
             } else {
-              Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.84, made: false, kind: "rebound", actor: u, oppActor: r };
+              Match.shotAnim = {
+                sx: u.x, sy: u.y, shX0: r.x, shY0: r.y,
+                ex: 0.055, ey: 0.46, t: 0, dur: 1.40, made: false, kind: "dreb_rebound",
+                actor: u, shooterActor: r, oppActor: r, onRimClank: _onRimClank
+              };
             }
             broadcast(isContest ? `銅牆鐵壁！#${u.num} ${u.name} 死亡干擾逼迫 ${r.name} 打鐵，收下防守板！` : `制霸禁區！#${u.num} ${u.name} 鐵血卡位摘下關鍵防守籃板！`);
             splash = { art: isContest ? "def_perimeter_contest" : "result_rebound", head: isContest ? `CLAMPED! 死亡纏繞` : `REBOUND! 防守籃板`, sub: `#${u.num} ${u.name} DREB +1 ｜ 成功守住回合 (${grade})`, good: true };
