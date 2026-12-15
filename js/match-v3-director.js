@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  const VER = "?v=3.1.0";
+  const VER = "?v=3.1.1";
   const ASSET_URLS = {
     court:       "assets/v30/court_v30_bare_rims.webp",
     ball:        "assets/v30/anime_ball.webp",
@@ -160,7 +160,7 @@
     h_shot:      [[0.64,0.60],[0.70,0.52],[0.71,0.34],[0.66,0.29],[0.72,0.14],[0.73,0.18],[0.65,0.58],[0.64,0.60]],
     h_pass:      [[0.65,0.54],[0.61,0.55],[0.76,0.46],[0.83,0.40],[0.85,0.44],[0.84,0.44],[0.68,0.55],[0.63,0.59]],
     h_layup:     [[0.71,0.52],[0.72,0.51],[0.73,0.48],[0.72,0.42],[0.75,0.25],[0.77,0.16],[0.74,0.33],[0.66,0.56]],
-    h_dunk:      [[0.74,0.56],[0.58,0.67],[0.82,0.24],[0.78,0.22],[0.86,0.38],[0.76,0.56],[0.62,0.56],[0.60,0.58]],
+    h_dunk:      [[0.83,0.57],[0.74,0.50],[0.80,0.24],[0.12,0.27],[0.85,0.56],[0.74,0.68],[0.72,0.62],[0.78,0.68]],
     h_dribble:   [[0.69,0.58],[0.69,0.72],[0.67,0.91],[0.75,0.62],[0.76,0.50],[0.76,0.68],[0.66,0.91],[0.70,0.60]],
     h_rebound:   [[0.62,0.55],[0.58,0.58],[0.60,0.24],[0.58,0.14],[0.56,0.12],[0.58,0.43],[0.54,0.54],[0.54,0.54]],
     h_steal:     [[0.66,0.56],[0.66,0.56],[0.84,0.48],[0.60,0.54],[0.78,0.50],[0.56,0.58],[0.62,0.55],[0.62,0.55]],
@@ -559,43 +559,61 @@
       let ax = p.x, ay = p.y;
       const k = s.kind || "shot";
       const toRight = (s.ex > 0.5);
+      const appF = Number.isFinite(s.approachFrac) ? s.approachFrac : 0;
+      const tx0 = Number.isFinite(s.takeoffX) ? s.takeoffX : s.sx;
+      const ty0 = Number.isFinite(s.takeoffY) ? s.takeoffY : s.sy;
       if (s.actor === p) {
-        if (k === "dunk") {
-          const rimTakeoffX = toRight ? 0.868 : 0.132;
-          const rimLandX = toRight ? 0.902 : 0.098;
-          const rimY = 0.44;
-          if (u < 0.58) {
-            const e = easeOutCubic(u / 0.58);
-            ax = s.sx + (rimTakeoffX - s.sx) * e;
-            ay = s.sy + (rimY - s.sy) * e;
-          } else {
-            const e = clamp01((u - 0.58) / 0.42);
-            ax = rimTakeoffX + (rimLandX - rimTakeoffX) * e;
-            ay = rimY;
+        if (appF > 0 && u < appF) {
+          const e = easeOutCubic(u / appF);
+          ax = s.sx + (tx0 - s.sx) * e;
+          ay = s.sy + (ty0 - s.sy) * e;
+        } else {
+          const au = appF > 0 ? clamp01((u - appF) / Math.max(0.05, 1 - appF)) : u;
+          if (k === "dunk") {
+            const rimFootX = toRight ? 0.878 : 0.122;
+            const rimLandX = toRight ? 0.904 : 0.096;
+            const rimY = 0.435;
+            if (au < 0.52) {
+              const e = easeOutCubic(au / 0.52);
+              ax = tx0 + (rimFootX - tx0) * e;
+              ay = ty0 + (rimY - ty0) * e;
+            } else {
+              const e = easeOutCubic(clamp01((au - 0.52) / 0.48));
+              ax = rimFootX + (rimLandX - rimFootX) * e;
+              ay = rimY;
+            }
+          } else if (k === "layup") {
+            const rimTakeoffX = toRight ? 0.850 : 0.150;
+            const rimY = 0.452;
+            const e = easeOutCubic(Math.min(1, au / 0.54));
+            ax = tx0 + (rimTakeoffX - tx0) * e;
+            ay = ty0 + (rimY - ty0) * e;
+          } else if (k === "shot") {
+            const drift = (s.fadeaway && au >= 0.22 && au <= 0.72) ? Math.sin(((au - 0.22) / 0.50) * Math.PI) * 0.022 : 0;
+            ax = tx0 + (toRight ? -drift : drift);
+            ay = ty0;
+          } else if (k === "steal" && s.made) {
+            if (au > 0.34) {
+              const e = easeOutCubic((au - 0.34) / 0.56);
+              ax = tx0 + (0.855 - tx0) * e;
+              ay = ty0 + (0.455 - ty0) * e;
+            }
+          } else if (k === "rebound") {
+            const rebX = toRight ? 0.855 : 0.145;
+            const e = easeOutCubic(Math.min(1, au / 0.45));
+            ax = tx0 + (rebX - tx0) * e;
+            ay = ty0 + (0.455 - ty0) * e;
           }
-        } else if (k === "layup") {
-          const rimTakeoffX = toRight ? 0.848 : 0.152;
-          const rimY = 0.455;
-          const e = easeOutCubic(Math.min(1, u / 0.54));
-          ax = s.sx + (rimTakeoffX - s.sx) * e;
-          ay = s.sy + (rimY - s.sy) * e;
-        } else if (k === "shot" && s.fadeaway) {
-          // Subtle authentic fadeaway drift away from hoop on jump shots
-          const drift = (u >= 0.22 && u <= 0.72) ? Math.sin(((u - 0.22) / 0.50) * Math.PI) * 0.022 : 0;
-          ax = s.sx + (toRight ? -drift : drift);
-          ay = s.sy;
-        } else if (k === "steal" && s.made) {
-          if (u > 0.34) {
-            const e = easeOutCubic((u - 0.34) / 0.56);
-            ax = s.sx + (0.855 - s.sx) * e;
-            ay = s.sy + (0.455 - s.sy) * e;
-          }
-        } else if (k === "rebound") {
-          const rebX = toRight ? 0.855 : 0.145;
-          const e = easeOutCubic(Math.min(1, u / 0.45));
-          ax = s.sx + (rebX - s.sx) * e;
-          ay = s.sy + (0.455 - s.sy) * e;
         }
+      } else if (s.oppActor === p && appF > 0 && k !== "charge") {
+        // Defender smoothly closes out / chases during post-QTE approach phase!
+        const defTargetX = toRight ? Math.min(0.90, tx0 + 0.052) : Math.max(0.10, tx0 - 0.052);
+        const defTargetY = ty0;
+        const e = easeOutCubic(Math.min(1, u / Math.max(0.25, appF + 0.16)));
+        const dx0 = Number.isFinite(s.defStartX) ? s.defStartX : p.x;
+        const dy0 = Number.isFinite(s.defStartY) ? s.defStartY : p.y;
+        ax = dx0 + (defTargetX - dx0) * e;
+        ay = dy0 + (defTargetY - dy0) * e;
       } else if (s.targetActor === p && k === "pass" && s.made) {
         // 3-Stage Assist Receiver Movement:
         // Stage 1 (u 0.00..0.46): Run/cut from initial position (rx0, ry0) to exact catch spot (catchX, catchY)
@@ -654,7 +672,7 @@
       const uAnim = sAnim ? clamp01(sAnim.t / Math.max(0.1, sAnim.dur)) : 0;
       const effPos = sAnim ? getAnimCourtPos(p, sAnim, uAnim) : { x: p.x, y: p.y };
       const pt = proj(effPos.x, effPos.y);
-      const px = pt.x, py = pt.y, sc = pt.sc;
+      let px = pt.x, py = pt.y, sc = pt.sc;
       const hScale = p.heightCm
         ? Math.max(0.92, Math.min(1.13, 0.93 + ((p.heightCm - 175) / 30) * 0.18))
         : (p.pos === "C" ? 1.11 : (p.pos === "PF" ? 1.05 : (p.pos === "PG" ? 0.94 : 1.0)));
@@ -708,45 +726,69 @@
             }
           }
         } else if (isShotActor) {
-          if (isHome) {
-            if (k === "dunk") {
-              animKey = "h_dunk"; frame = Math.min(7, Math.floor(u * 8));
-            } else if (k === "layup") {
-              animKey = "h_layup"; frame = Math.min(7, Math.floor(u * 8));
-            } else if (k === "pass") {
-              animKey = "h_pass"; frame = Math.min(7, Math.floor(Math.min(1, u / 0.34) * 8));
-            } else if (k === "rebound") {
-              animKey = "h_rebound"; frame = Math.min(7, Math.floor(u * 8));
-            } else if (k === "block") {
-              animKey = "h_block"; frame = Math.min(7, Math.floor(u * 8));
-            } else if (k === "charge") {
-              animKey = "h_def_slide"; frame = u < 0.35 ? 0 : 1;
-            } else if (k === "steal") {
-              if (s.made && u > 0.34) {
-                animKey = "h_layup"; frame = Math.min(7, Math.floor(((u - 0.34) / 0.66) * 8));
-              } else {
-                animKey = "h_steal"; frame = Math.min(7, Math.floor(Math.min(1, u / (s.made ? 0.34 : 0.85)) * 8));
-              }
-            } else {
-              animKey = "h_shot"; frame = Math.min(7, Math.floor(u * 8));
+          const appF = Number.isFinite(s.approachFrac) ? s.approachFrac : 0;
+          const inApproach = (appF > 0 && u < appF);
+          const au = appF > 0 ? clamp01((u - appF) / Math.max(0.05, 1 - appF)) : u;
+          if (inApproach) {
+            animKey = isHome ? "h_dribble" : "a_dribble";
+            frame = Math.floor((u / Math.max(0.05, appF)) * 10) % 8;
+            const dtx = (Number.isFinite(s.takeoffX) ? s.takeoffX : s.ex) - s.sx;
+            facing = Math.abs(dtx) > 0.01 ? (dtx >= 0 ? 1 : -1) : (isHome ? 1 : -1);
+            if (!s._approachSqueakFired && u >= appF * 0.72) {
+              s._approachSqueakFired = true;
+              if (SFX && SFX.squeak) SFX.squeak(0.36);
+              if (VFX && VFX.spawnSkidMark) VFX.spawnSkidMark(px, py + 1, facing * 14, 0);
+              if (VFX && VFX.spawnDust) VFX.spawnDust(px, py + 1, 5, -facing * 0.35);
             }
           } else {
-            animKey = k === "layup" ? "a_layup" : (k === "pass" ? "a_pass" : (k === "rebound" ? "a_rebound" : ((k === "shot" || k === "opp_shot" || k === "contest") ? "a_shot" : "a_cont")));
-            frame = Math.min(7, Math.floor(u * 8));
+            if (isHome) {
+              if (k === "dunk") {
+                animKey = "h_dunk"; frame = Math.min(7, Math.floor(au * 8));
+              } else if (k === "layup") {
+                animKey = "h_layup"; frame = Math.min(7, Math.floor(au * 8));
+              } else if (k === "pass") {
+                animKey = "h_pass"; frame = Math.min(7, Math.floor(Math.min(1, au / 0.34) * 8));
+              } else if (k === "rebound") {
+                animKey = "h_rebound"; frame = Math.min(7, Math.floor(au * 8));
+              } else if (k === "block") {
+                animKey = "h_block"; frame = Math.min(7, Math.floor(au * 8));
+              } else if (k === "charge") {
+                animKey = "h_def_slide"; frame = au < 0.35 ? 0 : 1;
+              } else if (k === "steal") {
+                if (s.made && au > 0.34) {
+                  animKey = "h_layup"; frame = Math.min(7, Math.floor(((au - 0.34) / 0.66) * 8));
+                } else {
+                  animKey = "h_steal"; frame = Math.min(7, Math.floor(Math.min(1, au / (s.made ? 0.34 : 0.85)) * 8));
+                }
+              } else {
+                animKey = "h_shot"; frame = Math.min(7, Math.floor(au * 8));
+              }
+            } else {
+              animKey = k === "layup" ? "a_layup" : (k === "pass" ? "a_pass" : (k === "rebound" ? "a_rebound" : ((k === "shot" || k === "opp_shot" || k === "contest") ? "a_shot" : "a_cont")));
+              frame = Math.min(7, Math.floor(au * 8));
+            }
+            if (k === "pass" && s.targetActor) facing = ((s.catchX || s.targetActor.x) >= effPos.x) ? 1 : -1;
+            else if (k === "charge" && s.oppActor) facing = (s.oppActor.x >= effPos.x) ? 1 : -1;
+            else facing = (s.ex >= effPos.x) ? 1 : -1;
           }
-          if (k === "pass" && s.targetActor) facing = ((s.catchX || s.targetActor.x) >= effPos.x) ? 1 : -1;
-          else if (k === "charge" && s.oppActor) facing = (s.oppActor.x >= effPos.x) ? 1 : -1;
-          else facing = (s.ex >= effPos.x) ? 1 : -1;
         } else {
-          if (isHome) {
-            animKey = (k === "opp_shot" || k === "shot" || k === "contest") ? "h_block" : "h_def_slide";
+          const appF = Number.isFinite(s.approachFrac) ? s.approachFrac : 0;
+          const inApproach = (appF > 0 && u < appF);
+          const au = appF > 0 ? clamp01((u - appF) / Math.max(0.05, 1 - appF)) : u;
+          if (inApproach) {
+            animKey = isHome ? "h_def_slide" : "a_slide";
+            frame = Math.floor((u / Math.max(0.05, appF)) * 8) % 6;
           } else {
-            if (k === "rebound") animKey = "a_rebound";
-            else if (k === "block") animKey = "a_shot";
-            else if (k === "pass" || k === "steal" || k === "charge") animKey = "a_slide";
-            else animKey = "a_cont";
+            if (isHome) {
+              animKey = (k === "opp_shot" || k === "shot" || k === "contest") ? "h_block" : "h_def_slide";
+            } else {
+              if (k === "rebound") animKey = "a_rebound";
+              else if (k === "block") animKey = "a_shot";
+              else if (k === "pass" || k === "steal" || k === "charge") animKey = "a_slide";
+              else animKey = "a_cont";
+            }
+            frame = Math.min(7, Math.floor(au * 8));
           }
-          frame = Math.min(7, Math.floor(u * 8));
           facing = (s.actor ? (s.actor.x >= effPos.x ? 1 : -1) : (s.sx >= effPos.x ? 1 : -1));
         }
         if (!isPassReceiver) {
@@ -754,23 +796,32 @@
             jumpLift = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * (pt.meterPx * 0.76) : 0;
             if (frame === 1 || frame === 6) squashSy = 0.94;
           } else if (animKey === "h_dunk") {
-            jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.5) / 5.0) * Math.PI) * (pt.meterPx * 1.52) : 0;
-            if (frame === 1 || frame === 7) squashSy = 0.92;
+            // Dunk jumpLift is solved via exact Inverse Kinematics below to lock Frame 4 hand onto Rim!
+            if (frame === 1 || frame === 7) squashSy = 0.91;
           } else if (animKey === "h_layup" || animKey === "a_layup" || animKey === "h_rebound" || animKey === "a_rebound" || animKey === "h_block") {
             jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.8) / 4.5) * Math.PI) * (pt.meterPx * 1.08) : 0;
             if (frame === 1 || frame === 7) squashSy = 0.94;
           }
         }
-      } else if (isQte && p.isUser && Match.qte && !Match.qte.awaitingStart && Match.qte.type === "SHOT_ARC") {
-        // Real-time QTE-Synced Jumper Gather & Elevation!
-        // As white bar climbs 0.0 -> 0.5 (green apex), protagonist bends knees and rises to release apex!
-        animKey = "h_shot";
-        const qPos = clamp01(Match.qte.pos || 0);
-        const rise = qPos <= 0.55 ? (qPos / 0.55) : Math.max(0.55, 1 - (qPos - 0.55) * 0.8);
-        frame = Math.min(4, Math.floor(rise * 4.4));
-        jumpLift = rise > 0.35 ? Math.sin(clamp01((rise - 0.35) / 0.65) * Math.PI * 0.5) * (pt.meterPx * 0.62) : 0;
-        if (rise <= 0.35) squashSy = 0.95;
-        facing = 1;
+      } else if (isQte && p.isUser) {
+        // Poised Pre-Action Ready Stance during QTE (NO premature jumping or running!)
+        const sel = Match.selectedAction || {};
+        if (sel.side === "DEFENSE") {
+          animKey = "h_def_slide"; frame = 0;
+          facing = (Match.rivalPlayer && Match.rivalPlayer.x < p.x) ? -1 : 1;
+        } else if (sel.statType === "ASSIST" || sel.statType === "PASS") {
+          animKey = "h_pass"; frame = 0; facing = 1;
+        } else if (sel.statType === "OREB_PUTBACK") {
+          animKey = "h_rebound"; frame = 0; facing = 1;
+        } else {
+          const curZ = getCourtZone(p.x, p.y, true);
+          const willDrive = (sel.zone === "PAINT") || (sel.zone && curZ !== sel.zone);
+          animKey = willDrive ? "h_dribble" : "h_shot";
+          frame = 0;
+          facing = 1;
+        }
+        jumpLift = 0;
+        squashSy = 0.955 + 0.014 * Math.sin(nowS * 5.8);
       } else if (isBgShooter && Match.bgShotAnim) {
         const bu = clamp01(Match.bgShotAnim.t / Math.max(0.1, Match.bgShotAnim.dur));
         animKey = isHome ? (Match.bgShotAnim.kind === "layup" ? "h_layup" : "h_shot") : (Match.bgShotAnim.kind === "layup" ? "a_layup" : "a_shot");
@@ -878,6 +929,48 @@
         }
       }
       p._facing = facing;
+      // Exact Inverse-Kinematics Rim Lock for Dunk (solo & assist):
+      // Guarantees Frame 4 smashing hand [0.85, 0.56] lands DEAD-CENTER on the orange rim (RIM_R / RIM_L)!
+      if (animKey === "h_dunk" && VFX) {
+        const isRightDunk = (sAnim && sAnim.kind === "pass") ? true : (!sAnim || sAnim.ex > 0.5);
+        const tRim = isRightDunk ? VFX.RIM_R : VFX.RIM_L;
+        const rimPxX = dx + tRim.u * dw;
+        const rimPxY = dy + tRim.v * dh;
+        const slamHandU = HANDS.h_dunk[4][0];
+        const slamHandV = HANDS.h_dunk[4][1];
+        const slamPxX = rimPxX - facing * (slamHandU - 0.5) * drawW;
+        const slamLift = Math.max(pt.meterPx * 0.92, (py - rimPxY) + (slamHandV - FOOT_R) * drawH);
+        let dunkPhase = 0;
+        if (sAnim) {
+          if (isPassReceiver) {
+            dunkPhase = clamp01((uAnim - 0.46) / 0.54);
+          } else {
+            const appF = Number.isFinite(sAnim.approachFrac) ? sAnim.approachFrac : 0;
+            dunkPhase = appF > 0 ? clamp01((uAnim - appF) / Math.max(0.05, 1 - appF)) : uAnim;
+          }
+        }
+        // Horizontal lock: glide smoothly onto slamPxX by Frame 4 (dunkPhase 0.52), hold on slam, then land
+        if (dunkPhase >= 0.16 && dunkPhase <= 0.88) {
+          const lockW = dunkPhase < 0.50
+            ? easeOutCubic((dunkPhase - 0.16) / 0.34)
+            : (dunkPhase <= 0.62 ? 1.0 : (1.0 - easeOutCubic((dunkPhase - 0.62) / 0.26) * 0.35));
+          px = px + (slamPxX - px) * lockW;
+        }
+        // Vertical arc: crouch F0-1 -> explosive rise F2-3 -> EXACT rim height at F4 (0.50..0.58) -> smooth land F5-7
+        if (dunkPhase < 0.18) {
+          jumpLift = 0;
+        } else if (dunkPhase < 0.50) {
+          const tRise = (dunkPhase - 0.18) / 0.32;
+          jumpLift = Math.sin(tRise * Math.PI * 0.5) * slamLift;
+        } else if (dunkPhase <= 0.60) {
+          jumpLift = slamLift;
+        } else if (dunkPhase < 0.90) {
+          const tFall = (dunkPhase - 0.60) / 0.30;
+          jumpLift = Math.cos(tFall * Math.PI * 0.5) * slamLift;
+        } else {
+          jumpLift = 0;
+        }
+      }
 
       if (VFX && p._moving && p._spd > 0.14 && Math.random() < 0.10) {
         VFX.spawnDust(px, py);
@@ -947,20 +1040,25 @@
         showHeld = (bu < 0.36);
       } else if (sAnim) {
         const k = sAnim.kind || "shot";
+        const appF = Number.isFinite(sAnim.approachFrac) ? sAnim.approachFrac : 0;
+        const auAnim = appF > 0 ? clamp01((uAnim - appF) / Math.max(0.05, 1 - appF)) : uAnim;
         if (k === "pass" && sAnim.made && sAnim.targetActor) {
-          const rel2T = sAnim.finishKind === "dunk" ? 0.76 : (sAnim.finishKind === "layup" ? 0.72 : 0.68);
+          // For assist dunk, receiver slams at Frame 4 (su = 0.52 -> uAnim = 0.46 + 0.54*0.52 = 0.74)
+          const rel2T = sAnim.finishKind === "dunk" ? 0.74 : (sAnim.finishKind === "layup" ? 0.72 : 0.68);
           if (isShotActor && uAnim < 0.24) showHeld = true;
           else if (isPassReceiver && uAnim >= 0.46 && uAnim < rel2T) showHeld = true;
+        } else if (appF > 0 && uAnim < appF && isShotActor) {
+          showHeld = true;
         } else if (k === "dunk" && isShotActor) {
-          showHeld = (uAnim < 0.62);
+          showHeld = (auAnim < 0.52);
         } else if (k === "layup" && isShotActor) {
-          showHeld = (uAnim < 0.52);
+          showHeld = (auAnim < 0.52);
         } else if (k === "steal" && sAnim.made && isShotActor) {
-          showHeld = (uAnim >= 0.20 && uAnim < 0.68);
+          showHeld = (auAnim >= 0.20 && auAnim < 0.68);
         } else if ((k === "steal" || k === "charge" || k === "block") && sAnim.blocked) {
-          if (isShotOpp && uAnim < 0.34) showHeld = true;
+          if (isShotOpp && auAnim < 0.34) showHeld = true;
         } else if (isShotActor) {
-          showHeld = (uAnim < 0.38);
+          showHeld = (auAnim < 0.38);
         }
       }
 
@@ -1085,7 +1183,7 @@
       const br = Math.max(5.5, fp.meterPx * 0.145);
       drawBallTrail(pos.x, pos.y, br);
       VFX.drawBall(ctx, IMGS.ball, pos.x, pos.y, fp.y + 1, br, nowS * 14, false);
-    } else if (Match.shotAnim && VFX) {
+    } else if (Match.shotAnim && VFX && !heldBall) {
       const s = Match.shotAnim;
       const u = clamp01(s.t / Math.max(0.1, s.dur));
       const k = s.kind || "shot";
@@ -1156,8 +1254,12 @@
       const rimTargetU = s.made ? targetRim.u : (targetRim.u + (isRightRim ? -0.011 : 0.011));
       const rimTargetV = s.made ? targetRim.v : (targetRim.v - 0.005);
 
+      const appF = Number.isFinite(s.approachFrac) ? s.approachFrac : 0;
+      const isDunkFinish = (k === "dunk" || (k === "pass" && s.made && s.finishKind === "dunk"));
+      const dunkSlamU = (k === "pass") ? 0.74 : (appF + (1 - appF) * 0.52);
+
       if (k === "pass" && s.made && s.targetActor) {
-        const rel2T = s.finishKind === "dunk" ? 0.76 : (s.finishKind === "layup" ? 0.72 : 0.68);
+        const rel2T = s.finishKind === "dunk" ? 0.74 : (s.finishKind === "layup" ? 0.72 : 0.68);
         if (u < 0.46) {
           flyU = clamp01((u - 0.24) / 0.22);
           startX = s._relU !== undefined ? (dx + s._relU * dw) : sp.x;
@@ -1174,33 +1276,42 @@
           startY = s._rel2V !== undefined ? (dy + s._rel2V * dh) : (ep.y - sp.meterPx * 1.6);
           endX = dx + VFX.RIM_R.u * dw;
           endY = dy + VFX.RIM_R.v * dh;
-          peakAbove = s.finishKind === "dunk" ? dh * 0.012 : (s.finishKind === "layup" ? dh * 0.075 : dh * 0.175);
+          peakAbove = s.finishKind === "dunk" ? dh * 0.01 : (s.finishKind === "layup" ? dh * 0.075 : dh * 0.175);
           const relFloor = getAnimCourtPos(s.targetActor, s, rel2T);
           floorPt = proj(relFloor.x + (0.91 - relFloor.x) * flyU, relFloor.y + (0.44 - relFloor.y) * flyU);
         }
       } else {
-        const relT = (k === "dunk") ? 0.62 : (k === "layup" ? 0.52 : (k === "steal" && s.made ? 0.68 : (s.blocked ? 0.34 : 0.38)));
+        const relBase = (k === "dunk") ? 0.52 : (k === "layup" ? 0.52 : (k === "steal" && s.made ? 0.68 : (s.blocked ? 0.34 : 0.38)));
+        const relT = appF + (1 - appF) * relBase;
         flyU = clamp01((u - relT) / Math.max(0.08, 1 - relT));
         startX = s._relU !== undefined ? (dx + s._relU * dw) : sp.x;
         startY = s._relV !== undefined ? (dy + s._relV * dh) : (sp.y - sp.meterPx * 1.7);
         endX = isDeflected ? ep.x : (dx + rimTargetU * dw);
         endY = isDeflected ? (ep.y - sp.meterPx * 0.55) : (dy + rimTargetV * dh);
         peakAbove = isDeflected ? dh * 0.07 : (k === "dunk" ? dh * 0.01 : (k === "layup" || (k === "steal" && s.made) ? dh * 0.075 : dh * 0.175));
+        const launchX = Number.isFinite(s.takeoffX) ? s.takeoffX : s.sx;
+        const launchY = Number.isFinite(s.takeoffY) ? s.takeoffY : s.sy;
         const endFloorX = isDeflected ? s.ex : (s.ex > 0.5 ? 0.91 : 0.09);
         const endFloorY = isDeflected ? s.ey : 0.44;
-        floorPt = proj(s.sx + (endFloorX - s.sx) * flyU, s.sy + (endFloorY - s.sy) * flyU);
+        floorPt = proj(launchX + (endFloorX - launchX) * flyU, launchY + (endFloorY - launchY) * flyU);
       }
 
-      const bPos = evalParabola(startX, startY, endX, endY, peakAbove, flyU);
-      const trailRGB = isDeflected
-        ? (s.made === false && k === "pass" ? "239, 68, 68" : "125, 211, 252")
-        : (s.made
-          ? (isRightRim ? ((Match.isZone || Match.makeStreak >= 2 || k === "dunk" || s.finishKind === "dunk" || s.pts === 3) ? "250, 204, 21" : "251, 146, 60") : "244, 63, 94")
-          : "148, 163, 184");
-      drawBallTrail(bPos.x, bPos.y, br, trailRGB);
-      VFX.drawBall(ctx, IMGS.ball, bPos.x, bPos.y, floorPt.y + 1, br, nowS * 14, false);
+      // Draw in-flight ball ONLY when not yet dropped through net by Frame-4 dunk slam!
+      if (!s._rimVfxFired && (!isDunkFinish || u < dunkSlamU)) {
+        const bPos = evalParabola(startX, startY, endX, endY, peakAbove, flyU);
+        const trailRGB = isDeflected
+          ? (s.made === false && k === "pass" ? "239, 68, 68" : "125, 211, 252")
+          : (s.made
+            ? (isRightRim ? ((Match.isZone || Match.makeStreak >= 2 || isDunkFinish || s.pts === 3) ? "250, 204, 21" : "251, 146, 60") : "244, 63, 94")
+            : "148, 163, 184");
+        drawBallTrail(bPos.x, bPos.y, br, trailRGB);
+        VFX.drawBall(ctx, IMGS.ball, bPos.x, bPos.y, floorPt.y + 1, br, nowS * 14, false);
+      }
 
-      if (s.t >= s.dur) {
+      // Trigger rim impact IMMEDIATELY at Frame 4 for dunks (u >= dunkSlamU), or at s.t >= s.dur for shots/layups!
+      const shouldFireRim = !s._rimVfxFired && ((isDunkFinish && u >= dunkSlamU) || s.t >= s.dur);
+      if (shouldFireRim) {
+        s._rimVfxFired = true;
         // EXACT RIM-CONTACT SYNCHRONIZATION: Commit deferred score + play synced swish/dunk/clank SFX right now!
         if (typeof s.onRimImpact === "function" && !s._rimImpactFired) {
           s._rimImpactFired = true;
@@ -1291,6 +1402,9 @@
           if (s.actor && s.actor.isUser && k !== "pass") triggerCelebration(1.0);
         }
         VFX.spawnImpactRing(endX, endY, isDeflected ? "#38BDF8" : (s.made ? (isRightRim ? "#FACC15" : "#EF4444") : "#FDBA74"), s.made ? (isDunkFinish ? 48 : 36) : 26);
+        ballTrail.length = 0;
+      }
+      if (s.t >= s.dur) {
         commitAnimEndPositions(s);
         Match.shotAnim = null;
         ballTrail.length = 0;
@@ -1327,7 +1441,8 @@
         Match.bgShotAnim = null;
         ballTrail.length = 0;
       }
-    } else if (dropBall && VFX) {
+    }
+    if (dropBall && VFX) {
       const db = dropBall;
       db.life -= stepDt;
       const inNet = (db.y - (dy + dh * 0.4089)) < dh * 0.055;
