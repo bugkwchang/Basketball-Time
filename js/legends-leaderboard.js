@@ -10,8 +10,8 @@
   // 路徑：Supabase Dashboard -> Project Settings -> API
   // ==========================================================================
   const SUPABASE_CONFIG = {
-    URL: "",        // 例："https://xxxxxxxxxxxx.supabase.co"
-    ANON_KEY: "",   // 例："eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    URL: "https://ahrqkjvimspbezcyvmgo.supabase.co",
+    ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFocnFranZpbXNwYmV6Y3l2bWdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDc5MzQsImV4cCI6MjExMjkyMzkzNH0.NsIJpUa_4Zn1Qe3b-0nGiIo7IsoOAA9cRUZFbXaadSI",
     RULESET_VERSION: "legends_v1"
   };
 
