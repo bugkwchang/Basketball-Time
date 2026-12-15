@@ -7054,7 +7054,7 @@
     }
 
     function saveMatchCheckpoint(force = false) {
-      if (window.BTUI && BTUI.isTutorialActive()) return;
+      if ((window.BTUI && BTUI.isTutorialActive()) || Match._legendsCupMode) return;
       const now = Date.now();
       if (!force && now - _lastCpSaveMs < 1500) return;
       const snap = buildMatchSnapshot();
@@ -7354,6 +7354,127 @@
       triggerTipoffAlwaysOnSkillCutIns();
       saveMatchCheckpoint(true);
     }
+
+
+    // ---------- 經典傳奇盃：真實 5v5 比賽引擎橋接（不污染生涯存檔） ----------
+    window.BTLaunchLegendsMatch = function (cfg) {
+      if (!cfg) return;
+      clearToast();
+      clearPendingEventTimer();
+      if (typeof hideSkillPopover === "function") hideSkillPopover();
+      const evModal = document.getElementById("eventModal"); if (evModal) evModal.classList.add("hidden");
+      const apModal = document.getElementById("apReminderModal"); if (apModal) apModal.classList.add("hidden");
+      const _fsReset = document.getElementById("btnFastSim"); if (_fsReset) _fsReset.disabled = false;
+
+      // 保存目前生涯狀態與來源畫面，完賽後完整還原
+      const prevActiveViews = Array.from(document.querySelectorAll(".view-section.active")).map(el => el.id);
+      const prevPlayer = Season.player;
+      const prevUserRoster = Season.userRoster;
+      const prevCoachTrust = Season.coachTrust;
+      const prevLeagueId = Season.leagueId;
+
+      const userClone = JSON.parse(JSON.stringify(cfg.userPlayerSnapshot.rawPlayer || cfg.userPlayerSnapshot));
+      userClone.name = cfg.userPlayerSnapshot.name;
+      userClone.pos = cfg.userPlayerSnapshot.pos;
+      userClone.ovr = cfg.userPlayerSnapshot.ovr;
+      userClone.num = cfg.userPlayerSnapshot.num || 23;
+      userClone.skills = Array.isArray(cfg.userPlayerSnapshot.skills) ? cfg.userPlayerSnapshot.skills.slice() : [];
+      userClone.attrs = Object.assign({}, cfg.userPlayerSnapshot.attrs || {});
+      userClone.condition = 100;
+      userClone.injury = 0;
+
+      const builtHome = (cfg.homeRoster || []).map(p => p.isUser ? Object.assign({}, p) : generateNpcProfile(p));
+      const builtAway = (cfg.awayRoster || []).map(p => generateNpcProfile(p));
+
+      Season.player = userClone;
+      Season.userRoster = builtHome;
+      Season.coachTrust = 92;
+
+      const legendsLeagueObj = {
+        id: "legends_cup",
+        name: "經典傳奇盃",
+        shortName: "傳奇盃",
+        quarterMinutes: 6,
+        otMinutes: 3,
+        level: 6
+      };
+
+      Match._legendsCupMode = true;
+      Match._onLegendsMatchComplete = cfg.onComplete || null;
+      Match._legendsRestore = () => {
+        Season.player = prevPlayer;
+        Season.userRoster = prevUserRoster;
+        Season.coachTrust = prevCoachTrust;
+        Season.leagueId = prevLeagueId;
+        prevActiveViews.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("active");
+        });
+      };
+
+      Match.league = legendsLeagueObj;
+      Match.homeName = cfg.homeName || "經典傳奇隊";
+      Match.awayName = cfg.awayName || "歷史強敵";
+      Match.isHomeGame = true;
+      if (window.BTUI && typeof BTUI.resetTutorialFlag === "function") BTUI.resetTutorialFlag();
+      Match._historyView = null;
+
+      Match.homeTeam = builtHome.map(p => createPlayer(p, "HOME"));
+      Match.awayTeam = builtAway.map(p => createPlayer(p, "AWAY"));
+      Match.userPlayer = Match.homeTeam.find(p => p.isUser) || Match.homeTeam[1];
+      Match.rivalPlayer = Match.awayTeam.find(p => p.isRival) || Match.awayTeam[2];
+      Match.userPlayer.stamina = 100;
+      Match.userPlayer.maxStaminaCap = 100;
+
+      Match.quarter = 1;
+      Match.timeLeftSec = legendsLeagueObj.quarterMinutes * 60;
+      Match.homeScore = 0;
+      Match.awayScore = 0;
+      Match.qScoresHome = [0, 0, 0, 0];
+      Match.qScoresAway = [0, 0, 0, 0];
+      Match.benchReason = Match.userPlayer.onFloor ? "" : "超級第六人待命";
+      Match.totalGameSec = 0;
+      Match.tension = 48;
+      Match.cooldownSec = 0;
+      Match.userSubCooldownSec = Match.userPlayer.onFloor ? 120 : 60;
+      Match.rivalHardTriggersThisQ = 0;
+      Match.makeStreak = 0;
+      Match.missStreak = 0;
+      Match.perfectStreak = 0;
+      Match.perfectsTotal = 0;
+      Match.isZone = false;
+      Match.zonePossessionsLeft = 0;
+      Match.zoneGauge = 0;
+      Match.zoneUsedCount = 0;
+      Match.isGrit = false;
+      Match.playingThroughInjury = false;
+      Match.recentActionIds = [];
+      Match.commHistory = [];
+      Match.shotAnim = null;
+      Match.activeScenario = null;
+      Match.pendingPostCutIn = null;
+      Match.activeCutIn = null;
+      Match.cutinQueue = [];
+      Match.announcedSkills = new Set();
+      Match.coachFocus = null;
+
+      const pbp = document.getElementById("pbpLog"); if (pbp) pbp.innerHTML = "";
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.getElementById("viewMatch").classList.add("active");
+      const boxModal = document.getElementById("boxScoreModal"); if (boxModal) boxModal.classList.add("hidden");
+      setDockMode("NONE");
+      resizeCanvas();
+
+      Match.fastSimming = false;
+      Match._doghouseWarned = false;
+      const fbtn = document.getElementById("btnFastSimMatch"); if (fbtn) fbtn.disabled = false;
+      Match.phase = "PLAYING";
+      Match.simAccumulator = 0;
+      SoundFX.whistle();
+      broadcast(`🏆 經典傳奇盃【${cfg.roundName || "淘汰賽"}】開打！${Match.homeName} 正面強碰 ${Match.awayName}（王牌：${Match.rivalPlayer ? Match.rivalPlayer.name : ""}）！`, true);
+      updateHUD();
+      triggerTipoffAlwaysOnSkillCutIns();
+    };
 
     function getLiveContext(shotZone = "MID", possession = "OFFENSE") {
       const u = Match.userPlayer;
@@ -7915,6 +8036,40 @@
         Match.fastSimming = false;
         Match.phase = "ENDED"; setDockMode("NONE"); updateHUD();
         const fbtn = document.getElementById("btnFastSimMatch"); if (fbtn) fbtn.disabled = true;
+        if (Match._legendsCupMode) {
+          const cb = Match._onLegendsMatchComplete;
+          const restore = Match._legendsRestore;
+          const u = Match.userPlayer || {};
+          const payload = {
+            myScore: Match.homeScore,
+            oppScore: Match.awayScore,
+            won: Match.homeScore > Match.awayScore,
+            pts: u.pts || 0,
+            reb: (u.oreb || 0) + (u.dreb || 0),
+            ast: u.ast || 0,
+            stl: u.stl || 0,
+            blk: u.blk || 0,
+            fgm: u.fgm || 0,
+            fga: u.fga || 0,
+            tpm: u.tpm || 0,
+            tpa: u.tpa || 0,
+            qtePerfects: Match.perfectsTotal || 0,
+            mvpName: bestP ? bestP.name : "",
+            mvpTeam: mvpTeamName,
+            mvpLine: mvpLine,
+            userIsMvp: Boolean(bestP && bestP.isUser)
+          };
+          Match._legendsCupMode = false;
+          Match._onLegendsMatchComplete = null;
+          Match._legendsRestore = null;
+          if (typeof restore === "function") restore();
+          setTimeout(() => {
+            const vm = document.getElementById("viewMatch");
+            if (vm) vm.classList.remove("active");
+            if (typeof cb === "function") cb(payload);
+          }, 650);
+          return;
+        }
         const g = Season.schedule[Season.currentRoundIdx];
         if (g && !g.played) {
           g.played = true; g.userScore = Match.homeScore; g.oppScore = Match.awayScore;
@@ -12853,7 +13008,7 @@
       bootGame();
     });
   </script>
-  <script src="./js/legends-leaderboard.js?v=3.2.0"></script>
-  <script src="./js/legends-cup.js?v=3.2.0"></script>
+  <script src="./js/legends-leaderboard.js?v=3.2.1"></script>
+  <script src="./js/legends-cup.js?v=3.2.1"></script>
 </body>
 </html>
