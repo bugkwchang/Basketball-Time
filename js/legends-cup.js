@@ -1,10 +1,5 @@
 /**
- * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.1 — 真實 5v5 比賽引擎整合版)
- * 特色：
- * 1. 嚴格唯讀讀取 BasketballTimeDB 3 個存檔槽（完整保留 12 項屬性與已解鎖技能，支援現役與退役任何角色）
- * 2. 8 支歷史最強經典隊伍，內建一鍵切換「真實球星名 ⇄ 架空傳奇名」
- * 3. 直接呼叫主遊戲真實 5v5 比賽引擎（viewMatch / match-v3 / 漫畫必殺技 / 實戰 QTE / 快速模擬），零污染原本生涯存檔
- * 4. 串接 BTLegendsLeaderboard（Supabase 全服總榜 / 下克上榜 / 各隊王座 / 離線補傳）
+ * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.2 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
  */
 (function (global) {
   "use strict";
@@ -186,7 +181,7 @@
     if (Number.isFinite(Number(p.ovr)) && Number(p.ovr) >= 40) {
       return clamp(Math.round(Number(p.ovr)), 40, 99);
     }
-    const attrs = p.attrs || p.stats || p;
+    const attrs = p.stats || p.attrs || p;
     const keys = ["threePt", "midRange", "inside", "playmaking", "perimDef", "intDef", "rebound", "speed", "vertical", "strength", "iq", "grit"];
     let sum = 0, cnt = 0;
     keys.forEach((k) => {
@@ -199,11 +194,11 @@
     const p = raw.player;
     const ovr = calcOvrFromPlayer(p);
     const pos = ["PG", "SG", "SF", "PF", "C"].includes(p.pos) ? p.pos : "SG";
-    const srcAttrs = p.attrs || p.stats || p;
+    const srcStats = p.stats || p.attrs || p;
     const attrKeys = ["threePt", "midRange", "inside", "playmaking", "perimDef", "intDef", "rebound", "speed", "vertical", "strength", "iq", "grit"];
-    const attrs = {};
+    const stats = {};
     attrKeys.forEach((k) => {
-      attrs[k] = clamp(Math.round(Number(srcAttrs[k]) || ovr), 40, 99);
+      stats[k] = clamp(Math.round(Number(srcStats[k]) || ovr), 40, 99);
     });
     const skills = Array.isArray(p.skills) ? p.skills.slice() : [];
     const retired = !!(raw.retired || raw.isRetired || (raw.age && raw.age >= 38));
@@ -220,7 +215,8 @@
       retired,
       skillsCount: skills.length,
       skills,
-      attrs,
+      stats,
+      attrs: Object.assign({}, stats),
       rawPlayer: JSON.parse(JSON.stringify(p))
     };
   }
@@ -267,12 +263,12 @@
     }
 
     if (slots.length === 0) {
-      const guestAttrs = { threePt: 80, midRange: 79, inside: 78, playmaking: 76, perimDef: 76, intDef: 70, rebound: 72, speed: 80, vertical: 79, strength: 74, iq: 78, grit: 81 };
+      const guestStats = { threePt: 80, midRange: 79, inside: 78, playmaking: 76, perimDef: 76, intDef: 70, rebound: 72, speed: 80, vertical: 79, strength: 74, iq: 78, grit: 81 };
       slots.push({
         slot: 0, isGuest: true, name: "傳奇試煉新星", num: 7, pos: "SG", ovr: 78, age: 19, heightCm: 193,
         leagueLabel: "免存檔快速試玩（建立生涯後可帶自創角色上陣）",
-        retired: false, skillsCount: 1, skills: ["deadeye_three_t4"], attrs: guestAttrs,
-        rawPlayer: Object.assign({ name: "傳奇試煉新星", num: 7, pos: "SG", ovr: 78, age: 19, heightCm: 193, skills: ["deadeye_three_t4"], attrs: guestAttrs }, guestAttrs)
+        retired: false, skillsCount: 1, skills: ["deadeye_three_t4"], stats: guestStats, attrs: Object.assign({}, guestStats),
+        rawPlayer: { name: "傳奇試煉新星", num: 7, pos: "SG", ovr: 78, age: 19, heightCm: 193, skills: ["deadeye_three_t4"], stats: Object.assign({}, guestStats) }
       });
     }
     return slots;
@@ -280,9 +276,9 @@
 
   const CUP = {
     leagueData: null,
-    rosterMode: "real", // "real" | "fictional"
-    tab: "play",        // "play" | "leaderboard"
-    stage: "setup",     // "setup" | "bracket" | "postmatch" | "result"
+    rosterMode: "real",
+    tab: "play",
+    stage: "setup",
     slots: [],
     selectedSlotIdx: 0,
     selectedTeamId: "det04",
@@ -391,73 +387,84 @@
     return b.final;
   }
 
-  // 把經典隊伍轉換成主遊戲 5v5 引擎所需的標準陣容（5 先發 + 3 替補）
+  // 依據球星真實 12 項能力精算場上數據分配權重（讓 Rodman/大班狂抓板火鍋、Magic 狂刷助攻、Curry/Klay 飆三分）
+  function computePlayerWeights(st, pos) {
+    const s = st || {};
+    const reb = Number(s.rebound || 75);
+    const play = Number(s.playmaking || 75);
+    const pdef = Number(s.perimDef || 75);
+    const idef = Number(s.intDef || 75);
+    const posReb = (pos === "C" || pos === "PF") ? 0.08 : 0;
+    const posAst = pos === "PG" ? 0.10 : 0;
+    const posBlk = (pos === "C" || pos === "PF") ? 0.12 : 0;
+    return {
+      rebW: Number(clamp(0.08 + Math.max(0, reb - 55) * 0.0055 + posReb, 0.08, 0.42).toFixed(3)),
+      astW: Number(clamp(0.08 + Math.max(0, play - 55) * 0.0065 + posAst, 0.08, 0.44).toFixed(3)),
+      stlW: Number(clamp(0.10 + Math.max(0, pdef - 55) * 0.0045, 0.10, 0.36).toFixed(3)),
+      blkW: Number(clamp(0.04 + Math.max(0, idef - 55) * 0.0075 + posBlk, 0.04, 0.46).toFixed(3))
+    };
+  }
+
+  // 完整 8 人真實歷史陣容（無任何無名隊友），保留 100% 真實 12 項 stats 與專屬 skills
   function buildEngineRoster(team, userSlot, roleType, isAway) {
     const posOrder = ["PG", "SG", "SF", "PF", "C"];
-    const baseList = team.roster.map((pl, idx) => ({
-      num: pl.jersey || (idx + 1),
-      name: getPlayerName(pl),
-      pos: pl.pos,
-      role: idx < 5 ? "STARTER" : "BENCH",
-      ovr: pl.ovr,
-      threePt: pl.threePt,
-      inside: pl.inside,
-      playmaking: pl.playmaking,
-      perimDef: pl.def,
-      intDef: pl.def,
-      grit: pl.clutch,
-      isRival: false
-    }));
-
-    // 補齊第 8 人板凳（確保 5v5 替補輪換完整）
-    if (baseList.length < 8) {
-      baseList.push({
-        num: 12,
-        name: `${getTeamName(team, true)}輪換`,
-        pos: "PF",
-        role: "BENCH",
-        ovr: Math.max(76, team.power - 15)
-      });
-    }
+    const baseList = team.roster.map((pl, idx) => {
+      const st = Object.assign({}, pl.stats || {});
+      const w = computePlayerWeights(st, pl.pos);
+      return Object.assign({
+        num: pl.jersey || (idx + 1),
+        name: getPlayerName(pl),
+        pos: pl.pos,
+        role: idx < 5 ? "STARTER" : "BENCH",
+        ovr: pl.ovr,
+        heightCm: pl.heightCm || 196,
+        stats: st,
+        skills: Array.isArray(pl.skills) ? pl.skills.slice() : [],
+        isRival: false,
+        _legendsExactProfile: true
+      }, w, st);
+    });
 
     if (isAway) {
-      // 標記對手最強超巨為宿敵王牌
       let aceIdx = 0;
       baseList.forEach((p, idx) => { if (p.ovr > baseList[aceIdx].ovr) aceIdx = idx; });
       baseList[aceIdx].isRival = true;
       return baseList;
     }
 
-    // 主隊：將玩家存檔角色加入陣容
-    const userObj = Object.assign({}, userSlot.rawPlayer, {
+    const userStats = Object.assign({}, userSlot.stats || userSlot.attrs || {});
+    const uw = computePlayerWeights(userStats, userSlot.pos);
+    const userObj = Object.assign({}, userSlot.rawPlayer, uw, userStats, {
       name: userSlot.name,
       num: userSlot.num || 23,
       pos: userSlot.pos,
       ovr: userSlot.ovr,
+      heightCm: userSlot.heightCm || 192,
       role: roleType === "sixth_man" ? "BENCH" : "STARTER",
       isUser: true,
-      skills: userSlot.skills.slice(),
-      attrs: Object.assign({}, userSlot.attrs)
+      skills: Array.isArray(userSlot.skills) ? userSlot.skills.slice() : [],
+      stats: userStats,
+      attrs: Object.assign({}, userStats),
+      _legendsExactProfile: true
     });
-    // 確保 12 項屬性在頂層與 attrs 都可讀取
-    Object.keys(userSlot.attrs).forEach((k) => { userObj[k] = userSlot.attrs[k]; });
 
     if (roleType === "sixth_man") {
-      // 取代第 6 人（首位替補）
+      // 保留前 7 位經典球星，玩家作為第 6 人取代第 8 位替補
+      baseList[7] = baseList[5];
       baseList[5] = userObj;
     } else {
-      // 取代同位置先發，原本該位置先發退居第六人
+      // 玩家取代同位置先發，原本該位置先發退居第六人（隊友依然全是有名字的歷史球星）
       let replaceIdx = baseList.findIndex((p, i) => i < 5 && p.pos === userSlot.pos);
       if (replaceIdx < 0) replaceIdx = posOrder.indexOf(userSlot.pos);
       if (replaceIdx < 0 || replaceIdx >= 5) replaceIdx = 1;
       const bumped = Object.assign({}, baseList[replaceIdx], { role: "BENCH" });
       baseList[replaceIdx] = userObj;
+      baseList[7] = baseList[5];
       baseList[5] = bumped;
     }
     return baseList;
   }
 
-  // 直接呼叫主遊戲真實 5v5 比賽引擎！
   function launchRealLegendsMatch() {
     const b = CUP.bracket;
     const m = getCurrentPlayerMatchup();
@@ -475,7 +482,6 @@
     const homeRoster = buildEngineRoster(myTeam, b.player, b.roleType, false);
     const awayRoster = buildEngineRoster(oppTeam, null, "starter", true);
 
-    // 暫時隱藏彈窗，讓玩家進入 100% 真實 5v5 比賽畫面（viewMatch）
     const modal = document.getElementById("btLegendsCupModal");
     if (modal) modal.classList.add("hidden");
 
@@ -568,7 +574,6 @@
     };
   }
 
-  // ---------- 畫面渲染 ----------
   function ensureOverlay() {
     let el = document.getElementById("btLegendsCupModal");
     if (!el) {
@@ -665,7 +670,7 @@
       <div class="lc-sec-title"><span>1. 選擇參賽存檔角色（任何進度皆可）</span></div>
       <div class="lc-slot-list">${slotHtml}</div>
 
-      <div class="lc-sec-title"><span>2. 選擇加入的歷史傳奇隊伍（8 選 1）</span></div>
+      <div class="lc-sec-title"><span>2. 選擇加入的歷史傳奇隊伍（完整 8 人實名輪換）</span></div>
       <div class="lc-team-grid">${teamHtml}</div>
 
       <div class="lc-sec-title"><span>3. 隊內定位</span></div>
@@ -683,7 +688,7 @@
       <div class="lc-summary-box">
         <div>出戰組合：<b>${escHtml(selSlot.name)} (OVR ${selSlot.ovr})</b> 加盟 <b>${selTeam.badge} ${escHtml(getTeamName(selTeam))}</b></div>
         <div>預估傳奇積分倍率：<b style="color:#FDE047; font-size:14px;">${mult.toFixed(2)}x</b> ${selSlot.ovr <= 85 ? "（⚡ 符合下克上專屬榜資格！）" : ""}</div>
-        <div style="font-size:11px; color:#93C5FD;">🏀 採用主遊戲真實 5v5 實戰模擬引擎（含必殺技／QTE／快速模擬），不影響生涯存檔</div>
+        <div style="font-size:11px; color:#93C5FD;">🏀 8 人全實名輪換＋真實 12 項屬性與專屬招牌技能，直連主遊戲 5v5 引擎</div>
       </div>
       <button type="button" class="lc-cta primary" id="btnLcStartTourney">🔥 開打 8 強單敗淘汰賽（3 勝奪冠）</button>
     `;
