@@ -7,13 +7,13 @@
   }
 
   const PREP_GUIDE = {
-    SHOT_ARC:       { title: "🎯 弧線出手判定（首次教學）", tip: "白條滑過綠色最高點時，點擊球場或按 SPACE！" },
-    RING_TIMING:    { title: "💥 縮圈精準鎖定（首次教學）", tip: "白圈縮至與金環重疊瞬間，點擊球場或按 SPACE！" },
-    DOUBLE_RING:    { title: "⚡ 二段時機縮圈（首次教學）", tip: "連續鎖定 2 次：① 起跳 → ② 加速終結！" },
-    DOUBLE_TAP:     { title: "💪 連續雙擊搶板（首次教學）", tip: "對準金環連按兩下：① 起跳 → ② 雙手收板！" },
-    DIRECTION_SNAP: { title: "🧭 三路方向判斷（首次教學）", tip: "看準場上金色亮起的方向，立刻點擊或按 ← ↑ →！" },
-    MASH_CLASH:     { title: "💪 極限角力連打（首次教學）", tip: "快速連點球場或下方按鈕，將能量推過白線！" },
-    DUAL_SNAP:      { title: "⚡ 雙點快速鎖定（首次教學）", tip: "依序快速點擊場上 ① → ② 紅點（或按 SPACE）！" }
+    SHOT_ARC:       { title: "🎯 弧線出手判定", tip: "【操作】白條滑過綠色最高點 → 立刻點擊球場或按 SPACE！" },
+    RING_TIMING:    { title: "💥 縮圈精準鎖定", tip: "【操作】白圈縮至與金環重疊瞬間 → 點擊球場或按 SPACE！" },
+    DOUBLE_RING:    { title: "⚡ 二段時機縮圈", tip: "【操作】連續抓準金環 2 次：① 起跳假動作 → ② 加速終結！" },
+    DOUBLE_TAP:     { title: "💪 連續雙擊搶板", tip: "【操作】縮圈對準金環快點 2 下：① 卡位起跳 → ② 高空收板！" },
+    DIRECTION_SNAP: { title: "🧭 三路方向判斷", tip: "【操作】看準金色亮起方向 → 立刻點擊對應方向或按 ← ↑ →！" },
+    MASH_CLASH:     { title: "💪 極限角力連打", tip: "【操作】狂點球場／下方按鈕或連按 SPACE，把能量推過金線！" },
+    DUAL_SNAP:      { title: "⚡ 雙點快速鎖定", tip: "【操作】依序快速點擊場上 ① → ② 紅點（或按 SPACE）！" }
   };
 
   function drawOnCourtQTE(ctx, Match, proj, dx, dy, dw, dh, viewW, viewH) {
@@ -28,31 +28,43 @@
 
     ctx.save();
 
-    // First-time-only On-Court Prep Banner
+    // On-Court Prep Countdown & Clear Operation Guide Banner
     if (q.awaitingStart) {
-      const g = PREP_GUIDE[q.type] || { title: "🎯 動作判定（首次教學）", tip: "準備好後點擊球場或下方按鈕開始！" };
-      const bw = clamp(Math.round(W * 0.84), 240, 396);
-      const bh = 68;
+      const g = PREP_GUIDE[q.type] || { title: "🎯 動作判定", tip: "【操作】準備好後點擊球場或下方按鈕開始！" };
+      const isAuto = !q.isFirstTutorial && Number.isFinite(q.prepTotalSec) && q.prepTotalSec > 0;
+      const leftS = isAuto ? Math.max(0, q.prepLeftSec || 0) : 0;
+      const prog = isAuto ? clamp(leftS / q.prepTotalSec, 0, 1) : 1;
+      const bw = clamp(Math.round(W * 0.88), 252, 412);
+      const bh = isAuto ? 76 : 70;
       const bx = (W - bw) * 0.5;
       const by = clamp(H - bh - 12, 12, H - bh - 8);
 
       ctx.save();
-      ctx.shadowColor = "rgba(250, 204, 21, 0.45)";
+      ctx.shadowColor = "rgba(250, 204, 21, 0.48)";
       ctx.shadowBlur = 16;
-      ctx.fillStyle = "rgba(12, 16, 28, 0.92)";
+      ctx.fillStyle = "rgba(12, 16, 28, 0.94)";
       ctx.strokeStyle = "#FACC15";
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
       ctx.restore();
 
+      const badgeTxt = isAuto ? `⏱ 預備 ${leftS.toFixed(1)}s` : "首次教學 · 點擊開始";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = "#FACC15";
-      ctx.font = `900 ${clamp(Math.round(W * 0.035), 13, 15.5)}px "Noto Sans TC", sans-serif`;
-      ctx.fillText(g.title, W * 0.5, by + 20, bw - 20);
+      ctx.font = `900 ${clamp(Math.round(W * 0.036), 13.5, 16)}px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`${g.title}  ·  ${badgeTxt}`, W * 0.5, by + 22, bw - 20);
 
       ctx.fillStyle = "#FAF7F0";
-      ctx.font = `800 ${clamp(Math.round(W * 0.029), 11, 13.5)}px "Noto Sans TC", sans-serif`;
-      ctx.fillText(g.tip, W * 0.5, by + 46, bw - 20);
+      ctx.font = `800 ${clamp(Math.round(W * 0.030), 11.5, 13.5)}px "Noto Sans TC", sans-serif`;
+      ctx.fillText(g.tip, W * 0.5, by + 48, bw - 20);
+
+      if (isAuto) {
+        const barX = bx + 14, barY = by + bh - 11, barW = bw - 28, barH = 5;
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 3); ctx.fill();
+        ctx.fillStyle = leftS <= 0.45 ? "#4ADE80" : "#FACC15";
+        ctx.beginPath(); ctx.roundRect(barX, barY, Math.max(4, barW * prog), barH, 3); ctx.fill();
+      }
       ctx.restore();
       return;
     }

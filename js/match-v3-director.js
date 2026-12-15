@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  const VER = "?v=3.1.1";
+  const VER = "?v=3.1.2";
   const ASSET_URLS = {
     court:       "assets/v30/court_v30_bare_rims.webp",
     ball:        "assets/v30/anime_ball.webp",
