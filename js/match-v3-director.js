@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  const VER = "?v=3.1.2";
+  const VER = "?v=3.1.3";
   const ASSET_URLS = {
     court:       "assets/v30/court_v30_bare_rims.webp",
     ball:        "assets/v30/anime_ball.webp",
@@ -1552,16 +1552,7 @@
         }
       }
 
-      if (isBullet) {
-        ctx.fillStyle = `rgba(15, 23, 42, ${(0.82 * focusAlpha).toFixed(3)})`;
-        ctx.strokeStyle = `rgba(250, 204, 21, ${(0.90 * focusAlpha).toFixed(3)})`;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(10, 10, 128, 22, 11); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = `rgba(253, 224, 71, ${focusAlpha.toFixed(3)})`;
-        ctx.font = '900 11px "Noto Sans TC", sans-serif';
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("⏱ 時間凍結 · 主角聚焦", 74, 21.5);
-      }
+      // Top-left freeze text removed per player feedback for cleaner court view
       ctx.restore();
     }
 
