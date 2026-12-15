@@ -1,5 +1,5 @@
 /**
- * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.5 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
+ * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.6 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
  */
 (function (global) {
   "use strict";
@@ -163,6 +163,14 @@
         width: 100%; box-sizing: border-box; padding: 9px 10px;
         border: 2px solid #111827; border-radius: 9px; font-size: 14px; font-weight: 700;
         background: #FFF; color: #111827;
+      }
+      @media (max-width: 390px) {
+        .lc-shell { max-height: 96dvh; border-radius: 12px; }
+        .lc-title { font-size: 14.5px; }
+        .lc-box-strip { gap: 3px; }
+        .lc-box-strip div { padding: 4px 1px; font-size: 9.5px; }
+        .lc-box-strip b { font-size: 12.5px; }
+        .lc-team-grid { gap: 5px; }
       }
     `;
     document.head.appendChild(st);
@@ -893,12 +901,34 @@
         `📊 場均 ${calc.avgPts}分 ${calc.avgReb}板 ${calc.avgAst}助｜淘汰賽：${icons}`,
         `👉 https://bugkwchang.github.io/Basketball-Time/`
       ].join("\n");
+      const copyFallback = (str) => {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      };
       try {
-        await navigator.clipboard.writeText(text);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(text);
+        } else if (!copyFallback(text)) {
+          throw new Error("no_clipboard");
+        }
         if (typeof global.showToast === "function") global.showToast("📋 已複製戰報文字，可直接貼到 Threads / Discord！");
         else alert("已複製戰報文字！");
       } catch (_) {
-        prompt("複製以下戰報文字：", text);
+        if (copyFallback(text)) {
+          if (typeof global.showToast === "function") global.showToast("📋 已複製戰報文字，可直接貼到 Threads / Discord！");
+          else alert("已複製戰報文字！");
+        } else {
+          prompt("複製以下戰報文字：", text);
+        }
       }
     };
 
