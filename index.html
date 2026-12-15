@@ -1612,9 +1612,9 @@
   </div>
 
   <script src="./ui-refactor.js?v=3.0.4"></script>
-  <script src="./js/match-v3-vfx.js?v=3.1.0"></script>
-  <script src="./js/match-v3-qte.js?v=3.1.0"></script>
-  <script src="./js/match-v3-director.js?v=3.1.0"></script>
+  <script src="./js/match-v3-vfx.js?v=3.1.1"></script>
+  <script src="./js/match-v3-qte.js?v=3.1.1"></script>
+  <script src="./js/match-v3-director.js?v=3.1.1"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -8112,37 +8112,8 @@
       if (window.Haptics) window.Haptics.tap();
       Match.selectedAction = card;
       if (card.id !== "act_zone_hidden") { Match.recentActionIds.push(card.id); if (Match.recentActionIds.length > 3) Match.recentActionIds.shift(); }
-      // Pre-Shot Tactical Glide: move shooter & defender into exact legal 2PT/3PT/PAINT spot matching chosen card!
-      const cg = window.MatchV3Director && window.MatchV3Director.CourtGeo;
-      const u = Match.userPlayer;
-      if (cg && u) {
-        if (card.side === "OFFENSE" && (card.zone === "THREE" || card.zone === "MID" || card.zone === "PAINT")) {
-          const isCorner = /底角|corner/i.test((card.name || "") + " " + (card.id || ""));
-          const isLogo = /logo|超遠/i.test((card.name || "") + " " + (card.id || ""));
-          const spot = cg.getShotSpotForZone(u.x, u.y, card.zone, true, { corner: isCorner, logo: isLogo });
-          u.tx = spot.x; u.ty = spot.y;
-          const awayOn = activeLineup(Match.awayTeam);
-          let def = null, bestD = 99;
-          for (const ap of awayOn) {
-            const dd = Math.hypot(ap.x - u.x, ap.y - u.y);
-            if (dd < bestD) { bestD = dd; def = ap; }
-          }
-          if (def) {
-            const ds = cg.clampVisibleCourt(spot.x + 0.055, spot.y);
-            def.tx = ds.x; def.ty = ds.y;
-          }
-          Match._preShotGlideT = 0.30;
-          SoundFX.squeak(0.32);
-        } else if (card.side === "DEFENSE" && Match.rivalPlayer) {
-          const r = Match.rivalPlayer;
-          const defZone = isDefThreeAction(card) ? "THREE" : (card.statType === "BLOCK" || card.statType === "BOXOUT_DREB" ? "PAINT" : "MID");
-          const rSpot = cg.getShotSpotForZone(r.x, r.y, defZone, false);
-          r.tx = rSpot.x; r.ty = rSpot.y;
-          const uSpot = cg.clampVisibleCourt(rSpot.x - 0.055, rSpot.y);
-          u.tx = uSpot.x; u.ty = uSpot.y;
-          Match._preShotGlideT = 0.28;
-        }
-      }
+      // Keep player poised in ready stance during QTE — full approach/drive/step-in runs AFTER QTE completes!
+      Match._preShotGlideT = 0;
       startQTE();
     }
 
@@ -9058,17 +9029,24 @@
           }
         } else {
           u.fga += 1; if (card.pts === 3) u.tpa += 1;
-          // Ensure shooter's launch coordinates are strictly in the legal 2PT/3PT/PAINT zone!
+          // Post-QTE Fluid Approach: if player's QTE stance is outside target zone (e.g. 3PT -> 2PT or perimeter -> paint),
+          // run a smooth drive/step-in/step-back approach phase BEFORE launching the full 8-frame shot/layup/dunk!
+          let takeoffSpot = { x: u.x, y: u.y };
           if (_cg && (card.zone === "THREE" || card.zone === "MID" || card.zone === "PAINT")) {
             const curZ = _cg.getCourtZone(u.x, u.y, true);
-            if (curZ !== card.zone) {
-              const fixSpot = _cg.getShotSpotForZone(u.x, u.y, card.zone, true);
-              u.x = fixSpot.x; u.y = fixSpot.y; u.tx = fixSpot.x; u.ty = fixSpot.y;
+            const isCorner = /底角|corner/i.test((card.name || "") + " " + (card.id || ""));
+            const isLogo = /logo|超遠/i.test((card.name || "") + " " + (card.id || ""));
+            if (curZ !== card.zone || isCorner || isLogo) {
+              takeoffSpot = _cg.getShotSpotForZone(u.x, u.y, card.zone, true, { corner: isCorner, logo: isLogo });
             }
           }
           const _isDunk = isDunkAction(card);
           const _offKind = card.zone === "PAINT" ? (_isDunk ? "dunk" : "layup") : "shot";
           const _isFade = /後仰|撤步|fadeaway|stepback/i.test((card.name || "") + " " + (card.id || ""));
+          const _moveDist = Math.hypot(takeoffSpot.x - u.x, takeoffSpot.y - u.y);
+          const _approachFrac = _moveDist > 0.032 ? Math.min(0.42, Math.max(0.24, _moveDist * 1.55)) : 0;
+          const _baseDur = _isDunk ? 1.02 : (_offKind === "layup" ? 0.90 : 0.86);
+          const _totalDur = _approachFrac > 0 ? Math.min(1.42, _baseDur + _moveDist * 0.95) : _baseDur;
           if (success) {
             u.fgm += 1; if (card.pts === 3) u.tpm += 1; u.pts += card.pts; Match.makeStreak += 1; Match.missStreak = 0;
             let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; and1 = true; }
@@ -9077,7 +9055,7 @@
               addScore("HOME", totalAdd);
               if (_isDunk) SoundFX.dunk(); else SoundFX.swish();
             });
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.94 : (_offKind === "layup" ? 0.88 : 0.86), made: true, kind: _offKind, zone: card.zone, pts: card.pts || 2, and1, fadeaway: _isFade, actor: u, oppActor: r, onRimImpact };
+            Match.shotAnim = { sx: u.x, sy: u.y, takeoffX: takeoffSpot.x, takeoffY: takeoffSpot.y, approachFrac: _approachFrac, defStartX: r ? r.x : 0.8, defStartY: r ? r.y : 0.5, ex: hoopX, ey: 0.45, t: 0, dur: _totalDur, made: true, kind: _offKind, zone: card.zone, pts: card.pts || 2, and1, fadeaway: _isFade, actor: u, oppActor: r, onRimImpact };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : (_isDunk ? `轟炸籃框！#${u.num} ${u.name} 施展【${card.name}】霸氣暴扣拿下 ${card.pts} 分！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`), true);
             splash = {
               art: _isDunk ? "tomahawk_poster" : "result_swish",
@@ -9101,7 +9079,7 @@
           } else {
             Match.makeStreak = 0; Match.missStreak += 1; pickWeighted(away5, "rebW").dreb += 1;
             const onRimImpact = deferImpact(() => { SoundFX.clank(); });
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.88 : 0.84, made: false, kind: _offKind, zone: card.zone, fadeaway: _isFade, actor: u, oppActor: r, onRimImpact };
+            Match.shotAnim = { sx: u.x, sy: u.y, takeoffX: takeoffSpot.x, takeoffY: takeoffSpot.y, approachFrac: _approachFrac, defStartX: r ? r.x : 0.8, defStartY: r ? r.y : 0.5, ex: hoopX, ey: 0.45, t: 0, dur: _totalDur, made: false, kind: _offKind, zone: card.zone, fadeaway: _isFade, actor: u, oppActor: r, onRimImpact };
             broadcast(_isDunk ? `扣飛了！#${u.num} ${u.name} 的【${card.name}】砸在籃框後沿彈出！` : `差一點！#${u.num} ${u.name} 的【${card.name}】彈框而出！`);
             splash = { art: "result_clank", head: _isDunk ? `RIM OUT! 扣籃砸框` : `CLANK! 彈框而出`, sub: `對手收下防守籃板 (${grade})`, good: false };
           }
