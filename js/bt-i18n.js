@@ -1,6 +1,6 @@
 /**
  * 籃球時光 (Basketball Time) — Bilingual i18n Engine (zh-Hant / en)
- * Version: v3.3.1
+ * Version: v3.3.3
  * Features:
  *  - Instant live toggle (zh-Hant <-> en) with zero page reload & zero save corruption
  *  - WeakMap original-text preservation for 100% lossless restoration to zh-Hant
@@ -1056,57 +1056,814 @@
   "高速運球中瞬間急停拔起！中遠投命中率 +8%、完美出手額外加成 +5%。": "Stops on a dime for pull-up jumpers! Mid/3PT +8%, Perfect bonus +5%.",
   "快攻推進無人能擋！禁區終結 +10%、解鎖【戰斧隔扣】特寫。": "Unstoppable in the open floor! Paint +10%, unlocks [Tomahawk Poster].",
   "忽快忽慢玩弄防守重心！進攻命中率 +6%、完美判定區擴大 14%。": "Keeps defenders off-balance with pace shifts! Offense +6%, Perfect QTE +14%.",
-  "下盤穩如泰山鎖死籃下！防守判定 +8%、體力消耗減少 8%。": "Immovable base in the paint! Defense +8%, stamina drain -8%."
+  "下盤穩如泰山鎖死籃下！防守判定 +8%、體力消耗減少 8%。": "Immovable base in the paint! Defense +8%, stamina drain -8%.",
+  "96 公牛": "'96 Bulls",
+  "96 紅牛": "'96 Red Bulls",
+  "17 勇士": "'17 Warriors",
+  "17 海嘯": "'17 Tsunami",
+  "01 湖人": "'01 Lakers",
+  "01 紫金": "'01 Purple-Gold",
+  "86 綠軍": "'86 Celtics",
+  "86 翠綠": "'86 Emeralds",
+  "13 熱火": "'13 Heat",
+  "13 烈焰": "'13 Heatwave",
+  "87 湖人": "'87 Lakers",
+  "87 跑轟": "'87 Showtime",
+  "14 馬刺": "'14 Spurs",
+  "14 銀黑": "'14 Silver-Black",
+  "04 活塞": "'04 Pistons",
+  "04 鋼鐵": "'04 Iron Five",
+  "安原 宗義": "Muneyoshi Yasuhara",
+  "赤潮高校": "Crimson Tide High",
+  "皇嶽工業高校": "Kogaku Tech High",
+  "蒼海附屬高校": "Blue Sea Prep",
+  "嵐南高校": "Aranan High",
+  "飛陽學園高校": "Hiyo Academy",
+  "星和學院高校": "Seiwa High",
+  "烈玉商業高校": "Retsugyoku High",
+  "魁朋工業高校": "Kaiho Tech High",
+  "喬納森・席爾瓦": "Jonathan Silva",
+  "藍焰大學魔狼": "Blue Flame Wolves",
+  "卡羅萊納天藍鷹": "Carolina Sky Hawks",
+  "中西部金鷹學院": "Midwest Golden Eagles",
+  "藍草大學狂獅": "Bluegrass Lions",
+  "新英格蘭雪狼": "New England Timberwolves",
+  "南方烈虎大學": "Southern Tigers",
+  "特雷・格蘭傑": "Trey Granger",
+  "東京灣噴射翼": "Tokyo Bay Jets",
+  "橫濱港黑帆": "Yokohama Black Sails",
+  "漢江赤焰騎士": "Han River Knights",
+  "嶺南烈焰猛虎": "Lingnan Flame Tigers",
+  "北境鋼鐵飛豹": "Northern Iron Leopards",
+  "寶島天藍戰士": "Formosa Sky Warriors",
+  "雪梨港皇冠隊": "Sydney Harbour Crowns",
+  "墨爾本聯軍": "Melbourne United",
+  "卡洛斯・馬丁內斯": "Carlos Martinez",
+  "馬德里白翼俱樂部": "Madrid White Wings",
+  "雅典翡翠衛士": "Athens Emerald Guards",
+  "比雷埃夫斯赤紅軍": "Piraeus Reds",
+  "加泰隆尼亞藍紅軍": "Catalonia Blaugrana",
+  "博斯普魯斯金鷹": "Bosphorus Golden Eagles",
+  "地中海紅星俱樂部": "Med Red Star Club",
+  "伊斯坦堡星藍軍": "Istanbul Blue Stars",
+  "米蘭赤紅公爵": "Milan Red Dukes",
+  "傑森・雷德蒙": "Jason Redmond",
+  "洛杉磯紫金皇朝": "LA Purple-Gold",
+  "波士頓翡翠軍團": "Boston Emeralds",
+  "丹佛高原金礦": "Denver Mile-High",
+  "俄城雷霆風暴": "OKC Thunderstorm",
+  "金灣浪花騎士": "Golden Bay Splash",
+  "聖城銀黑鐵騎": "San Antonio Spurs-X",
+  "密城蒼翠雄鹿": "Milwaukee Bucks-X",
+  "明州極地銀狼": "Minnesota Arctic Wolves",
+  "湯姆・霍金斯": "Tom Hawkins",
+  "櫻花赤紅代表隊": "Team Japan",
+  "星條夢幻代表隊": "Team USA",
+  "巴爾幹白鷹代表隊": "Team Serbia",
+  "三色鐵塔代表隊": "Team France",
+  "楓葉極光代表隊": "Team Canada",
+  "南十字袋鼠代表隊": "Team Australia",
+  "無法載入經典聯賽資料": "Failed to load Legends League data",
+  "找不到主遊戲 5v5 比賽引擎橋接函式，請確認 index.html 已套用最新補丁。": "5v5 match engine bridge not found — please update index.html.",
+  "🟢 已連線": "🟢 Online",
+  "🧪 本地示範模式": "🧪 Local Demo",
+  "已成功提交戰績！": "Score submitted!",
+  "提交未通過驗證": "Submission rejected",
+  "網路錯誤": "Network error",
+  "🏀《籃球時光》經典傳奇盃戰報": "🏀 Basketball Time — Legends Cup",
+  "已複製戰報文字！": "Recap copied!",
+  "複製以下戰報文字：": "Copy recap text:",
+  "示範模式：已保留該隊更高紀錄": "Demo mode: kept your higher team record.",
+  "示範模式：已寫入本地榜單（填入 Supabase 設定後即升級全服聯網）": "Demo mode: saved locally.",
+  "已上傳排行榜": "Uploaded to leaderboard",
+  "風城老球迷": "WindyCityOG",
+  "林書豪二世": "Jeremy Lin II",
+  "澳門三分王": "MacauSniper",
+  "陳志豪": "Z.H. Chen",
+  "紫金曼巴魂": "MambaSpirit",
+  "張家瑋": "J.W. Chang",
+  "灣區浪花弟": "BaySplash",
+  "吳冠宇": "K.Y. Wu",
+  "禁區火鍋怪": "RimBlocker",
+  "黃柏翰": "P.H. Huang",
+  "單場詳盡數據": "Detailed Game Stats",
+  "籃板 (進/防)": "REB (O/D)",
+  "投籃 FG": "FG",
+  "上場 / +/-": "MIN / +/-",
+  "正負值 +/-": "+/-",
+  "場上作戰": "On Court",
+  "場下休息": "On Bench",
+  "體力剩餘": "Stamina Left",
+  "歷史賽果回顧": "Game History",
+  "本場最有價值球員 (MATCH MVP)": "MATCH MVP",
+  "經典傳奇盃": "Classic Legends Cup",
+  "暫無": "None",
+  "的詳細球探檔案": "'s Scout Profile",
+  "極限特訓": "Limit-Break",
+  "或實戰里程碑解鎖！": "or career milestones!",
+  "聯盟": "League",
+  "潛力": "POT",
+  "本季": "Season",
+  "體能心智": "Physical / IQ",
+  "本季累積": "Season Totals",
+  "開啟全新球員生涯": "Start New Career",
+  "壓縮賽季進入下一年": "Finish Season",
+  "開始下一場比賽": "Next Game",
+  "我方 OVR": "Our OVR",
+  "對手 OVR": "Opp OVR",
+  "對手王牌：": "Opp Star: ",
+  "點名字看能力）": "Tap name for ratings)",
+  "個人 OVR": "Your OVR",
+  "地位 / 教練信任": "Role / Trust",
+  "信任": "Trust",
+  "賽季狀態": "Energy",
+  "聯盟均": "Lg Avg",
+  "場均得分 PPG": "PPG",
+  "場均籃板 RPG": "RPG",
+  "場均助攻 APG": "APG",
+  "單場 MVP": "Game MVP",
+  "判讀誤差": "Read Error",
+  "防守分": "Def Rating",
+  "本場得分": "Game PTS",
+  "本場助攻": "Game AST",
+  "出手權重": "Usage",
+  "助攻權重": "Assist Rate",
+  "本場專注：": "Focus: ",
+  "進度：": "Progress: ",
+  "目標：": "Goal: ",
+  "數據": "Stats",
+  "看數據": "Box",
+  "準決賽": "Semifinals",
+  "違背教練指示": "Defied Coach",
+  "執行教練指令": "Coach Directive",
+  "已達標！": "Goal Met!",
+  "切換精簡 6 欄": "Compact 6-Col",
+  "展開詳盡 16 欄": "Full 16-Col",
+  "查看雙方完整 Box Score": "Full Box Score",
+  "查看雙方 12 人完整 Box Score": "Full 12-Man Box Score",
+  "徽章絕技": "Signature Badges",
+  "天賦與特質": "Traits & Perks",
+  "主角球員": "Your Player",
+  "收合替補陣容（只顯示先發 5 人）": "Hide Bench (Starters Only)",
+  "輕微拉傷中，點擊理療或特訓": "Minor strain — tap for rehab",
+  "從 15 歲高校起步 · 征戰全球聯賽、世界盃與經典傳奇盃": "Age 15 High School to Pro Leagues, World Cup & Legends Cup",
+  "🏛️ 全球聯賽": "🏛️ Global Leagues",
+  "⚔️ 對位戰力": "⚔️ Matchup",
+  "對位戰力": "Matchup",
+  "🟢 穩健": "🟢 Safe",
+  "穩健": "Safe",
+  "🟡 中險": "🟡 Balanced",
+  "中險": "Balanced",
+  "🔥 高險": "🔥 High Risk",
+  "高險": "High Risk",
+  "⚡ 意志加持": "⚡ Grit Boost",
+  "意志加持": "Grit Boost",
+  "🏃 無球走位": "🏃 Off-Ball",
+  "無球走位": "Off-Ball",
+  "🛡️ 防守站位": "🛡️ Defense",
+  "防守站位": "Defense",
+  "均勢": "Even",
+  "跳過引導": "Skip Guide",
+  "下一步": "Next",
+  "⏩ 啟動快速模擬，高速演算剩餘賽事至完場……": "⏩ Fast-simming the rest of the game...",
+  "禁區卡位太硬，對方搶先保護住防守籃板。": "Tough box-out — opponent secures the defensive rebound.",
+  "林逸風": "Y.F. Lin",
+  "陳冠宇": "K.Y. Chen",
+  "張翔": "X. Chang",
+  "許明軒": "M.X. Hsu",
+  "周子豪": "Z.H. Chou",
+  "黃俊傑": "J.J. Huang",
+  "江柏翰": "B.H. Chiang",
+  "吳承恩": "C.E. Wu",
+  "鄭浩然": "H.R. Cheng",
+  "葉星辰": "X.C. Yeh",
+  "梁凱文": "K.W. Liang",
+  "高志遠": "Z.Y. Kao",
+  "謝明哲": "M.Z. Hsieh",
+  "蘇宇軒": "Y.X. Su",
+  "彭家豪": "J.H. Peng",
+  "RJ・達文特": "RJ Davant",
+  "一宮 聰太": "S. Ichimiya",
+  "三宅 翔平": "S. Miyake",
+  "上野 誠司": "S. Ueno",
+  "中島 陸斗": "R. Nakajima",
+  "中西 健太": "K. Nakanishi",
+  "丹尼爾・加西亞": "Daniel Garcia",
+  "丹尼爾・博格": "Daniel Borg",
+  "丹尼爾・波波夫": "Daniel Popov",
+  "井原 拓也": "T. Ihara",
+  "井口 誠也": "S. Iguchi",
+  "亞歷克斯・卡蘭": "Alex Callahan",
+  "亞歷克斯・羅西": "Alex Rossi",
+  "亞歷山大・席爾瓦": "Alex Silva",
+  "亞歷山大・沃克": "Alex Walker",
+  "亞歷山大・科內": "Alex Kone",
+  "亨利克・席爾瓦": "Henrik Silva",
+  "亨利克・羅西": "Henrik Rossi",
+  "亨利克・馬林": "Henrik Marin",
+  "亨特・布萊德利": "Hunter Bradley",
+  "仙石 彰人": "A. Sengoku",
+  "以賽亞・格里芬": "Isaiah Griffin",
+  "伊東 拓真": "T. Ito",
+  "伊桑・巴恩斯": "Ethan Barnes",
+  "伊桑・錢德勒": "Ethan Chandler",
+  "伊桑・麥克雷": "Ethan McRae",
+  "伊澤 卓也": "T. Izawa",
+  "伊萊・特納": "Eli Turner",
+  "伊萊・霍金斯": "Eli Hawkins",
+  "伊萬・加西亞": "Ivan Garcia",
+  "伊萬・揚科夫": "Ivan Jankov",
+  "伊萬・林德": "Ivan Lind",
+  "佐久間 健": "K. Sakuma",
+  "佐倉 智樹": "T. Sakura",
+  "佐竹 翔馬": "S. Satake",
+  "佐藤 冠宇": "K.Y. Sato",
+  "佐藤 宇軒": "Y.X. Sato",
+  "佐藤 承翰": "C.H. Sato",
+  "佐藤 柏翰": "B.H. Sato",
+  "保羅・施密特": "Paul Schmidt",
+  "保羅・科內": "Paul Kone",
+  "保羅・維拉": "Paul Vera",
+  "保羅・莫雷蒂": "Paul Moretti",
+  "健太・阿爾瓦雷斯": "Kenta Alvarez",
+  "傑倫・布萊克": "Jalen Black",
+  "傑倫・沃克": "Jalen Walker",
+  "傑森・泰勒姆": "Jayson Tatum",
+  "傑瑞・格雷森": "Jerry Grayson",
+  "傑瑞・沃森": "Jerry Watson",
+  "傑登・卡特": "Jaden Carter",
+  "傑登・羅傑斯": "Jaden Rogers",
+  "克里斯・布里奇斯": "Chris Bridges",
+  "克里斯・席爾瓦": "Chris Silva",
+  "克里斯・戈登": "Chris Gordon",
+  "克里斯・科瓦奇": "Chris Kovac",
+  "克里斯・考德威爾": "Chris Caldwell",
+  "內納德・席爾瓦": "Nenad Silva",
+  "內納德・納瓦羅": "Nenad Navarro",
+  "八神 雷司": "R. Yagami",
+  "凱文・史特林": "Kevin Sterling",
+  "凱文・布萊克斯頓": "Kevin Braxton",
+  "凱文・帕爾默": "Kevin Palmer",
+  "凱文・杜蘭斯": "Kevin Durant",
+  "凱文・格里芬": "Kevin Griffin",
+  "凱文・羅傑斯": "Kevin Rogers",
+  "凱文・范斯": "Kevin Vance",
+  "凱文・蘭福德": "Kevin Langford",
+  "凱文・道森": "Kevin Dawson",
+  "凱爾・哈里斯": "Kyle Harris",
+  "凱爾・曼寧": "Kyle Manning",
+  "凱爾・格雷森": "Kyle Grayson",
+  "凱爾・華盛頓": "Kyle Washington",
+  "凱爾・蘭福德": "Kyle Langford",
+  "切特・霍爾曼": "Chet Holman",
+  "前川 剛史": "T. Maekawa",
+  "劉 冠宇": "K.Y. Liu",
+  "劉 哲維": "Z.W. Liu",
+  "劉 宇軒": "Y.X. Liu",
+  "劉 承翰": "C.H. Liu",
+  "劉 柏翰": "B.H. Liu",
+  "加賀 蓮司": "R. Kaga",
+  "南條 炎壽": "E. Nanjo",
+  "南雲 烈火": "R. Nagumo",
+  "博揚・科斯塔": "Bojan Costa",
+  "博揚・米勒": "Bojan Miller",
+  "博揚・羅西": "Bojan Rossi",
+  "博揚・諾瓦克": "Bojan Novak",
+  "博格丹・恩迪亞耶": "Bogdan Ndiaye",
+  "卡梅隆・曼寧": "Cam Manning",
+  "卡梅隆・桑頓": "Cam Thornton",
+  "卡梅隆・沃克": "Cam Walker",
+  "卡梅隆・霍洛威": "Cam Holloway",
+  "卡洛斯・薩維奇": "Carlos Savage",
+  "卡洛斯・費雷拉": "Carlos Ferreira",
+  "原口 樹也": "T. Haraguchi",
+  "史凱・柯林斯": "Sky Collins",
+  "史考特・波特": "Scott Porter",
+  "史考特・考德威爾": "Scott Caldwell",
+  "史考特・霍洛威": "Scott Holloway",
+  "吉川 颯太": "S. Yoshikawa",
+  "吉米・巴頓": "Jimmy Barton",
+  "吳 俊凱": "J.K. Wu",
+  "吳 冠宇": "K.Y. Wu",
+  "吳 宇軒": "Y.X. Wu",
+  "吳 承翰": "C.H. Wu",
+  "吳 柏翰": "B.H. Wu",
+  "周 冠宇": "K.Y. Chou",
+  "周 宇軒": "Y.X. Chou",
+  "周 承翰": "C.H. Chou",
+  "周 柏翰": "B.H. Chou",
+  "喬丹・弗萊明": "Jordan Fleming",
+  "喬丹・道森": "Jordan Dawson",
+  "喬治・克萊頓": "George Clayton",
+  "喬治・蘭福德": "George Langford",
+  "喬治・霍洛威": "George Holloway",
+  "喬許・吉爾伯": "Josh Gilbert",
+  "喬許・本森": "Josh Benson",
+  "喬許・費南德茲": "Josh Fernandez",
+  "坂口 翼人": "T. Sakaguchi",
+  "堂島 健太": "K. Dojima",
+  "塞巴斯蒂安・納瓦羅": "Seb Navarro",
+  "多諾萬・克萊頓": "Donovan Clayton",
+  "多諾萬・布里奇斯": "Donovan Bridges",
+  "大森 剛志": "T. Omori",
+  "大河 輝司": "K. Taiga",
+  "大衛・麥克斯韋": "David Maxwell",
+  "奈傑爾・海登": "Nigel Hayden",
+  "奧利佛・瓦格納": "Oliver Wagner",
+  "奧利佛・科瓦奇": "Oliver Kovac",
+  "奧利佛・費雷拉": "Oliver Ferreira",
+  "奧斯丁・歐文斯": "Austin Owens",
+  "奧斯汀・曼寧": "Austin Manning",
+  "奧斯汀・桑頓": "Austin Thornton",
+  "奧斯汀・霍洛威": "Austin Holloway",
+  "奧村 健太": "K. Okumura",
+  "宇軒・迪亞洛": "Yuxuan Diallo",
+  "安德烈・卡瓦略": "Andre Carvalho",
+  "安德烈・林德": "Andre Lind",
+  "安德烈・米勒": "Andre Miller",
+  "安德烈・迪亞洛": "Andre Diallo",
+  "安東・愛德華": "Anton Edwards",
+  "安東尼・戴爾": "Anthony Dale",
+  "安東尼・考德威爾": "Anthony Caldwell",
+  "安東尼・蒙羅": "Anthony Monroe",
+  "安藤 晴也": "H. Ando",
+  "宮本 義明": "Y. Miyamoto",
+  "宮澤 剛一": "K. Miyazawa",
+  "富永 勇人": "H. Tominaga",
+  "小川 誠一": "S. Ogawa",
+  "小澤 誠司": "S. Ozawa",
+  "小笠原 健": "K. Ogasawara",
+  "尚恩・蘭登": "Sean Landon",
+  "尼古拉・博格": "Nikola Borg",
+  "尼古拉・席爾瓦": "Nikola Silva",
+  "尼古拉・科瓦奇": "Nikola Kovac",
+  "尼古拉・米勒": "Nikola Miller",
+  "尼古拉・米蘭諾夫": "Nikola Milanov",
+  "尼古拉・約萬諾夫": "Nikola Jovanov",
+  "尼古拉・薩維奇": "Nikola Savage",
+  "尼古拉・諾瓦克": "Nikola Novak",
+  "山崎 翼斗": "T. Yamazaki",
+  "岡崎 翼人": "T. Okazaki",
+  "岡村 樹人": "T. Okamura",
+  "岩崎 三郎": "S. Iwasaki",
+  "岸田 實哉": "M. Kishida",
+  "崔 冠宇": "K.Y. Choi",
+  "崔 宇軒": "Y.X. Choi",
+  "崔 承翰": "C.H. Choi",
+  "崔 柏翰": "B.H. Choi",
+  "崔佛・布萊德利": "Trevor Bradley",
+  "崔佛・錢德勒": "Trevor Chandler",
+  "崔佛・霍金斯": "Trevor Hawkins",
+  "川村 閃光": "F. Kawamura",
+  "布萊斯・卡特": "Bryce Carter",
+  "布萊斯・皮爾斯": "Bryce Pierce",
+  "布萊斯・錢德勒": "Bryce Chandler",
+  "布萊斯・霍金斯": "Bryce Hawkins",
+  "布蘭登・史特林": "Brandon Sterling",
+  "布蘭登・布里奇斯": "Brandon Bridges",
+  "布蘭登・弗萊明": "Brandon Fleming",
+  "布蘭登・桑頓": "Brandon Thornton",
+  "布蘭登・霍洛威": "Brandon Holloway",
+  "布蘭登・麥克斯韋": "Brandon Maxwell",
+  "帕特・米勒斯": "Pat Miles",
+  "帕特里克・羅素": "Patrick Russell",
+  "帕特里克・蒙羅": "Patrick Monroe",
+  "庫爾・佛斯特": "Cole Foster",
+  "張 冠宇": "K.Y. Chang",
+  "張 哲維": "Z.W. Chang",
+  "張 宇軒": "Y.X. Chang",
+  "張 承翰": "C.H. Chang",
+  "張 柏翰": "B.H. Chang",
+  "張 鎮宇": "Z.Y. Chang",
+  "強尼・布魯克": "Johnny Brooks",
+  "徐 飛揚": "F.Y. Hsu",
+  "德文・克勞福德": "Devin Crawford",
+  "德文・卡特": "Devin Carter",
+  "德文・本森": "Devin Benson",
+  "德文・班奈特": "Devin Bennett",
+  "德文・范斯": "Devin Vance",
+  "德文・華盛頓": "Devin Washington",
+  "德文・蘭福德": "Devin Langford",
+  "德文・霍爾特": "Devin Holt",
+  "德瑞克・巴恩斯": "Derrick Barnes",
+  "德瑞克・桑頓": "Derrick Thornton",
+  "德瑞克・羅素": "Derrick Russell",
+  "德瑞克・范斯": "Derrick Vance",
+  "德瑞克・錢德勒": "Derrick Chandler",
+  "德雷・格蘭特": "Dray Grant",
+  "戈蘭・林德": "Goran Lind",
+  "戈蘭・波波夫": "Goran Popov",
+  "戴森・馬丁": "Dyson Martin",
+  "托馬斯・博吉奇": "Thomas Bogic",
+  "托馬斯・羅西": "Thomas Rossi",
+  "托馬斯・費雷拉": "Thomas Ferreira",
+  "托馬斯・門德斯": "Thomas Mendez",
+  "托馬斯・阿爾瓦雷斯": "Thomas Alvarez",
+  "拉斐爾・博吉奇": "Rafael Bogic",
+  "拉斐爾・卡瓦略": "Rafael Carvalho",
+  "拉斐爾・比安奇": "Rafael Bianchi",
+  "拉斐爾・科斯塔": "Rafael Costa",
+  "拉斐爾・門德斯": "Rafael Mendez",
+  "拉斐爾・馬林": "Rafael Marin",
+  "拉梅洛・本森": "LaMelo Benson",
+  "拉梅洛・麥克斯韋": "LaMelo Maxwell",
+  "提姆・維拉": "Tim Vera",
+  "提姆・門德斯": "Tim Mendez",
+  "提姆・阿爾瓦雷斯": "Tim Alvarez",
+  "揚尼斯・安德烈斯": "Giannis Andres",
+  "揚尼斯・施密特": "Giannis Schmidt",
+  "揚尼斯・馬林": "Giannis Marin",
+  "文森・羅素": "Vincent Russell",
+  "斯特凡・席爾瓦": "Stefan Silva",
+  "斯特凡・揚科夫": "Stefan Jankov",
+  "斯特凡・比安奇": "Stefan Bianchi",
+  "斯特凡・科斯塔": "Stefan Costa",
+  "斯特凡・莫雷蒂": "Stefan Moretti",
+  "斯特凡・諾瓦克": "Stefan Novak",
+  "斯特凡・費雷拉": "Stefan Ferreira",
+  "斯特凡・馬林": "Stefan Marin",
+  "昆汀・西蒙斯": "Quentin Simmons",
+  "昆汀・麥克雷": "Quentin McRae",
+  "星野 大河": "T. Hoshino",
+  "曾 冠宇": "K.Y. Tseng",
+  "曾 宇軒": "Y.X. Tseng",
+  "曾 承翰": "C.H. Tseng",
+  "曾 柏翰": "B.H. Tseng",
+  "木下 樹生": "T. Kinoshita",
+  "札克・史特林": "Zach Sterling",
+  "札克・哈里斯": "Zach Harris",
+  "札克・沃克": "Zach Walker",
+  "札克・皮爾斯": "Zach Pierce",
+  "札克・羅傑斯": "Zach Rogers",
+  "札克・西蒙斯": "Zach Simmons",
+  "札克・霍爾特": "Zach Holt",
+  "朴 冠宇": "K.Y. Park",
+  "朴 宇軒": "Y.X. Park",
+  "朴 承翰": "C.H. Park",
+  "朴 柏翰": "B.H. Park",
+  "杉浦 翔太": "S. Sugiura",
+  "李 冠宇": "K.Y. Lee",
+  "李 哲維": "Z.W. Lee",
+  "李 宇軒": "Y.X. Lee",
+  "李 承翰": "C.H. Lee",
+  "李 柏翰": "B.H. Lee",
+  "村田 翼也": "T. Murata",
+  "松原 稔司": "S. Matsubara",
+  "松尾 健治": "K. Matsuo",
+  "板橋 大朗": "T. Itabashi",
+  "林 冠宇": "K.Y. Lin",
+  "林 哲維": "Z.W. Lin",
+  "林 宇軒": "Y.X. Lin",
+  "林 志豪": "Z.H. Lin",
+  "林 承翰": "C.H. Lin",
+  "林 柏翰": "B.H. Lin",
+  "柯爾・克勞福德": "Cole Crawford",
+  "柴崎 剛志": "T. Shibasaki",
+  "梅森・布萊德利": "Mason Bradley",
+  "梅森・道森": "Mason Dawson",
+  "森山 剛太": "G. Moriyama",
+  "森岡 鐵雄": "T. Morioka",
+  "森本 健吾": "K. Morimoto",
+  "植木 智也": "T. Ueki",
+  "橋口 蓮也": "R. Hashiguchi",
+  "橫田 陸生": "R. Yokota",
+  "武田 正樹": "M. Takeda",
+  "永田 滿男": "M. Nagata",
+  "汐見 哲也": "T. Shiomi",
+  "池本 翼司": "T. Ikemoto",
+  "池谷 亮介": "R. Iketani",
+  "河原 巨力": "J.L. Kawahara",
+  "河原 雅人": "M. Kawahara",
+  "河村 駿介": "S. Kawamura",
+  "法昆多・卡斯楚": "Facundo Castro",
+  "法蘭克・伊凡諾夫": "Frank Ivanov",
+  "泰勒・克萊頓": "Tyler Clayton",
+  "泰勒・弗萊明": "Tyler Fleming",
+  "泰勒・班克斯": "Tyler Banks",
+  "泰勒・皮爾斯": "Tyler Pierce",
+  "泰勒・華盛頓": "Tyler Washington",
+  "泰勒・西蒙斯": "Tyler Simmons",
+  "泰宇・博吉奇": "Taiyu Bogic",
+  "泰宇・比安奇": "Taiyu Bianchi",
+  "泰森・特納": "Tyson Turner",
+  "洛倫佐・博格": "Lorenzo Borg",
+  "洛倫佐・米勒": "Lorenzo Miller",
+  "海原 純一": "J. Kaibara",
+  "深谷 一誠": "I. Fukaya",
+  "淺井 蓮太": "R. Asai",
+  "清原 信彥": "N. Kiyohara",
+  "清川 悠斗": "Y. Kiyokawa",
+  "渡海 翔平": "S. Tokai",
+  "渡部 雄飛": "X.F. Watanabe",
+  "渡部 駿介": "S. Watanabe",
+  "漢特・迪克森": "Hunter Dixon",
+  "澤城 榮司": "E. Sawashiro",
+  "澤維爾・庫柏": "Xavier Cooper",
+  "濱口 誠人": "M. Hamaguchi",
+  "牧野 帝一": "T. Makino",
+  "特倫斯・桑頓": "Terance Thornton",
+  "特倫斯・西蒙斯": "Terance Simmons",
+  "特雷・克萊頓": "Trae Clayton",
+  "特雷・弗萊明": "Trae Fleming",
+  "特雷・沃克": "Trae Walker",
+  "特雷・班克斯": "Trae Banks",
+  "狄倫・沃森": "Dillon Watson",
+  "狄倫・羅傑斯": "Dillon Rogers",
+  "王 冠宇": "K.Y. Wang",
+  "王 哲維": "Z.W. Wang",
+  "王 宇軒": "Y.X. Wang",
+  "王 承翰": "C.H. Wang",
+  "王 柏翰": "B.H. Wang",
+  "白河 電光": "D. Shirakawa",
+  "盧卡・唐尼奇": "Luka Doncic",
+  "盧卡・戈麥斯": "Luka Gomez",
+  "盧卡・揚科夫": "Luka Jankov",
+  "盧卡・林德": "Luka Lind",
+  "盧卡・波波夫": "Luka Popov",
+  "盧卡・科內": "Luka Kone",
+  "盧卡・米勒": "Luka Miller",
+  "盧卡・諾瓦克": "Luka Novak",
+  "盧卡・費雷拉": "Luka Ferreira",
+  "盧卡斯・霍金斯": "Lucas Hawkins",
+  "相澤 彥太": "H. Aizawa",
+  "矢吹 京介": "K. Yabuki",
+  "石橋 健一": "K. Ishibashi",
+  "石田 翼生": "T. Ishida",
+  "神谷 宗司": "S. Kamiya",
+  "福山 吉星": "J.X. Fukuyama",
+  "科斯塔斯・加西亞": "Kostas Garcia",
+  "科斯塔斯・科瓦奇": "Kostas Kovac",
+  "科比・格里芬": "Coby Griffin",
+  "科比・考德威爾": "Coby Caldwell",
+  "科比・麥克斯韋": "Coby Maxwell",
+  "米格爾・席爾瓦": "Miguel Silva",
+  "米格爾・揚科夫": "Miguel Jankov",
+  "米格爾・科內": "Miguel Kone",
+  "米格爾・莫雷蒂": "Miguel Moretti",
+  "約翰・加西亞": "John Garcia",
+  "約翰・科斯塔": "John Costa",
+  "紅林 烈火": "R. Kurebayashi",
+  "維克・文森特": "Vic Vincent",
+  "維克・索薩": "Vic Sosa",
+  "維克多・波波夫": "Victor Popov",
+  "維克多・瓦格納": "Victor Wagner",
+  "維克多・納瓦羅": "Victor Navarro",
+  "羅伯特・哈里斯": "Robert Harris",
+  "羅伯特・桑頓": "Robert Thornton",
+  "羅伯特・羅素": "Robert Russell",
+  "羅萬・巴雷特": "Rowan Barrett",
+  "肖恩・沃森": "Shaun Watson",
+  "肖恩・班克斯": "Shaun Banks",
+  "肯德里克・諾蘭": "Kendrick Nolan",
+  "胡 明陽": "M.Y. Hu",
+  "艾利亞斯・恩迪亞耶": "Elias Ndiaye",
+  "艾利亞斯・戈麥斯": "Elias Gomez",
+  "艾利亞斯・揚科夫": "Elias Jankov",
+  "艾利亞斯・薩維奇": "Elias Savage",
+  "艾文・費南德茲": "Evan Fernandez",
+  "艾瑞克・布萊德利": "Eric Bradley",
+  "艾瑞克・蘭福德": "Eric Langford",
+  "艾米爾・施密特": "Emil Schmidt",
+  "艾米爾・莫雷蒂": "Emil Moretti",
+  "艾迪・托雷斯": "Eddie Torres",
+  "花城 透司": "T. Hanashiro",
+  "若昂・戈麥斯": "Joao Gomez",
+  "菅原 健司": "K. Sugawara",
+  "萊恩・特納": "Ryan Turner",
+  "萊恩・道森": "Ryan Dawson",
+  "薩沙・維克多夫": "Sasha Viktorov",
+  "藤原 健太": "K. Fujiwara",
+  "藤田 健人": "K. Fujita",
+  "蘭登・克勞福德": "Landon Crawford",
+  "蘭登・巴恩斯": "Landon Barnes",
+  "西岡 亮平": "R. Nishioka",
+  "角谷 聰志": "S. Kadoya",
+  "許 冠宇": "K.Y. Hsu",
+  "許 宇軒": "Y.X. Hsu",
+  "許 承翰": "C.H. Hsu",
+  "許 柏翰": "B.H. Hsu",
+  "諾亞・雷諾茲": "Noah Reynolds",
+  "謝伊・亞歷克斯": "Shai Alex",
+  "谷本 翔吾": "S. Tanimoto",
+  "費利佩・加西亞": "Felipe Garcia",
+  "費利佩・瓦格納": "Felipe Wagner",
+  "費利佩・納瓦羅": "Felipe Navarro",
+  "費利佩・薩維奇": "Felipe Savage",
+  "費德里科・揚科夫": "Federico Jankov",
+  "費德里科・納瓦羅": "Federico Navarro",
+  "賈倫・范斯": "Jaren Vance",
+  "賈倫・蒙羅": "Jaren Monroe",
+  "賈斯汀・雷諾茲": "Justin Reynolds",
+  "賈斯汀・霍爾特": "Justin Holt",
+  "賈馬爾・摩根": "Jamal Morgan",
+  "賈馬爾・本森": "Jamal Benson",
+  "賈馬爾・考德威爾": "Jamal Caldwell",
+  "賈馬爾・華倫": "Jamal Warren",
+  "賈馬爾・華盛頓": "Jamal Washington",
+  "賈馬爾・蒙羅": "Jamal Monroe",
+  "賽巴斯・席爾瓦": "Seb Silva",
+  "越智 宏樹": "H. Ochi",
+  "趙 繼風": "J.F. Chao",
+  "近江 駿太": "S. Omi",
+  "迪倫・伊凡諾夫": "Dylan Ivanov",
+  "迪倫・費南德茲": "Dylan Fernandez",
+  "達倫・福斯特": "Darren Foster",
+  "達米安・史特林": "Damian Sterling",
+  "達米安・布里奇斯": "Damian Bridges",
+  "達米安・波特": "Damian Porter",
+  "達米安・范斯": "Damian Vance",
+  "達米安・里德": "Damian Reid",
+  "達里奧・巴比奇": "Dario Babic",
+  "達里奧・米勒": "Dario Miller",
+  "達里奧・諾瓦克": "Dario Novak",
+  "達里奧・馬林": "Dario Marin",
+  "達里爾・雷諾茲": "Daryl Reynolds",
+  "達里爾・麥克雷": "Daryl McRae",
+  "遠山 陸斗": "R. Toyama",
+  "邁爾斯・波特": "Myles Porter",
+  "郭 冠宇": "K.Y. Kuo",
+  "郭 宇軒": "Y.X. Kuo",
+  "郭 承翰": "C.H. Kuo",
+  "郭 柏翰": "B.H. Kuo",
+  "鄭 冠宇": "K.Y. Cheng",
+  "鄭 宇軒": "Y.X. Cheng",
+  "鄭 承翰": "C.H. Cheng",
+  "鄭 柏翰": "B.H. Cheng",
+  "野口 將大": "M. Noguchi",
+  "金 冠宇": "K.Y. Kim",
+  "金 宇軒": "Y.X. Kim",
+  "金 承翰": "C.H. Kim",
+  "金 柏翰": "B.H. Kim",
+  "鈴村 大輔": "D. Suzumura",
+  "鎮宇・索薩": "Zhenyu Sosa",
+  "長岡 一志": "K. Nagaoka",
+  "閃光・馬丁": "Flash Martin",
+  "陳 冠宇": "K.Y. Chen",
+  "陳 哲維": "Z.W. Chen",
+  "陳 宇軒": "Y.X. Chen",
+  "陳 承翰": "C.H. Chen",
+  "陳 柏翰": "B.H. Chen",
+  "雄飛・迪亞洛": "Xiongfei Diallo",
+  "雨果・科瓦奇": "Hugo Kovac",
+  "雷吉・格里芬": "Reggie Griffin",
+  "雷歐・詹森": "Leo Jansen",
+  "霧島 蒼楓": "S. Kirishima",
+  "青木 延平": "Y.P. Aoki",
+  "韓 德泰": "D.T. Han",
+  "馬利克・史特林": "Malik Sterling",
+  "馬利克・哈里斯": "Malik Harris",
+  "馬利克・班克斯": "Malik Banks",
+  "馬利克・麥克雷": "Malik McRae",
+  "馬庫斯・卡特": "Marcus Carter",
+  "馬庫斯・格雷森": "Marcus Grayson",
+  "馬庫斯・特納": "Marcus Turner",
+  "馬庫斯・皮爾斯": "Marcus Pierce",
+  "馬爾科・施密特": "Marko Schmidt",
+  "馬爾科・波波夫": "Marko Popov",
+  "馬爾科・瓦格納": "Marko Wagner",
+  "馬爾科・米勒": "Marko Miller",
+  "馬爾科・羅西": "Marko Rossi",
+  "馬爾科・莫雷蒂": "Marko Moretti",
+  "馬爾科・費雷拉": "Marko Ferreira",
+  "馬特奧・伊凡諾夫": "Matteo Ivanov",
+  "馬特奧・博格": "Matteo Borg",
+  "馬特奧・席爾瓦": "Matteo Silva",
+  "馬特奧・施密特": "Matteo Schmidt",
+  "馬特奧・科斯塔": "Matteo Costa",
+  "馬特奧・羅西": "Matteo Rossi",
+  "馬特奧・薩維奇": "Matteo Savage",
+  "高 冠宇": "K.Y. Kao",
+  "高 宇軒": "Y.X. Kao",
+  "高 承翰": "C.H. Kao",
+  "高 柏翰": "B.H. Kao",
+  "高木 昭人": "A. Takagi",
+  "高松 一馬": "K. Takamatsu",
+  "高橋 冠宇": "K.Y. Takahashi",
+  "高橋 宇軒": "Y.X. Takahashi",
+  "高橋 承翰": "C.H. Takahashi",
+  "高橋 柏翰": "B.H. Takahashi",
+  "高瀨 雄介": "Y. Takase",
+  "魯迪・高登": "Rudy Gordon",
+  "麥可・傑森": "Michael Jason",
+  "黃 冠宇": "K.Y. Huang",
+  "黃 哲維": "Z.W. Huang",
+  "黃 宇軒": "Y.X. Huang",
+  "黃 承翰": "C.H. Huang",
+  "黃 柏翰": "B.H. Huang",
+  "黑木 鐵憲": "T. Kuroki",
+  "齋木 亮太": "R. Saiki"
 };
 
   // Regex patterns for dynamic interpolated UI & gameplay strings
   const PATTERNS = [
+    // === Bullet-Time Highlight, Matchup Bar & Read Error ===
+    [/⚡?\s*HIGHLIGHT[・·]\s*/g, "⚡ HIGHLIGHT · "],
+    [/關鍵時刻！\s*([^，,]+)，#(\d+)\s+([^正]+)正在評估風險與破局方式！(.*)$/g, "CLUTCH! $1 — #$2 $3 reads the floor! $4"],
+    [/關鍵時刻！\s*/g, "CLUTCH! "],
+    [/🏃\s*無球走位/g, "🏃 Off-Ball"],
+    [/🛡️\s*防守站位/g, "🛡️ Defense"],
+    [/👁️\s*判斷誤差\s*±(\d+)%/g, "👁️ Read Err ±$1%"],
+    [/📋\s*信任\s*(\d+)\(([^)]+)\)/g, "📋 Trust $1"],
+    [/劣勢\s*(-\d+)/g, "Disadv $1"],
+    [/優勢\s*(\+\d+)/g, "Adv $1"],
+    [/我方\s+(\d+)\s+vs\s+/g, "Us $1 vs "],
+    [/^我方\s*/g, "Us "],
+    // === Live Play-by-Play Commentary (Commentary.* + broadcast()) ===
+    [/漂亮配合！(.+?) 撕開防線妙傳，(.+?) 順勢放進兩分！/g, "Sweet dime! $1 slices the D and feeds $2 for 2!"],
+    [/(.+?) 加速變向甩開防守，高難度上籃命中兩分！/g, "$1 blows past the defender for a tough layup (+2)!"],
+    [/手起刀落！(.+?) 吸引夾擊分出外線，(.+?) 三分冷箭穿心！/g, "Splash! $1 draws the double and kicks to $2 for 3!"],
+    [/全場歡呼！(.+?) 三分線外迎面干拔——空心刷網！/g, "Crowd erupts! $1 drains a pull-up three — pure net!"],
+    [/全場驚呼！宿敵 (.+?) 展現王牌氣場，頂住壓迫硬解命中關鍵 (\d+) 分！/g, "Big bucket! Rival $1 drills a tough $2-pointer under pressure!"],
+    [/看穿晒！(.+?) 鬼手一掏，生生從 (.+?) 手中偷球斷下球權！/g, "Picked clean! $1 strips $2 for the steal!"],
+    [/遮天蔽日！(.+?) 迎面一巴掌將 (.+?) 的投籃狠狠扇飛！/g, "REJECTED! $1 swats $2's shot away!"],
+    [/籃板王本色！(.+?) 在人群中躍起摘下前場進攻籃板！/g, "Glass cleaner! $1 skies for the offensive rebound!"],
+    [/哨聲響起！(.+?) 被吹打手犯規，(.+?) 兩罰 (\d+) 中。/g, "Whistle! Foul on $1 — $2 hits $3 of 2 FTs."],
+    [/(.+?) 打鐵，(.+?) 摘下防守籃板。/g, "$1 misses — $2 grabs the defensive board."],
+    [/糟糕！(.+?) 運球失誤，球權拱手相讓！/g, "Turnover! $1 loses the handle!"],
+    [/第 (\d+) 輪大戰打響！(.+?) 正面對決 (.+?)！/g, "Round $1 tip-off! $2 vs $3!"],
+    [/第 (\d+) 節結束，比分 (\d+)\s*:\s*(\d+)！/g, "End of Q$1 — Score $2 : $3!"],
+    [/平手進入加時賽 OT(\d+)！/g, "Tied! Heading to OT$1!"],
+    [/🏆 本場 MVP 出爐：【([^】]+)】#(\d+) ([^（]+)（([^）]+)）！/g, "🏆 Game MVP: [$1] #$2 $3 ($4)!"],
+    [/🔥🔥 領域覺醒！#(\d+) (.+?) 雙眼閃耀金光，正式踏入【ZONE 領域】（持續 (\d+) 回合）！/g, "🔥🔥 IN THE ZONE! #$1 $2 enters the Zone ($3 possessions)!"],
+    [/神來之筆！#(\d+) (.+?) 施展【([^】]+)】助攻 (.+?) (空接暴扣|接球飆進三分|切入得手)/g, (_, num, u, act, mate, fin) => `Magic dish! #${num} ${u} (${act}) finds ${mate} for ${fin === "空接暴扣" ? "an alley-oop slam!" : fin === "接球飆進三分" ? "a catch-and-shoot 3!" : "a layup!"}`],
+    [/可惜！#(\d+) (.+?) 傳球意圖被對方看穿，記一次失誤！/g, "Intercepted! #$1 $2's pass is read — turnover!"],
+    [/炸裂補扣！#(\d+) (.+?) 凌空摘下前場板雙手暴扣得手！/g, "Putback slam! #$1 $2 flies in for a two-handed tip-dunk!"],
+    [/熱血沸騰！#(\d+) (.+?) 摘下前場板二次補籃得手！/g, "Second-chance bucket! #$1 $2 tips in the offensive board!"],
+    [/扣飛了！#(\d+) (.+?) 的【([^】]+)】砸在籃框後沿彈出！/g, "Clanked off the back rim! #$1 $2 misses the $3!"],
+    [/差一點！#(\d+) (.+?) 的【([^】]+)】彈框而出！/g, "Just short! #$1 $2's $3 rims out!"],
+    [/太誇張啦！#(\d+) (.+?) 騰空釘板大帽封殺 (.+?)！/g, "PINNED IT! #$1 $2 chases down and blocks $3!"],
+    [/閃電偷球！#(\d+) (.+?) 斷球成功，一條龍反擊上籃得分！/g, "Steal & score! #$1 $2 jumps the lane for a coast-to-coast layup!"],
+    [/窒息壓迫！#(\d+) (.+?) 逼出對手五秒違例，奪回球權！/g, "Lockdown D! #$1 $2 forces a 5-second violation!"],
+    [/精準抄截！#(\d+) (.+?) 施展【([^】]+)】直接斷下球權！/g, "Clean rip! #$1 $2 ($3) steals possession!"],
+    [/裁判吹哨！#(\d+) (.+?) 成功製造 (.+?) 進攻犯規！/g, "Charge taken! #$1 $2 draws an offensive foul on $3!"],
+    [/銅牆鐵壁！#(\d+) (.+?) 死亡干擾逼迫 (.+?) 打鐵，收下防守板！/g, "Smothering D! #$1 $2 forces $3 to brick and secures the board!"],
+    [/制霸禁區！#(\d+) (.+?) 鐵血卡位摘下關鍵防守籃板！/g, "Owning the glass! #$1 $2 boxes out for a key D-board!"],
+    [/糟糕！撲防慢了一拍，宿敵 (.+?) 飆進外線三分！/g, "Late closeout! Rival $1 drills the 3-pointer!"],
+    [/無解！宿敵 (.+?) 硬打得手 2 分！/g, "Tough finish! Rival $1 scores 2!"],
+    [/嗶！.*裁判吹判\s*#?(\d*)\s*([^\s]+) 個人第 (\d+) 次犯規！/g, "Whistle! Personal foul #$3 on $2!"],
+    [/🚨 嗶——！.*累計 (\d+) 次個人犯規，犯滿畢業.*！/g, "🚨 FOULED OUT ($1 personal fouls)!"],
+    [/⚡ 技能條件達成！【([^】]+)】發動（([^）]+)）！/g, "⚡ Skill Triggered! [$1] activated ($2)!"],
+    [/⚠️ 負面特質觸發！【([^】]+)】發作（([^）]+)）/g, "⚠️ Flaw Triggered! [$1] ($2)"],
+    [/✨ 開場常駐技能啟動[：:]/g, "✨ Active Traits: "],
+    [/⚠️ 開場負面特質生效[：:]/g, "⚠️ Active Flaws: "],
+    [/📋 教練指令生效[：:]/g, "📋 Coach Directive: "],
+    [/🏆 經典傳奇盃【([^】]+)】開打！(.+?) 正面強碰 (.+?)（王牌[：:]([^）]*)）！/g, "🏆 Classic Legends Cup [$1] Tip-Off! $2 vs $3 (Star: $4)!"],
+    [/場邊換人，/g, "Sub in: "],
+    // Save slots & HUD badges
     [/存檔\s*(\d+)\s*·\s*推薦開局/g, "Slot $1 · Recommended"],
     [/存檔\s*(\d+)/g, "Slot $1"],
     [/🔥\s*ZONE\s*覺醒\((\d+)\)/g, "🔥 ZONE ($1)"],
-    [/(\d+)勝(\d+)負/g, "$1W-$2L"],
-    [/(\d+)勝(\d+)敗/g, "$1W-$2L"],
-    [/·\s*(\d+)技/g, "· $1 Skills"],
-    [/教練信任\s*([+-]\d+)/g, "Trust $1"],
-    [/名氣\s*([+-]\d+)/g, "Fame $1"],
-    [/球隊化學(?:反應)?\s*([+-]\d+)/g, "Chem $1"],
-    [/狀態回復\s*([+-]\d+%?)/g, "Energy $1"],
-    [/命中\s*([+-][0-9.]+%)/g, "FG $1"],
-    [/張力\s*([+-]\d+%)/g, "Tension $1"],
-    [/體力消耗\s*([+-]\d+%)/g, "Stamina $1"],
-    [/高校/g, " High"],
-    [/大學/g, " Univ."],
-    [/俱樂部/g, " Club"],
+    [/排行榜讀取失敗\s*\(HTTP\s*(\d+)\)/g, "Leaderboard load failed (HTTP $1)"],
+    [/排行榜讀取失敗\s*\(HTTP/g, "Leaderboard load failed (HTTP"],
     // Quarters & Clock
     [/第\s*(\d+)\s*節/g, "Q$1"],
     [/延長賽\s*(\d*)/g, (_, n) => n ? `OT${n}` : "OT"],
     [/加時賽\s*(\d*)/g, (_, n) => n ? `OT${n}` : "OT"],
     [/剩餘\s*(\d+:\d+)/g, "$1 Left"],
-    // Seasons / Rounds / Age / Rerolls / AP
-    [/例行賽\s*第\s*(\d+)\s*輪\s*·\s*準備開賽/g, "Regular Season · Rd $1 · Ready"],
-    [/例行賽\s*第\s*(\d+)\s*輪/g, "Regular Season · Rd $1"],
+    // Seasons / Rounds / Age / Rerolls / AP (SPECIFIC BEFORE GENERIC!)
+    [/例行賽\s*第\s*(\d+)\s*輪\s*·\s*準備開賽/g, "Reg. Season · Rd $1 · Ready"],
+    [/例行賽\s*第\s*(\d+)\s*輪/g, "Reg. Season · Rd $1"],
     [/季後賽\s*第\s*(\d+)\s*輪/g, "Playoffs · Rd $1"],
-    [/第\s*(\d+)\s*季\s*·\s*全國中學大賽/g, "Season $1 · High School Nationals"],
-    [/第\s*(\d+)\s*季\s*紀念版/g, "Season $1 Collector Edition"],
+    [/第\s*(\d+)\s*季\s*·\s*全國中學大賽/g, "Season $1 · High School"],
     [/V2\.0\s*·\s*第\s*(\d+)\s*季紀念版/g, "V2.0 · Season $1 Edition"],
-    [/第\s*(\d+)\s*季/g, "Season $1"],
-    [/第\s*(\d+)\s*年/g, "Year $1"],
+    [/第\s*(\d+)\s*季\s*紀念版/g, "Season $1 Edition"],
     [/球齡[：:]\s*第\s*(\d+)\s*年/g, "Year $1"],
     [/球齡\s*(\d+)\s*年/g, "Yr $1"],
+    [/傳奇已謝幕（共\s*(\d+)\s*季）·\s*點擊重新創角/g, "Retired ($1 Seasons) · Tap for New Career"],
+    [/第\s*(\d+)\s*季/g, "Season $1"],
+    [/第\s*(\d+)\s*年/g, "Year $1"],
     [/(\d+)\s*歲/g, "Age $1"],
-    [/命運重骰[：:]\s*(\d+)\s*\/\s*(\d+)/g, "Fate Rerolls: $1 / $2"],
-    [/🎲\s*重骰命運天賦（剩\s*(\d+)\s*次）/g, "🎲 Reroll Fate Talent ($1 Left)"],
-    [/🏋️\s*【培育】（剩餘\s*(\d+)\s*行動力）/g, "🏋️ Training ($1 AP Left)"],
+    [/命運重骰[：:]\s*(\d+)\s*\/\s*(\d+)/g, "Rerolls: $1 / $2"],
+    [/🎲\s*重骰命運天賦（剩\s*(\d+)\s*次）/g, "🎲 Reroll ($1 Left)"],
+    [/🏋️\s*【培育】（剩餘\s*(\d+)\s*行動力）/g, "🏋️ Train ($1 AP Left)"],
+    [/培育特訓（剩餘\s*(\d+)\s*行動力）/g, "Training ($1 AP Left)"],
+    [/尚餘\s*(\d+)\s*行動力可訓練/g, "$1 AP left to train"],
     [/尚餘\s*(\d+)\s*AP/g, "$1 AP Left"],
     [/(\d+)\s*行動/g, "$1 AP"],
+    [/目前第\s*(\d+)\s*名/g, "Rank #$1"],
+    [/已擁有\s*(\d+)\s*項技能\s*·\s*啟動\s*(\d+)\s*組\s*A＋B\s*隱藏聯動/g, "$1 Skills · $2 Hidden Combos"],
+    [/展開替補陣容（\+(\d+)\s*人\s*·\s*共\s*(\d+)\s*人）/g, "Show Bench (+$1 · $2 Total)"],
     [/👥\s*展開替補陣容（\+(\d+)\s*人）▼/g, "👥 Show Bench (+$1) ▼"],
     [/👥\s*收合替補陣容（\+(\d+)\s*人）▲/g, "👥 Hide Bench (+$1) ▲"],
+    [/(\d+)\s*勝\s*(\d+)\s*負\s*·\s*進入休賽季抉擇/g, "$1W-$2L · Enter Offseason"],
+    [/(\d+)\s*勝\s*(\d+)\s*[負敗]/g, "$1W-$2L"],
     [/戰力\s*OVR\s*(\d+)/g, "Team OVR $1"],
     [/上限\s*(\d+)/g, "POT $1"],
     [/名人堂指數\s*(\d+)%/g, "HOF Index $1%"],
     [/共出賽\s*(\d+)\s*場/g, "$1 GP"],
     [/單場\s*MVP\s*(\d+)\s*次/g, "$1 Game MVPs"],
     [/📊\s*生涯場均數據/g, "📊 CAREER AVERAGES"],
+    [/·\s*(\d+)技/g, "· $1 Skills"],
+    [/教練信任\s*([+-]\d+)/g, "Trust $1"],
+    [/名氣\s*([+-]\d+)/g, "Fame $1"],
+    [/球隊化學(?:反應)?\s*([+-]\d+)/g, "Chem $1"],
+    [/狀態回復\s*([+-]\d+%?)/g, "Energy $1"],
+    [/體力消耗\s*([+-]\d+%)/g, "Stamina $1"],
+    [/失誤率\s*([+-][0-9.]+%)/g, "TOV $1"],
+    [/隊友命中\s*([+-][0-9.]+%)/g, "Teammate FG $1"],
+    [/對手命中\s*([+-][0-9.]+%)/g, "Opp FG $1"],
+    [/命中\s*([+-][0-9.]+%)/g, "FG $1"],
+    [/張力\s*([+-]\d+%)/g, "Tension $1"],
     // Legends Cup dynamic strings
     [/槽位\s*(\d+)｜/g, "Slot $1 | "],
     [/·\s*技能\s*(\d+)/g, "· $1 Skills"],
@@ -1115,117 +1872,446 @@
     [/隊伍倍率\s*([0-9.]+x)/g, "Team Mult $1"],
     [/出戰組合[：:]/g, "Entry: "],
     [/加盟/g, "joins"],
-    [/預估傳奇積分倍率[：:]/g, "Est. Score Multiplier: "],
+    [/預估傳奇積分倍率[：:]/g, "Est. Multiplier: "],
     [/（⚡\s*符合下克上專屬榜資格！）/g, " (⚡ Giant Killer Eligible!)"],
-    [/⚔️\s*進入真實\s*5v5\s*賽場・(.+)/g, "⚔️ Enter Live 5v5 Match · $1"],
-    [/・終場戰報/g, " · Final Box"],
+    [/⚔️\s*進入真實\s*5v5\s*賽場・(.+)/g, "⚔️ Play Live 5v5 · $1"],
+    [/・終場戰報/g, " · Final"],
     [/🏆\s*本場\s*MVP[：:]【([^】]+)】/g, "🏆 Game MVP: [$1] "],
-    [/⚔️\s*止步\s*(8 強|4 強|總決賽亞軍)/g, (_, r) => "⚔️ Finished: " + (r === "8 強" ? "Quarterfinals" : r === "4 強" ? "Semifinals" : "Runner-Up")],
+    [/⚔️\s*止步\s*(8 強|4 強|總決賽亞軍)/g, (_, r) => "⚔️ Finished: " + (r === "8 強" ? "QF" : r === "4 強" ? "SF" : "Runner-Up")],
     [/([0-9,]+)\s*分$/g, "$1 PTS"],
     [/晉級\s*(\d+)\s*＋\s*效率\s*(\d+)\s*＋\s*淨勝\s*(\d+)\s*＋\s*QTE\s*(\d+)/g, "Wins $1 + Eff $2 + Diff $3 + QTE $4"],
-    [/場均\s*([0-9.]+)\s*分\s*\/\s*([0-9.]+)\s*板\s*\/\s*([0-9.]+)\s*助｜完美\s*QTE\s*(\d+)\s*次/g, "Avg $1 PTS / $2 REB / $3 AST | $4 Perfect QTEs"],
-    [/上傳成績至全服排行榜\s*(🟢\s*已連線|🧪\s*本地示範模式)/g, (_, s) => "Submit to Global Leaderboard " + (s.includes("已連線") ? "🟢 Online" : "🧪 Local Demo")],
+    [/場均\s*([0-9.]+)\s*分\s*\/\s*([0-9.]+)\s*板\s*\/\s*([0-9.]+)\s*助｜完美\s*QTE\s*(\d+)\s*次/g, "Avg $1 PTS / $2 REB / $3 AST | $4 Perf QTE"],
+    [/上傳成績至全服排行榜\s*(🟢\s*已連線|🧪\s*本地示範模式)/g, (_, s) => "Submit to Leaderboard " + (s.includes("已連線") ? "🟢 Online" : "🧪 Demo")],
     [/場均\s*([0-9.]+\/[0-9.]+\/[0-9.]+)\s*·\s*完美QTE\s*(\d+)/g, "Avg $1 · $2 Perf QTE"],
-    [/(\d+)\s*勝\s*(\d+)\s*敗/g, "$1W-$2L"],
     [/(\d+)\s*勝/g, "$1W"],
-    [/有\s*(\d+)\s*筆離線戰績等待同步中，連網後將自動補傳。/g, "$1 offline run(s) queued — will auto-sync when online."],
-    [/已自動同步\s*(\d+)\s*筆離線經典傳奇盃戰績至全服排行榜！/g, "Auto-synced $1 offline Legends Cup score(s) to Global Leaderboard!"],
-    [/無法連線至排行榜（(.+)）/g, "Unable to reach leaderboard ($1)"],
+    [/有\s*(\d+)\s*筆離線戰績等待同步中，連網後將自動補傳。/g, "$1 offline run(s) queued for auto-sync."],
+    [/已自動同步\s*(\d+)\s*筆離線經典傳奇盃戰績至全服排行榜！/g, "Auto-synced $1 offline Legends Cup run(s)!"],
+    [/無法連線至排行榜（(.+)）/g, "Leaderboard unreachable ($1)"],
     [/提交失敗[：:]/g, "Submit failed: "],
-    // Generic stat/attribute/UI tokens
+    // Generic UI tokens
     [/定位[：:]/g, "Role: "],
     [/目前戰術[：:]/g, "Scheme: "],
     [/均(\d+)\s*\(([+-]\d+)\)/g, "Avg $1 ($2)"],
     [/#(\d+)\s*球員/g, "#$1 Player"],
     [/快取\s*(bt-cache-[0-9a-zA-Z.-]+)/g, "Cache $1"],
+    [/｜/g, " | "],
   ];
 
   // Fallback sub-term replacements for mixed dynamic sentences (only applied if CJK still remains)
   const SUB_TERMS = [
-    ["全國高校熱血大賽（冬季決戰）", "National High School Cup"],
-    ["全美大學三月狂熱聯賽（UCAA）", "UCAA March Madness"],
-    ["泛亞職業籃球超級聯賽（APBL）", "APBL Pan-Asia Pro"],
-    ["歐洲王者俱樂部聯賽（EBL）", "EBL Euro Elite"],
-    ["北美職業籃球巔峰聯盟（PBA）", "PBA North America Pro"],
-    ["世界籃球國家隊冠軍盃（WBC）", "WBC World Cup"],
-    ["96 芝加哥公牛", "'96 Chicago Bulls"],
-    ["17 金州勇士", "'17 Golden State Warriors"],
-    ["01 洛杉磯湖人", "'01 Los Angeles Lakers"],
-    ["86 波士頓塞爾提克", "'86 Boston Celtics"],
-    ["13 邁阿密熱火", "'13 Miami Heat"],
-    ["87 Showtime 湖人", "'87 Showtime Lakers"],
-    ["14 聖安東尼奧馬刺", "'14 San Antonio Spurs"],
-    ["04 底特律活塞", "'04 Detroit Pistons"],
-    ["96 風城血紅王朝", "'96 Windy City Dynasty"],
-    ["17 灣區海嘯天團", "'17 Bay Area Tsunami"],
-    ["01 洛城紫金雙煞", "'01 LA Purple-Gold Duo"],
-    ["86 翠綠三巨頭軍團", "'86 Emerald Big Three"],
-    ["13 烈焰海岸三巨頭", "'13 Heatwave Big Three"],
-    ["87 華麗時刻跑轟團", "'87 Showtime Express"],
-    ["14 銀黑交響樂團", "'14 Silver-Black Symphony"],
-    ["04 鋼鐵引擎五虎", "'04 Motor City Iron Five"],
-    ["8 強淘汰賽", "Quarterfinals"],
-    ["4 強準決賽", "Semifinals"],
-    ["經典總決賽", "Legends Final"],
-    ["團隊傳導體系", "Team Motion"],
-    ["跑轟三分空間", "Pace & Space"],
-    ["鐵血防守陣地戰", "Grit & Grind"],
-    ["巨星單打關鍵球", "Iso Star"],
-    ["球隊王牌", "Franchise Star"],
-    ["先發主力", "Starter"],
-    ["超級第六人", "Super Sixth Man"],
-    ["第六人", "Sixth Man"],
-    ["輪換替補", "Rotation"],
-    ["板凳球員", "Bench"],
-    ["進攻籃板", "OREB"],
-    ["防守籃板", "DREB"],
-    ["三分球", "3PT"],
-    ["中距離", "MID"],
-    ["命中率", "FG%"],
-    ["罰球", "FT"],
-    ["三分", "3PT"],
-    ["中投", "MID"],
-    ["內線", "PAINT"],
-    ["外防", "PERIM"],
-    ["護框", "RIM"],
-    ["籃板", "REB"],
-    ["組織", "PASS"],
-    ["速度", "SPD"],
-    ["彈跳", "VERT"],
-    ["力量", "STR"],
-    ["球商", "IQ"],
-    ["意志", "WILL"],
-    ["體力", "STM"],
-    ["狀態", "ENG"],
-    ["得分", "PTS"],
-    ["助攻", "AST"],
-    ["抄截", "STL"],
-    ["封阻", "BLK"],
-    ["火鍋", "BLK"],
-    ["失誤", "TOV"],
-    ["犯規", "PF"],
-    ["暫停", "Timeout"],
-    ["進攻", "OFF"],
-    ["防守", "DEF"],
-    ["主場", "Home"],
-    ["客場", "Away"],
-    ["校隊", "Varsity"],
-    ["籃球聯賽", "Basketball League"],
-    ["季後賽", "Playoffs"],
-    ["例行賽", "Reg. Season"],
-    ["總冠軍", "Champion"],
-    ["冠軍", "Champ"],
-    ["亞軍", "Runner-Up"],
-    ["高一", "Freshman"],
-    ["高二", "Sophomore"],
-    ["高三", "Senior"],
-    ["新秀", "Rookie"],
-    ["名人堂", "Hall of Fame"],
-    ["已退役", "Retired"],
-    ["開啟", "ON"],
-    ["關閉", "OFF"],
-    ["籃球時光", "Basketball Time"],
-  ];
+  [
+    "全國高校熱血大賽（冬季決戰）",
+    "National High School Cup"
+  ],
+  [
+    "全美大學三月狂熱聯賽（UCAA）",
+    "UCAA March Madness"
+  ],
+  [
+    "泛亞職業籃球超級聯賽（APBL）",
+    "APBL Pan-Asia Pro"
+  ],
+  [
+    "歐洲王者俱樂部聯賽（EBL）",
+    "EBL Euro Elite"
+  ],
+  [
+    "北美職業籃球巔峰聯盟（PBA）",
+    "PBA North America Pro"
+  ],
+  [
+    "世界籃球國家隊冠軍盃（WBC）",
+    "WBC World Cup"
+  ],
+  [
+    "96 芝加哥公牛",
+    "'96 Chicago Bulls"
+  ],
+  [
+    "17 金州勇士",
+    "'17 Golden State Warriors"
+  ],
+  [
+    "01 洛杉磯湖人",
+    "'01 Los Angeles Lakers"
+  ],
+  [
+    "86 波士頓塞爾提克",
+    "'86 Boston Celtics"
+  ],
+  [
+    "13 邁阿密熱火",
+    "'13 Miami Heat"
+  ],
+  [
+    "87 Showtime 湖人",
+    "'87 Showtime Lakers"
+  ],
+  [
+    "14 聖安東尼奧馬刺",
+    "'14 San Antonio Spurs"
+  ],
+  [
+    "04 底特律活塞",
+    "'04 Detroit Pistons"
+  ],
+  [
+    "96 風城血紅王朝",
+    "'96 Windy City Dynasty"
+  ],
+  [
+    "17 灣區海嘯天團",
+    "'17 Bay Area Tsunami"
+  ],
+  [
+    "01 洛城紫金雙煞",
+    "'01 LA Purple-Gold Duo"
+  ],
+  [
+    "86 翠綠三巨頭軍團",
+    "'86 Emerald Big Three"
+  ],
+  [
+    "13 烈焰海岸三巨頭",
+    "'13 Heatwave Big Three"
+  ],
+  [
+    "87 華麗時刻跑轟團",
+    "'87 Showtime Express"
+  ],
+  [
+    "14 銀黑交響樂團",
+    "'14 Silver-Black Symphony"
+  ],
+  [
+    "04 鋼鐵引擎五虎",
+    "'04 Motor City Iron Five"
+  ],
+  [
+    "96 公牛",
+    "'96 Bulls"
+  ],
+  [
+    "96 紅牛",
+    "'96 Red Bulls"
+  ],
+  [
+    "17 勇士",
+    "'17 Warriors"
+  ],
+  [
+    "17 海嘯",
+    "'17 Tsunami"
+  ],
+  [
+    "01 湖人",
+    "'01 Lakers"
+  ],
+  [
+    "01 紫金",
+    "'01 Purple-Gold"
+  ],
+  [
+    "86 綠軍",
+    "'86 Celtics"
+  ],
+  [
+    "86 翠綠",
+    "'86 Emeralds"
+  ],
+  [
+    "13 熱火",
+    "'13 Heat"
+  ],
+  [
+    "13 烈焰",
+    "'13 Heatwave"
+  ],
+  [
+    "87 湖人",
+    "'87 Lakers"
+  ],
+  [
+    "87 跑轟",
+    "'87 Showtime"
+  ],
+  [
+    "14 馬刺",
+    "'14 Spurs"
+  ],
+  [
+    "14 銀黑",
+    "'14 Silver-Black"
+  ],
+  [
+    "04 活塞",
+    "'04 Pistons"
+  ],
+  [
+    "04 鋼鐵",
+    "'04 Iron Five"
+  ],
+  [
+    "赤潮高校",
+    "Crimson Tide High"
+  ],
+  [
+    "皇嶽工業高校",
+    "Kogaku Tech High"
+  ],
+  [
+    "蒼海附屬高校",
+    "Blue Sea Prep"
+  ],
+  [
+    "嵐南高校",
+    "Aranan High"
+  ],
+  [
+    "飛陽學園高校",
+    "Hiyo Academy"
+  ],
+  [
+    "星和學院高校",
+    "Seiwa High"
+  ],
+  [
+    "烈玉商業高校",
+    "Retsugyoku High"
+  ],
+  [
+    "魁朋工業高校",
+    "Kaiho Tech High"
+  ],
+  [
+    "藍焰大學魔狼",
+    "Blue Flame Wolves"
+  ],
+  [
+    "卡羅萊納天藍鷹",
+    "Carolina Sky Hawks"
+  ],
+  [
+    "中西部金鷹學院",
+    "Midwest Golden Eagles"
+  ],
+  [
+    "藍草大學狂獅",
+    "Bluegrass Lions"
+  ],
+  [
+    "新英格蘭雪狼",
+    "New England Timberwolves"
+  ],
+  [
+    "南方烈虎大學",
+    "Southern Tigers"
+  ],
+  [
+    "東京灣噴射翼",
+    "Tokyo Bay Jets"
+  ],
+  [
+    "橫濱港黑帆",
+    "Yokohama Black Sails"
+  ],
+  [
+    "漢江赤焰騎士",
+    "Han River Knights"
+  ],
+  [
+    "嶺南烈焰猛虎",
+    "Lingnan Flame Tigers"
+  ],
+  [
+    "北境鋼鐵飛豹",
+    "Northern Iron Leopards"
+  ],
+  [
+    "寶島天藍戰士",
+    "Formosa Sky Warriors"
+  ],
+  [
+    "雪梨港皇冠隊",
+    "Sydney Harbour Crowns"
+  ],
+  [
+    "墨爾本聯軍",
+    "Melbourne United"
+  ],
+  [
+    "馬德里白翼俱樂部",
+    "Madrid White Wings"
+  ],
+  [
+    "雅典翡翠衛士",
+    "Athens Emerald Guards"
+  ],
+  [
+    "比雷埃夫斯赤紅軍",
+    "Piraeus Reds"
+  ],
+  [
+    "加泰隆尼亞藍紅軍",
+    "Catalonia Blaugrana"
+  ],
+  [
+    "博斯普魯斯金鷹",
+    "Bosphorus Golden Eagles"
+  ],
+  [
+    "地中海紅星俱樂部",
+    "Med Red Star Club"
+  ],
+  [
+    "伊斯坦堡星藍軍",
+    "Istanbul Blue Stars"
+  ],
+  [
+    "米蘭赤紅公爵",
+    "Milan Red Dukes"
+  ],
+  [
+    "洛杉磯紫金皇朝",
+    "LA Purple-Gold"
+  ],
+  [
+    "波士頓翡翠軍團",
+    "Boston Emeralds"
+  ],
+  [
+    "丹佛高原金礦",
+    "Denver Mile-High"
+  ],
+  [
+    "俄城雷霆風暴",
+    "OKC Thunderstorm"
+  ],
+  [
+    "金灣浪花騎士",
+    "Golden Bay Splash"
+  ],
+  [
+    "聖城銀黑鐵騎",
+    "San Antonio Spurs-X"
+  ],
+  [
+    "密城蒼翠雄鹿",
+    "Milwaukee Bucks-X"
+  ],
+  [
+    "明州極地銀狼",
+    "Minnesota Arctic Wolves"
+  ],
+  [
+    "櫻花赤紅代表隊",
+    "Team Japan"
+  ],
+  [
+    "星條夢幻代表隊",
+    "Team USA"
+  ],
+  [
+    "巴爾幹白鷹代表隊",
+    "Team Serbia"
+  ],
+  [
+    "三色鐵塔代表隊",
+    "Team France"
+  ],
+  [
+    "楓葉極光代表隊",
+    "Team Canada"
+  ],
+  [
+    "南十字袋鼠代表隊",
+    "Team Australia"
+  ],
+  [
+    "8 強淘汰賽",
+    "Quarterfinals"
+  ],
+  [
+    "4 強準決賽",
+    "Semifinals"
+  ],
+  [
+    "經典總決賽",
+    "Legends Final"
+  ],
+  [
+    "團隊傳導體系",
+    "Team Motion"
+  ],
+  [
+    "跑轟三分空間",
+    "Pace & Space"
+  ],
+  [
+    "鐵血半場防守",
+    "Half-Court Lockdown"
+  ],
+  [
+    "王牌核心單打",
+    "Star Iso"
+  ],
+  [
+    "球隊王牌",
+    "Franchise Star"
+  ],
+  [
+    "先發主力",
+    "Starter"
+  ],
+  [
+    "超級第六人",
+    "Super Sixth Man"
+  ],
+  [
+    "第六人",
+    "Sixth Man"
+  ],
+  [
+    "輪換替補",
+    "Rotation"
+  ],
+  [
+    "板凳球員",
+    "Bench"
+  ],
+  [
+    "籃球時光",
+    "Basketball Time"
+  ],
+  [
+    "名人堂",
+    "Hall of Fame"
+  ],
+  [
+    "已退役",
+    "Retired"
+  ],
+  [
+    "季後賽",
+    "Playoffs"
+  ],
+  [
+    "例行賽",
+    "Reg. Season"
+  ],
+  [
+    "總冠軍",
+    "Champion"
+  ],
+  [
+    "籃球聯賽",
+    "Basketball League"
+  ]
+];
+
+
+  const PLAYER_NAMES = {"林逸風": "Y.F. Lin", "陳冠宇": "K.Y. Chen", "張翔": "X. Chang", "許明軒": "M.X. Hsu", "周子豪": "Z.H. Chou", "黃俊傑": "J.J. Huang", "江柏翰": "B.H. Chiang", "吳承恩": "C.E. Wu", "鄭浩然": "H.R. Cheng", "葉星辰": "X.C. Yeh", "梁凱文": "K.W. Liang", "高志遠": "Z.Y. Kao", "謝明哲": "M.Z. Hsieh", "蘇宇軒": "Y.X. Su", "彭家豪": "J.H. Peng", "RJ・達文特": "RJ Davant", "一宮 聰太": "S. Ichimiya", "三宅 翔平": "S. Miyake", "上野 誠司": "S. Ueno", "中島 陸斗": "R. Nakajima", "中西 健太": "K. Nakanishi", "丹尼爾・加西亞": "Daniel Garcia", "丹尼爾・博格": "Daniel Borg", "丹尼爾・波波夫": "Daniel Popov", "井原 拓也": "T. Ihara", "井口 誠也": "S. Iguchi", "亞歷克斯・卡蘭": "Alex Callahan", "亞歷克斯・羅西": "Alex Rossi", "亞歷山大・席爾瓦": "Alex Silva", "亞歷山大・沃克": "Alex Walker", "亞歷山大・科內": "Alex Kone", "亨利克・席爾瓦": "Henrik Silva", "亨利克・羅西": "Henrik Rossi", "亨利克・馬林": "Henrik Marin", "亨特・布萊德利": "Hunter Bradley", "仙石 彰人": "A. Sengoku", "以賽亞・格里芬": "Isaiah Griffin", "伊東 拓真": "T. Ito", "伊桑・巴恩斯": "Ethan Barnes", "伊桑・錢德勒": "Ethan Chandler", "伊桑・麥克雷": "Ethan McRae", "伊澤 卓也": "T. Izawa", "伊萊・特納": "Eli Turner", "伊萊・霍金斯": "Eli Hawkins", "伊萬・加西亞": "Ivan Garcia", "伊萬・揚科夫": "Ivan Jankov", "伊萬・林德": "Ivan Lind", "佐久間 健": "K. Sakuma", "佐倉 智樹": "T. Sakura", "佐竹 翔馬": "S. Satake", "佐藤 冠宇": "K.Y. Sato", "佐藤 宇軒": "Y.X. Sato", "佐藤 承翰": "C.H. Sato", "佐藤 柏翰": "B.H. Sato", "保羅・施密特": "Paul Schmidt", "保羅・科內": "Paul Kone", "保羅・維拉": "Paul Vera", "保羅・莫雷蒂": "Paul Moretti", "健太・阿爾瓦雷斯": "Kenta Alvarez", "傑倫・布萊克": "Jalen Black", "傑倫・沃克": "Jalen Walker", "傑森・泰勒姆": "Jayson Tatum", "傑瑞・格雷森": "Jerry Grayson", "傑瑞・沃森": "Jerry Watson", "傑登・卡特": "Jaden Carter", "傑登・羅傑斯": "Jaden Rogers", "克里斯・布里奇斯": "Chris Bridges", "克里斯・席爾瓦": "Chris Silva", "克里斯・戈登": "Chris Gordon", "克里斯・科瓦奇": "Chris Kovac", "克里斯・考德威爾": "Chris Caldwell", "內納德・席爾瓦": "Nenad Silva", "內納德・納瓦羅": "Nenad Navarro", "八神 雷司": "R. Yagami", "凱文・史特林": "Kevin Sterling", "凱文・布萊克斯頓": "Kevin Braxton", "凱文・帕爾默": "Kevin Palmer", "凱文・杜蘭斯": "Kevin Durant", "凱文・格里芬": "Kevin Griffin", "凱文・羅傑斯": "Kevin Rogers", "凱文・范斯": "Kevin Vance", "凱文・蘭福德": "Kevin Langford", "凱文・道森": "Kevin Dawson", "凱爾・哈里斯": "Kyle Harris", "凱爾・曼寧": "Kyle Manning", "凱爾・格雷森": "Kyle Grayson", "凱爾・華盛頓": "Kyle Washington", "凱爾・蘭福德": "Kyle Langford", "切特・霍爾曼": "Chet Holman", "前川 剛史": "T. Maekawa", "劉 冠宇": "K.Y. Liu", "劉 哲維": "Z.W. Liu", "劉 宇軒": "Y.X. Liu", "劉 承翰": "C.H. Liu", "劉 柏翰": "B.H. Liu", "加賀 蓮司": "R. Kaga", "南條 炎壽": "E. Nanjo", "南雲 烈火": "R. Nagumo", "博揚・科斯塔": "Bojan Costa", "博揚・米勒": "Bojan Miller", "博揚・羅西": "Bojan Rossi", "博揚・諾瓦克": "Bojan Novak", "博格丹・恩迪亞耶": "Bogdan Ndiaye", "卡梅隆・曼寧": "Cam Manning", "卡梅隆・桑頓": "Cam Thornton", "卡梅隆・沃克": "Cam Walker", "卡梅隆・霍洛威": "Cam Holloway", "卡洛斯・薩維奇": "Carlos Savage", "卡洛斯・費雷拉": "Carlos Ferreira", "原口 樹也": "T. Haraguchi", "史凱・柯林斯": "Sky Collins", "史考特・波特": "Scott Porter", "史考特・考德威爾": "Scott Caldwell", "史考特・霍洛威": "Scott Holloway", "吉川 颯太": "S. Yoshikawa", "吉米・巴頓": "Jimmy Barton", "吳 俊凱": "J.K. Wu", "吳 冠宇": "K.Y. Wu", "吳 宇軒": "Y.X. Wu", "吳 承翰": "C.H. Wu", "吳 柏翰": "B.H. Wu", "周 冠宇": "K.Y. Chou", "周 宇軒": "Y.X. Chou", "周 承翰": "C.H. Chou", "周 柏翰": "B.H. Chou", "喬丹・弗萊明": "Jordan Fleming", "喬丹・道森": "Jordan Dawson", "喬治・克萊頓": "George Clayton", "喬治・蘭福德": "George Langford", "喬治・霍洛威": "George Holloway", "喬許・吉爾伯": "Josh Gilbert", "喬許・本森": "Josh Benson", "喬許・費南德茲": "Josh Fernandez", "坂口 翼人": "T. Sakaguchi", "堂島 健太": "K. Dojima", "塞巴斯蒂安・納瓦羅": "Seb Navarro", "多諾萬・克萊頓": "Donovan Clayton", "多諾萬・布里奇斯": "Donovan Bridges", "大森 剛志": "T. Omori", "大河 輝司": "K. Taiga", "大衛・麥克斯韋": "David Maxwell", "奈傑爾・海登": "Nigel Hayden", "奧利佛・瓦格納": "Oliver Wagner", "奧利佛・科瓦奇": "Oliver Kovac", "奧利佛・費雷拉": "Oliver Ferreira", "奧斯丁・歐文斯": "Austin Owens", "奧斯汀・曼寧": "Austin Manning", "奧斯汀・桑頓": "Austin Thornton", "奧斯汀・霍洛威": "Austin Holloway", "奧村 健太": "K. Okumura", "宇軒・迪亞洛": "Yuxuan Diallo", "安德烈・卡瓦略": "Andre Carvalho", "安德烈・林德": "Andre Lind", "安德烈・米勒": "Andre Miller", "安德烈・迪亞洛": "Andre Diallo", "安東・愛德華": "Anton Edwards", "安東尼・戴爾": "Anthony Dale", "安東尼・考德威爾": "Anthony Caldwell", "安東尼・蒙羅": "Anthony Monroe", "安藤 晴也": "H. Ando", "宮本 義明": "Y. Miyamoto", "宮澤 剛一": "K. Miyazawa", "富永 勇人": "H. Tominaga", "小川 誠一": "S. Ogawa", "小澤 誠司": "S. Ozawa", "小笠原 健": "K. Ogasawara", "尚恩・蘭登": "Sean Landon", "尼古拉・博格": "Nikola Borg", "尼古拉・席爾瓦": "Nikola Silva", "尼古拉・科瓦奇": "Nikola Kovac", "尼古拉・米勒": "Nikola Miller", "尼古拉・米蘭諾夫": "Nikola Milanov", "尼古拉・約萬諾夫": "Nikola Jovanov", "尼古拉・薩維奇": "Nikola Savage", "尼古拉・諾瓦克": "Nikola Novak", "山崎 翼斗": "T. Yamazaki", "岡崎 翼人": "T. Okazaki", "岡村 樹人": "T. Okamura", "岩崎 三郎": "S. Iwasaki", "岸田 實哉": "M. Kishida", "崔 冠宇": "K.Y. Choi", "崔 宇軒": "Y.X. Choi", "崔 承翰": "C.H. Choi", "崔 柏翰": "B.H. Choi", "崔佛・布萊德利": "Trevor Bradley", "崔佛・錢德勒": "Trevor Chandler", "崔佛・霍金斯": "Trevor Hawkins", "川村 閃光": "F. Kawamura", "布萊斯・卡特": "Bryce Carter", "布萊斯・皮爾斯": "Bryce Pierce", "布萊斯・錢德勒": "Bryce Chandler", "布萊斯・霍金斯": "Bryce Hawkins", "布蘭登・史特林": "Brandon Sterling", "布蘭登・布里奇斯": "Brandon Bridges", "布蘭登・弗萊明": "Brandon Fleming", "布蘭登・桑頓": "Brandon Thornton", "布蘭登・霍洛威": "Brandon Holloway", "布蘭登・麥克斯韋": "Brandon Maxwell", "帕特・米勒斯": "Pat Miles", "帕特里克・羅素": "Patrick Russell", "帕特里克・蒙羅": "Patrick Monroe", "庫爾・佛斯特": "Cole Foster", "張 冠宇": "K.Y. Chang", "張 哲維": "Z.W. Chang", "張 宇軒": "Y.X. Chang", "張 承翰": "C.H. Chang", "張 柏翰": "B.H. Chang", "張 鎮宇": "Z.Y. Chang", "強尼・布魯克": "Johnny Brooks", "徐 飛揚": "F.Y. Hsu", "德文・克勞福德": "Devin Crawford", "德文・卡特": "Devin Carter", "德文・本森": "Devin Benson", "德文・班奈特": "Devin Bennett", "德文・范斯": "Devin Vance", "德文・華盛頓": "Devin Washington", "德文・蘭福德": "Devin Langford", "德文・霍爾特": "Devin Holt", "德瑞克・巴恩斯": "Derrick Barnes", "德瑞克・桑頓": "Derrick Thornton", "德瑞克・羅素": "Derrick Russell", "德瑞克・范斯": "Derrick Vance", "德瑞克・錢德勒": "Derrick Chandler", "德雷・格蘭特": "Dray Grant", "戈蘭・林德": "Goran Lind", "戈蘭・波波夫": "Goran Popov", "戴森・馬丁": "Dyson Martin", "托馬斯・博吉奇": "Thomas Bogic", "托馬斯・羅西": "Thomas Rossi", "托馬斯・費雷拉": "Thomas Ferreira", "托馬斯・門德斯": "Thomas Mendez", "托馬斯・阿爾瓦雷斯": "Thomas Alvarez", "拉斐爾・博吉奇": "Rafael Bogic", "拉斐爾・卡瓦略": "Rafael Carvalho", "拉斐爾・比安奇": "Rafael Bianchi", "拉斐爾・科斯塔": "Rafael Costa", "拉斐爾・門德斯": "Rafael Mendez", "拉斐爾・馬林": "Rafael Marin", "拉梅洛・本森": "LaMelo Benson", "拉梅洛・麥克斯韋": "LaMelo Maxwell", "提姆・維拉": "Tim Vera", "提姆・門德斯": "Tim Mendez", "提姆・阿爾瓦雷斯": "Tim Alvarez", "揚尼斯・安德烈斯": "Giannis Andres", "揚尼斯・施密特": "Giannis Schmidt", "揚尼斯・馬林": "Giannis Marin", "文森・羅素": "Vincent Russell", "斯特凡・席爾瓦": "Stefan Silva", "斯特凡・揚科夫": "Stefan Jankov", "斯特凡・比安奇": "Stefan Bianchi", "斯特凡・科斯塔": "Stefan Costa", "斯特凡・莫雷蒂": "Stefan Moretti", "斯特凡・諾瓦克": "Stefan Novak", "斯特凡・費雷拉": "Stefan Ferreira", "斯特凡・馬林": "Stefan Marin", "昆汀・西蒙斯": "Quentin Simmons", "昆汀・麥克雷": "Quentin McRae", "星野 大河": "T. Hoshino", "曾 冠宇": "K.Y. Tseng", "曾 宇軒": "Y.X. Tseng", "曾 承翰": "C.H. Tseng", "曾 柏翰": "B.H. Tseng", "木下 樹生": "T. Kinoshita", "札克・史特林": "Zach Sterling", "札克・哈里斯": "Zach Harris", "札克・沃克": "Zach Walker", "札克・皮爾斯": "Zach Pierce", "札克・羅傑斯": "Zach Rogers", "札克・西蒙斯": "Zach Simmons", "札克・霍爾特": "Zach Holt", "朴 冠宇": "K.Y. Park", "朴 宇軒": "Y.X. Park", "朴 承翰": "C.H. Park", "朴 柏翰": "B.H. Park", "杉浦 翔太": "S. Sugiura", "李 冠宇": "K.Y. Lee", "李 哲維": "Z.W. Lee", "李 宇軒": "Y.X. Lee", "李 承翰": "C.H. Lee", "李 柏翰": "B.H. Lee", "村田 翼也": "T. Murata", "松原 稔司": "S. Matsubara", "松尾 健治": "K. Matsuo", "板橋 大朗": "T. Itabashi", "林 冠宇": "K.Y. Lin", "林 哲維": "Z.W. Lin", "林 宇軒": "Y.X. Lin", "林 志豪": "Z.H. Lin", "林 承翰": "C.H. Lin", "林 柏翰": "B.H. Lin", "柯爾・克勞福德": "Cole Crawford", "柴崎 剛志": "T. Shibasaki", "梅森・布萊德利": "Mason Bradley", "梅森・道森": "Mason Dawson", "森山 剛太": "G. Moriyama", "森岡 鐵雄": "T. Morioka", "森本 健吾": "K. Morimoto", "植木 智也": "T. Ueki", "橋口 蓮也": "R. Hashiguchi", "橫田 陸生": "R. Yokota", "武田 正樹": "M. Takeda", "永田 滿男": "M. Nagata", "汐見 哲也": "T. Shiomi", "池本 翼司": "T. Ikemoto", "池谷 亮介": "R. Iketani", "河原 巨力": "J.L. Kawahara", "河原 雅人": "M. Kawahara", "河村 駿介": "S. Kawamura", "法昆多・卡斯楚": "Facundo Castro", "法蘭克・伊凡諾夫": "Frank Ivanov", "泰勒・克萊頓": "Tyler Clayton", "泰勒・弗萊明": "Tyler Fleming", "泰勒・班克斯": "Tyler Banks", "泰勒・皮爾斯": "Tyler Pierce", "泰勒・華盛頓": "Tyler Washington", "泰勒・西蒙斯": "Tyler Simmons", "泰宇・博吉奇": "Taiyu Bogic", "泰宇・比安奇": "Taiyu Bianchi", "泰森・特納": "Tyson Turner", "洛倫佐・博格": "Lorenzo Borg", "洛倫佐・米勒": "Lorenzo Miller", "海原 純一": "J. Kaibara", "深谷 一誠": "I. Fukaya", "淺井 蓮太": "R. Asai", "清原 信彥": "N. Kiyohara", "清川 悠斗": "Y. Kiyokawa", "渡海 翔平": "S. Tokai", "渡部 雄飛": "X.F. Watanabe", "渡部 駿介": "S. Watanabe", "漢特・迪克森": "Hunter Dixon", "澤城 榮司": "E. Sawashiro", "澤維爾・庫柏": "Xavier Cooper", "濱口 誠人": "M. Hamaguchi", "牧野 帝一": "T. Makino", "特倫斯・桑頓": "Terance Thornton", "特倫斯・西蒙斯": "Terance Simmons", "特雷・克萊頓": "Trae Clayton", "特雷・弗萊明": "Trae Fleming", "特雷・沃克": "Trae Walker", "特雷・班克斯": "Trae Banks", "狄倫・沃森": "Dillon Watson", "狄倫・羅傑斯": "Dillon Rogers", "王 冠宇": "K.Y. Wang", "王 哲維": "Z.W. Wang", "王 宇軒": "Y.X. Wang", "王 承翰": "C.H. Wang", "王 柏翰": "B.H. Wang", "白河 電光": "D. Shirakawa", "盧卡・唐尼奇": "Luka Doncic", "盧卡・戈麥斯": "Luka Gomez", "盧卡・揚科夫": "Luka Jankov", "盧卡・林德": "Luka Lind", "盧卡・波波夫": "Luka Popov", "盧卡・科內": "Luka Kone", "盧卡・米勒": "Luka Miller", "盧卡・諾瓦克": "Luka Novak", "盧卡・費雷拉": "Luka Ferreira", "盧卡斯・霍金斯": "Lucas Hawkins", "相澤 彥太": "H. Aizawa", "矢吹 京介": "K. Yabuki", "石橋 健一": "K. Ishibashi", "石田 翼生": "T. Ishida", "神谷 宗司": "S. Kamiya", "福山 吉星": "J.X. Fukuyama", "科斯塔斯・加西亞": "Kostas Garcia", "科斯塔斯・科瓦奇": "Kostas Kovac", "科比・格里芬": "Coby Griffin", "科比・考德威爾": "Coby Caldwell", "科比・麥克斯韋": "Coby Maxwell", "米格爾・席爾瓦": "Miguel Silva", "米格爾・揚科夫": "Miguel Jankov", "米格爾・科內": "Miguel Kone", "米格爾・莫雷蒂": "Miguel Moretti", "約翰・加西亞": "John Garcia", "約翰・科斯塔": "John Costa", "紅林 烈火": "R. Kurebayashi", "維克・文森特": "Vic Vincent", "維克・索薩": "Vic Sosa", "維克多・波波夫": "Victor Popov", "維克多・瓦格納": "Victor Wagner", "維克多・納瓦羅": "Victor Navarro", "羅伯特・哈里斯": "Robert Harris", "羅伯特・桑頓": "Robert Thornton", "羅伯特・羅素": "Robert Russell", "羅萬・巴雷特": "Rowan Barrett", "肖恩・沃森": "Shaun Watson", "肖恩・班克斯": "Shaun Banks", "肯德里克・諾蘭": "Kendrick Nolan", "胡 明陽": "M.Y. Hu", "艾利亞斯・恩迪亞耶": "Elias Ndiaye", "艾利亞斯・戈麥斯": "Elias Gomez", "艾利亞斯・揚科夫": "Elias Jankov", "艾利亞斯・薩維奇": "Elias Savage", "艾文・費南德茲": "Evan Fernandez", "艾瑞克・布萊德利": "Eric Bradley", "艾瑞克・蘭福德": "Eric Langford", "艾米爾・施密特": "Emil Schmidt", "艾米爾・莫雷蒂": "Emil Moretti", "艾迪・托雷斯": "Eddie Torres", "花城 透司": "T. Hanashiro", "若昂・戈麥斯": "Joao Gomez", "菅原 健司": "K. Sugawara", "萊恩・特納": "Ryan Turner", "萊恩・道森": "Ryan Dawson", "薩沙・維克多夫": "Sasha Viktorov", "藤原 健太": "K. Fujiwara", "藤田 健人": "K. Fujita", "蘭登・克勞福德": "Landon Crawford", "蘭登・巴恩斯": "Landon Barnes", "西岡 亮平": "R. Nishioka", "角谷 聰志": "S. Kadoya", "許 冠宇": "K.Y. Hsu", "許 宇軒": "Y.X. Hsu", "許 承翰": "C.H. Hsu", "許 柏翰": "B.H. Hsu", "諾亞・雷諾茲": "Noah Reynolds", "謝伊・亞歷克斯": "Shai Alex", "谷本 翔吾": "S. Tanimoto", "費利佩・加西亞": "Felipe Garcia", "費利佩・瓦格納": "Felipe Wagner", "費利佩・納瓦羅": "Felipe Navarro", "費利佩・薩維奇": "Felipe Savage", "費德里科・揚科夫": "Federico Jankov", "費德里科・納瓦羅": "Federico Navarro", "賈倫・范斯": "Jaren Vance", "賈倫・蒙羅": "Jaren Monroe", "賈斯汀・雷諾茲": "Justin Reynolds", "賈斯汀・霍爾特": "Justin Holt", "賈馬爾・摩根": "Jamal Morgan", "賈馬爾・本森": "Jamal Benson", "賈馬爾・考德威爾": "Jamal Caldwell", "賈馬爾・華倫": "Jamal Warren", "賈馬爾・華盛頓": "Jamal Washington", "賈馬爾・蒙羅": "Jamal Monroe", "賽巴斯・席爾瓦": "Seb Silva", "越智 宏樹": "H. Ochi", "趙 繼風": "J.F. Chao", "近江 駿太": "S. Omi", "迪倫・伊凡諾夫": "Dylan Ivanov", "迪倫・費南德茲": "Dylan Fernandez", "達倫・福斯特": "Darren Foster", "達米安・史特林": "Damian Sterling", "達米安・布里奇斯": "Damian Bridges", "達米安・波特": "Damian Porter", "達米安・范斯": "Damian Vance", "達米安・里德": "Damian Reid", "達里奧・巴比奇": "Dario Babic", "達里奧・米勒": "Dario Miller", "達里奧・諾瓦克": "Dario Novak", "達里奧・馬林": "Dario Marin", "達里爾・雷諾茲": "Daryl Reynolds", "達里爾・麥克雷": "Daryl McRae", "遠山 陸斗": "R. Toyama", "邁爾斯・波特": "Myles Porter", "郭 冠宇": "K.Y. Kuo", "郭 宇軒": "Y.X. Kuo", "郭 承翰": "C.H. Kuo", "郭 柏翰": "B.H. Kuo", "鄭 冠宇": "K.Y. Cheng", "鄭 宇軒": "Y.X. Cheng", "鄭 承翰": "C.H. Cheng", "鄭 柏翰": "B.H. Cheng", "野口 將大": "M. Noguchi", "金 冠宇": "K.Y. Kim", "金 宇軒": "Y.X. Kim", "金 承翰": "C.H. Kim", "金 柏翰": "B.H. Kim", "鈴村 大輔": "D. Suzumura", "鎮宇・索薩": "Zhenyu Sosa", "長岡 一志": "K. Nagaoka", "閃光・馬丁": "Flash Martin", "陳 冠宇": "K.Y. Chen", "陳 哲維": "Z.W. Chen", "陳 宇軒": "Y.X. Chen", "陳 承翰": "C.H. Chen", "陳 柏翰": "B.H. Chen", "雄飛・迪亞洛": "Xiongfei Diallo", "雨果・科瓦奇": "Hugo Kovac", "雷吉・格里芬": "Reggie Griffin", "雷歐・詹森": "Leo Jansen", "霧島 蒼楓": "S. Kirishima", "青木 延平": "Y.P. Aoki", "韓 德泰": "D.T. Han", "馬利克・史特林": "Malik Sterling", "馬利克・哈里斯": "Malik Harris", "馬利克・班克斯": "Malik Banks", "馬利克・麥克雷": "Malik McRae", "馬庫斯・卡特": "Marcus Carter", "馬庫斯・格雷森": "Marcus Grayson", "馬庫斯・特納": "Marcus Turner", "馬庫斯・皮爾斯": "Marcus Pierce", "馬爾科・施密特": "Marko Schmidt", "馬爾科・波波夫": "Marko Popov", "馬爾科・瓦格納": "Marko Wagner", "馬爾科・米勒": "Marko Miller", "馬爾科・羅西": "Marko Rossi", "馬爾科・莫雷蒂": "Marko Moretti", "馬爾科・費雷拉": "Marko Ferreira", "馬特奧・伊凡諾夫": "Matteo Ivanov", "馬特奧・博格": "Matteo Borg", "馬特奧・席爾瓦": "Matteo Silva", "馬特奧・施密特": "Matteo Schmidt", "馬特奧・科斯塔": "Matteo Costa", "馬特奧・羅西": "Matteo Rossi", "馬特奧・薩維奇": "Matteo Savage", "高 冠宇": "K.Y. Kao", "高 宇軒": "Y.X. Kao", "高 承翰": "C.H. Kao", "高 柏翰": "B.H. Kao", "高木 昭人": "A. Takagi", "高松 一馬": "K. Takamatsu", "高橋 冠宇": "K.Y. Takahashi", "高橋 宇軒": "Y.X. Takahashi", "高橋 承翰": "C.H. Takahashi", "高橋 柏翰": "B.H. Takahashi", "高瀨 雄介": "Y. Takase", "魯迪・高登": "Rudy Gordon", "麥可・傑森": "Michael Jason", "黃 冠宇": "K.Y. Huang", "黃 哲維": "Z.W. Huang", "黃 宇軒": "Y.X. Huang", "黃 承翰": "C.H. Huang", "黃 柏翰": "B.H. Huang", "黑木 鐵憲": "T. Kuroki", "齋木 亮太": "R. Saiki"};
+  const SCENARIO_AND_ACTION = {"進攻・側翼持球單打": "OFF · Wing Isolation", "進攻・無球繞掩護跑位": "OFF · Off-Ball Screen", "進攻・快攻反擊 2打1": "OFF · 2-on-1 Fast Break", "進攻・遭遇雙人包夾": "OFF · Facing Double Team", "進攻・高位擋拆配合": "OFF · High Pick & Roll", "進攻・低位錯位背身": "OFF · Post-Up Mismatch", "進攻・底線反跑空切": "OFF · Baseline Backdoor Cut", "進攻・24秒讀秒拆炸彈": "OFF · Shot-Clock Buzzer", "進攻・轉換拖車跟進": "OFF · Transition Trailer", "進攻・牛角陣雙掩護": "OFF · Horns Double Screen", "進攻・破解全場緊逼": "OFF · Break Full-Court Press", "進攻・邊線發球戰術": "OFF · Sideline Out-of-Bounds", "防守・單防持球宿敵": "DEF · Lock Up Ball Handler", "防守・緊急被快攻退防": "DEF · Transition Stop", "防守・無球協防搶板": "DEF · Weakside Help & Glass", "防守・換防錯位扛大個": "DEF · Post Switch Battle", "防守・應對對手擋拆": "DEF · Defend Pick & Roll", "防守・急撲底角射手": "DEF · Corner 3 Closeout", "防守・封鎖邊線發球": "DEF · Deny Inbound Pass", "防守・關鍵一擊死守": "DEF · Final-Shot Lockdown"};
 
   const CJK_RE = /[\u4e00-\u9fff]/;
   const cache = new Map();
@@ -1245,6 +2331,13 @@
 
     let out = EXACT[trimmed];
     if (out === undefined) {
+      // Emoji-tolerant lookup: e.g. "📊 展開詳盡 16 欄" vs "展開詳盡 16 欄"
+      const em = trimmed.match(/^([\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF\uFE0F\u200D]+\s*)(.+)$/);
+      if (em && EXACT[em[2].trim()] !== undefined) {
+        out = em[1] + EXACT[em[2].trim()];
+      }
+    }
+    if (out === undefined) {
       out = trimmed;
       for (let i = 0; i < PATTERNS.length; i++) {
         const [re, rep] = PATTERNS[i];
@@ -1253,11 +2346,20 @@
       if (EXACT[out] !== undefined) {
         out = EXACT[out];
       } else if (CJK_RE.test(out)) {
-        for (let i = 0; i < SUB_TERMS.length; i++) {
-          const [zh, en] = SUB_TERMS[i];
-          if (out.indexOf(zh) !== -1) {
-            out = out.split(zh).join(en);
+        // 1. Replace scenario labels (e.g. inside HIGHLIGHT or Play-by-Play)
+        for (const k in SCENARIO_AND_ACTION) {
+          if (out.indexOf(k) !== -1) out = out.split(k).join(SCENARIO_AND_ACTION[k]);
+        }
+        // 2. Replace team/league terms
+        if (CJK_RE.test(out)) {
+          for (let i = 0; i < SUB_TERMS.length; i++) {
+            const [zh, en] = SUB_TERMS[i];
+            if (out.indexOf(zh) !== -1) out = out.split(zh).join(en);
           }
+        }
+        // 3. Replace player names embedded in Canvas nameplates, Matchup Bar, or Play-by-Play
+        if (CJK_RE.test(out)) {
+          out = out.replace(/[\u4e00-\u9fffA-Z]{1,5}[・ ][\u4e00-\u9fff]{1,5}|[\u4e00-\u9fff]{2,3}/g, (m) => PLAYER_NAMES[m] || m);
         }
       }
     }
@@ -1379,6 +2481,15 @@
         white-space: nowrap;
       }
       .bt-lang-toggle:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #0F172A; }
+      body.lang-en .title-logo-main {
+        font-size: clamp(20px, 5.8vw, 28px) !important;
+        letter-spacing: 0.03em !important;
+        line-height: 1.1 !important;
+        white-space: nowrap !important;
+      }
+      body.lang-en .bt-matchup-bar { font-size: 11px; gap: 4px; flex-wrap: wrap; }
+      body.lang-en .action-card .grit-pill,
+      body.lang-en .action-card .risk-pill { font-size: 10px; padding: 2px 6px; }
       body.lang-en .title-feat-pill {
         font-size: 10.5px; line-height: 1.2; padding: 6px 4px;
         word-break: break-word; overflow-wrap: anywhere;
@@ -1418,6 +2529,16 @@
       body.lang-en .card-head { gap: 6px; flex-wrap: wrap; }
       body.lang-en .set-tog-lbl { font-size: 11px; }
       body.lang-en .toggle-pill { font-size: 11px; padding: 4px 10px; }
+      @media (max-width: 420px) {
+        body.lang-en .manga-btn { font-size: 11.5px; padding: 7px 8px; }
+        body.lang-en .nav-tab { font-size: 11px; padding: 8px 4px; }
+        body.lang-en .title-logo-sub { font-size: 11px; line-height: 1.3; }
+        body.lang-en .bt-slot-filled-row { gap: 6px; }
+        body.lang-en .bt-slot-btns { gap: 4px; flex-wrap: nowrap; }
+        body.lang-en .bt-slot-cta { font-size: 11px; padding: 6px 8px; }
+        body.lang-en .lc-hdr { gap: 6px; }
+        body.lang-en .lc-cta { font-size: 12px; padding: 9px 10px; }
+      }
     `;
     document.head.appendChild(st);
   }
