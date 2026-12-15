@@ -684,6 +684,9 @@
           <button type="button" class="manga-btn" id="btnTitleImportSave" style="font-size:12px; padding:7px 12px; width:100%;">📥 匯入存檔備份 (.json)</button>
           <input type="file" id="saveImportFileInput" accept=".json,application/json" style="display:none;" />
         </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="manga-btn gold" id="btnOpenLegendsCupTitle" style="width:100%; font-size:13.5px; padding:10px 12px; font-weight:900; box-shadow:3px 3px 0 var(--ink);">🏆 經典傳奇盃（8強歷史超巨淘汰賽・全服排行）</button>
+        </div>
         <div class="title-mod-bar" id="titleModBar" style="background:#FFFDF7; border:2px solid var(--ink); border-radius:10px; padding:8px 10px; margin-top:6px; display:flex; flex-direction:column; gap:6px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; font-weight:900;">
             <span>🧩 社群聯賽 Mod</span>
@@ -870,6 +873,10 @@
           </div>
           <div id="miniSchedulePreview" style="display:flex; flex-direction:column; gap:6px;"></div>
           <div class="hub-action-stack">
+            <button type="button" class="hub-drawer-btn" id="btnOpenLegendsCupHub" style="background:linear-gradient(90deg,#FEF9C3 0%,#FFFDF7 100%); border-color:#B45309;">
+              <span>🏆 經典傳奇盃・8 強歷史超巨淘汰賽<span class="hub-drawer-btn-sub">帶存檔加入歷史強隊奪冠・全服聯網排行榜</span></span>
+              <span class="hub-drawer-arrow">›</span>
+            </button>
             <button type="button" class="hub-drawer-btn" id="btnOpenFullSched">
               <span>📅 查看完整本季賽程表<span class="hub-drawer-btn-sub">各場比分與單場 MVP</span></span>
               <span class="hub-drawer-arrow">›</span>
@@ -12846,5 +12853,7 @@
       bootGame();
     });
   </script>
+  <script src="./js/legends-leaderboard.js?v=3.2.0"></script>
+  <script src="./js/legends-cup.js?v=3.2.0"></script>
 </body>
 </html>
