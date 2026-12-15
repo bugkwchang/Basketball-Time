@@ -603,8 +603,36 @@
             const e = easeOutCubic(Math.min(1, au / 0.45));
             ax = tx0 + (rebX - tx0) * e;
             ay = ty0 + (0.455 - ty0) * e;
+          } else if (k === "dreb_rebound") {
+            // Box-out in paint early (u 0..0.42), then rise vertically at rebound spot
+            const rebX = 0.156, rebY = 0.456;
+            const e = easeOutCubic(Math.min(1, au / 0.40));
+            ax = tx0 + (rebX - tx0) * e;
+            ay = ty0 + (rebY - ty0) * e;
+          } else if (k === "oreb_putback") {
+            // Crash the offensive glass during teammate's shot (u 0..0.38), then explode to rim
+            const crashX = s.putbackDunk ? 0.876 : 0.858;
+            const crashY = s.putbackDunk ? 0.436 : 0.450;
+            const e = easeOutCubic(Math.min(1, au / 0.42));
+            ax = tx0 + (crashX - tx0) * e;
+            ay = ty0 + (crashY - ty0) * e;
+          } else if (k === "block" && s.oppActor) {
+            // Blocker closes in fast toward shooter's takeoff spot to meet at apex!
+            const blkX = Math.max(0.11, Math.min(0.42, s.oppActor.x - 0.025));
+            const blkY = s.oppActor.y;
+            const e = easeOutCubic(Math.min(1, au / 0.36));
+            ax = tx0 + (blkX - tx0) * e;
+            ay = ty0 + (blkY - ty0) * e;
           }
         }
+      } else if ((k === "dreb_rebound" || k === "oreb_putback") && s.oppActor === p && s.shooterActor !== p) {
+        const dx0 = Number.isFinite(s.defStartX) ? s.defStartX : p.x;
+        const dy0 = Number.isFinite(s.defStartY) ? s.defStartY : p.y;
+        const tgtX = k === "oreb_putback" ? 0.884 : 0.185;
+        const tgtY = k === "oreb_putback" ? 0.466 : 0.468;
+        const e = easeOutCubic(Math.min(1, u / 0.44));
+        ax = dx0 + (tgtX - dx0) * e;
+        ay = dy0 + (tgtY - dy0) * e;
       } else if (s.oppActor === p && appF > 0 && k !== "charge") {
         // Defender smoothly closes out / chases during post-QTE approach phase!
         const defTargetX = toRight ? Math.min(0.90, tx0 + 0.052) : Math.max(0.10, tx0 - 0.052);
@@ -615,14 +643,29 @@
         ax = dx0 + (defTargetX - dx0) * e;
         ay = dy0 + (defTargetY - dy0) * e;
       } else if (s.targetActor === p && k === "pass" && s.made) {
-        // 3-Stage Assist Receiver Movement:
-        // Stage 1 (u 0.00..0.46): Run/cut from initial position (rx0, ry0) to exact catch spot (catchX, catchY)
-        // Stage 2 (u 0.46..0.74): If layup/dunk, drive cleanly from catch spot to rim takeoff! If shot, plant & rise!
+        // 3-Stage Assist / True Mid-Air Alley-Oop Receiver Movement
         const rx0 = Number.isFinite(s.rx0) ? s.rx0 : p.x;
         const ry0 = Number.isFinite(s.ry0) ? s.ry0 : p.y;
         const cx = Number.isFinite(s.catchX) ? s.catchX : rx0;
         const cy = Number.isFinite(s.catchY) ? s.catchY : ry0;
-        if (u < 0.46) {
+        if (s.isAlleyOop) {
+          // Alley-Oop: sprint to takeoff by u=0.28, then soar airborne right beside rim (u 0.28..0.64) and land!
+          const takeoffX = 0.855, takeoffY = 0.442;
+          const rimLandX = 0.902, rimLandY = 0.435;
+          if (u < 0.28) {
+            const e = easeOutCubic(u / 0.28);
+            ax = rx0 + (takeoffX - rx0) * e;
+            ay = ry0 + (takeoffY - ry0) * e;
+          } else if (u < 0.64) {
+            const e = easeOutCubic((u - 0.28) / 0.36);
+            ax = takeoffX + (0.878 - takeoffX) * e;
+            ay = takeoffY + (0.435 - takeoffY) * e;
+          } else {
+            const e = easeOutCubic((u - 0.64) / 0.36);
+            ax = 0.878 + (rimLandX - 0.878) * e;
+            ay = 0.435 + (rimLandY - 0.435) * e;
+          }
+        } else if (u < 0.46) {
           const e = easeOutCubic(u / 0.46);
           ax = rx0 + (cx - rx0) * e;
           ay = ry0 + (cy - ry0) * e;
@@ -659,7 +702,7 @@
 
     function commitAnimEndPositions(s) {
       if (!s) return;
-      [s.actor, s.targetActor, s.oppActor, s.defActor].forEach(pl => {
+      [s.actor, s.targetActor, s.shooterActor, s.oppActor, s.defActor].forEach(pl => {
         if (!pl) return;
         const fin = getAnimCourtPos(pl, s, 1.0);
         pl.x = fin.x; pl.y = fin.y;
@@ -684,7 +727,8 @@
       const isHolder = (Match.ballHolder === p);
       const isShotActor = !!(sAnim && (sAnim.actor === p || (isHolder && !sAnim.actor)));
       const isPassReceiver = !!(sAnim && sAnim.kind === "pass" && sAnim.made && sAnim.targetActor === p);
-      const isShotOpp = !!(sAnim && (sAnim.oppActor === p || sAnim.defActor === p));
+      const isRebShooter = !!(sAnim && (sAnim.kind === "dreb_rebound" || sAnim.kind === "oreb_putback") && sAnim.shooterActor === p && sAnim.actor !== p);
+      const isShotOpp = !!(sAnim && !isRebShooter && (sAnim.oppActor === p || sAnim.defActor === p));
       const isBgShooter = !!(Match.bgShotAnim && Match.bgShotAnim.actor === p);
       const isTeamOffense = (isHome && homeHasBall) || (!isHome && !homeHasBall);
 
@@ -694,15 +738,36 @@
       let jumpLift = 0;
       let squashSy = 1.0;
 
-      // Featured highlight actors & pass receivers ALWAYS use full 8-frame action sheets + seamless head-swap!
-      const forceFull8Frame = Boolean(isShotActor || isPassReceiver || (isShotOpp && sAnim && sAnim.kind === "block"));
+      // Featured highlight actors, pass receivers & rebound shooters ALWAYS use full 8-frame action sheets + seamless head-swap!
+      const forceFull8Frame = Boolean(isShotActor || isPassReceiver || isRebShooter || (isShotOpp && sAnim && (sAnim.kind === "block" || sAnim.kind === "oreb_putback" || sAnim.kind === "dreb_rebound")));
 
-      if ((isShotActor || isShotOpp || isPassReceiver) && sAnim) {
+      if ((isShotActor || isShotOpp || isPassReceiver || isRebShooter) && sAnim) {
         const s = sAnim;
         const u = uAnim;
         const k = s.kind || "shot";
-        if (isPassReceiver) {
-          if (u < 0.46) {
+        if (isRebShooter) {
+          // Stage 1 shooter takes the initial missed jumper toward the rim!
+          const shootDur = k === "oreb_putback" ? 0.34 : 0.40;
+          const su = clamp01(u / shootDur);
+          animKey = isHome ? "h_shot" : "a_shot";
+          frame = Math.min(7, Math.floor(su * 8));
+          facing = isHome ? 1 : -1;
+          jumpLift = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * (pt.meterPx * 0.72) : 0;
+        } else if (isPassReceiver) {
+          if (s.isAlleyOop) {
+            if (u < 0.28) {
+              animKey = "h_run";
+              frame = Math.floor(u * 22) % 8;
+              facing = 1;
+            } else {
+              // Airborne Alley-Oop leap: rises F0->F3 while lob flies, catches in mid-air at u=0.54, slams F4 at u=0.64!
+              const su = clamp01((u - 0.28) / 0.68);
+              animKey = "h_dunk";
+              frame = Math.min(7, Math.floor(su * 8));
+              facing = 1;
+              if (frame === 1 || frame === 7) squashSy = 0.91;
+            }
+          } else if (u < 0.46) {
             // Stage 1: Active off-ball cut / pop-out toward catch spot!
             const movingToCatch = Math.hypot((s.catchX || effPos.x) - (s.rx0 || effPos.x), (s.catchY || effPos.y) - (s.ry0 || effPos.y)) > 0.025;
             animKey = "h_run";
@@ -750,6 +815,30 @@
                 animKey = "h_pass"; frame = Math.min(7, Math.floor(Math.min(1, au / 0.34) * 8));
               } else if (k === "rebound") {
                 animKey = "h_rebound"; frame = Math.min(7, Math.floor(au * 8));
+              } else if (k === "dreb_rebound") {
+                // Stage 1 (u < 0.44): box-out in paint; Stage 2-3 (u >= 0.44): explosive vertical rebound leap!
+                if (au < 0.44) {
+                  animKey = "h_def_slide"; frame = Math.floor((au / 0.44) * 4) % 4;
+                } else {
+                  const ru = clamp01((au - 0.44) / 0.56);
+                  animKey = "h_rebound"; frame = Math.min(7, Math.floor(ru * 8));
+                }
+              } else if (k === "oreb_putback") {
+                if (au < 0.36) {
+                  animKey = "h_run"; frame = Math.floor((au / 0.36) * 8) % 8;
+                } else if (s.made && s.putbackDunk) {
+                  const du = clamp01((au - 0.36) / 0.58);
+                  animKey = "h_dunk"; frame = Math.min(7, Math.floor(du * 8));
+                } else if (s.made) {
+                  if (au < 0.60) {
+                    animKey = "h_rebound"; frame = Math.min(4, Math.floor(((au - 0.36) / 0.24) * 5));
+                  } else {
+                    animKey = "h_layup"; frame = Math.min(7, 2 + Math.floor(((au - 0.60) / 0.40) * 6));
+                  }
+                } else {
+                  const ru = clamp01((au - 0.36) / 0.56);
+                  animKey = "h_rebound"; frame = Math.min(7, Math.floor(ru * 8));
+                }
               } else if (k === "block") {
                 animKey = "h_block"; frame = Math.min(7, Math.floor(au * 8));
               } else if (k === "charge") {
@@ -783,11 +872,18 @@
               animKey = (k === "opp_shot" || k === "shot" || k === "contest") ? "h_block" : "h_def_slide";
             } else {
               if (k === "rebound") animKey = "a_rebound";
+              else if (k === "oreb_putback" || k === "dreb_rebound") {
+                animKey = (au < 0.40) ? "a_slide" : "a_rebound";
+              }
               else if (k === "block") animKey = "a_shot";
               else if (k === "pass" || k === "steal" || k === "charge") animKey = "a_slide";
               else animKey = "a_cont";
             }
-            frame = Math.min(7, Math.floor(au * 8));
+            if ((k === "oreb_putback" || k === "dreb_rebound") && au >= 0.40) {
+              frame = Math.min(7, Math.floor(((au - 0.40) / 0.56) * 8));
+            } else {
+              frame = Math.min(7, Math.floor(au * 8));
+            }
           }
           facing = (s.actor ? (s.actor.x >= effPos.x ? 1 : -1) : (s.sx >= effPos.x ? 1 : -1));
         }
@@ -943,7 +1039,9 @@
         let dunkPhase = 0;
         if (sAnim) {
           if (isPassReceiver) {
-            dunkPhase = clamp01((uAnim - 0.46) / 0.54);
+            dunkPhase = sAnim.isAlleyOop ? clamp01((uAnim - 0.28) / 0.68) : clamp01((uAnim - 0.46) / 0.54);
+          } else if (sAnim.kind === "oreb_putback") {
+            dunkPhase = clamp01((uAnim - 0.36) / 0.58);
           } else {
             const appF = Number.isFinite(sAnim.approachFrac) ? sAnim.approachFrac : 0;
             dunkPhase = appF > 0 ? clamp01((uAnim - appF) / Math.max(0.05, 1 - appF)) : uAnim;
@@ -1043,10 +1141,24 @@
         const appF = Number.isFinite(sAnim.approachFrac) ? sAnim.approachFrac : 0;
         const auAnim = appF > 0 ? clamp01((uAnim - appF) / Math.max(0.05, 1 - appF)) : uAnim;
         if (k === "pass" && sAnim.made && sAnim.targetActor) {
-          // For assist dunk, receiver slams at Frame 4 (su = 0.52 -> uAnim = 0.46 + 0.54*0.52 = 0.74)
-          const rel2T = sAnim.finishKind === "dunk" ? 0.74 : (sAnim.finishKind === "layup" ? 0.72 : 0.68);
-          if (isShotActor && uAnim < 0.24) showHeld = true;
-          else if (isPassReceiver && uAnim >= 0.46 && uAnim < rel2T) showHeld = true;
+          if (sAnim.isAlleyOop) {
+            // Alley-Oop: passer holds until u=0.22 -> lob flies u 0.22..0.54 -> receiver catches IN MID-AIR u 0.54..0.64 -> slams at u=0.64!
+            if (isShotActor && uAnim < 0.22) showHeld = true;
+            else if (isPassReceiver && uAnim >= 0.54 && uAnim < 0.64) showHeld = true;
+          } else {
+            const rel2T = sAnim.finishKind === "dunk" ? 0.74 : (sAnim.finishKind === "layup" ? 0.72 : 0.68);
+            if (isShotActor && uAnim < 0.24) showHeld = true;
+            else if (isPassReceiver && uAnim >= 0.46 && uAnim < rel2T) showHeld = true;
+          }
+        } else if (k === "dreb_rebound") {
+          // Shooter holds until release (u=0.14); rebounder holds AFTER mid-air snatch (u >= 0.68)!
+          if (isRebShooter && uAnim < 0.14) showHeld = true;
+          else if (isShotActor && uAnim >= 0.68) showHeld = true;
+        } else if (k === "oreb_putback") {
+          // Teammate shooter holds u < 0.12; after carom (u=0.54): putback dunker holds 0.54..0.66, layup 0.54..0.60, or opponent rebounder holds >= 0.56!
+          if (isRebShooter && uAnim < 0.12) showHeld = true;
+          else if (sAnim.made && isShotActor && uAnim >= 0.54 && uAnim < (sAnim.putbackDunk ? 0.66 : 0.60)) showHeld = true;
+          else if (!sAnim.made && isShotOpp && uAnim >= 0.56) showHeld = true;
         } else if (appF > 0 && uAnim < appF && isShotActor) {
           showHeld = true;
         } else if (k === "dunk" && isShotActor) {
@@ -1097,8 +1209,30 @@
         }
       }
       if (isPassReceiver && sAnim) {
-        sAnim._catchU = (px - dx) / Math.max(1, dw);
-        sAnim._catchV = (py - drawH * 0.48 - dy) / Math.max(1, dh);
+        const cAnc = (HANDS[animKey] || HANDS.h_dunk)[frame] || [0.68, 0.34];
+        const chx = px + facing * (cAnc[0] - 0.5) * drawW;
+        const chy = sAnim.isAlleyOop
+          ? ((py - jumpLift) + (cAnc[1] - FOOT_R) * drawH * breathSy)
+          : (py - drawH * 0.48);
+        sAnim._catchU = (chx - dx) / Math.max(1, dw);
+        sAnim._catchV = (chy - dy) / Math.max(1, dh);
+      }
+      if (sAnim && (sAnim.kind === "dreb_rebound" || sAnim.kind === "oreb_putback")) {
+        const rAnc = (HANDS[animKey] || HANDS.h_rebound)[frame] || [0.58, 0.16];
+        const rhx = px + facing * (rAnc[0] - 0.5) * drawW;
+        const rhy = (py - jumpLift) + (rAnc[1] - FOOT_R) * drawH * breathSy;
+        if (isRebShooter && uAnim <= 0.15) {
+          sAnim._shRelU = (rhx - dx) / Math.max(1, dw);
+          sAnim._shRelV = (rhy - dy) / Math.max(1, dh);
+        }
+        if ((sAnim.kind === "dreb_rebound" && isShotActor)
+            || (sAnim.kind === "oreb_putback" && sAnim.made && isShotActor)
+            || (sAnim.kind === "oreb_putback" && !sAnim.made && isShotOpp)) {
+          sAnim._rebU = (rhx - dx) / Math.max(1, dw);
+          sAnim._rebV = (rhy - dy) / Math.max(1, dh);
+          sAnim._rebFloorX = effPos.x;
+          sAnim._rebFloorY = effPos.y;
+        }
       }
       if (livePass && livePass.to === p) {
         livePass.ex = (px - dx) / Math.max(1, dw);
@@ -1158,6 +1292,64 @@
       ctx.restore();
     }
 
+    // Sync mid-air catch / rebound clank / rebound snatch beats BEFORE heldBall branch so they ALWAYS fire on exact frame!
+    if (Match.shotAnim && VFX) {
+      const _s = Match.shotAnim;
+      const _u = clamp01(_s.t / Math.max(0.1, _s.dur));
+      const _k = _s.kind || "shot";
+      if (_k === "pass" && _s.made) {
+        const _pRel = _s.isAlleyOop ? 0.22 : 0.24;
+        const _pCatch = _s.isAlleyOop ? 0.54 : 0.46;
+        if (!_s._passSfxFired && _u >= _pRel) {
+          _s._passSfxFired = true;
+          if (SFX && SFX.pass) SFX.pass(_s.isAlleyOop ? 0.62 : 0.55);
+        }
+        if (!_s._catchSfxFired && _u >= _pCatch) {
+          _s._catchSfxFired = true;
+          if (SFX && SFX.pass) SFX.pass(_s.isAlleyOop ? 0.72 : 0.62);
+          if (_s.isAlleyOop && _s._catchU !== undefined && _s._catchV !== undefined) {
+            const cxPx = dx + _s._catchU * dw, cyPx = dy + _s._catchV * dh;
+            if (VFX.spawnImpactRing) VFX.spawnImpactRing(cxPx, cyPx, "#FACC15", 22);
+            if (VFX.spawnComicSFX) VFX.spawnComicSFX(cxPx - 46, cyPx - 30, "接!!", "#FACC15", "#111827", 0.88);
+          }
+        }
+      } else if (_k === "dreb_rebound" || _k === "oreb_putback") {
+        const _isOreb = (_k === "oreb_putback");
+        const _rRim = _isOreb ? VFX.RIM_R : VFX.RIM_L;
+        const _rimX = dx + _rRim.u * dw, _rimY = dy + _rRim.v * dh;
+        const _clankU = _isOreb ? 0.32 : 0.38;
+        const _grabU = _isOreb ? (_s.made ? 0.54 : 0.56) : 0.68;
+        const _rebX = _s._rebU !== undefined ? (dx + _s._rebU * dw) : (_isOreb ? _rimX - 28 : _rimX + 36);
+        const _rebY = _s._rebV !== undefined ? (dy + _s._rebV * dh) : (_rimY + 12);
+        if (_u >= _clankU && !_s._clankFired) {
+          _s._clankFired = true;
+          if (typeof _s.onRimClank === "function") _s.onRimClank();
+          if (VFX.flashRim) VFX.flashRim(_isOreb, "#F8FAFC", 0.30);
+          VFX.impulseNet(_isOreb, _isOreb ? 0.35 : -0.35, 0.45);
+          if (VFX.spawnSparks) VFX.spawnSparks(_rimX, _rimY, 13, "#FDBA74", 1.25);
+          if (VFX.spawnComicSFX) VFX.spawnComicSFX(_rimX + (_isOreb ? -18 : 18), _rimY - 16, "鏘!!", "#CBD5E1", "#0F172A", 1.02);
+        }
+        if (_u >= _grabU && !_s._rebGrabFired) {
+          _s._rebGrabFired = true;
+          if (SFX && SFX.pass) SFX.pass(0.76);
+          if (VFX.spawnImpactRing) VFX.spawnImpactRing(_rebX, _rebY, _isOreb ? (_s.made ? "#FACC15" : "#94A3B8") : "#38BDF8", 24);
+          if (VFX.spawnComicSFX) {
+            const grabTxt = _isOreb ? (_s.made ? "抓!! OREB!" : "失位...") : "抓!! REB!";
+            const grabCol = _isOreb ? (_s.made ? "#FACC15" : "#CBD5E1") : "#38BDF8";
+            VFX.spawnComicSFX(_rebX, _rebY - 22, grabTxt, grabCol, "#0F172A", 1.12);
+          }
+          if (!_isOreb) {
+            triggerCelebration(0.95);
+            setPlayerMood(_s.actor, "win", 1.15);
+            setPlayerMood(_s.oppActor, "sweat", 1.15);
+          } else if (!_s.made) {
+            setPlayerMood(_s.actor, "sweat", 1.15);
+            setPlayerMood(_s.oppActor, "win", 1.0);
+          }
+        }
+      }
+    }
+
     // Basketball: Held -> Live Pass -> Highlight ShotAnim -> Background Live Shot -> Rim Drop
     if (heldBall && VFX) {
       ballTrail.length = 0;
@@ -1192,14 +1384,21 @@
       const targetRim = (k === "pass" && s.made) ? VFX.RIM_R : (s.ex > 0.5 ? VFX.RIM_R : VFX.RIM_L);
       const br = Math.max(5.5, dh * 0.0105);
 
-      // Pass catch sound at exact moment ball hits receiver's hands!
-      if (k === "pass" && s.made && !s._passSfxFired && u >= 0.24) {
+      // Pass & Alley-Oop mid-air catch beats!
+      const passRelU = s.isAlleyOop ? 0.22 : 0.24;
+      const passCatchU = s.isAlleyOop ? 0.54 : 0.46;
+      if (k === "pass" && s.made && !s._passSfxFired && u >= passRelU) {
         s._passSfxFired = true;
-        if (SFX && SFX.pass) SFX.pass(0.55);
+        if (SFX && SFX.pass) SFX.pass(s.isAlleyOop ? 0.62 : 0.55);
       }
-      if (k === "pass" && s.made && !s._catchSfxFired && u >= 0.46) {
+      if (k === "pass" && s.made && !s._catchSfxFired && u >= passCatchU) {
         s._catchSfxFired = true;
-        if (SFX && SFX.pass) SFX.pass(0.62);
+        if (SFX && SFX.pass) SFX.pass(s.isAlleyOop ? 0.72 : 0.62);
+        if (s.isAlleyOop && s._catchU !== undefined && s._catchV !== undefined) {
+          const cxPx = dx + s._catchU * dw, cyPx = dy + s._catchV * dh;
+          if (VFX.spawnImpactRing) VFX.spawnImpactRing(cxPx, cyPx, "#FACC15", 22);
+          if (VFX.spawnComicSFX) VFX.spawnComicSFX(cxPx - 18, cyPx - 18, "接!!", "#FACC15", "#111827", 1.0);
+        }
       }
 
       // Mid-action contact beats (Block palm slap, Steal claw, Charge whistle, Pass intercept)
@@ -1255,18 +1454,90 @@
       const rimTargetV = s.made ? targetRim.v : (targetRim.v - 0.005);
 
       const appF = Number.isFinite(s.approachFrac) ? s.approachFrac : 0;
-      const isDunkFinish = (k === "dunk" || (k === "pass" && s.made && s.finishKind === "dunk"));
-      const dunkSlamU = (k === "pass") ? 0.74 : (appF + (1 - appF) * 0.52);
+      const isDunkFinish = (k === "dunk" || (k === "pass" && s.made && s.finishKind === "dunk") || (k === "oreb_putback" && s.made && s.putbackDunk));
+      const dunkSlamU = (k === "pass") ? (s.isAlleyOop ? 0.64 : 0.74) : (k === "oreb_putback" ? 0.66 : (appF + (1 - appF) * 0.52));
+      let suppressFlightBall = false;
 
-      if (k === "pass" && s.made && s.targetActor) {
-        const rel2T = s.finishKind === "dunk" ? 0.74 : (s.finishKind === "layup" ? 0.72 : 0.68);
-        if (u < 0.46) {
-          flyU = clamp01((u - 0.24) / 0.22);
+      if (k === "dreb_rebound" || k === "oreb_putback") {
+        // True 3-Stage Rebound Physics: Shot -> Rim Clank -> Parabolic Carom -> Mid-Air Snatch (and optional Putback!)
+        const isOreb = (k === "oreb_putback");
+        const rRim = isOreb ? VFX.RIM_R : VFX.RIM_L;
+        const rimX = dx + rRim.u * dw, rimY = dy + rRim.v * dh;
+        const clankU = isOreb ? 0.32 : 0.38;
+        const grabU = isOreb ? (s.made ? 0.54 : 0.56) : 0.68;
+        const shRelU = isOreb ? 0.12 : 0.14;
+        const rebTargetX = s._rebU !== undefined ? (dx + s._rebU * dw) : (isOreb ? rimX - 28 : rimX + 36);
+        const rebTargetY = s._rebV !== undefined ? (dy + s._rebV * dh) : (rimY + 12);
+
+        if (u >= clankU && !s._clankFired) {
+          s._clankFired = true;
+          if (typeof s.onRimClank === "function") s.onRimClank();
+          if (VFX.flashRim) VFX.flashRim(isOreb, "#F8FAFC", 0.30);
+          VFX.impulseNet(isOreb, isOreb ? 0.35 : -0.35, 0.45);
+          if (VFX.spawnSparks) VFX.spawnSparks(rimX, rimY, 13, "#FDBA74", 1.25);
+          if (VFX.spawnComicSFX) VFX.spawnComicSFX(rimX + (isOreb ? -18 : 18), rimY - 16, "鏘!!", "#CBD5E1", "#0F172A", 1.02);
+        }
+        if (u >= grabU && !s._rebGrabFired) {
+          s._rebGrabFired = true;
+          if (SFX && SFX.pass) SFX.pass(0.76);
+          if (VFX.spawnImpactRing) VFX.spawnImpactRing(rebTargetX, rebTargetY, isOreb ? (s.made ? "#FACC15" : "#94A3B8") : "#38BDF8", 24);
+          if (VFX.spawnComicSFX) {
+            const grabTxt = isOreb ? (s.made ? "抓!! OREB!" : "失位...") : "抓!! REB!";
+            const grabCol = isOreb ? (s.made ? "#FACC15" : "#CBD5E1") : "#38BDF8";
+            VFX.spawnComicSFX(rebTargetX, rebTargetY - 20, grabTxt, grabCol, "#0F172A", 1.12);
+          }
+          if (!isOreb) {
+            triggerCelebration(0.95);
+            setPlayerMood(s.actor, "win", 1.15);
+            setPlayerMood(s.oppActor, "sweat", 1.15);
+          } else if (!s.made) {
+            setPlayerMood(s.actor, "sweat", 1.15);
+            setPlayerMood(s.oppActor, "win", 1.0);
+          }
+        }
+
+        if (u < shRelU) {
+          suppressFlightBall = true;
+        } else if (u < clankU) {
+          // Stage 1: Initial shot flying to rim
+          flyU = clamp01((u - shRelU) / Math.max(0.05, clankU - shRelU));
+          const shPt = proj(Number.isFinite(s.shX0) ? s.shX0 : s.sx, Number.isFinite(s.shY0) ? s.shY0 : s.sy);
+          startX = s._shRelU !== undefined ? (dx + s._shRelU * dw) : shPt.x;
+          startY = s._shRelV !== undefined ? (dy + s._shRelV * dh) : (shPt.y - shPt.meterPx * 1.6);
+          endX = rimX; endY = rimY;
+          peakAbove = dh * 0.165;
+          floorPt = proj((s.shX0 || s.sx) + ((isOreb ? 0.91 : 0.09) - (s.shX0 || s.sx)) * flyU, (s.shY0 || s.sy) + (0.44 - (s.shY0 || s.sy)) * flyU);
+        } else if (u < grabU) {
+          // Stage 2: Realistic rim carom bouncing off rim into rebounder's mid-air hands!
+          flyU = clamp01((u - clankU) / Math.max(0.05, grabU - clankU));
+          startX = rimX; startY = rimY;
+          endX = rebTargetX; endY = rebTargetY;
+          peakAbove = isOreb ? dh * 0.095 : dh * 0.115;
+          const rfX = Number.isFinite(s._rebFloorX) ? s._rebFloorX : (isOreb ? 0.86 : 0.16);
+          const rfY = Number.isFinite(s._rebFloorY) ? s._rebFloorY : 0.455;
+          floorPt = proj((isOreb ? 0.91 : 0.09) + (rfX - (isOreb ? 0.91 : 0.09)) * flyU, 0.44 + (rfY - 0.44) * flyU);
+        } else if (isOreb && s.made && !s.putbackDunk && u >= 0.60 && u < 0.82) {
+          // Stage 3b: Tip-in / Putback Layup soft arc into rim!
+          flyU = clamp01((u - 0.60) / 0.22);
+          startX = rebTargetX; startY = rebTargetY;
+          endX = rimX; endY = rimY;
+          peakAbove = dh * 0.055;
+          floorPt = proj(0.87 + 0.04 * flyU, 0.445);
+        } else {
+          // Ball is either held in hands (DREB secured / OREB mid-air dunk carry / Boxed-out opponent secured) or already slammed through!
+          endX = rimX; endY = rimY;
+          suppressFlightBall = true;
+        }
+      } else if (k === "pass" && s.made && s.targetActor) {
+        const rel2T = s.isAlleyOop ? 0.64 : (s.finishKind === "dunk" ? 0.74 : (s.finishKind === "layup" ? 0.72 : 0.68));
+        if (u < passCatchU) {
+          flyU = clamp01((u - passRelU) / Math.max(0.06, passCatchU - passRelU));
           startX = s._relU !== undefined ? (dx + s._relU * dw) : sp.x;
           startY = s._relV !== undefined ? (dy + s._relV * dh) : (sp.y - sp.meterPx * 1.4);
           endX = s._catchU !== undefined ? (dx + s._catchU * dw) : ep.x;
           endY = s._catchV !== undefined ? (dy + s._catchV * dh) : (ep.y - sp.meterPx * 1.3);
-          peakAbove = s.finishKind === "dunk" ? dh * 0.10 : dh * 0.048;
+          // True Alley-Oop high lob arc soaring above the rim!
+          peakAbove = s.isAlleyOop ? dh * 0.235 : (s.finishKind === "dunk" ? dh * 0.10 : dh * 0.048);
           const cx = Number.isFinite(s.catchX) ? s.catchX : s.ex;
           const cy = Number.isFinite(s.catchY) ? s.catchY : s.ey;
           floorPt = proj(s.sx + (cx - s.sx) * flyU, s.sy + (cy - s.sy) * flyU);
@@ -1296,20 +1567,24 @@
         floorPt = proj(launchX + (endFloorX - launchX) * flyU, launchY + (endFloorY - launchY) * flyU);
       }
 
-      // Draw in-flight ball ONLY when not yet dropped through net by Frame-4 dunk slam!
-      if (!s._rimVfxFired && (!isDunkFinish || u < dunkSlamU)) {
+      // Draw in-flight ball ONLY when actively airborne (not held in hands, not already slammed through net!)
+      if (!suppressFlightBall && !s._rimVfxFired && (!isDunkFinish || u < dunkSlamU)) {
         const bPos = evalParabola(startX, startY, endX, endY, peakAbove, flyU);
         const trailRGB = isDeflected
           ? (s.made === false && k === "pass" ? "239, 68, 68" : "125, 211, 252")
-          : (s.made
-            ? (isRightRim ? ((Match.isZone || Match.makeStreak >= 2 || isDunkFinish || s.pts === 3) ? "250, 204, 21" : "251, 146, 60") : "244, 63, 94")
-            : "148, 163, 184");
+          : (s.isAlleyOop && u < passCatchU ? "250, 204, 21"
+            : (s.made
+              ? (isRightRim ? ((Match.isZone || Match.makeStreak >= 2 || isDunkFinish || s.pts === 3) ? "250, 204, 21" : "251, 146, 60") : "244, 63, 94")
+              : "148, 163, 184"));
         drawBallTrail(bPos.x, bPos.y, br, trailRGB);
         VFX.drawBall(ctx, IMGS.ball, bPos.x, bPos.y, floorPt.y + 1, br, nowS * 14, false);
       }
 
-      // Trigger rim impact IMMEDIATELY at Frame 4 for dunks (u >= dunkSlamU), or at s.t >= s.dur for shots/layups!
-      const shouldFireRim = !s._rimVfxFired && ((isDunkFinish && u >= dunkSlamU) || s.t >= s.dur);
+      // Trigger rim impact IMMEDIATELY at Frame 4 for dunks (u >= dunkSlamU), at u >= 0.82 for OREB putback layup, or at s.t >= s.dur!
+      // For pure defensive rebound (dreb_rebound) or failed OREB (boxed out), rim clank & rebound snatch ALREADY played in Stage 2/3!
+      const isRebOnlyNoSecondRim = (k === "dreb_rebound" || (k === "oreb_putback" && !s.made));
+      const isOrebPutbackLayupHit = (k === "oreb_putback" && s.made && !s.putbackDunk && u >= 0.82);
+      const shouldFireRim = !s._rimVfxFired && !isRebOnlyNoSecondRim && ((isDunkFinish && u >= dunkSlamU) || isOrebPutbackLayupHit || s.t >= s.dur);
       if (shouldFireRim) {
         s._rimVfxFired = true;
         // EXACT RIM-CONTACT SYNCHRONIZATION: Commit deferred score + play synced swish/dunk/clank SFX right now!
@@ -1317,7 +1592,6 @@
           s._rimImpactFired = true;
           s.onRimImpact();
         }
-        const isDunkFinish = (k === "dunk" || (k === "pass" && s.finishKind === "dunk"));
         if (!isDeflected) {
           if (s.made) {
             const rimCol = isRightRim ? "#FACC15" : "#EF4444";
@@ -1329,9 +1603,10 @@
             let sfxTxt;
             if (isRightRim) {
               sfxTxt = s.and1 ? (isDunkFinish ? "轟!! 2+1!" : "唰!! 2+1!")
+                : (k === "oreb_putback" ? (s.putbackDunk ? "補扣!! +2" : "補籃!! +2")
                 : (isDunkFinish ? (k === "pass" ? `空接暴扣!! +${ptsNum}` : `轟!! DUNK +${ptsNum}`)
                 : (k === "pass" ? `妙傳!! +${ptsNum}`
-                : (ptsNum === 3 ? "唰!! 3PT +3" : `唰!! +${ptsNum}`)));
+                : (ptsNum === 3 ? "唰!! 3PT +3" : `唰!! +${ptsNum}`))));
             } else {
               sfxTxt = ptsNum === 3 ? "失分 -3" : "失分 -2";
             }
