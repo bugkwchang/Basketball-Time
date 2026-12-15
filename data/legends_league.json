@@ -1,0 +1,190 @@
+{
+  "rulesetVersion": "legends_v1",
+  "updatedAt": "2026-12-15",
+  "teams": [
+    {
+      "id": "chi96",
+      "era": "1995-96",
+      "realName": "96 芝加哥公牛",
+      "fictionalName": "96 風城血紅王朝",
+      "shortReal": "96 公牛",
+      "shortFictional": "96 紅牛",
+      "badge": "🐂",
+      "color": "#CE1141",
+      "accent": "#111111",
+      "power": 99,
+      "teamMult": 1.00,
+      "style": "三角進攻・窒息外線鎖防",
+      "roster": [
+        { "pos": "PG", "jersey": 9, "ovr": 84, "realName": "Ron Harper", "fictionalName": "羅恩・哈珀特", "threePt": 74, "inside": 82, "playmaking": 82, "def": 90, "clutch": 80 },
+        { "pos": "SG", "jersey": 23, "ovr": 99, "realName": "Michael Jordan", "fictionalName": "麥可・飛神喬", "threePt": 86, "inside": 98, "playmaking": 90, "def": 97, "clutch": 99 },
+        { "pos": "SF", "jersey": 33, "ovr": 95, "realName": "Scottie Pippen", "fictionalName": "史考提・全能蝙蝠", "threePt": 82, "inside": 92, "playmaking": 90, "def": 98, "clutch": 89 },
+        { "pos": "PF", "jersey": 91, "ovr": 90, "realName": "Dennis Rodman", "fictionalName": "丹尼斯・籃板魔蟲", "threePt": 45, "inside": 76, "playmaking": 68, "def": 98, "clutch": 82 },
+        { "pos": "C", "jersey": 13, "ovr": 80, "realName": "Luc Longley", "fictionalName": "盧克・高塔朗", "threePt": 50, "inside": 82, "playmaking": 74, "def": 83, "clutch": 74 },
+        { "pos": "SF", "jersey": 7, "ovr": 87, "realName": "Toni Kukoc", "fictionalName": "東尼・歐陸魔術師", "threePt": 87, "inside": 84, "playmaking": 86, "def": 78, "clutch": 88 },
+        { "pos": "PG", "jersey": 25, "ovr": 82, "realName": "Steve Kerr", "fictionalName": "史蒂夫・冷血箭頭", "threePt": 96, "inside": 68, "playmaking": 79, "def": 74, "clutch": 91 }
+      ]
+    },
+    {
+      "id": "gsw17",
+      "era": "2016-17",
+      "realName": "17 金州勇士",
+      "fictionalName": "17 灣區海嘯天團",
+      "shortReal": "17 勇士",
+      "shortFictional": "17 海嘯",
+      "badge": "🌊",
+      "color": "#1D428A",
+      "accent": "#FFC72C",
+      "power": 99,
+      "teamMult": 1.00,
+      "style": "五小死亡陣容・無限三分火力",
+      "roster": [
+        { "pos": "PG", "jersey": 30, "ovr": 98, "realName": "Stephen Curry", "fictionalName": "史蒂芬・萌神庫", "threePt": 99, "inside": 90, "playmaking": 94, "def": 82, "clutch": 97 },
+        { "pos": "SG", "jersey": 11, "ovr": 91, "realName": "Klay Thompson", "fictionalName": "克雷・佛光湯", "threePt": 97, "inside": 80, "playmaking": 76, "def": 91, "clutch": 93 },
+        { "pos": "SF", "jersey": 35, "ovr": 98, "realName": "Kevin Durant", "fictionalName": "凱文・死神杜", "threePt": 94, "inside": 95, "playmaking": 86, "def": 90, "clutch": 98 },
+        { "pos": "PF", "jersey": 23, "ovr": 90, "realName": "Draymond Green", "fictionalName": "卓雷蒙・鐵閘格", "threePt": 75, "inside": 80, "playmaking": 90, "def": 97, "clutch": 86 },
+        { "pos": "C", "jersey": 27, "ovr": 78, "realName": "Zaza Pachulia", "fictionalName": "札札・擋拆肉牆", "threePt": 40, "inside": 80, "playmaking": 72, "def": 81, "clutch": 72 },
+        { "pos": "SF", "jersey": 9, "ovr": 85, "realName": "Andre Iguodala", "fictionalName": "安德烈・鎖防老將", "threePt": 78, "inside": 85, "playmaking": 84, "def": 92, "clutch": 88 },
+        { "pos": "PG", "jersey": 34, "ovr": 81, "realName": "Shaun Livingston", "fictionalName": "尚恩・翻身中投王", "threePt": 55, "inside": 86, "playmaking": 82, "def": 83, "clutch": 84 }
+      ]
+    },
+    {
+      "id": "lal01",
+      "era": "2000-01",
+      "realName": "01 洛杉磯湖人",
+      "fictionalName": "01 洛城紫金雙煞",
+      "shortReal": "01 湖人",
+      "shortFictional": "01 紫金",
+      "badge": "👑",
+      "color": "#552583",
+      "accent": "#FDB927",
+      "power": 97,
+      "teamMult": 1.05,
+      "style": "內線統治・關鍵黑曼巴終結",
+      "roster": [
+        { "pos": "PG", "jersey": 2, "ovr": 83, "realName": "Derek Fisher", "fictionalName": "德瑞克・老魚費", "threePt": 86, "inside": 74, "playmaking": 80, "def": 84, "clutch": 92 },
+        { "pos": "SG", "jersey": 8, "ovr": 97, "realName": "Kobe Bryant", "fictionalName": "柯比・黑曼巴布", "threePt": 86, "inside": 96, "playmaking": 88, "def": 94, "clutch": 98 },
+        { "pos": "SF", "jersey": 17, "ovr": 80, "realName": "Rick Fox", "fictionalName": "瑞克・狐狸側翼", "threePt": 83, "inside": 76, "playmaking": 76, "def": 84, "clutch": 80 },
+        { "pos": "PF", "jersey": 54, "ovr": 82, "realName": "Horace Grant", "fictionalName": "霍瑞斯・護目鏡將", "threePt": 55, "inside": 85, "playmaking": 74, "def": 88, "clutch": 81 },
+        { "pos": "C", "jersey": 34, "ovr": 99, "realName": "Shaquille O'Neal", "fictionalName": "俠客・禁區巨鯊", "threePt": 30, "inside": 99, "playmaking": 78, "def": 93, "clutch": 91 },
+        { "pos": "PF", "jersey": 5, "ovr": 82, "realName": "Robert Horry", "fictionalName": "羅伯特・關鍵七冠", "threePt": 86, "inside": 76, "playmaking": 77, "def": 85, "clutch": 96 },
+        { "pos": "SG", "jersey": 20, "ovr": 79, "realName": "Brian Shaw", "fictionalName": "布萊恩・老練控衛", "threePt": 79, "inside": 75, "playmaking": 81, "def": 80, "clutch": 79 }
+      ]
+    },
+    {
+      "id": "bos86",
+      "era": "1985-86",
+      "realName": "86 波士頓塞爾提克",
+      "fictionalName": "86 翠綠三巨頭軍團",
+      "shortReal": "86 綠軍",
+      "shortFictional": "86 翠綠",
+      "badge": "☘️",
+      "color": "#007A33",
+      "accent": "#BA9653",
+      "power": 96,
+      "teamMult": 1.08,
+      "style": "前場三巨頭・極致球商傳切",
+      "roster": [
+        { "pos": "PG", "jersey": 3, "ovr": 86, "realName": "Dennis Johnson", "fictionalName": "丹尼斯・鐵防控場", "threePt": 72, "inside": 84, "playmaking": 86, "def": 93, "clutch": 89 },
+        { "pos": "SG", "jersey": 44, "ovr": 84, "realName": "Danny Ainge", "fictionalName": "丹尼・冷箭射手", "threePt": 88, "inside": 79, "playmaking": 82, "def": 82, "clutch": 85 },
+        { "pos": "SF", "jersey": 33, "ovr": 98, "realName": "Larry Bird", "fictionalName": "賴瑞・大鳥傳奇", "threePt": 96, "inside": 92, "playmaking": 94, "def": 86, "clutch": 99 },
+        { "pos": "PF", "jersey": 32, "ovr": 93, "realName": "Kevin McHale", "fictionalName": "凱文・低位腳步王", "threePt": 55, "inside": 97, "playmaking": 76, "def": 91, "clutch": 88 },
+        { "pos": "C", "jersey": 0, "ovr": 90, "realName": "Robert Parish", "fictionalName": "羅伯特・酋長巨塔", "threePt": 40, "inside": 92, "playmaking": 72, "def": 90, "clutch": 84 },
+        { "pos": "C", "jersey": 5, "ovr": 86, "realName": "Bill Walton", "fictionalName": "比爾・策應大師", "threePt": 45, "inside": 86, "playmaking": 90, "def": 89, "clutch": 85 },
+        { "pos": "SF", "jersey": 8, "ovr": 79, "realName": "Scott Wedman", "fictionalName": "史考特・板凳神射", "threePt": 84, "inside": 77, "playmaking": 74, "def": 79, "clutch": 82 }
+      ]
+    },
+    {
+      "id": "mia13",
+      "era": "2012-13",
+      "realName": "13 邁阿密熱火",
+      "fictionalName": "13 烈焰海岸三巨頭",
+      "shortReal": "13 熱火",
+      "shortFictional": "13 烈焰",
+      "badge": "🔥",
+      "color": "#98002E",
+      "accent": "#F9A01B",
+      "power": 96,
+      "teamMult": 1.08,
+      "style": "閃電反擊・極限體能全場壓迫",
+      "roster": [
+        { "pos": "PG", "jersey": 15, "ovr": 80, "realName": "Mario Chalmers", "fictionalName": "馬里奧・大心臟控衛", "threePt": 84, "inside": 76, "playmaking": 79, "def": 82, "clutch": 85 },
+        { "pos": "SG", "jersey": 3, "ovr": 93, "realName": "Dwyane Wade", "fictionalName": "德韋恩・閃電俠韋", "threePt": 74, "inside": 96, "playmaking": 89, "def": 91, "clutch": 94 },
+        { "pos": "SF", "jersey": 6, "ovr": 99, "realName": "LeBron James", "fictionalName": "勒布朗・天選皇者", "threePt": 88, "inside": 99, "playmaking": 96, "def": 96, "clutch": 97 },
+        { "pos": "PF", "jersey": 1, "ovr": 90, "realName": "Chris Bosh", "fictionalName": "克里斯・龍王波", "threePt": 82, "inside": 90, "playmaking": 79, "def": 88, "clutch": 89 },
+        { "pos": "C", "jersey": 40, "ovr": 78, "realName": "Udonis Haslem", "fictionalName": "尤多尼斯・鐵血隊長", "threePt": 48, "inside": 80, "playmaking": 70, "def": 86, "clutch": 82 },
+        { "pos": "SG", "jersey": 34, "ovr": 86, "realName": "Ray Allen", "fictionalName": "雷・君子劍阿倫", "threePt": 98, "inside": 79, "playmaking": 78, "def": 79, "clutch": 97 },
+        { "pos": "SF", "jersey": 31, "ovr": 81, "realName": "Shane Battier", "fictionalName": "尚恩・底角鎖防", "threePt": 86, "inside": 70, "playmaking": 75, "def": 89, "clutch": 85 }
+      ]
+    },
+    {
+      "id": "lal87",
+      "era": "1986-87",
+      "realName": "87 Showtime 湖人",
+      "fictionalName": "87 華麗時刻跑轟團",
+      "shortReal": "87 湖人",
+      "shortFictional": "87 跑轟",
+      "badge": "✨",
+      "color": "#6A1B9A",
+      "accent": "#FFD54F",
+      "power": 95,
+      "teamMult": 1.12,
+      "style": "華麗快攻・不看人妙傳海嘯",
+      "roster": [
+        { "pos": "PG", "jersey": 32, "ovr": 98, "realName": "Magic Johnson", "fictionalName": "魔術師・傳奇強森", "threePt": 78, "inside": 93, "playmaking": 99, "def": 85, "clutch": 97 },
+        { "pos": "SG", "jersey": 4, "ovr": 86, "realName": "Byron Scott", "fictionalName": "拜倫・快攻箭頭", "threePt": 87, "inside": 85, "playmaking": 79, "def": 84, "clutch": 85 },
+        { "pos": "SF", "jersey": 42, "ovr": 92, "realName": "James Worthy", "fictionalName": "詹姆士・關鍵先生沃", "threePt": 68, "inside": 95, "playmaking": 80, "def": 86, "clutch": 94 },
+        { "pos": "PF", "jersey": 45, "ovr": 82, "realName": "A.C. Green", "fictionalName": "鐵人・藍領悍將", "threePt": 50, "inside": 85, "playmaking": 70, "def": 86, "clutch": 79 },
+        { "pos": "C", "jersey": 33, "ovr": 93, "realName": "Kareem Abdul-Jabbar", "fictionalName": "賈霸・天鉤傳奇", "threePt": 35, "inside": 97, "playmaking": 82, "def": 89, "clutch": 95 },
+        { "pos": "SG", "jersey": 21, "ovr": 86, "realName": "Michael Cooper", "fictionalName": "麥可・年度最佳防守", "threePt": 85, "inside": 80, "playmaking": 82, "def": 96, "clutch": 85 },
+        { "pos": "C", "jersey": 43, "ovr": 81, "realName": "Mychal Thompson", "fictionalName": "麥卡爾・替補雙塔", "threePt": 40, "inside": 84, "playmaking": 73, "def": 85, "clutch": 78 }
+      ]
+    },
+    {
+      "id": "sas14",
+      "era": "2013-14",
+      "realName": "14 聖安東尼奧馬刺",
+      "fictionalName": "14 銀黑交響樂團",
+      "shortReal": "14 馬刺",
+      "shortFictional": "14 銀黑",
+      "badge": "⚙️",
+      "color": "#374151",
+      "accent": "#E5E7EB",
+      "power": 94,
+      "teamMult": 1.16,
+      "style": "極致團隊傳導・無死角外線雨",
+      "roster": [
+        { "pos": "PG", "jersey": 9, "ovr": 90, "realName": "Tony Parker", "fictionalName": "東尼・法國小跑車", "threePt": 80, "inside": 93, "playmaking": 90, "def": 80, "clutch": 91 },
+        { "pos": "SG", "jersey": 14, "ovr": 84, "realName": "Danny Green", "fictionalName": "丹尼・聖城神射", "threePt": 93, "inside": 72, "playmaking": 74, "def": 89, "clutch": 86 },
+        { "pos": "SF", "jersey": 2, "ovr": 90, "realName": "Kawhi Leonard", "fictionalName": "科懷・死亡纏繞爪", "threePt": 86, "inside": 88, "playmaking": 78, "def": 97, "clutch": 91 },
+        { "pos": "PF", "jersey": 21, "ovr": 93, "realName": "Tim Duncan", "fictionalName": "提姆・石佛鄧肯", "threePt": 55, "inside": 94, "playmaking": 85, "def": 96, "clutch": 94 },
+        { "pos": "C", "jersey": 22, "ovr": 80, "realName": "Tiago Splitter", "fictionalName": "提亞哥・擋拆終結", "threePt": 42, "inside": 84, "playmaking": 76, "def": 85, "clutch": 76 },
+        { "pos": "SG", "jersey": 20, "ovr": 89, "realName": "Manu Ginobili", "fictionalName": "馬努・鬼切妖刀", "threePt": 87, "inside": 89, "playmaking": 91, "def": 84, "clutch": 95 },
+        { "pos": "PF", "jersey": 33, "ovr": 83, "realName": "Boris Diaw", "fictionalName": "鮑里斯・法式魔術師", "threePt": 82, "inside": 81, "playmaking": 89, "def": 83, "clutch": 84 }
+      ]
+    },
+    {
+      "id": "det04",
+      "era": "2003-04",
+      "realName": "04 底特律活塞",
+      "fictionalName": "04 鋼鐵引擎五虎",
+      "shortReal": "04 活塞",
+      "shortFictional": "04 鋼鐵",
+      "badge": "🛡️",
+      "color": "#C8102E",
+      "accent": "#1D42BA",
+      "power": 92,
+      "teamMult": 1.24,
+      "style": "歷史級鐵血防守・平民五虎下克上",
+      "roster": [
+        { "pos": "PG", "jersey": 1, "ovr": 90, "realName": "Chauncey Billups", "fictionalName": "昌西・關鍵先生畢", "threePt": 89, "inside": 84, "playmaking": 89, "def": 88, "clutch": 96 },
+        { "pos": "SG", "jersey": 32, "ovr": 88, "realName": "Richard Hamilton", "fictionalName": "理查・面具無球王", "threePt": 82, "inside": 86, "playmaking": 82, "def": 85, "clutch": 89 },
+        { "pos": "SF", "jersey": 22, "ovr": 85, "realName": "Tayshaun Prince", "fictionalName": "泰夏安・長臂小王子", "threePt": 81, "inside": 82, "playmaking": 78, "def": 93, "clutch": 85 },
+        { "pos": "PF", "jersey": 30, "ovr": 89, "realName": "Rasheed Wallace", "fictionalName": "拉希德・怒吼天尊", "threePt": 84, "inside": 89, "playmaking": 80, "def": 92, "clutch": 88 },
+        { "pos": "C", "jersey": 3, "ovr": 91, "realName": "Ben Wallace", "fictionalName": "班・大班火鍋牆", "threePt": 25, "inside": 76, "playmaking": 68, "def": 99, "clutch": 83 },
+        { "pos": "PG", "jersey": 10, "ovr": 78, "realName": "Lindsey Hunter", "fictionalName": "林賽・外線撕咬者", "threePt": 80, "inside": 72, "playmaking": 77, "def": 89, "clutch": 78 },
+        { "pos": "C", "jersey": 13, "ovr": 80, "realName": "Mehmet Okur", "fictionalName": "梅米特・拉開空間塔", "threePt": 83, "inside": 81, "playmaking": 74, "def": 80, "clutch": 80 }
+      ]
+    }
+  ]
+}
