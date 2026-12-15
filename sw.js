@@ -1,16 +1,16 @@
 /* 籃球時光 Offline Service Worker (PWA V3.0.5 — Modular 3-File Engine + 18x8-Frame 144-Frame Library) */
-const CACHE_NAME = "bt-cache-v3.2.4";
+const CACHE_NAME = "bt-cache-v3.2.5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./ui-refactor.css?v=3.0.4",
-  "./ui-refactor.js?v=3.2.4",
+  "./ui-refactor.js?v=3.2.5",
   "./intro-papercraft.js?v=3.0.4",
   "./js/match-v3-vfx.js?v=3.1.3",
   "./js/match-v3-qte.js?v=3.1.3",
   "./js/match-v3-director.js?v=3.1.5",
-  "./js/legends-leaderboard.js?v=3.2.4",
-  "./js/legends-cup.js?v=3.2.4",
+  "./js/legends-leaderboard.js?v=3.2.5",
+  "./js/legends-cup.js?v=3.2.5",
   "./assets/audio/sfx_dribble.mp3?v=3.1.3",
   "./assets/audio/sfx_pass.mp3?v=3.1.3",
   "./assets/audio/sfx_lock.mp3?v=3.1.3",
