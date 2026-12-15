@@ -1,8 +1,8 @@
-/* Basketball Time v3.0.11 — On-Court Win/Loss Choreography, 10-Player Native Sprites & Real Ballistic Physics */
+/* Basketball Time v3.1.0 — Calibrated Court Geometry, 3-Stage Assist Choreography, QTE-Synced Sprites & Live Plays */
 (function (global) {
   "use strict";
 
-  const VER = "?v=20261215v311";
+  const VER = "?v=3.1.0";
   const ASSET_URLS = {
     court:       "assets/v30/court_v30_bare_rims.webp",
     ball:        "assets/v30/anime_ball.webp",
@@ -46,6 +46,115 @@
   });
   const isReady = k => IMGS[k] && IMGS[k].complete && IMGS[k].naturalWidth > 0;
 
+  // =========================================================================
+  // CALIBRATED COURT GEOMETRY (Pixel-Measured from court_v30_bare_rims.webp)
+  // =========================================================================
+  const RIGHT_ARC_LUT = [
+    [0.076, 0.796],
+    [0.134, 0.742],
+    [0.191, 0.715],
+    [0.307, 0.696],
+    [0.364, 0.696],
+    [0.422, 0.701],
+    [0.479, 0.709],
+    [0.537, 0.720],
+    [0.594, 0.736],
+    [0.652, 0.752],
+    [0.710, 0.773],
+    [0.767, 0.799],
+    [0.825, 0.833]
+  ];
+
+  function arcXRight(ny) {
+    if (ny <= RIGHT_ARC_LUT[0][0]) return RIGHT_ARC_LUT[0][1];
+    const last = RIGHT_ARC_LUT[RIGHT_ARC_LUT.length - 1];
+    if (ny >= last[0]) return last[1];
+    for (let i = 0; i < RIGHT_ARC_LUT.length - 1; i++) {
+      const a = RIGHT_ARC_LUT[i], b = RIGHT_ARC_LUT[i + 1];
+      if (ny >= a[0] && ny <= b[0]) {
+        const t = (ny - a[0]) / Math.max(1e-5, b[0] - a[0]);
+        return a[1] + (b[1] - a[1]) * t;
+      }
+    }
+    return 0.709;
+  }
+
+  function visibleBoundsAtDepth(ny) {
+    const depth = Math.max(0.05, Math.min(0.89, ny));
+    const leftU = 0.165 + depth * (-0.380);
+    const rightU = 0.835 + depth * (0.380);
+    const span = Math.max(0.2, rightU - leftU);
+    const minNx = Math.max(0.055, (0.055 - leftU) / span);
+    const maxNx = Math.min(0.945, (0.945 - leftU) / span);
+    return { minNx, maxNx, ny: depth };
+  }
+
+  function clampVisibleCourt(nx, ny) {
+    const b = visibleBoundsAtDepth(ny);
+    return {
+      x: Math.max(b.minNx, Math.min(b.maxNx, Number.isFinite(nx) ? nx : 0.5)),
+      y: b.ny
+    };
+  }
+
+  function getCourtZone(nx, ny, attackRight) {
+    const rx = attackRight ? nx : (1 - nx);
+    const y = Math.max(0.04, Math.min(0.94, ny));
+    if (rx >= 0.785 && y >= 0.25 && y <= 0.62) return "PAINT";
+    if ((y <= 0.088 && rx >= 0.75) || (y >= 0.832 && rx >= 0.75)) return "THREE";
+    const arcX = arcXRight(y);
+    if (rx < arcX - 0.012) return "THREE";
+    return "MID";
+  }
+
+  function getShotSpotForZone(curX, curY, zone, attackRight, opts) {
+    const o = opts || {};
+    const y0 = Number.isFinite(curY) ? curY : 0.48;
+    const rx0 = attackRight ? (Number.isFinite(curX) ? curX : 0.70) : (1 - (Number.isFinite(curX) ? curX : 0.30));
+    let rx = rx0, ry = y0;
+
+    if (zone === "THREE") {
+      if (o.logo) {
+        ry = Math.max(0.32, Math.min(0.58, y0));
+        rx = 0.585;
+      } else if (o.corner || y0 <= 0.14) {
+        ry = 0.072;
+        rx = 0.835;
+      } else if (y0 >= 0.79) {
+        ry = 0.855;
+        rx = 0.815;
+      } else {
+        ry = Math.max(0.16, Math.min(0.75, y0));
+        const arc = arcXRight(ry);
+        // Step clearly behind white 3PT arc (0.040 margin so shoes never touch/cross arc!)
+        rx = Math.min(rx0, arc - 0.042);
+        rx = Math.max(0.565, Math.min(arc - 0.036, rx));
+      }
+    } else if (zone === "MID") {
+      ry = Math.max(0.18, Math.min(0.74, y0));
+      const arc = arcXRight(ry);
+      // Clearly INSIDE the 3PT arc (+0.045..+0.075) and OUTSIDE the deep paint
+      const minMid = arc + 0.046;
+      const maxMid = (ry >= 0.28 && ry <= 0.58) ? 0.778 : 0.835;
+      rx = Math.max(minMid, Math.min(maxMid, Math.max(rx0, minMid + 0.012)));
+    } else if (zone === "PAINT") {
+      ry = Math.max(0.34, Math.min(0.58, y0));
+      rx = Math.max(0.805, Math.min(0.855, rx0 < 0.79 ? 0.815 : rx0));
+    }
+
+    const rawX = attackRight ? rx : (1 - rx);
+    return clampVisibleCourt(rawX, ry);
+  }
+
+  const CourtGeo = {
+    RIGHT_ARC_LUT,
+    arcXRight,
+    visibleBoundsAtDepth,
+    clampVisibleCourt,
+    getCourtZone,
+    getShotSpotForZone
+  };
+
   // Pixel-audited per-frame hand anchors (280x336 frame, foot baseline v = 326/336)
   const HANDS = {
     h_shot:      [[0.64,0.60],[0.70,0.52],[0.71,0.34],[0.66,0.29],[0.72,0.14],[0.73,0.18],[0.65,0.58],[0.64,0.60]],
@@ -66,7 +175,6 @@
     a_rebound:   [[0.62,0.56],[0.62,0.58],[0.70,0.24],[0.72,0.14],[0.68,0.16],[0.66,0.34],[0.64,0.52],[0.64,0.54]],
     a_cont:      [[0.58,0.56],[0.58,0.54],[0.62,0.36],[0.64,0.20],[0.66,0.18],[0.64,0.36],[0.58,0.54],[0.58,0.56]],
     a_slide:     [[0.66,0.58],[0.66,0.74],[0.66,0.91],[0.66,0.64],[0.50,0.56],[0.50,0.56],[0.66,0.91],[0.66,0.62]],
-    // Calibrated 8-frame role-sheet hand anchors: F0=Hold, F1/F2=Run, F3=Def, F4=Closeout, F5=Dribble, F6=Pass, F7=Shot/Reb
     hp_pg:       [[0.61,0.65],[0.65,0.56],[0.65,0.56],[0.75,0.62],[0.78,0.34],[0.54,0.90],[0.80,0.55],[0.71,0.30]],
     hp_sg:       [[0.61,0.65],[0.65,0.56],[0.65,0.56],[0.75,0.62],[0.78,0.34],[0.54,0.90],[0.80,0.55],[0.71,0.30]],
     hp_pf:       [[0.61,0.64],[0.65,0.54],[0.65,0.54],[0.75,0.60],[0.78,0.30],[0.54,0.90],[0.79,0.50],[0.73,0.23]],
@@ -77,10 +185,8 @@
     ap_c:        [[0.61,0.64],[0.65,0.54],[0.65,0.54],[0.75,0.60],[0.78,0.30],[0.54,0.90],[0.79,0.50],[0.73,0.23]]
   };
 
-  // Pixel-audited per-frame head center & radius [hx, hy, hr] for seamless 10-player head swap
   const HEAD_ANCHORS = {"a_cont":[[0.45,0.396,0.095],[0.361,0.393,0.096],[0.375,0.401,0.094],[0.525,0.357,0.113],[0.557,0.294,0.119],[0.557,0.363,0.113],[0.471,0.353,0.103],[0.446,0.386,0.097]],"a_dribble":[[0.514,0.409,0.093],[0.561,0.415,0.091],[0.568,0.418,0.09],[0.546,0.363,0.101],[0.514,0.356,0.1],[0.561,0.364,0.097],[0.575,0.39,0.092],[0.593,0.356,0.1]],"a_layup":[[0.589,0.406,0.094],[0.543,0.434,0.089],[0.529,0.363,0.101],[0.475,0.325,0.102],[0.482,0.29,0.105],[0.446,0.297,0.106],[0.482,0.354,0.101],[0.532,0.374,0.097]],"a_pass":[[0.507,0.429,0.09],[0.514,0.457,0.085],[0.493,0.39,0.095],[0.461,0.361,0.1],[0.461,0.327,0.104],[0.464,0.327,0.104],[0.468,0.403,0.093],[0.507,0.393,0.095]],"a_rebound":[[0.529,0.406,0.094],[0.596,0.434,0.089],[0.471,0.334,0.105],[0.493,0.271,0.111],[0.479,0.248,0.112],[0.464,0.295,0.108],[0.496,0.377,0.097],[0.529,0.367,0.099]],"a_slide":[[0.457,0.403,0.094],[0.443,0.399,0.093],[0.429,0.396,0.095],[0.461,0.408,0.093],[0.4,0.362,0.094],[0.375,0.353,0.097],[0.461,0.372,0.095],[0.461,0.371,0.094]],"a_shot":[[0.516,0.444,0.087],[0.521,0.467,0.083],[0.511,0.362,0.1],[0.518,0.33,0.101],[0.432,0.29,0.106],[0.457,0.286,0.111],[0.482,0.415,0.091],[0.518,0.408,0.093]],"h_block":[[0.575,0.424,0.091],[0.6,0.397,0.094],[0.511,0.348,0.107],[0.518,0.313,0.114],[0.493,0.247,0.107],[0.486,0.282,0.104],[0.539,0.304,0.102],[0.568,0.353,0.097]],"h_celebrate":[[0.536,0.425,0.089],[0.55,0.43,0.088],[0.536,0.364,0.099],[0.486,0.333,0.104],[0.543,0.365,0.1],[0.575,0.439,0.088],[0.586,0.34,0.105],[0.554,0.436,0.088]],"h_def_slide":[[0.532,0.439,0.088],[0.543,0.451,0.085],[0.504,0.47,0.083],[0.586,0.476,0.08],[0.614,0.436,0.085],[0.65,0.425,0.089],[0.45,0.372,0.098],[0.525,0.449,0.086]],"h_dribble":[[0.55,0.398,0.095],[0.589,0.387,0.095],[0.629,0.42,0.089],[0.6,0.407,0.092],[0.557,0.354,0.095],[0.6,0.35,0.097],[0.607,0.385,0.09],[0.557,0.379,0.093]],"h_dunk":[[0.654,0.398,0.092],[0.618,0.406,0.094],[0.489,0.289,0.111],[0.475,0.286,0.09],[0.618,0.285,0.097],[0.55,0.29,0.088],[0.536,0.301,0.102],[0.561,0.382,0.094]],"h_layup":[[0.629,0.358,0.102],[0.621,0.332,0.106],[0.557,0.325,0.107],[0.493,0.294,0.112],[0.496,0.284,0.114],[0.479,0.261,0.118],[0.457,0.289,0.114],[0.618,0.355,0.102]],"h_pass":[[0.554,0.358,0.102],[0.571,0.368,0.1],[0.546,0.37,0.1],[0.518,0.345,0.104],[0.543,0.342,0.104],[0.596,0.342,0.104],[0.589,0.345,0.104],[0.55,0.345,0.104]],"h_rebound":[[0.507,0.406,0.094],[0.568,0.424,0.091],[0.511,0.337,0.105],[0.493,0.281,0.114],[0.518,0.271,0.11],[0.514,0.323,0.103],[0.543,0.379,0.097],[0.525,0.371,0.097]],"h_run":[[0.621,0.356,0.1],[0.561,0.391,0.096],[0.625,0.361,0.099],[0.589,0.327,0.098],[0.625,0.335,0.1],[0.571,0.373,0.096],[0.636,0.34,0.099],[0.593,0.303,0.097]],"h_shot":[[0.55,0.388,0.097],[0.521,0.393,0.096],[0.461,0.33,0.106],[0.464,0.34,0.105],[0.454,0.258,0.118],[0.414,0.309,0.11],[0.504,0.342,0.104],[0.536,0.373,0.099]],"h_steal":[[0.568,0.421,0.091],[0.6,0.413,0.091],[0.55,0.399,0.093],[0.589,0.39,0.095],[0.546,0.35,0.094],[0.571,0.347,0.094],[0.554,0.33,0.097],[0.561,0.317,0.1]]};
 
-  // Offscreen cache of headless body sheets (computed once per sheet so bald/flat-top/headband players have zero original-hair bleed!)
   const HEADLESS_CACHE = {};
   function getHeadlessSheet(animKey) {
     if (HEADLESS_CACHE[animKey]) return HEADLESS_CACHE[animKey];
@@ -112,18 +218,14 @@
     return c;
   }
 
-  // Deterministic 10-player visual archetype assignment (5 Home [0..4] + 5 Away [5..9])
-  // Home: 0=Curly Headband PG, 1=Swept Navy SG, 2=Spiky Black Hero SF, 3=Crimson Spiky PF, 4=Flat-Top Tanned C
-  // Away: 5=Blonde Undercut PG, 6=Silver Goggles SG, 7=Slicked Blue-Black Ace SF, 8=Ponytail Tanned PF, 9=Bald Power C
   const POS_SLOT = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
   function getPlayerHeadIdx(p, teamLineup) {
     const base = p.team === "HOME" ? 0 : 5;
-    if (p.isUser) return 2; // Protagonist keeps iconic spiky black hero look
-    if (p.isRival && p.team !== "HOME") return 7; // Rival Ace keeps iconic dark slicked-back look
+    if (p.isUser) return 2;
+    if (p.isRival && p.team !== "HOME") return 7;
     if (typeof p._headSlot === "number") return base + p._headSlot;
     const slot = POS_SLOT[p.pos];
     if (slot !== undefined) {
-      // Avoid duplicating protagonist (slot 2) or rival (slot 2) among teammates
       if (p.team === "HOME" && slot === 2 && !p.isUser) {
         const idx = Math.max(0, (teamLineup || []).indexOf(p));
         return base + [0, 1, 3, 4][idx % 4];
@@ -138,7 +240,6 @@
     return base + (idx % 5);
   }
 
-  // Deterministic 10-player native full-body sprite assignment (guarantees 5 unique bodies per team for any user position!)
   const NATIVE_ROLES = ["pg", "sg", "pf", "c"];
   function buildTeamNativeRoleMap(teamLineup, isHome) {
     const map = new Map();
@@ -146,8 +247,8 @@
     const used = new Set();
     const unassigned = [];
     for (const p of (teamLineup || [])) {
-      if (isHome && p.isUser) { map.set(p, null); continue; } // Protagonist keeps all 11 hero sheets (88 frames)
-      if (!isHome && p.isRival) { map.set(p, null); continue; } // Rival Ace keeps all 7 ace sheets (56 frames)
+      if (isHome && p.isUser) { map.set(p, null); continue; }
+      if (!isHome && p.isRival) { map.set(p, null); continue; }
       const posL = String(p.pos || "").toLowerCase();
       if (NATIVE_ROLES.includes(posL) && !used.has(posL)) {
         used.add(posL);
@@ -176,13 +277,15 @@
   let focusAlpha = 0;
   let prevHolderRef = null;
   let prevHolderHand = null;
-  let livePass = null; // Real chest-pass flight whenever ballHolder switches during PLAYING (zero ball teleport!)
+  let livePass = null;
+  let lastDribSfxMs = 0;
+  let lastSqueakSfxMs = 0;
   const ballTrail = [];
 
   function clamp01(v) { return Math.max(0, Math.min(1, v)); }
   function easeOutCubic(t) { const x = 1 - clamp01(t); return 1 - x * x * x; }
+  function easeInOutQuad(t) { const x = clamp01(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
 
-  // Exact constant-gravity ballistic parabola (zero floaty sine waves!)
   function evalParabola(x0, y0, x1, y1, peakAbove, u) {
     const t = clamp01(u);
     const inv = 1 - t;
@@ -204,7 +307,7 @@
 
   function drawPlayerSprite(ctx, animKey, frame, px, py, jumpLift, facing, breathSy, drawW, drawH, headIdx, alpha) {
     const isNativeRole = animKey.startsWith("hp_") || animKey.startsWith("ap_");
-    const useSwap = !isNativeRole && isReady("heads") && HEAD_ANCHORS[animKey] && (headIdx !== 2);
+    const useSwap = !isNativeRole && isReady("heads") && HEAD_ANCHORS[animKey] && (headIdx !== 2) && (headIdx !== 7 || animKey.startsWith("h_"));
     const bodyImg = useSwap ? (getHeadlessSheet(animKey) || IMGS[animKey]) : IMGS[animKey];
     if (!bodyImg) return;
     ctx.save();
@@ -225,6 +328,7 @@
   function renderCourt(ctx, w, h, dt, Match, activeLineup, drawFittedText) {
     const VFX = global.MatchV3VFX;
     const QTE = global.MatchV3QTE;
+    const SFX = global.SoundFX;
     const rawStep = Math.min(0.05, dt || 0.016);
 
     if (VFX && VFX.state.hitstop > 0) {
@@ -234,9 +338,11 @@
     const stepDt = rawStep;
     if (celebrateT > 0) celebrateT = Math.max(0, celebrateT - stepDt);
 
-    // Smooth Bullet-Time formation glide (replaces instant 10-player teleport!)
     if (Match._bulletGlideT > 0) {
       Match._bulletGlideT = Math.max(0, Match._bulletGlideT - stepDt);
+    }
+    if (Match._preShotGlideT > 0) {
+      Match._preShotGlideT = Math.max(0, Match._preShotGlideT - stepDt);
     }
 
     ctx.save();
@@ -252,16 +358,17 @@
     const imgR = imgReady ? (IMGS.court.naturalWidth / IMGS.court.naturalHeight) : (16 / 9);
     const isBullet = (Match.phase === "BULLET");
     const isQte = (Match.phase === "QTE");
-    const isGlidingIntoBullet = isBullet && (Match._bulletGlideT > 0.01);
-    const isFrozen = (isBullet || isQte) && !isGlidingIntoBullet;
+    const isGliding = (isBullet && Match._bulletGlideT > 0.01) || (isQte && Match._preShotGlideT > 0.01);
+    const isFrozen = (isBullet || isQte) && !isGliding;
     const worldDt = isFrozen ? 0 : stepDt;
 
     const targetFocus = (isBullet || isQte) ? 1.0 : 0.0;
     focusAlpha += (targetFocus - focusAlpha) * Math.min(1, stepDt * ((isBullet || isQte) ? 7.5 : 8.5));
 
-    const targetZoom = isQte ? 1.68 : (isBullet ? 1.52 : 1.06);
+    const punchAdd = (VFX && VFX.state.punchZoom) ? VFX.state.punchZoom : 0;
+    const targetZoom = (isQte ? 1.66 : (isBullet ? 1.50 : 1.06)) + punchAdd;
     if (typeof Match._camZoom !== "number" || !Number.isFinite(Match._camZoom)) Match._camZoom = 1.06;
-    Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, stepDt * 6.5);
+    Match._camZoom += (targetZoom - Match._camZoom) * Math.min(1, stepDt * 7.0);
 
     const baseDh = h * Match._camZoom;
     const dw = Math.max(w * Match._camZoom, baseDh * imgR);
@@ -273,8 +380,14 @@
     if (Match.shotAnim) {
       const s = Match.shotAnim;
       const u = clamp01(s.t / Math.max(0.1, s.dur));
-      if (s.kind === "pass" && s.made && s.targetActor && u < 0.45) {
-        focusNx = Math.max(0.08, Math.min(0.92, (s.sx + s.targetActor.x) * 0.5));
+      if (s.kind === "pass" && s.made && s.targetActor) {
+        if (u < 0.46) {
+          focusNx = Math.max(0.08, Math.min(0.92, s.sx + ((s.catchX || s.targetActor.x) - s.sx) * easeInOutQuad(u / 0.46)));
+        } else if (u < 0.72) {
+          focusNx = Math.max(0.08, Math.min(0.92, (s.catchX || s.targetActor.x) * 0.65 + 0.92 * 0.35));
+        } else {
+          focusNx = 0.92;
+        }
       } else if (s.blocked && (s.kind === "steal" || s.kind === "charge" || s.kind === "block")) {
         focusNx = Math.max(0.08, Math.min(0.92, s.sx));
       } else {
@@ -290,6 +403,9 @@
       const userV = 0.4578 + depth * (0.9400 - 0.4578) - 0.075;
       focusNx = maxPanX > 1 ? Math.max(0, Math.min(1, (userU * dw - w * 0.5) / maxPanX)) : 0.5;
       focusNy = maxPanY > 1 ? Math.max(0, Math.min(1, (userV * dh - h * 0.54) / maxPanY)) : 0.56;
+    } else if (Match.bgShotAnim) {
+      focusNx = Match.bgShotAnim.ex > 0.5 ? 0.88 : 0.12;
+      focusNy = 0.54;
     } else if (Match.ballHolder) {
       const atkBias = Match.ballHolder.team === "HOME" ? 0.14 : -0.14;
       focusNx = Math.max(0.04, Math.min(0.96, Match.ballHolder.x + atkBias));
@@ -301,7 +417,7 @@
 
     if (typeof Match._camNx !== "number" || !Number.isFinite(Match._camNx)) Match._camNx = focusNx;
     if (typeof Match._camNy !== "number" || !Number.isFinite(Match._camNy)) Match._camNy = focusNy;
-    const panLerp = 1 - Math.pow(1 - ((isBullet || isQte) ? 0.14 : 0.09), Math.min(2.5, stepDt * 60));
+    const panLerp = 1 - Math.pow(1 - ((isBullet || isQte) ? 0.16 : 0.10), Math.min(2.5, stepDt * 60));
     Match._camNx += (focusNx - Match._camNx) * panLerp;
     Match._camNy += (focusNy - Match._camNy) * panLerp;
 
@@ -343,8 +459,8 @@
       const u = Match.userPlayer, bh = Match.ballHolder;
       let pA = null, pB = null;
       if (Match.activeScenario.arrow === "PG_TO_USER" && bh) { pA = proj(bh.x, bh.y); pB = proj(u.x, u.y); }
-      else if (Match.activeScenario.arrow === "USER_TO_RIM") { pA = proj(u.x, u.y); pB = proj(0.94, 0.33); }
-      else if (bh) { pA = proj(bh.x, bh.y); pB = proj(0.06, 0.33); }
+      else if (Match.activeScenario.arrow === "USER_TO_RIM") { pA = proj(u.x, u.y); pB = proj(0.91, 0.42); }
+      else if (bh) { pA = proj(bh.x, bh.y); pB = proj(0.09, 0.42); }
       if (pA && pB) {
         ctx.save();
         ctx.setLineDash([7, 5]); ctx.lineDashOffset = -(nowMs * 0.04);
@@ -368,8 +484,8 @@
     const homeRoleMap = buildTeamNativeRoleMap(homeLineup, true);
     const awayRoleMap = buildTeamNativeRoleMap(awayLineup, false);
 
-    // Detect live possession pass so the ball visibly flies hand-to-hand instead of teleporting!
-    if (!Match.shotAnim && Match.ballHolder && prevHolderRef && prevHolderRef !== Match.ballHolder && prevHolderHand) {
+    // Live possession chest-pass flight
+    if (!Match.shotAnim && !Match.bgShotAnim && Match.ballHolder && prevHolderRef && prevHolderRef !== Match.ballHolder && prevHolderHand) {
       const dist = Math.hypot((Match.ballHolder.x || 0) - (prevHolderRef.x || 0), (Match.ballHolder.y || 0) - (prevHolderRef.y || 0));
       if (dist > 0.05 && dist < 0.85) {
         livePass = {
@@ -380,30 +496,41 @@
           sFloorX: prevHolderRef.x,
           sFloorY: prevHolderRef.y,
           t: 0,
-          dur: Math.max(0.22, Math.min(0.42, dist * 0.58))
+          dur: Math.max(0.22, Math.min(0.42, dist * 0.56))
         };
+        if (SFX && SFX.pass && Match.phase === "PLAYING") SFX.pass(0.32);
       }
     }
     if (livePass) {
       livePass.t += stepDt;
-      if (livePass.t >= livePass.dur || Match.shotAnim) livePass = null;
+      if (livePass.t >= livePass.dur || Match.shotAnim || Match.bgShotAnim) livePass = null;
     }
     if (Match.ballHolder) prevHolderRef = Match.ballHolder;
 
     if (!isFrozen) {
-      const glideGain = isGlidingIntoBullet ? 0.24 : 0.14;
+      const glideGain = isGliding ? 0.28 : 0.14;
       const pLerp = 1 - Math.pow(1 - glideGain, Math.min(2.5, worldDt * 60));
-    for (const p of activePlayers) {
+      for (const p of activePlayers) {
         const prevX = p.x, prevY = p.y;
-        const tx = Number.isFinite(p.tx) ? p.tx : p.x;
-        const ty = Number.isFinite(p.ty) ? p.ty : p.y;
-        p.x += (tx - p.x) * pLerp;
-        p.y += (ty - p.y) * pLerp;
+        const prevVx = p._vx || 0;
+        const clampedT = clampVisibleCourt(Number.isFinite(p.tx) ? p.tx : p.x, Number.isFinite(p.ty) ? p.ty : p.y);
+        p.tx = clampedT.x; p.ty = clampedT.y;
+        p.x += (p.tx - p.x) * pLerp;
+        p.y += (p.ty - p.y) * pLerp;
         const ivx = (p.x - prevX) / Math.max(worldDt, 0.008);
         const ivy = (p.y - prevY) / Math.max(worldDt, 0.008);
         p._vx = (p._vx || 0) + (ivx - (p._vx || 0)) * Math.min(1, worldDt * 12);
         p._vy = (p._vy || 0) + (ivy - (p._vy || 0)) * Math.min(1, worldDt * 12);
         p._spd = Math.hypot(p._vx, p._vy);
+        // Trigger subtle sneaker skid + squeak on sharp direction change
+        if (Match.phase === "PLAYING" && Math.abs(prevVx) > 0.12 && (prevVx * p._vx < -0.005)) {
+          const skPt = proj(p.x, p.y);
+          if (VFX && VFX.spawnSkidMark) VFX.spawnSkidMark(skPt.x, skPt.y, prevVx);
+          if (SFX && SFX.squeak && (nowMs - lastSqueakSfxMs) > 950) {
+            lastSqueakSfxMs = nowMs;
+            SFX.squeak(0.28);
+          }
+        }
         if (!p._moving && p._spd > 0.032) p._moving = true;
         if (p._moving && p._spd < 0.014) p._moving = false;
       }
@@ -425,6 +552,7 @@
     let userHeroDraw = null;
     let userHeldBall = null;
     if (Match.shotAnim) Match.shotAnim.t += stepDt;
+    if (Match.bgShotAnim) Match.bgShotAnim.t += stepDt;
     let heldBall = null;
 
     function getAnimCourtPos(p, s, u) {
@@ -433,8 +561,8 @@
       const toRight = (s.ex > 0.5);
       if (s.actor === p) {
         if (k === "dunk") {
-          const rimTakeoffX = toRight ? 0.875 : 0.125;
-          const rimLandX = toRight ? 0.910 : 0.090;
+          const rimTakeoffX = toRight ? 0.868 : 0.132;
+          const rimLandX = toRight ? 0.902 : 0.098;
           const rimY = 0.44;
           if (u < 0.58) {
             const e = easeOutCubic(u / 0.58);
@@ -446,28 +574,54 @@
             ay = rimY;
           }
         } else if (k === "layup") {
-          const rimTakeoffX = toRight ? 0.845 : 0.155;
-          const rimY = 0.46;
+          const rimTakeoffX = toRight ? 0.848 : 0.152;
+          const rimY = 0.455;
           const e = easeOutCubic(Math.min(1, u / 0.54));
           ax = s.sx + (rimTakeoffX - s.sx) * e;
           ay = s.sy + (rimY - s.sy) * e;
+        } else if (k === "shot" && s.fadeaway) {
+          // Subtle authentic fadeaway drift away from hoop on jump shots
+          const drift = (u >= 0.22 && u <= 0.72) ? Math.sin(((u - 0.22) / 0.50) * Math.PI) * 0.022 : 0;
+          ax = s.sx + (toRight ? -drift : drift);
+          ay = s.sy;
         } else if (k === "steal" && s.made) {
           if (u > 0.34) {
             const e = easeOutCubic((u - 0.34) / 0.56);
             ax = s.sx + (0.855 - s.sx) * e;
-            ay = s.sy + (0.46 - s.sy) * e;
+            ay = s.sy + (0.455 - s.sy) * e;
           }
         } else if (k === "rebound") {
           const rebX = toRight ? 0.855 : 0.145;
           const e = easeOutCubic(Math.min(1, u / 0.45));
           ax = s.sx + (rebX - s.sx) * e;
-          ay = s.sy + (0.46 - s.sy) * e;
+          ay = s.sy + (0.455 - s.sy) * e;
         }
       } else if (s.targetActor === p && k === "pass" && s.made) {
-        if (s.finishKind === "layup" && u > 0.44) {
-          const e = easeOutCubic((u - 0.44) / 0.46);
-          ax = p.x + (0.855 - p.x) * e;
-          ay = p.y + (0.46 - p.y) * e;
+        // 3-Stage Assist Receiver Movement:
+        // Stage 1 (u 0.00..0.46): Run/cut from initial position (rx0, ry0) to exact catch spot (catchX, catchY)
+        // Stage 2 (u 0.46..0.74): If layup/dunk, drive cleanly from catch spot to rim takeoff! If shot, plant & rise!
+        const rx0 = Number.isFinite(s.rx0) ? s.rx0 : p.x;
+        const ry0 = Number.isFinite(s.ry0) ? s.ry0 : p.y;
+        const cx = Number.isFinite(s.catchX) ? s.catchX : rx0;
+        const cy = Number.isFinite(s.catchY) ? s.catchY : ry0;
+        if (u < 0.46) {
+          const e = easeOutCubic(u / 0.46);
+          ax = rx0 + (cx - rx0) * e;
+          ay = ry0 + (cy - ry0) * e;
+        } else if (s.finishKind === "dunk") {
+          const dEndX = 0.892, dEndY = 0.44;
+          const e = easeOutCubic(Math.min(1, (u - 0.46) / 0.32));
+          ax = cx + (dEndX - cx) * e;
+          ay = cy + (dEndY - cy) * e;
+        } else if (s.finishKind === "layup") {
+          const lEndX = 0.855, lEndY = 0.455;
+          const e = easeOutCubic(Math.min(1, (u - 0.46) / 0.28));
+          ax = cx + (lEndX - cx) * e;
+          ay = cy + (lEndY - cy) * e;
+        } else {
+          // Catch-and-shoot jumper: planted cleanly at legal 3PT or MID catch spot!
+          ax = cx;
+          ay = cy;
         }
       } else if ((s.oppActor === p || s.defActor === p) && k === "charge") {
         if (s.oppActor === p && s.actor) {
@@ -482,10 +636,9 @@
           }
         }
       }
-      return { x: ax, y: ay };
+      return clampVisibleCourt(ax, ay);
     }
 
-    // Helper: persist final animated positions right before shotAnim ends (ZERO snap-back teleport!)
     function commitAnimEndPositions(s) {
       if (!s) return;
       [s.actor, s.targetActor, s.oppActor, s.defActor].forEach(pl => {
@@ -514,6 +667,7 @@
       const isShotActor = !!(sAnim && (sAnim.actor === p || (isHolder && !sAnim.actor)));
       const isPassReceiver = !!(sAnim && sAnim.kind === "pass" && sAnim.made && sAnim.targetActor === p);
       const isShotOpp = !!(sAnim && (sAnim.oppActor === p || sAnim.defActor === p));
+      const isBgShooter = !!(Match.bgShotAnim && Match.bgShotAnim.actor === p);
       const isTeamOffense = (isHome && homeHasBall) || (!isHome && !homeHasBall);
 
       let animKey = isHome ? (isTeamOffense ? "h_run" : "h_def_slide") : "a_slide";
@@ -522,24 +676,35 @@
       let jumpLift = 0;
       let squashSy = 1.0;
 
+      // Featured highlight actors & pass receivers ALWAYS use full 8-frame action sheets + seamless head-swap!
+      const forceFull8Frame = Boolean(isShotActor || isPassReceiver || (isShotOpp && sAnim && sAnim.kind === "block"));
+
       if ((isShotActor || isShotOpp || isPassReceiver) && sAnim) {
         const s = sAnim;
         const u = uAnim;
         const k = s.kind || "shot";
         if (isPassReceiver) {
-          if (u < 0.44) {
+          if (u < 0.46) {
+            // Stage 1: Active off-ball cut / pop-out toward catch spot!
+            const movingToCatch = Math.hypot((s.catchX || effPos.x) - (s.rx0 || effPos.x), (s.catchY || effPos.y) - (s.ry0 || effPos.y)) > 0.025;
             animKey = "h_run";
-            frame = 0;
-            facing = (s.sx >= effPos.x) ? 1 : -1;
+            frame = movingToCatch ? (Math.floor(u * 18) % 8) : 0;
+            facing = movingToCatch ? ((s.catchX >= (s.rx0 || effPos.x)) ? 1 : -1) : ((s.sx >= effPos.x) ? 1 : -1);
           } else {
-            const su = clamp01((u - 0.44) / 0.56);
-            animKey = (s.finishKind === "layup") ? "h_layup" : "h_shot";
+            // Stage 2 & 3: Complete 8-frame Catch -> Gather -> Jump -> Release -> Follow-through -> Landing!
+            const su = clamp01((u - 0.46) / 0.54);
+            animKey = s.finishKind === "dunk" ? "h_dunk" : (s.finishKind === "layup" ? "h_layup" : "h_shot");
             frame = Math.min(7, Math.floor(su * 8));
             facing = 1;
-            if (animKey === "h_shot") {
-              jumpLift = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * (pt.meterPx * 0.72) : 0;
+            if (animKey === "h_dunk") {
+              jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.5) / 5.0) * Math.PI) * (pt.meterPx * 1.48) : 0;
+              if (frame === 1 || frame === 7) squashSy = 0.91;
+            } else if (animKey === "h_layup") {
+              jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.8) / 4.5) * Math.PI) * (pt.meterPx * 1.08) : 0;
+              if (frame === 1 || frame === 7) squashSy = 0.93;
             } else {
-              jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.8) / 4.5) * Math.PI) * (pt.meterPx * 1.05) : 0;
+              jumpLift = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * (pt.meterPx * 0.78) : 0;
+              if (frame === 0 || frame === 1 || frame === 6) squashSy = 0.94;
             }
           }
         } else if (isShotActor) {
@@ -549,7 +714,7 @@
             } else if (k === "layup") {
               animKey = "h_layup"; frame = Math.min(7, Math.floor(u * 8));
             } else if (k === "pass") {
-              animKey = "h_pass"; frame = Math.min(7, Math.floor(Math.min(1, u / 0.55) * 8));
+              animKey = "h_pass"; frame = Math.min(7, Math.floor(Math.min(1, u / 0.34) * 8));
             } else if (k === "rebound") {
               animKey = "h_rebound"; frame = Math.min(7, Math.floor(u * 8));
             } else if (k === "block") {
@@ -569,7 +734,7 @@
             animKey = k === "layup" ? "a_layup" : (k === "pass" ? "a_pass" : (k === "rebound" ? "a_rebound" : ((k === "shot" || k === "opp_shot" || k === "contest") ? "a_shot" : "a_cont")));
             frame = Math.min(7, Math.floor(u * 8));
           }
-          if (k === "pass" && s.targetActor) facing = (s.targetActor.x >= effPos.x) ? 1 : -1;
+          if (k === "pass" && s.targetActor) facing = ((s.catchX || s.targetActor.x) >= effPos.x) ? 1 : -1;
           else if (k === "charge" && s.oppActor) facing = (s.oppActor.x >= effPos.x) ? 1 : -1;
           else facing = (s.ex >= effPos.x) ? 1 : -1;
         } else {
@@ -584,16 +749,34 @@
           frame = Math.min(7, Math.floor(u * 8));
           facing = (s.actor ? (s.actor.x >= effPos.x ? 1 : -1) : (s.sx >= effPos.x ? 1 : -1));
         }
-        if (animKey === "h_shot" || animKey === "a_shot" || animKey === "a_cont") {
-          jumpLift = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * (pt.meterPx * 0.74) : 0;
-          if (frame === 1 || frame === 6) squashSy = 0.94;
-        } else if (animKey === "h_dunk") {
-          jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.5) / 5.0) * Math.PI) * (pt.meterPx * 1.52) : 0;
-          if (frame === 1 || frame === 7) squashSy = 0.92;
-        } else if (animKey === "h_layup" || animKey === "a_layup" || animKey === "h_rebound" || animKey === "a_rebound" || animKey === "h_block") {
-          jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.8) / 4.5) * Math.PI) * (pt.meterPx * 1.08) : 0;
-          if (frame === 1 || frame === 7) squashSy = 0.94;
+        if (!isPassReceiver) {
+          if (animKey === "h_shot" || animKey === "a_shot" || animKey === "a_cont") {
+            jumpLift = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * (pt.meterPx * 0.76) : 0;
+            if (frame === 1 || frame === 6) squashSy = 0.94;
+          } else if (animKey === "h_dunk") {
+            jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.5) / 5.0) * Math.PI) * (pt.meterPx * 1.52) : 0;
+            if (frame === 1 || frame === 7) squashSy = 0.92;
+          } else if (animKey === "h_layup" || animKey === "a_layup" || animKey === "h_rebound" || animKey === "a_rebound" || animKey === "h_block") {
+            jumpLift = (frame >= 2 && frame <= 6) ? Math.sin(((frame - 1.8) / 4.5) * Math.PI) * (pt.meterPx * 1.08) : 0;
+            if (frame === 1 || frame === 7) squashSy = 0.94;
+          }
         }
+      } else if (isQte && p.isUser && Match.qte && !Match.qte.awaitingStart && Match.qte.type === "SHOT_ARC") {
+        // Real-time QTE-Synced Jumper Gather & Elevation!
+        // As white bar climbs 0.0 -> 0.5 (green apex), protagonist bends knees and rises to release apex!
+        animKey = "h_shot";
+        const qPos = clamp01(Match.qte.pos || 0);
+        const rise = qPos <= 0.55 ? (qPos / 0.55) : Math.max(0.55, 1 - (qPos - 0.55) * 0.8);
+        frame = Math.min(4, Math.floor(rise * 4.4));
+        jumpLift = rise > 0.35 ? Math.sin(clamp01((rise - 0.35) / 0.65) * Math.PI * 0.5) * (pt.meterPx * 0.62) : 0;
+        if (rise <= 0.35) squashSy = 0.95;
+        facing = 1;
+      } else if (isBgShooter && Match.bgShotAnim) {
+        const bu = clamp01(Match.bgShotAnim.t / Math.max(0.1, Match.bgShotAnim.dur));
+        animKey = isHome ? (Match.bgShotAnim.kind === "layup" ? "h_layup" : "h_shot") : (Match.bgShotAnim.kind === "layup" ? "a_layup" : "a_shot");
+        frame = Math.min(7, Math.floor(bu * 8));
+        facing = isHome ? 1 : -1;
+        jumpLift = (frame >= 2 && frame <= 5) ? Math.sin(((frame - 1.5) / 4.2) * Math.PI) * (pt.meterPx * 0.68) : 0;
       } else if (livePass && livePass.from === p && livePass.t < livePass.dur * 0.75) {
         animKey = isHome ? "h_pass" : "a_pass";
         frame = Math.min(7, Math.floor((livePass.t / (livePass.dur * 0.75)) * 8));
@@ -602,10 +785,9 @@
         animKey = "h_celebrate";
         frame = Math.min(7, Math.floor(((1.15 - Math.min(1.15, celebrateT)) / 1.15) * 8));
         facing = 1;
-      } else if (isHolder && !sAnim && !livePass) {
+      } else if (isHolder && !sAnim && !livePass && !Match.bgShotAnim) {
         animKey = isHome ? "h_dribble" : "a_dribble";
         if (isFrozen) {
-          // Lock cleanly to hip-hold frame F0 during Bullet-Time / QTE so ball NEVER hovers mid-bounce!
           frame = 0;
         } else {
           p._dribT = (p._dribT || 0) + worldDt * 8.8;
@@ -613,7 +795,7 @@
         }
         if (Math.abs(p._vx) > 0.028) facing = p._vx > 0 ? 1 : -1;
         else facing = isHome ? 1 : -1;
-      } else if (p._moving && (Match.phase === "PLAYING" || isGlidingIntoBullet)) {
+      } else if (p._moving && (Match.phase === "PLAYING" || isGliding)) {
         p._stride = (p._stride || 0) + p._spd * stepDt * 38;
         if (isHome) {
           if (isTeamOffense) {
@@ -650,57 +832,28 @@
         const lookX = isTeamOffense ? (isHome ? 0.94 : 0.06) : bwx;
         if (Math.abs(lookX - p.x) > 0.04) facing = lookX > p.x ? 1 : -1;
       }
-      // Native per-position full-body 8-frame state machine (0=Hold, 1/2=Run, 3=Def, 4=Closeout, 5=Dribble, 6=Pass, 7=Shot/Reb)
-      const nativeRoleKey = (isHome ? homeRoleMap : awayRoleMap).get(p) || null;
+
+      // Native per-position full-body sheet for off-ball / routine movement ONLY.
+      // Featured highlight actors & assist receivers keep full 8-frame action sheets!
+      const nativeRoleKey = (!forceFull8Frame && !isBgShooter) ? ((isHome ? homeRoleMap : awayRoleMap).get(p) || null) : null;
       if (nativeRoleKey && isReady(nativeRoleKey)) {
         animKey = nativeRoleKey;
-        if ((isShotActor || isShotOpp || isPassReceiver) && sAnim) {
-          const s = sAnim;
+        if (isShotOpp && sAnim) {
           const u = uAnim;
-          const k = s.kind || "shot";
-          if (isPassReceiver) {
-            if (u < 0.44) {
-              frame = 0;
-              facing = (s.sx >= effPos.x) ? 1 : -1;
-            } else {
-              const su = clamp01((u - 0.44) / 0.56);
-              facing = 1;
-              if (su < 0.18) { frame = 0; squashSy = 0.94; }
-              else if (su < 0.78) {
-                frame = 7;
-                jumpLift = Math.sin(((su - 0.18) / 0.60) * Math.PI) * (pt.meterPx * (s.finishKind === "layup" ? 1.05 : 0.76));
-              } else { frame = 0; squashSy = 0.94; }
-            }
-          } else if (isShotActor) {
-            if (k === "pass") {
-              frame = u < 0.18 ? 0 : (u < 0.72 ? 6 : 0);
-            } else if (k === "charge") {
-              frame = 3;
-            } else if (k === "steal" && !s.made) {
-              frame = u < 0.25 ? 3 : (u < 0.75 ? 4 : 3);
-            } else {
-              if (u < 0.18) { frame = 0; squashSy = 0.94; }
-              else if (u < 0.78) {
-                frame = 7;
-                const peakMul = k === "dunk" ? 1.38 : ((k === "layup" || k === "rebound" || k === "block" || (k === "steal" && s.made)) ? 1.06 : 0.76);
-                jumpLift = Math.sin(((u - 0.18) / 0.60) * Math.PI) * (pt.meterPx * peakMul);
-              } else { frame = 0; squashSy = 0.94; }
-            }
+          const k = sAnim.kind || "shot";
+          if (k === "rebound") {
+            frame = (u >= 0.20 && u < 0.78) ? 7 : 0;
+            jumpLift = (frame === 7) ? Math.sin(((u - 0.20) / 0.58) * Math.PI) * (pt.meterPx * 1.02) : 0;
+          } else if (k === "block" || k === "opp_shot" || k === "shot" || k === "contest" || k === "layup" || k === "dunk") {
+            frame = (u >= 0.18 && u < 0.78) ? 4 : 3;
+            jumpLift = (frame === 4) ? Math.sin(((u - 0.18) / 0.60) * Math.PI) * (pt.meterPx * 0.62) : 0;
           } else {
-            if (k === "rebound") {
-              frame = (u >= 0.20 && u < 0.78) ? 7 : 0;
-              jumpLift = (frame === 7) ? Math.sin(((u - 0.20) / 0.58) * Math.PI) * (pt.meterPx * 1.02) : 0;
-            } else if (k === "block" || k === "opp_shot" || k === "shot" || k === "contest" || k === "layup" || k === "dunk") {
-              frame = (u >= 0.18 && u < 0.78) ? 4 : 3;
-              jumpLift = (frame === 4) ? Math.sin(((u - 0.18) / 0.60) * Math.PI) * (pt.meterPx * 0.62) : 0;
-            } else {
-              frame = 3;
-            }
+            frame = 3;
           }
         } else if (livePass && livePass.from === p && livePass.t < livePass.dur * 0.75) {
           frame = 6;
           facing = (livePass.to && livePass.to.x >= p.x) ? 1 : -1;
-        } else if (isHolder && !sAnim && !livePass) {
+        } else if (isHolder && !sAnim && !livePass && !Match.bgShotAnim) {
           if (isFrozen) {
             frame = 0;
           } else {
@@ -709,7 +862,7 @@
           }
           if (Math.abs(p._vx) > 0.028) facing = p._vx > 0 ? 1 : -1;
           else facing = isHome ? 1 : -1;
-        } else if (p._moving && (Match.phase === "PLAYING" || isGlidingIntoBullet)) {
+        } else if (p._moving && (Match.phase === "PLAYING" || isGliding)) {
           const movingAway = (p._vx * (bwx - p.x) < -0.002);
           if (isTeamOffense || p._spd > 0.105 || movingAway) {
             frame = [1, 2][Math.floor((p._stride || 0) * 0.45) % 2];
@@ -739,10 +892,10 @@
       ctx.beginPath(); ctx.ellipse(px, py + 1, drawW * 0.22 * shScale, drawW * 0.075 * shScale, 0, 0, Math.PI * 2); ctx.fill();
 
       // Floor ring
-      if (p.isUser || isHolder || (p === closestDef && Match.phase === "BULLET")) {
+      if (p.isUser || isHolder || isPassReceiver || (p === closestDef && Match.phase === "BULLET")) {
         ctx.save();
-        ctx.strokeStyle = p.isUser ? (Match.isZone ? "#FACC15" : "#38BDF8") : (isHolder ? "#38BDF8" : "#EF4444");
-        ctx.lineWidth = p.isUser ? 2.2 : 1.7;
+        ctx.strokeStyle = p.isUser ? (Match.isZone ? "#FACC15" : "#38BDF8") : (isPassReceiver ? "#4ADE80" : (isHolder ? "#38BDF8" : "#EF4444"));
+        ctx.lineWidth = (p.isUser || isPassReceiver) ? 2.2 : 1.7;
         ctx.beginPath();
         ctx.ellipse(px, py + 1, drawW * (0.25 + pulse * 0.03), drawW * (0.088 + pulse * 0.01), 0, 0, Math.PI * 2);
         ctx.stroke(); ctx.restore();
@@ -758,14 +911,13 @@
       const breathSy = ((!isFrozen && !p._moving && jumpLift === 0) ? (1 + Math.sin(nowS * 2.2 + (p.num || 1) * 1.3) * 0.008) : 1) * squashSy;
       if (p.isUser) userHeroDraw = { p, px, py, sc, drawW, drawH, animKey, frame, facing, jumpLift, breathSy, headIdx };
 
-      // Motion-blur anime afterimage during explosive dunk / layup / block / ZONE!
-      if (isShotActor && sAnim && (sAnim.kind === "dunk" || sAnim.kind === "layup" || sAnim.kind === "block" || Match.isZone) && uAnim > 0.14 && uAnim < 0.78) {
-        const prevPos = getAnimCourtPos(p, sAnim, Math.max(0, uAnim - 0.07));
+      // Motion-blur anime afterimage on explosive moves (including assist receiver dunk/layup!)
+      if ((isShotActor || isPassReceiver) && sAnim && (sAnim.kind === "dunk" || sAnim.kind === "layup" || sAnim.kind === "block" || (isPassReceiver && (sAnim.finishKind === "dunk" || sAnim.finishKind === "layup")) || Match.isZone) && uAnim > 0.14 && uAnim < 0.84) {
+        const prevPos = getAnimCourtPos(p, sAnim, Math.max(0, uAnim - 0.06));
         const ppt = proj(prevPos.x, prevPos.y);
-        drawPlayerSprite(ctx, animKey, Math.max(0, frame - 1), ppt.x, ppt.y, jumpLift * 0.75, facing, breathSy, drawW, drawH, headIdx, 0.24);
+        drawPlayerSprite(ctx, animKey, Math.max(0, frame - 1), ppt.x, ppt.y, jumpLift * 0.75, facing, breathSy, drawW, drawH, headIdx, 0.22);
       }
 
-      // Step & apply post-play emotional body language (win star vs dejected sweat recoil)
       if (p._mood && p._mood.t > 0) {
         p._mood.t = Math.max(0, p._mood.t - stepDt);
         if (p._mood.type === "sweat") squashSy *= 0.94;
@@ -786,15 +938,19 @@
         VFX.drawPlayerEmotion(ctx, emoX, emoY, p._mood.type, nowS);
       }
 
-      // Pixel-locked hand basketball (calibrated per action kind — ZERO floating ball!)
+      // Pixel-locked hand basketball
       let showHeld = false;
-      if (isHolder && !sAnim && !livePass) {
+      if (isHolder && !sAnim && !livePass && !Match.bgShotAnim) {
         showHeld = true;
+      } else if (isBgShooter && Match.bgShotAnim) {
+        const bu = clamp01(Match.bgShotAnim.t / Math.max(0.1, Match.bgShotAnim.dur));
+        showHeld = (bu < 0.36);
       } else if (sAnim) {
         const k = sAnim.kind || "shot";
         if (k === "pass" && sAnim.made && sAnim.targetActor) {
-          if (isShotActor && uAnim < 0.22) showHeld = true;
-          else if (isPassReceiver && uAnim >= 0.44 && uAnim < 0.66) showHeld = true;
+          const rel2T = sAnim.finishKind === "dunk" ? 0.76 : (sAnim.finishKind === "layup" ? 0.72 : 0.68);
+          if (isShotActor && uAnim < 0.24) showHeld = true;
+          else if (isPassReceiver && uAnim >= 0.46 && uAnim < rel2T) showHeld = true;
         } else if (k === "dunk" && isShotActor) {
           showHeld = (uAnim < 0.62);
         } else if (k === "layup" && isShotActor) {
@@ -816,10 +972,13 @@
         if (isBounce && p._lastBF !== frame) {
           p._lastBF = frame;
           if (VFX) VFX.spawnBounceRing(hx, py + 1);
+          if (SFX && SFX.dribble && Match.phase === "PLAYING" && !isFrozen && (nowMs - lastDribSfxMs) > 290) {
+            lastDribSfxMs = nowMs;
+            SFX.dribble(0.24);
+          }
         } else if (!isBounce) {
           p._lastBF = -1;
         }
-        // Keep floor-bounce ball strictly touching hardwood at py - r*0.85 on F2/F6!
         const bRad = pt.meterPx * 0.145;
         const finalHy = isBounce ? (py + 1 - bRad * 0.85) : hy;
         heldBall = { x: hx, y: finalHy, gy: py + 1, r: bRad, squash: isBounce };
@@ -833,6 +992,10 @@
             sAnim._relU = (hx - dx) / Math.max(1, dw);
             sAnim._relV = (finalHy - dy) / Math.max(1, dh);
           }
+        }
+        if (isBgShooter && Match.bgShotAnim) {
+          Match.bgShotAnim._relU = (hx - dx) / Math.max(1, dw);
+          Match.bgShotAnim._relV = (finalHy - dy) / Math.max(1, dh);
         }
       }
       if (isPassReceiver && sAnim) {
@@ -850,7 +1013,8 @@
     // Sleek non-overlapping Nameplates
     for (const item of projectedPlayers) {
       const { p, px, py, sc, sprH } = item;
-      const showFull = p.isUser || p === Match.ballHolder || p.isRival;
+      const isAssistTarget = !!(Match.shotAnim && Match.shotAnim.targetActor === p);
+      const showFull = p.isUser || p === Match.ballHolder || p.isRival || isAssistTarget;
       if (!showFull) continue;
       const numTxt = String(p.num ?? "");
       const fz = Math.max(8.5, Math.round(9 * sc));
@@ -858,9 +1022,13 @@
       const ny = aboveUser ? (py - sprH * 0.98) : (py + 10);
       ctx.font = `900 ${fz}px "Noto Sans TC", sans-serif`;
       const tw = Math.min(68, ctx.measureText(p.name || "").width + 18);
-      ctx.fillStyle = p.isUser ? "rgba(17,17,17,0.92)" : "rgba(24,20,18,0.84)";
+      ctx.fillStyle = p.isUser ? "rgba(17,17,17,0.92)" : (isAssistTarget ? "rgba(6,78,59,0.92)" : "rgba(24,20,18,0.84)");
       ctx.fillRect(px - tw / 2, ny - 6, tw, 12);
-      if (p.isUser) { ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.2; ctx.strokeRect(px - tw / 2, ny - 6, tw, 12); }
+      if (p.isUser || isAssistTarget) {
+        ctx.strokeStyle = p.isUser ? "#FACC15" : "#4ADE80";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(px - tw / 2, ny - 6, tw, 12);
+      }
       ctx.fillStyle = p.isUser ? "#FACC15" : (p.team === "HOME" ? "#C81E1E" : "#1D4ED8");
       ctx.beginPath(); ctx.arc(px - tw / 2 + 6, ny, 5.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = p.isUser ? "#111111" : "#FFFFFF";
@@ -873,7 +1041,6 @@
       ctx.fillText((p.name || "").slice(0, 5), px - tw / 2 + 13.5, ny + 0.5);
     }
 
-    // Helper: draw crisp anime ball comet ribbon color-coded by play outcome
     function drawBallTrail(bx, by, br, rgb) {
       ballTrail.push({ x: bx, y: by });
       if (ballTrail.length > 7) ballTrail.shift();
@@ -893,15 +1060,19 @@
       ctx.restore();
     }
 
-    // Basketball: Held -> Live Pass -> Ballistic Shot/Dunk/Assist -> Rim Drop through Verlet Net
+    // Basketball: Held -> Live Pass -> Highlight ShotAnim -> Background Live Shot -> Rim Drop
     if (heldBall && VFX) {
       ballTrail.length = 0;
       VFX.drawBall(ctx, IMGS.ball, heldBall.x, heldBall.y, heldBall.gy, heldBall.r, nowS * 4, heldBall.squash);
       if (Match.shotAnim && Match.shotAnim.t >= Match.shotAnim.dur) {
+        if (typeof Match.shotAnim.onRimImpact === "function" && !Match.shotAnim._rimImpactFired) {
+          Match.shotAnim._rimImpactFired = true;
+          Match.shotAnim.onRimImpact();
+        }
         commitAnimEndPositions(Match.shotAnim);
         Match.shotAnim = null;
       }
-    } else if (livePass && VFX && !Match.shotAnim) {
+    } else if (livePass && VFX && !Match.shotAnim && !Match.bgShotAnim) {
       const u = clamp01(livePass.t / Math.max(0.08, livePass.dur));
       const sx = dx + livePass.sx * dw, sy = dy + livePass.sy * dh;
       const ex = dx + (livePass.ex !== undefined ? livePass.ex : livePass.sx) * dw;
@@ -920,10 +1091,20 @@
       const k = s.kind || "shot";
       const sp = proj(s.sx, s.sy);
       const ep = proj(s.ex, s.ey);
-      const targetRim = s.ex > 0.5 ? VFX.RIM_R : VFX.RIM_L;
+      const targetRim = (k === "pass" && s.made) ? VFX.RIM_R : (s.ex > 0.5 ? VFX.RIM_R : VFX.RIM_L);
       const br = Math.max(5.5, dh * 0.0105);
 
-      // Mid-action contact beats (Block palm slap, Steal claw, Charge whistle, Pass intercept) so outcome reads IMMEDIATELY!
+      // Pass catch sound at exact moment ball hits receiver's hands!
+      if (k === "pass" && s.made && !s._passSfxFired && u >= 0.24) {
+        s._passSfxFired = true;
+        if (SFX && SFX.pass) SFX.pass(0.55);
+      }
+      if (k === "pass" && s.made && !s._catchSfxFired && u >= 0.46) {
+        s._catchSfxFired = true;
+        if (SFX && SFX.pass) SFX.pass(0.62);
+      }
+
+      // Mid-action contact beats (Block palm slap, Steal claw, Charge whistle, Pass intercept)
       if (!s._contactFired) {
         if (k === "block" && s.blocked && u >= 0.34) {
           s._contactFired = true;
@@ -932,7 +1113,8 @@
           if (VFX.spawnClashFX) VFX.spawnClashFX(cp.x, cy, "block");
           if (VFX.spawnSparks) VFX.spawnSparks(cp.x, cy, 12, "#E0F2FE", 1.25);
           if (VFX.spawnComicSFX) VFX.spawnComicSFX(cp.x, cy - 22, "啪!! BLOCK!", "#38BDF8", "#0F172A", 1.14);
-          VFX.triggerImpact(7.5, 0.055, 0.24, "rgba(56,189,248,0.45)");
+          VFX.triggerImpact(7.5, 0.055, 0.24, "rgba(56,189,248,0.45)", 0.07);
+          if (SFX && SFX.block) SFX.block();
           setPlayerMood(s.actor, "win", 1.2);
           setPlayerMood(s.oppActor, "sweat", 1.25);
         } else if (k === "steal" && (s.made || s.blocked) && u >= 0.24) {
@@ -941,7 +1123,8 @@
           const cy = cp.y - cp.meterPx * 1.1;
           if (VFX.spawnClashFX) VFX.spawnClashFX(cp.x, cy, "steal");
           if (VFX.spawnComicSFX) VFX.spawnComicSFX(cp.x, cy - 20, "斷!! STEAL!", "#38BDF8", "#0F172A", 1.08);
-          VFX.triggerImpact(4.5, 0.035, 0.18, "rgba(56,189,248,0.38)");
+          VFX.triggerImpact(4.5, 0.035, 0.18, "rgba(56,189,248,0.38)", 0.04);
+          if (SFX && SFX.pass) SFX.pass(0.75);
           setPlayerMood(s.actor, "win", 1.15);
           setPlayerMood(s.oppActor, "sweat", 1.25);
         } else if (k === "charge" && s.blocked && u >= 0.34) {
@@ -951,6 +1134,7 @@
           if (VFX.spawnClashFX) VFX.spawnClashFX(cp.x, cy, "charge");
           if (VFX.spawnComicSFX) VFX.spawnComicSFX(cp.x, cy - 22, "嗶!! 進攻犯規!", "#FACC15", "#111827", 1.08);
           VFX.triggerImpact(5.5, 0.045, 0.18);
+          if (SFX && SFX.whistle) SFX.whistle();
           setPlayerMood(s.actor, "win", 1.2);
           setPlayerMood(s.oppActor, "sweat", 1.25);
         } else if (k === "pass" && s.blocked && !s.made && u >= 0.36) {
@@ -960,6 +1144,7 @@
           if (VFX.spawnClashFX) VFX.spawnClashFX(cp.x, cy, "turnover");
           if (VFX.spawnComicSFX) VFX.spawnComicSFX(cp.x, cy - 18, "✕ 被斷!", "#EF4444", "#111827", 1.08);
           VFX.triggerImpact(4.0, 0.03, 0.14, "rgba(239,68,68,0.35)");
+          if (SFX && SFX.clank) SFX.clank();
           setPlayerMood(s.actor, "sweat", 1.25);
           setPlayerMood(s.oppActor, "win", 1.1);
         }
@@ -968,27 +1153,30 @@
       let startX, startY, endX, endY, flyU, peakAbove, floorPt;
       const isDeflected = Boolean(s.blocked || k === "charge");
       const isRightRim = (k === "pass" && s.made) ? true : (s.ex > 0.5);
-      // Made shots aim dead-center into cylinder; missed shots visibly strike off-center iron lip!
       const rimTargetU = s.made ? targetRim.u : (targetRim.u + (isRightRim ? -0.011 : 0.011));
       const rimTargetV = s.made ? targetRim.v : (targetRim.v - 0.005);
 
       if (k === "pass" && s.made && s.targetActor) {
-        if (u < 0.44) {
-          flyU = clamp01((u - 0.22) / 0.22);
+        const rel2T = s.finishKind === "dunk" ? 0.76 : (s.finishKind === "layup" ? 0.72 : 0.68);
+        if (u < 0.46) {
+          flyU = clamp01((u - 0.24) / 0.22);
           startX = s._relU !== undefined ? (dx + s._relU * dw) : sp.x;
           startY = s._relV !== undefined ? (dy + s._relV * dh) : (sp.y - sp.meterPx * 1.4);
           endX = s._catchU !== undefined ? (dx + s._catchU * dw) : ep.x;
           endY = s._catchV !== undefined ? (dy + s._catchV * dh) : (ep.y - sp.meterPx * 1.3);
-          peakAbove = dh * 0.045;
-          floorPt = proj(s.sx + (s.ex - s.sx) * flyU, s.sy + (s.ey - s.sy) * flyU);
+          peakAbove = s.finishKind === "dunk" ? dh * 0.10 : dh * 0.048;
+          const cx = Number.isFinite(s.catchX) ? s.catchX : s.ex;
+          const cy = Number.isFinite(s.catchY) ? s.catchY : s.ey;
+          floorPt = proj(s.sx + (cx - s.sx) * flyU, s.sy + (cy - s.sy) * flyU);
         } else {
-          flyU = clamp01((u - 0.66) / 0.34);
+          flyU = clamp01((u - rel2T) / Math.max(0.08, 1 - rel2T));
           startX = s._rel2U !== undefined ? (dx + s._rel2U * dw) : ep.x;
           startY = s._rel2V !== undefined ? (dy + s._rel2V * dh) : (ep.y - sp.meterPx * 1.6);
           endX = dx + VFX.RIM_R.u * dw;
           endY = dy + VFX.RIM_R.v * dh;
-          peakAbove = s.finishKind === "layup" ? dh * 0.08 : dh * 0.17;
-          floorPt = proj(s.ex + (0.93 - s.ex) * flyU, s.ey + (0.45 - s.ey) * flyU);
+          peakAbove = s.finishKind === "dunk" ? dh * 0.012 : (s.finishKind === "layup" ? dh * 0.075 : dh * 0.175);
+          const relFloor = getAnimCourtPos(s.targetActor, s, rel2T);
+          floorPt = proj(relFloor.x + (0.91 - relFloor.x) * flyU, relFloor.y + (0.44 - relFloor.y) * flyU);
         }
       } else {
         const relT = (k === "dunk") ? 0.62 : (k === "layup" ? 0.52 : (k === "steal" && s.made ? 0.68 : (s.blocked ? 0.34 : 0.38)));
@@ -997,9 +1185,9 @@
         startY = s._relV !== undefined ? (dy + s._relV * dh) : (sp.y - sp.meterPx * 1.7);
         endX = isDeflected ? ep.x : (dx + rimTargetU * dw);
         endY = isDeflected ? (ep.y - sp.meterPx * 0.55) : (dy + rimTargetV * dh);
-        peakAbove = isDeflected ? dh * 0.07 : (k === "dunk" ? dh * 0.01 : (k === "layup" || (k === "steal" && s.made) ? dh * 0.075 : dh * 0.17));
-        const endFloorX = isDeflected ? s.ex : (s.ex > 0.5 ? 0.93 : 0.07);
-        const endFloorY = isDeflected ? s.ey : 0.45;
+        peakAbove = isDeflected ? dh * 0.07 : (k === "dunk" ? dh * 0.01 : (k === "layup" || (k === "steal" && s.made) ? dh * 0.075 : dh * 0.175));
+        const endFloorX = isDeflected ? s.ex : (s.ex > 0.5 ? 0.91 : 0.09);
+        const endFloorY = isDeflected ? s.ey : 0.44;
         floorPt = proj(s.sx + (endFloorX - s.sx) * flyU, s.sy + (endFloorY - s.sy) * flyU);
       }
 
@@ -1007,24 +1195,30 @@
       const trailRGB = isDeflected
         ? (s.made === false && k === "pass" ? "239, 68, 68" : "125, 211, 252")
         : (s.made
-          ? (isRightRim ? ((Match.isZone || Match.makeStreak >= 2 || k === "dunk" || s.pts === 3) ? "250, 204, 21" : "251, 146, 60") : "244, 63, 94")
+          ? (isRightRim ? ((Match.isZone || Match.makeStreak >= 2 || k === "dunk" || s.finishKind === "dunk" || s.pts === 3) ? "250, 204, 21" : "251, 146, 60") : "244, 63, 94")
           : "148, 163, 184");
       drawBallTrail(bPos.x, bPos.y, br, trailRGB);
       VFX.drawBall(ctx, IMGS.ball, bPos.x, bPos.y, floorPt.y + 1, br, nowS * 14, false);
 
       if (s.t >= s.dur) {
+        // EXACT RIM-CONTACT SYNCHRONIZATION: Commit deferred score + play synced swish/dunk/clank SFX right now!
+        if (typeof s.onRimImpact === "function" && !s._rimImpactFired) {
+          s._rimImpactFired = true;
+          s.onRimImpact();
+        }
+        const isDunkFinish = (k === "dunk" || (k === "pass" && s.finishKind === "dunk"));
         if (!isDeflected) {
           if (s.made) {
             const rimCol = isRightRim ? "#FACC15" : "#EF4444";
-            if (VFX.flashRim) VFX.flashRim(isRightRim, rimCol, 0.46);
-            VFX.impulseNet(isRightRim, isRightRim ? 1.35 : -1.35, k === "dunk" ? 5.2 : 3.2);
+            if (VFX.flashRim) VFX.flashRim(isRightRim, rimCol, 0.48);
+            VFX.impulseNet(isRightRim, isRightRim ? 1.45 : -1.45, isDunkFinish ? 5.6 : 3.4);
             if (VFX.spawnClashFX) VFX.spawnClashFX(endX, endY + 8, "swish");
-            if (VFX.spawnSparks) VFX.spawnSparks(endX, endY, k === "dunk" ? 16 : 9, isRightRim ? "#FDE047" : "#FDA4AF", 1.0);
+            if (VFX.spawnSparks) VFX.spawnSparks(endX, endY, isDunkFinish ? 16 : 9, isRightRim ? "#FDE047" : "#FDA4AF", 1.0);
             const ptsNum = s.pts || (s.zone === "THREE" ? 3 : 2);
             let sfxTxt;
             if (isRightRim) {
-              sfxTxt = s.and1 ? (k === "dunk" ? "轟!! 2+1!" : "唰!! 2+1!")
-                : (k === "dunk" ? `轟!! DUNK +${ptsNum}`
+              sfxTxt = s.and1 ? (isDunkFinish ? "轟!! 2+1!" : "唰!! 2+1!")
+                : (isDunkFinish ? (k === "pass" ? `空接暴扣!! +${ptsNum}` : `轟!! DUNK +${ptsNum}`)
                 : (k === "pass" ? `妙傳!! +${ptsNum}`
                 : (ptsNum === 3 ? "唰!! 3PT +3" : `唰!! +${ptsNum}`)));
             } else {
@@ -1035,15 +1229,16 @@
                 endX + (isRightRim ? -22 : 22), endY - 14, sfxTxt,
                 isRightRim ? "#FACC15" : "#F87171",
                 isRightRim ? "#111827" : "#1E1B4B",
-                (k === "dunk" || s.and1 || ptsNum === 3) ? 1.22 : 1.08
+                (isDunkFinish || s.and1 || ptsNum === 3) ? 1.22 : 1.08
               );
             }
-            if (k === "dunk" && isRightRim) VFX.triggerImpact(9, 0.055, 0.28);
+            if (isDunkFinish && isRightRim) VFX.triggerImpact(9.5, 0.06, 0.30, null, 0.11);
+            else if (ptsNum === 3 && isRightRim) VFX.triggerImpact(3.5, 0.025, 0.18, null, 0.06);
             dropBall = {
               x: endX, y: endY,
               gy: dy + dh * 0.6145,
-              vx: isRightRim ? -10 : 10,
-              vy: k === "dunk" ? 235 : 120,
+              vx: isRightRim ? -12 : 12,
+              vy: isDunkFinish ? 245 : 125,
               r: br, life: 0.95
             };
             if (isRightRim) {
@@ -1060,7 +1255,7 @@
             VFX.impulseNet(isRightRim, isRightRim ? 0.25 : -0.25, 0.35);
             if (VFX.spawnSparks) VFX.spawnSparks(endX, endY, 14, "#FDBA74", 1.3);
             const isDefWin = (!isRightRim) && (k === "contest" || k === "rebound");
-            const missTxt = k === "dunk" ? "框!! 扣飛!"
+            const missTxt = isDunkFinish ? "框!! 扣飛!"
               : (k === "contest" ? "鏘!! 守住!"
               : (k === "rebound" ? (isRightRim ? "失位..." : "抓!! REB!") : "鏘!! 打鐵"));
             if (VFX.spawnComicSFX) {
@@ -1095,9 +1290,41 @@
           };
           if (s.actor && s.actor.isUser && k !== "pass") triggerCelebration(1.0);
         }
-        VFX.spawnImpactRing(endX, endY, isDeflected ? "#38BDF8" : (s.made ? (isRightRim ? "#FACC15" : "#EF4444") : "#FDBA74"), s.made ? (k === "dunk" ? 48 : 36) : 26);
+        VFX.spawnImpactRing(endX, endY, isDeflected ? "#38BDF8" : (s.made ? (isRightRim ? "#FACC15" : "#EF4444") : "#FDBA74"), s.made ? (isDunkFinish ? 48 : 36) : 26);
         commitAnimEndPositions(s);
         Match.shotAnim = null;
+        ballTrail.length = 0;
+      }
+    } else if (Match.bgShotAnim && VFX) {
+      // Lightweight Live Background Play shot arc during normal 5v5 simulation
+      const bs = Match.bgShotAnim;
+      const bu = clamp01(bs.t / Math.max(0.1, bs.dur));
+      const flyU = clamp01((bu - 0.36) / 0.64);
+      const isRightRim = bs.ex > 0.5;
+      const targetRim = isRightRim ? VFX.RIM_R : VFX.RIM_L;
+      const sp = proj(bs.sx, bs.sy);
+      const startX = bs._relU !== undefined ? (dx + bs._relU * dw) : sp.x;
+      const startY = bs._relV !== undefined ? (dy + bs._relV * dh) : (sp.y - sp.meterPx * 1.6);
+      const endX = dx + (bs.made ? targetRim.u : (targetRim.u + (isRightRim ? -0.010 : 0.010))) * dw;
+      const endY = dy + (bs.made ? targetRim.v : (targetRim.v - 0.004)) * dh;
+      const peakAbove = bs.kind === "layup" ? dh * 0.07 : dh * 0.16;
+      const floorPt = proj(bs.sx + ((isRightRim ? 0.91 : 0.09) - bs.sx) * flyU, bs.sy + (0.44 - bs.sy) * flyU);
+      const bPos = evalParabola(startX, startY, endX, endY, peakAbove, flyU);
+      const br = Math.max(5.2, dh * 0.010);
+      drawBallTrail(bPos.x, bPos.y, br, bs.made ? (isRightRim ? "251, 146, 60" : "244, 63, 94") : "148, 163, 184");
+      VFX.drawBall(ctx, IMGS.ball, bPos.x, bPos.y, floorPt.y + 1, br, nowS * 12, false);
+      if (bs.t >= bs.dur) {
+        if (bs.made) {
+          VFX.impulseNet(isRightRim, isRightRim ? 1.1 : -1.1, 2.5);
+          if (VFX.flashRim) VFX.flashRim(isRightRim, isRightRim ? "#FACC15" : "#EF4444", 0.30);
+          if (SFX && SFX.swishQuiet) SFX.swishQuiet(isRightRim ? 0.36 : 0.24);
+          dropBall = { x: endX, y: endY, gy: dy + dh * 0.6145, vx: isRightRim ? -10 : 10, vy: 115, r: br, life: 0.65 };
+        } else {
+          VFX.impulseNet(isRightRim, isRightRim ? 0.2 : -0.2, 0.3);
+          if (SFX && SFX.clankQuiet) SFX.clankQuiet(0.24);
+          dropBall = { x: endX, y: endY, gy: dy + dh * 0.6145, vx: isRightRim ? -135 : 135, vy: -170, r: br, life: 0.72 };
+        }
+        Match.bgShotAnim = null;
         ballTrail.length = 0;
       }
     } else if (dropBall && VFX) {
@@ -1115,7 +1342,7 @@
       if (db.life <= 0) dropBall = null;
     }
 
-    if (!Match.shotAnim && Match.ballHolder) {
+    if (!Match.shotAnim && !Match.bgShotAnim && Match.ballHolder) {
       const bLerp = 1 - Math.pow(1 - 0.25, Math.min(2.5, stepDt * 60));
       Match.ball.x += (Match.ballHolder.x - Match.ball.x) * bLerp;
       Match.ball.y += (Match.ballHolder.y - Match.ball.y) * bLerp;
@@ -1126,7 +1353,7 @@
       VFX.drawNetLayer(ctx, VFX.state.netL, dx, dy, dw, dh, "front");
     }
 
-    // Cinematic Time-Freeze Protagonist Spotlight Highlight
+    // Cinematic Time-Freeze Protagonist Spotlight Highlight + Live 2PT/3PT Zone Pill
     if (focusAlpha > 0.02 && userHeroDraw) {
       const uh = userHeroDraw;
       const spotX = uh.px;
@@ -1185,7 +1412,7 @@
         const uFz = Math.max(9, Math.round(9.5 * uh.sc));
         ctx.font = `900 ${uFz}px "Noto Sans TC", sans-serif`;
         const uTw = Math.min(76, ctx.measureText(uName).width + 20);
-        const uNy = Math.min(h - 10, uh.py + 13);
+        const uNy = Math.min(h - 24, uh.py + 12);
         ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
         ctx.strokeStyle = "#FACC15";
         ctx.lineWidth = 1.4;
@@ -1200,6 +1427,14 @@
         ctx.font = `900 ${uFz}px "Noto Sans TC", sans-serif`;
         ctx.textAlign = "left";
         ctx.fillText(uName, uh.px - uTw / 2 + 15, uNy + 0.5, uTw - 17);
+
+        // Tactical 3PT / 2PT / PAINT floor zone pill on Offense!
+        const isOffFocus = (Match.activeScenario && Match.activeScenario.side === "OFFENSE") || (Match.selectedAction && Match.selectedAction.side === "OFFENSE");
+        if (isOffFocus && VFX && VFX.drawZonePill && focusAlpha > 0.45) {
+          const curZ = getCourtZone(uh.p.x, uh.p.y, true);
+          const zTxt = curZ === "THREE" ? "3PT 外線" : (curZ === "PAINT" ? "2PT 禁區" : "2PT 中投");
+          VFX.drawZonePill(ctx, uh.px, Math.min(h - 34, uh.py + 5), zTxt, curZ === "THREE");
+        }
       }
 
       if (isBullet) {
@@ -1238,7 +1473,8 @@
   }
 
   global.MatchV3Director = {
-    ASSET_URLS, IMGS, HANDS, HEAD_ANCHORS, isReady, buildTeamNativeRoleMap,
+    ASSET_URLS, IMGS, HANDS, HEAD_ANCHORS, CourtGeo,
+    isReady, buildTeamNativeRoleMap,
     triggerCelebration, renderCourt,
     getLoadedSummary: () => ({
       totalSheets: Object.keys(ASSET_URLS).length - 3,

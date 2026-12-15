@@ -1,4 +1,4 @@
-/* Basketball Time v3.0.8 — Unified Enlarged On-Court QTE Overlay (All 7 QTE Types + Prep Banner) */
+/* Basketball Time v3.1.0 — Unified Enlarged On-Court QTE Overlay (First-Time Prep Guide + Eye-Level Feedback Anchors) */
 (function (global) {
   "use strict";
 
@@ -7,13 +7,13 @@
   }
 
   const PREP_GUIDE = {
-    SHOT_ARC:       { title: "🎯 弧線出手判定",   tip: "白條滑過綠色最高點時，點擊球場或按 SPACE！" },
-    RING_TIMING:    { title: "💥 縮圈精準鎖定",   tip: "白圈縮至與金環重疊瞬間，點擊球場或按 SPACE！" },
-    DOUBLE_RING:    { title: "⚡ 二段時機縮圈",   tip: "連續鎖定 2 次：① 起跳 → ② 加速終結！" },
-    DOUBLE_TAP:     { title: "💪 連續雙擊搶板",   tip: "對準金環連按兩下：① 起跳 → ② 雙手收板！" },
-    DIRECTION_SNAP: { title: "🧭 三路方向判斷",   tip: "看準場上金色亮起的方向，立刻點擊或按 ← ↑ →！" },
-    MASH_CLASH:     { title: "💪 極限角力連打",   tip: "快速連點球場或下方按鈕，將能量推過白線！" },
-    DUAL_SNAP:      { title: "⚡ 雙點快速鎖定",   tip: "依序快速點擊場上 ① → ② 紅點（或按 SPACE）！" }
+    SHOT_ARC:       { title: "🎯 弧線出手判定（首次教學）", tip: "白條滑過綠色最高點時，點擊球場或按 SPACE！" },
+    RING_TIMING:    { title: "💥 縮圈精準鎖定（首次教學）", tip: "白圈縮至與金環重疊瞬間，點擊球場或按 SPACE！" },
+    DOUBLE_RING:    { title: "⚡ 二段時機縮圈（首次教學）", tip: "連續鎖定 2 次：① 起跳 → ② 加速終結！" },
+    DOUBLE_TAP:     { title: "💪 連續雙擊搶板（首次教學）", tip: "對準金環連按兩下：① 起跳 → ② 雙手收板！" },
+    DIRECTION_SNAP: { title: "🧭 三路方向判斷（首次教學）", tip: "看準場上金色亮起的方向，立刻點擊或按 ← ↑ →！" },
+    MASH_CLASH:     { title: "💪 極限角力連打（首次教學）", tip: "快速連點球場或下方按鈕，將能量推過白線！" },
+    DUAL_SNAP:      { title: "⚡ 雙點快速鎖定（首次教學）", tip: "依序快速點擊場上 ① → ② 紅點（或按 SPACE）！" }
   };
 
   function drawOnCourtQTE(ctx, Match, proj, dx, dy, dw, dh, viewW, viewH) {
@@ -28,10 +28,10 @@
 
     ctx.save();
 
-    // Unified On-Court Prep Banner (no second canvas below!)
+    // First-time-only On-Court Prep Banner
     if (q.awaitingStart) {
-      const g = PREP_GUIDE[q.type] || { title: "🎯 動作判定", tip: "準備好後點擊球場或下方按鈕開始！" };
-      const bw = clamp(Math.round(W * 0.84), 240, 390);
+      const g = PREP_GUIDE[q.type] || { title: "🎯 動作判定（首次教學）", tip: "準備好後點擊球場或下方按鈕開始！" };
+      const bw = clamp(Math.round(W * 0.84), 240, 396);
       const bh = 68;
       const bx = (W - bw) * 0.5;
       const by = clamp(H - bh - 12, 12, H - bh - 8);
@@ -47,7 +47,7 @@
 
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = "#FACC15";
-      ctx.font = `900 ${clamp(Math.round(W * 0.036), 13, 16)}px "Noto Sans TC", sans-serif`;
+      ctx.font = `900 ${clamp(Math.round(W * 0.035), 13, 15.5)}px "Noto Sans TC", sans-serif`;
       ctx.fillText(g.title, W * 0.5, by + 20, bw - 20);
 
       ctx.fillStyle = "#FAF7F0";
@@ -64,6 +64,7 @@
       const rawX = preferRight ? (uPt.x + Math.max(34, uPt.meterPx * 1.05)) : (uPt.x - Math.max(34, uPt.meterPx * 1.05) - mw);
       const mx = clamp(rawX, 14, W - mw - 14);
       const my = clamp(uPt.y - mh * 0.90, 26, H - mh - 18);
+      q._fxCenter = { x: mx + mw * 0.5, y: my + mh * 0.45 };
 
       const pos = clamp(q.pos || 0, 0, 1);
       const inPerf = pos >= q.perfStart && pos <= q.perfEnd;
@@ -128,6 +129,7 @@
       const maxR = clamp(Math.round(Math.min(W, H) * 0.27), 64, 96);
       const tx = clamp(rawTx, maxR + 14, W - maxR - 14);
       const ty = clamp(rawTy, maxR + 14, H - maxR - 14);
+      q._fxCenter = { x: tx, y: ty };
 
       const tR = maxR * (q.targetR || 0.35);
       const cR = maxR * Math.max(0.08, q.ringR || 0.5);
@@ -166,6 +168,7 @@
       const maxR = clamp(Math.round(Math.min(W, H) * 0.26), 60, 88);
       const tx = clamp(uPt.x, maxR + 14, W - maxR - 14);
       const ty = clamp(uPt.y - uPt.meterPx * 1.45, maxR + 14, H - maxR - 14);
+      q._fxCenter = { x: tx, y: ty };
 
       ctx.fillStyle = "rgba(8,12,22,0.46)";
       ctx.beginPath(); ctx.arc(tx, ty, maxR * 0.90, 0, Math.PI * 2); ctx.fill();
@@ -214,8 +217,8 @@
         { x: clamp(cx - 52, 34, W - 34), y: clamp(cy - 10, 34, H - 34), lbl: "①" },
         { x: clamp(cx + 52, 34, W - 34), y: clamp(cy - 26, 34, H - 34), lbl: "②" }
       ];
-      // Expose exact screen-normalized coords so direct taps on #matchCanvas hit-test accurately!
       q._screenNodes = pts.map(pt => ({ nx: pt.x / Math.max(1, W), ny: pt.y / Math.max(1, H) }));
+      q._fxCenter = { x: cx, y: cy - 18 };
 
       if (nodes.length >= 2) {
         const ratio = clamp((q.nodeTimer || 0) / Math.max(0.1, q.maxNodeTime || 0.8), 0, 1);
@@ -267,6 +270,7 @@
         { ox: 56,  oy: -10, ch: "▶" }
       ];
       q._screenDirs = dirs.map(d => ({ nx: (cx + d.ox) / Math.max(1, W), ny: (cy + d.oy) / Math.max(1, H) }));
+      q._fxCenter = { x: cx, y: cy - 26 };
 
       const ratio = clamp((q.timeLeft || 0) / Math.max(0.1, q.maxTime || 0.9), 0, 1);
       dirs.forEach((d, idx) => {
@@ -285,7 +289,6 @@
         ctx.restore();
       });
 
-      // Countdown bar right under protagonist's directional cluster
       const barW = 132, barH = 7, barX = clamp(cx - barW * 0.5, 10, W - barW - 10), barY = clamp(cy + 24, 10, H - 14);
       ctx.fillStyle = "rgba(8,12,22,0.9)";
       ctx.fillRect(barX, barY, barW, barH);
@@ -299,6 +302,7 @@
       const bh = 22;
       const bx = clamp(uPt.x - bw * 0.5, 14, W - bw - 14);
       const by = clamp(uPt.y - Math.max(88, uPt.meterPx * 2.55), 24, H - bh - 16);
+      q._fxCenter = { x: bx + bw * 0.5, y: by };
       const pw = clamp(q.power || 0, 0, 1);
       const win = pw >= 0.76;
 

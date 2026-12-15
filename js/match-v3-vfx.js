@@ -1,4 +1,4 @@
-/* Basketball Time v3.0.11 — VFX, Split Verlet Nets, Ball Physics & On-Court Win/Loss Visual Choreography */
+/* Basketball Time v3.1.0 — VFX, Split Verlet Nets, Ball Physics, Skid Marks & On-Court Feedback */
 (function (global) {
   "use strict";
 
@@ -22,6 +22,7 @@
     netR: createNet(RIM_R),
     netL: createNet(RIM_L),
     dust: [],
+    skids: [],
     bounceRings: [],
     popups: [],
     impactRings: [],
@@ -32,7 +33,8 @@
     shake: 0,
     hitstop: 0,
     speedLines: 0,
-    speedLineColor: null
+    speedLineColor: null,
+    punchZoom: 0
   };
 
   function impulseNet(isRight, vx, vy) {
@@ -40,8 +42,8 @@
     for (const p of net.pts) {
       if (!p.pinned) {
         const w = p.r / (net.rows - 1);
-        p.pu -= vx * w * 0.0045;
-        p.pv -= vy * w * 0.0045;
+        p.pu -= vx * w * 0.0048;
+        p.pv -= vy * w * 0.0048;
       }
     }
   }
@@ -123,7 +125,6 @@
           }
         }
       }
-      // Crisp front orange rim lip (glows gold on made home bucket, crimson on away bucket, white on clank)
       if (rf.t > 0) {
         ctx.shadowColor = rf.color;
         ctx.shadowBlur = 12 * Math.min(1, rf.t * 3);
@@ -158,14 +159,22 @@
   }
 
   function spawnDust(x, y) {
-    if (state.dust.length >= 32) return;
+    if (state.dust.length >= 36) return;
     state.dust.push({
       x, y,
-      vx: (Math.random() - 0.5) * 18,
-      vy: -7 - Math.random() * 8,
-      r: 2.0 + Math.random() * 1.8,
-      life: 0.28, maxLife: 0.28
+      vx: (Math.random() - 0.5) * 20,
+      vy: -8 - Math.random() * 9,
+      r: 2.0 + Math.random() * 2.0,
+      life: 0.30, maxLife: 0.30
     });
+  }
+
+  function spawnSkidMark(x, y, dirX) {
+    if (state.skids.length >= 18) state.skids.shift();
+    const s = dirX >= 0 ? 1 : -1;
+    state.skids.push({ x, y, dx: s * (10 + Math.random() * 7), life: 0.55, maxLife: 0.55 });
+    spawnDust(x, y);
+    spawnDust(x - s * 4, y - 1);
   }
 
   function spawnBounceRing(x, y) {
@@ -176,7 +185,6 @@
     state.impactRings.push({ x, y, r: 6, maxR: maxR || 28, color: color || "#FACC15", t: 0, dur: 0.36 });
   }
 
-  // Metallic rim-clank sparks or golden celebration bursts!
   function spawnSparks(x, y, count, color, speedMul) {
     const n = Math.min(20, count || 10);
     const sp = speedMul || 1.0;
@@ -194,12 +202,10 @@
     }
   }
 
-  // Signature anime clash FX at exact contact point (block starburst, steal slash, charge whistle, swish mist, turnover X)
   function spawnClashFX(x, y, type) {
     state.clashFX.push({ x, y, type: type || "block", t: 0, dur: type === "swish" ? 0.38 : 0.44 });
   }
 
-  // On-court slanted 90s manga SFX typography right at rim/contact point so win/loss reads INSTANTLY without Cut-In!
   function spawnComicSFX(x, y, text, color, stroke, scale) {
     if (!text) return;
     state.comicSFX.push({
@@ -213,11 +219,39 @@
     });
   }
 
-  // Anime emotion badge above player's temple (sweat drop on miss/beaten, flame aura on clutch score)
+  function spawnQteVerdict(x, y, text, tone) {
+    const col = tone === "perf" ? "#4ADE80" : (tone === "good" ? "#FACC15" : "#F87171");
+    const sc = tone === "perf" ? 1.12 : 0.96;
+    spawnComicSFX(x, y, text, col, "#0F172A", sc);
+    if (tone === "perf") {
+      spawnImpactRing(x, y, "#4ADE80", 34);
+      spawnSparks(x, y, 8, "#86EFAC", 0.85);
+    }
+  }
+
+  function drawZonePill(ctx, x, y, zoneLabel, isThree) {
+    ctx.save();
+    ctx.font = '900 10px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+    const tw = ctx.measureText(zoneLabel).width + 12;
+    const bx = x - tw * 0.5;
+    const by = y + 18;
+    ctx.fillStyle = isThree ? "rgba(180, 83, 9, 0.92)" : "rgba(15, 23, 42, 0.88)";
+    ctx.strokeStyle = isThree ? "#FDE047" : "#38BDF8";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, tw, 15, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isThree ? "#FEF08A" : "#E0F2FE";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(zoneLabel, x, by + 7.8);
+    ctx.restore();
+  }
+
   function drawPlayerEmotion(ctx, x, y, type, phase) {
     ctx.save();
     if (type === "sweat") {
-      // Classic anime blue sweat drop sliding slightly down temple
       const dropY = y + Math.sin(phase * 8) * 1.8;
       ctx.translate(x, dropY);
       ctx.fillStyle = "#38BDF8";
@@ -235,7 +269,6 @@
       ctx.arc(-1.1, 0.8, 1.3, 0, Math.PI * 2);
       ctx.fill();
     } else if (type === "win") {
-      // Bright golden anime victory star spark above scorer
       const s = 0.85 + 0.22 * Math.sin(phase * 10);
       ctx.translate(x, y);
       ctx.scale(s, s);
@@ -256,16 +289,37 @@
     ctx.restore();
   }
 
-  function triggerImpact(shakeAmt, hitstopSec, speedLineSec, speedLineColor) {
+  function triggerImpact(shakeAmt, hitstopSec, speedLineSec, speedLineColor, punchZoomAmt) {
     state.shake = Math.max(state.shake, shakeAmt || 0);
     state.hitstop = Math.max(state.hitstop, hitstopSec || 0);
     state.speedLines = Math.max(state.speedLines, speedLineSec || 0);
     if (speedLineColor) state.speedLineColor = speedLineColor;
+    if (punchZoomAmt) state.punchZoom = Math.max(state.punchZoom, punchZoomAmt);
   }
 
   function stepAndDrawFloorFX(ctx, stepDt) {
     if (state.rimFlash.R.t > 0) state.rimFlash.R.t = Math.max(0, state.rimFlash.R.t - stepDt);
     if (state.rimFlash.L.t > 0) state.rimFlash.L.t = Math.max(0, state.rimFlash.L.t - stepDt);
+    if (state.punchZoom > 0.001) state.punchZoom = Math.max(0, state.punchZoom - stepDt * 0.42);
+
+    if (state.skids.length) {
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i = state.skids.length - 1; i >= 0; i--) {
+        const sk = state.skids[i];
+        sk.life -= stepDt;
+        if (sk.life <= 0) { state.skids.splice(i, 1); continue; }
+        const a = (sk.life / sk.maxLife) * 0.36;
+        ctx.strokeStyle = `rgba(30, 20, 12, ${a.toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(sk.x, sk.y);
+        ctx.lineTo(sk.x - sk.dx, sk.y + 1.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     for (let i = state.bounceRings.length - 1; i >= 0; i--) {
       const br = state.bounceRings[i];
       br.life -= stepDt * 3.2;
@@ -294,7 +348,6 @@
   }
 
   function stepAndDrawAirFX(ctx, stepDt, w, h, isZone, nowS) {
-    // 1. Expanding impact shockwave rings
     for (let i = state.impactRings.length - 1; i >= 0; i--) {
       const rg = state.impactRings[i];
       rg.t += stepDt;
@@ -310,7 +363,6 @@
       ctx.restore();
     }
 
-    // 2. Directional sparks (clank iron sparks & celebration bursts)
     if (state.sparks.length) {
       ctx.save();
       ctx.lineCap = "round";
@@ -334,7 +386,6 @@
       ctx.restore();
     }
 
-    // 3. Signature anime clash FX (block star, steal claw, charge whistle, swish mist, turnover X)
     for (let i = state.clashFX.length - 1; i >= 0; i--) {
       const fx = state.clashFX[i];
       fx.t += stepDt;
@@ -344,7 +395,6 @@
       ctx.translate(fx.x, fx.y);
       ctx.globalAlpha = Math.max(0, 1 - k * k);
       if (fx.type === "block") {
-        // 8-point white-cyan starburst at blocker's palm
         const rOut = 14 + 30 * Math.sin(Math.min(1, k * 1.4) * Math.PI * 0.5);
         const rIn = rOut * 0.34;
         ctx.fillStyle = "#E0F2FE";
@@ -359,7 +409,6 @@
         }
         ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (fx.type === "steal") {
-        // Electric cyan-gold diagonal claw slash
         ctx.rotate(-0.42);
         const len = 24 + 26 * k;
         ctx.strokeStyle = "#38BDF8";
@@ -372,7 +421,6 @@
           ctx.stroke();
         }
       } else if (fx.type === "turnover") {
-        // Sharp crimson X intercept flash
         const sz = 12 + 10 * Math.sin(Math.min(1, k * 2) * Math.PI * 0.5);
         ctx.strokeStyle = "#EF4444";
         ctx.lineWidth = 4.2 * (1 - k * 0.5);
@@ -382,7 +430,6 @@
         ctx.moveTo(sz, -sz); ctx.lineTo(-sz, sz);
         ctx.stroke();
       } else if (fx.type === "charge") {
-        // Double golden whistle soundwave arcs
         ctx.strokeStyle = "#FACC15";
         ctx.lineWidth = 2.6 * (1 - k);
         for (let c = 0; c < 2; c++) {
@@ -395,7 +442,6 @@
           ctx.stroke();
         }
       } else if (fx.type === "swish") {
-        // Crisp white-gold net-whip mist rays below rim
         ctx.strokeStyle = "#FEF9C3";
         ctx.lineWidth = 2.4 * (1 - k);
         ctx.lineCap = "round";
@@ -410,7 +456,6 @@
       ctx.restore();
     }
 
-    // 4. On-court slanted 90s manga SFX callouts ("唰!! +3", "鏘!!", "啪!! BLOCK", etc.)
     for (let i = state.comicSFX.length - 1; i >= 0; i--) {
       const sf = state.comicSFX[i];
       sf.t += stepDt;
@@ -430,20 +475,16 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
-      // Hard manga drop-shadow
       ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
       ctx.fillText(sf.text, 2.5, 2.5);
-      // Thick ink outline
       ctx.strokeStyle = sf.stroke;
       ctx.lineWidth = 4.6;
       ctx.strokeText(sf.text, 0, 0);
-      // Bright cel fill
       ctx.fillStyle = sf.color;
       ctx.fillText(sf.text, 0, 0);
       ctx.restore();
     }
 
-    // 5. Anime radial speed lines (gold on win/dunk, cyan on block/steal, orange on ZONE)
     if (state.speedLines > 0 || isZone) {
       state.speedLines = Math.max(0, state.speedLines - stepDt);
       if (state.speedLines <= 0) state.speedLineColor = null;
@@ -466,7 +507,8 @@
   global.MatchV3VFX = {
     RIM_R, RIM_L, state,
     impulseNet, flashRim, stepNet, drawNetLayer, drawBall,
-    spawnDust, spawnBounceRing, spawnImpactRing, spawnSparks, spawnClashFX, spawnComicSFX, drawPlayerEmotion,
+    spawnDust, spawnSkidMark, spawnBounceRing, spawnImpactRing, spawnSparks,
+    spawnClashFX, spawnComicSFX, spawnQteVerdict, drawZonePill, drawPlayerEmotion,
     triggerImpact, stepAndDrawFloorFX, stepAndDrawAirFX
   };
 })(window);
