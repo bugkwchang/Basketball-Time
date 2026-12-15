@@ -1,5 +1,5 @@
 /**
- * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.3 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
+ * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.5 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
  */
 (function (global) {
   "use strict";
@@ -190,20 +190,37 @@
     return cnt ? clamp(Math.round(sum / cnt), 40, 99) : 75;
   }
 
+  const LEAGUE_LABEL_MAP = {
+    hs_nationals: "全國高校大賽",
+    ncaa_madness: "全美大學聯賽",
+    asia_pro: "泛亞職業聯賽",
+    euro_elite: "歐洲王者聯賽",
+    nba_prime: "北美職業巔峰聯盟",
+    fiba_world: "世界籃球冠軍盃"
+  };
+
   function normalizeSlotPlayer(raw, slotNum) {
     const p = raw.player;
-    const ovr = calcOvrFromPlayer(p);
     const pos = ["PG", "SG", "SF", "PF", "C"].includes(p.pos) ? p.pos : "SG";
     const srcStats = p.stats || p.attrs || p;
     const attrKeys = ["threePt", "midRange", "inside", "playmaking", "perimDef", "intDef", "rebound", "speed", "vertical", "strength", "iq", "grit"];
+    const fallbackOvr = calcOvrFromPlayer(p);
     const stats = {};
     attrKeys.forEach((k) => {
-      stats[k] = clamp(Math.round(Number(srcStats[k]) || ovr), 40, 99);
+      const v = Number(srcStats[k]);
+      stats[k] = Number.isFinite(v) ? clamp(Math.round(v), 40, 99) : fallbackOvr;
     });
     const eqTraits = Array.isArray(raw.equippedTraits) ? raw.equippedTraits : [];
     const pSkills = Array.isArray(p.skills) ? p.skills : [];
     const skills = Array.from(new Set([...eqTraits, ...pSkills]));
+    // 直接呼叫主遊戲 calcOVR(stats, pos, equippedTraits)，確保與生涯主頁 OVR 100% 一致
+    const ovr = (typeof global.calcOVR === "function")
+      ? global.calcOVR(stats, pos, eqTraits.length ? eqTraits : skills)
+      : fallbackOvr;
     const retired = !!(raw.retired || raw.isRetired || (raw.age && raw.age >= 38));
+    const lgName = (raw.league && (raw.league.name || raw.league.shortName))
+      || (raw.leagueId && LEAGUE_LABEL_MAP[raw.leagueId])
+      || (retired ? "名人堂傳奇" : "生涯進行中");
     return {
       slot: slotNum,
       isGuest: false,
@@ -214,7 +231,7 @@
       age: Number(p.age || raw.age || 18),
       careerYear: Number(raw.careerYear || 3),
       heightCm: Number(p.heightCm || 192),
-      leagueLabel: (raw.league && (raw.league.name || raw.league.shortName)) || (retired ? "名人堂傳奇" : "生涯進行中"),
+      leagueLabel: lgName,
       retired,
       skillsCount: skills.length,
       skills,
@@ -269,7 +286,7 @@
       const guestStats = { threePt: 80, midRange: 79, inside: 78, playmaking: 76, perimDef: 76, intDef: 70, rebound: 72, speed: 80, vertical: 79, strength: 74, iq: 78, grit: 81 };
       slots.push({
         slot: 0, isGuest: true, name: "傳奇試煉新星", num: 7, pos: "SG", ovr: 78, age: 19, heightCm: 193,
-        leagueLabel: "免存檔快速試玩（建立生涯後可帶自創角色上陣）",
+        leagueLabel: "免存檔試玩（僅供體驗，需正式生涯存檔才可登錄全服排行）",
         retired: false, skillsCount: 1, skills: ["deadeye_three_t4"], stats: guestStats, attrs: Object.assign({}, guestStats),
         rawPlayer: { name: "傳奇試煉新星", num: 7, pos: "SG", ovr: 78, age: 19, heightCm: 193, skills: ["deadeye_three_t4"], stats: Object.assign({}, guestStats) }
       });
@@ -811,8 +828,8 @@
       <div class="lc-sec-title"><span>上傳成績至全服排行榜 ${isLive ? "🟢 已連線" : "🧪 本地示範模式"}</span></div>
       <div style="display:flex; flex-direction:column; gap:7px;">
         <input type="text" class="lc-input" id="lcNickInput" maxlength="20" placeholder="輸入你的玩家暱稱（顯示於榜單）" value="${escHtml(idInfo.nickname)}" />
-        <button type="button" class="lc-cta primary" id="btnLcSubmitScore" ${CUP.submitted ? "disabled" : ""}>
-          ${CUP.submitted ? "✅ 已提交本次戰績" : "☁️ 提交戰績上全服排行榜"}
+        <button type="button" class="lc-cta primary" id="btnLcSubmitScore" ${(CUP.submitted || (b.player && b.player.isGuest)) ? "disabled" : ""}>
+          ${(b.player && b.player.isGuest) ? "🔒 試玩角色不可登錄排行（請先建生涯存檔）" : (CUP.submitted ? "✅ 已提交本次戰績" : "☁️ 提交戰績上全服排行榜")}
         </button>
         <div id="lcSubmitMsg" style="font-size:11.5px; color:#166534; font-weight:700;"></div>
       </div>
