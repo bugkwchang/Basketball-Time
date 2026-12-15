@@ -1,9 +1,9 @@
 /**
- * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽引擎與介面 (V3.2.0)
+ * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.1 — 真實 5v5 比賽引擎整合版)
  * 特色：
- * 1. 嚴格唯讀讀取 BasketballTimeDB 3 個存檔槽（支援現役與退役任何角色）
+ * 1. 嚴格唯讀讀取 BasketballTimeDB 3 個存檔槽（完整保留 12 項屬性與已解鎖技能，支援現役與退役任何角色）
  * 2. 8 支歷史最強經典隊伍，內建一鍵切換「真實球星名 ⇄ 架空傳奇名」
- * 3. 互動 4 節賽事 + 關鍵 QTE 鎖定 + 手感發燙賭注 + 0.55s 防誤觸結算鎖
+ * 3. 直接呼叫主遊戲真實 5v5 比賽引擎（viewMatch / match-v3 / 漫畫必殺技 / 實戰 QTE / 快速模擬），零污染原本生涯存檔
  * 4. 串接 BTLegendsLeaderboard（Supabase 全服總榜 / 下克上榜 / 各隊王座 / 離線補傳）
  */
 (function (global) {
@@ -14,48 +14,6 @@
   const CAREER_STORE = "saves";
   const SLOT_COUNT = 3;
 
-  // ---------- 簡易 Web Audio 音效合成（不依賴外部音檔，離線 APK 也能響） ----------
-  let _audioCtx = null;
-  function getAudioCtx() {
-    try {
-      if (!_audioCtx) {
-        const AC = global.AudioContext || global.webkitAudioContext;
-        if (AC) _audioCtx = new AC();
-      }
-      if (_audioCtx && _audioCtx.state === "suspended") _audioCtx.resume();
-      return _audioCtx;
-    } catch (_) { return null; }
-  }
-
-  function playTone(freq, dur, type, gainVal, slideTo) {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type || "triangle";
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-      gain.gain.setValueAtTime(gainVal || 0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + dur);
-    } catch (_) {}
-  }
-
-  const SFX = {
-    tap: () => playTone(520, 0.06, "triangle", 0.08, 660),
-    perfect: () => { playTone(660, 0.10, "triangle", 0.14, 990); setTimeout(() => playTone(1180, 0.18, "sine", 0.14, 1320), 70); },
-    good: () => playTone(587, 0.12, "triangle", 0.11, 784),
-    miss: () => playTone(190, 0.18, "sawtooth", 0.10, 120),
-    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, "triangle", 0.12), i * 85)); },
-    lose: () => { [392, 349, 294].forEach((f, i) => setTimeout(() => playTone(f, 0.18, "sawtooth", 0.09), i * 110)); }
-  };
-
-  // ---------- 樣式注入（日系熱血漫畫風格，手機 9:16 友善） ----------
   function injectStyles() {
     if (document.getElementById("bt-legends-cup-style")) return;
     const st = document.createElement("style");
@@ -106,7 +64,7 @@
       .lc-nav-btn {
         padding: 7px 6px; border: 2px solid #111827; border-radius: 10px;
         background: #FFF; font-size: 12.5px; font-weight: 900; cursor: pointer;
-        color: #111827; transition: transform 0.08s;
+        color: #111827;
       }
       .lc-nav-btn.active { background: #111827; color: #FDE047; box-shadow: 2px 2px 0 #D97706; }
       .lc-body {
@@ -123,7 +81,6 @@
       .lc-card {
         border: 2px solid #111827; border-radius: 10px; padding: 8px 10px;
         background: #FFF; cursor: pointer; transition: all 0.12s;
-        position: relative;
       }
       .lc-card.selected {
         background: #FEF9C3; border-color: #B45309;
@@ -166,7 +123,6 @@
       .lc-cta.dark { background: #111827; color: #FDE047; }
       .lc-cta:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
 
-      /* 對陣圖 */
       .lc-bracket { display: flex; flex-direction: column; gap: 10px; }
       .lc-round-box { border: 2px solid #111827; border-radius: 10px; padding: 8px; background: #FFF; }
       .lc-round-lbl { font-size: 11.5px; font-weight: 900; color: #B91C1C; margin-bottom: 6px; }
@@ -180,59 +136,12 @@
       .lc-m-row.win { font-weight: 900; color: #111827; }
       .lc-m-row.lose { opacity: 0.52; text-decoration: line-through; }
 
-      /* 比賽互動場 */
-      .lc-scoreboard {
-        background: #111827; color: #FFF; border-radius: 12px; padding: 10px;
-        border: 2.5px solid #111827; box-shadow: 3px 3px 0 #D97706;
-      }
-      .lc-sb-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #FDE047; font-weight: 900; margin-bottom: 6px; }
-      .lc-sb-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; gap: 6px; }
-      .lc-sb-team { font-size: 12.5px; font-weight: 900; }
-      .lc-sb-score { font-size: 28px; font-weight: 900; letter-spacing: 1px; color: #FDE047; }
       .lc-box-strip {
         display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px;
-        background: #1F2937; border-radius: 8px; padding: 5px; text-align: center; font-size: 11px;
+        background: #1F2937; border-radius: 8px; padding: 6px; text-align: center; font-size: 11px;
       }
       .lc-box-strip b { display: block; font-size: 14px; color: #38BDF8; }
-      .lc-tactics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-      .lc-tac-btn {
-        border: 2px solid #111827; border-radius: 9px; padding: 6px 4px; background: #FFF;
-        font-size: 11.5px; font-weight: 900; cursor: pointer; text-align: center;
-      }
-      .lc-tac-btn.active { background: #FEF08A; box-shadow: 2px 2px 0 #111827; }
-      .lc-qte-stage {
-        margin-top: 10px; border: 2.5px solid #111827; border-radius: 12px; padding: 10px;
-        background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
-      }
-      .lc-qte-title { font-size: 13px; font-weight: 900; color: #991B1B; margin-bottom: 4px; }
-      .lc-qte-desc { font-size: 11.5px; color: #374151; margin-bottom: 8px; }
-      .lc-qte-bar-wrap {
-        position: relative; height: 34px; border-radius: 999px;
-        background: #1F2937; border: 2.5px solid #111827; overflow: hidden;
-        user-select: none; touch-action: manipulation; cursor: pointer;
-      }
-      .lc-qte-good {
-        position: absolute; top: 0; bottom: 0; background: #22C55E; opacity: 0.82;
-      }
-      .lc-qte-perfect {
-        position: absolute; top: 0; bottom: 0; background: #FACC15;
-        box-shadow: 0 0 10px #FDE047;
-      }
-      .lc-qte-cursor {
-        position: absolute; top: 2px; bottom: 2px; width: 7px; border-radius: 4px;
-        background: #FFF; border: 1.5px solid #111827; transform: translateX(-50%);
-      }
-      .lc-log {
-        margin-top: 8px; border: 2px solid #111827; border-radius: 10px;
-        background: #FFF; padding: 7px 9px; max-height: 125px; overflow-y: auto;
-        font-size: 11.5px; display: flex; flex-direction: column; gap: 4px;
-      }
-      .lc-log-item { border-left: 3px solid #CBD5E1; padding-left: 6px; line-height: 1.3; }
-      .lc-log-item.good { border-color: #16A34A; font-weight: 700; }
-      .lc-log-item.perfect { border-color: #D97706; background: #FEFCE8; font-weight: 900; }
-      .lc-log-item.bad { border-color: #DC2626; color: #7F1D1D; }
 
-      /* 排行榜 */
       .lc-lb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
       .lc-lb-tab {
         padding: 6px 4px; border: 2px solid #111827; border-radius: 8px;
@@ -264,7 +173,6 @@
     document.head.appendChild(st);
   }
 
-  // ---------- 工具函數 ----------
   function escHtml(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -287,7 +195,36 @@
     return cnt ? clamp(Math.round(sum / cnt), 40, 99) : 75;
   }
 
-  // 唯讀掃描 BasketballTimeDB 的 3 個存檔槽（含 localStorage 備份）
+  function normalizeSlotPlayer(raw, slotNum) {
+    const p = raw.player;
+    const ovr = calcOvrFromPlayer(p);
+    const pos = ["PG", "SG", "SF", "PF", "C"].includes(p.pos) ? p.pos : "SG";
+    const srcAttrs = p.attrs || p.stats || p;
+    const attrKeys = ["threePt", "midRange", "inside", "playmaking", "perimDef", "intDef", "rebound", "speed", "vertical", "strength", "iq", "grit"];
+    const attrs = {};
+    attrKeys.forEach((k) => {
+      attrs[k] = clamp(Math.round(Number(srcAttrs[k]) || ovr), 40, 99);
+    });
+    const skills = Array.isArray(p.skills) ? p.skills.slice() : [];
+    const retired = !!(raw.retired || raw.isRetired || (raw.age && raw.age >= 38));
+    return {
+      slot: slotNum,
+      isGuest: false,
+      name: String(p.name).slice(0, 20),
+      num: Number(p.num || p.jersey || 23),
+      pos,
+      ovr,
+      age: Number(p.age || raw.age || 18),
+      heightCm: Number(p.heightCm || 192),
+      leagueLabel: (raw.league && (raw.league.name || raw.league.shortName)) || (retired ? "名人堂傳奇" : "生涯進行中"),
+      retired,
+      skillsCount: skills.length,
+      skills,
+      attrs,
+      rawPlayer: JSON.parse(JSON.stringify(p))
+    };
+  }
+
   async function readAllCareerSlots() {
     const slots = [];
     const readIdb = () => new Promise((resolve) => {
@@ -321,75 +258,41 @@
         } catch (_) {}
       }
       if (raw && raw.player && raw.player.name) {
-        const p = raw.player;
-        const ovr = calcOvrFromPlayer(p);
-        const pos = ["PG", "SG", "SF", "PF", "C"].includes(p.pos) ? p.pos : "SG";
-        const attrs = p.attrs || p.stats || {};
-        const skillsCount = Array.isArray(p.skills) ? p.skills.length : 0;
-        const flagsCount = raw.flags ? Object.keys(raw.flags).filter((k) => raw.flags[k]).length : 0;
-        const retired = !!(raw.retired || raw.isRetired || (raw.age && raw.age >= 38));
-        slots.push({
-          slot: i,
-          isGuest: false,
-          name: String(p.name).slice(0, 20),
-          pos,
-          ovr,
-          age: Number(p.age || raw.age || 18),
-          leagueLabel: (raw.league && (raw.league.name || raw.league.shortName)) || (retired ? "名人堂傳奇" : "生涯進行中"),
-          retired,
-          skillsCount,
-          flagsCount,
-          threePt: clamp(Number(attrs.threePt || ovr), 40, 99),
-          inside: clamp(Number(attrs.inside || ovr), 40, 99),
-          playmaking: clamp(Number(attrs.playmaking || ovr), 40, 99),
-          def: clamp(Math.round(((Number(attrs.perimDef || ovr) + Number(attrs.intDef || ovr)) / 2)), 40, 99),
-          clutch: clamp(Number(attrs.grit || attrs.iq || ovr), 40, 99)
-        });
+        slots.push(normalizeSlotPlayer(raw, i));
       }
     }
 
-    // 若玩家正在進行當前未寫盤的記憶體生涯，補捉 window.state
-    if (slots.length === 0 && global.state && global.state.player && global.state.player.name) {
-      const p = global.state.player;
-      const ovr = calcOvrFromPlayer(p);
-      slots.push({
-        slot: 0, isGuest: false, name: String(p.name).slice(0, 20),
-        pos: ["PG", "SG", "SF", "PF", "C"].includes(p.pos) ? p.pos : "SG",
-        ovr, age: Number(p.age || 18), leagueLabel: "當前進行中存檔",
-        retired: false, skillsCount: Array.isArray(p.skills) ? p.skills.length : 0, flagsCount: 0,
-        threePt: ovr, inside: ovr, playmaking: ovr, def: ovr, clutch: ovr
-      });
+    if (slots.length === 0 && global.Season && global.Season.player && global.Season.player.name) {
+      slots.push(normalizeSlotPlayer(global.Season, 0));
     }
 
-    // 若完全沒有任何存檔，提供一位「體驗新星」讓新玩家也能直接開玩
     if (slots.length === 0) {
+      const guestAttrs = { threePt: 80, midRange: 79, inside: 78, playmaking: 76, perimDef: 76, intDef: 70, rebound: 72, speed: 80, vertical: 79, strength: 74, iq: 78, grit: 81 };
       slots.push({
-        slot: 0, isGuest: true, name: "傳奇試煉新星", pos: "SG", ovr: 78, age: 19,
+        slot: 0, isGuest: true, name: "傳奇試煉新星", num: 7, pos: "SG", ovr: 78, age: 19, heightCm: 193,
         leagueLabel: "免存檔快速試玩（建立生涯後可帶自創角色上陣）",
-        retired: false, skillsCount: 1, flagsCount: 0,
-        threePt: 80, inside: 77, playmaking: 76, def: 75, clutch: 81
+        retired: false, skillsCount: 1, skills: ["deadeye_three_t4"], attrs: guestAttrs,
+        rawPlayer: Object.assign({ name: "傳奇試煉新星", num: 7, pos: "SG", ovr: 78, age: 19, heightCm: 193, skills: ["deadeye_three_t4"], attrs: guestAttrs }, guestAttrs)
       });
     }
     return slots;
   }
 
-  // ---------- 核心狀態 ----------
   const CUP = {
     leagueData: null,
     rosterMode: "real", // "real" | "fictional"
     tab: "play",        // "play" | "leaderboard"
-    stage: "setup",     // "setup" | "bracket" | "match" | "result"
+    stage: "setup",     // "setup" | "bracket" | "postmatch" | "result"
     slots: [],
     selectedSlotIdx: 0,
     selectedTeamId: "det04",
     roleType: "starter",
-    bracket: null,      // { round: 0..2, qf: [], sf: [], final: null, eliminated: false, champion: false, history: [] }
-    match: null,        // 當前單場狀態
+    bracket: null,
+    lastMatchResult: null,
     startedAt: 0,
     submitted: false,
-    lbMode: "overall",  // "overall" | "underdog" | "team"
+    lbMode: "overall",
     lbTeamFilter: "ALL",
-    qteRaf: null,
     antiMisclickUntil: 0
   };
 
@@ -411,7 +314,6 @@
 
   function calcUnderdogMultiplier(team, playerOvr, roleType) {
     const base = team ? Number(team.teamMult || 1.0) : 1.0;
-    // OVR 越低（例如 <= 85）帶隊奪冠的含金量越高
     const ovrBonus = playerOvr <= 80 ? 0.25 : (playerOvr <= 85 ? 0.16 : (playerOvr <= 90 ? 0.08 : 0));
     const roleBonus = roleType === "sixth_man" ? 0.05 : 0;
     return Number((base + ovrBonus + roleBonus).toFixed(2));
@@ -429,34 +331,29 @@
     return CUP.leagueData;
   }
 
-  // ---------- 8 強單敗淘汰賽生成 ----------
   function startNewTournament() {
-    SFX.tap();
     const myPlayer = CUP.slots[CUP.selectedSlotIdx];
     const myTeam = getTeamById(CUP.selectedTeamId);
     if (!myPlayer || !myTeam) return;
 
     const others = CUP.leagueData.teams.filter((t) => t.id !== myTeam.id).slice();
-    // 隨機洗牌其餘 7 隊
     for (let i = others.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [others[i], others[j]] = [others[j], others[i]];
     }
 
-    const qf = [
-      { a: myTeam.id, b: others[0].id, sa: null, sb: null, winner: null, hasPlayer: true },
-      { a: others[1].id, b: others[2].id, sa: null, sb: null, winner: null, hasPlayer: false },
-      { a: others[3].id, b: others[4].id, sa: null, sb: null, winner: null, hasPlayer: false },
-      { a: others[5].id, b: others[6].id, sa: null, sb: null, winner: null, hasPlayer: false }
-    ];
-
     CUP.bracket = {
-      round: 0, // 0=8強, 1=4強, 2=總決賽
+      round: 0,
       player: myPlayer,
       teamId: myTeam.id,
       roleType: CUP.roleType,
       mult: calcUnderdogMultiplier(myTeam, myPlayer.ovr, CUP.roleType),
-      qf,
+      qf: [
+        { a: myTeam.id, b: others[0].id, sa: null, sb: null, winner: null, hasPlayer: true },
+        { a: others[1].id, b: others[2].id, sa: null, sb: null, winner: null, hasPlayer: false },
+        { a: others[3].id, b: others[4].id, sa: null, sb: null, winner: null, hasPlayer: false },
+        { a: others[5].id, b: others[6].id, sa: null, sb: null, winner: null, hasPlayer: false }
+      ],
       sf: [
         { a: null, b: null, sa: null, sb: null, winner: null, hasPlayer: false },
         { a: null, b: null, sa: null, sb: null, winner: null, hasPlayer: false }
@@ -465,11 +362,12 @@
       wins: 0,
       eliminated: false,
       champion: false,
-      totals: { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, diff: 0, qtePerfects: 0, qteHits: 0, qteTotal: 0, games: 0 },
+      totals: { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, diff: 0, qtePerfects: 0, games: 0 },
       history: []
     };
     CUP.startedAt = Date.now();
     CUP.submitted = false;
+    CUP.lastMatchResult = null;
     CUP.stage = "bracket";
     render();
   }
@@ -482,7 +380,6 @@
     let sa = Math.round(92 + (pa - 90) * 1.4 + Math.random() * 14);
     let sb = Math.round(92 + (pb - 90) * 1.4 + Math.random() * 14);
     if (sa === sb) sa += (Math.random() < 0.5 ? 2 : -2);
-    if (sa < sb && pa > pb + 4) { const t = sa; sa = sb; sb = t; }
     return { sa, sb, winner: sa > sb ? teamAId : teamBId };
   }
 
@@ -494,251 +391,138 @@
     return b.final;
   }
 
-  // ---------- 互動 4 節賽事引擎（含 QTE 與手感賭注） ----------
-  function startNextRoundMatch() {
-    SFX.tap();
-    const m = getCurrentPlayerMatchup();
-    if (!m) return;
-    const oppId = m.a === CUP.bracket.teamId ? m.b : m.a;
-    const myTeam = getTeamById(CUP.bracket.teamId);
-    const oppTeam = getTeamById(oppId);
-    const oppAce = oppTeam.roster.slice().sort((x, y) => y.ovr - x.ovr)[0];
+  // 把經典隊伍轉換成主遊戲 5v5 引擎所需的標準陣容（5 先發 + 3 替補）
+  function buildEngineRoster(team, userSlot, roleType, isAway) {
+    const posOrder = ["PG", "SG", "SF", "PF", "C"];
+    const baseList = team.roster.map((pl, idx) => ({
+      num: pl.jersey || (idx + 1),
+      name: getPlayerName(pl),
+      pos: pl.pos,
+      role: idx < 5 ? "STARTER" : "BENCH",
+      ovr: pl.ovr,
+      threePt: pl.threePt,
+      inside: pl.inside,
+      playmaking: pl.playmaking,
+      perimDef: pl.def,
+      intDef: pl.def,
+      grit: pl.clutch,
+      isRival: false
+    }));
 
-    CUP.match = {
-      round: CUP.bracket.round,
-      roundName: ["8 強淘汰賽", "4 強準決賽", "經典總決賽"][CUP.bracket.round],
-      myTeam,
-      oppTeam,
-      oppAce,
-      quarter: 1,
-      myScore: 0,
-      oppScore: 0,
-      tactic: "space", // "space" | "paint" | "lock"
-      streak: 0,
-      heatBet: false,
-      stats: { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, qtePerfects: 0, qteHits: 0, qteTotal: 0 },
-      log: [
-        { type: "", text: `📣 【${["8 強戰", "4 強戰", "總決賽"][CUP.bracket.round]}】跳球開打！對手王牌：${getPlayerName(oppAce)}（OVR ${oppAce.ovr}）` }
-      ],
-      qte: null,
-      finished: false
-    };
-    CUP.stage = "match";
-    render();
-    triggerQuarterQTE();
-  }
-
-  function triggerQuarterQTE() {
-    const match = CUP.match;
-    if (!match || match.finished) return;
-    stopQteLoop();
-
-    const p = CUP.bracket.player;
-    const q = match.quarter;
-    const isClutch = q >= 4;
-    const scenarios = [
-      { key: "three", title: isClutch ? "🔥 讀秒致命三分！" : "🎯 外線空檔三分", desc: "抓準出手最高點點擊鎖定！" },
-      { key: "drive", title: isClutch ? "💥 關鍵切入強攻禁區！" : "⚡ 擋拆撕裂防線", desc: "抓準起跳瞬間點擊完成終結！" },
-      { key: "def", title: isClutch ? "🛡️ 鎖死對手王牌最後一擊！" : "✋ 關鍵協防抄截／封阻", desc: "抓準對手收球破綻點擊封鎖！" }
-    ];
-    let sc = scenarios[Math.floor(Math.random() * scenarios.length)];
-    if (match.tactic === "space") sc = scenarios[0];
-    else if (match.tactic === "paint") sc = scenarios[1];
-    else if (match.tactic === "lock" && q % 2 === 0) sc = scenarios[2];
-
-    // 依角色屬性與難度動態調整綠區/金區寬度
-    const relevantStat = sc.key === "three" ? p.threePt : (sc.key === "drive" ? p.inside : p.def);
-    const perfectW = clamp(10 + (relevantStat - 75) * 0.22 - (match.heatBet ? 3 : 0), 7, 16);
-    const goodW = clamp(28 + (relevantStat - 75) * 0.35 - (match.heatBet ? 5 : 0), 18, 38);
-    const center = 35 + Math.random() * 30;
-    const speed = (isClutch ? 1.55 : 1.25) + CUP.bracket.round * 0.14 + (match.heatBet ? 0.22 : 0);
-
-    match.qte = {
-      scenario: sc,
-      center,
-      goodLeft: center - goodW / 2,
-      goodW,
-      perfectLeft: center - perfectW / 2,
-      perfectW,
-      pos: 5,
-      dir: 1,
-      speed,
-      locked: false,
-      resultText: ""
-    };
-
-    render();
-    startQteLoop();
-  }
-
-  function stopQteLoop() {
-    if (CUP.qteRaf) {
-      cancelAnimationFrame(CUP.qteRaf);
-      CUP.qteRaf = null;
+    // 補齊第 8 人板凳（確保 5v5 替補輪換完整）
+    if (baseList.length < 8) {
+      baseList.push({
+        num: 12,
+        name: `${getTeamName(team, true)}輪換`,
+        pos: "PF",
+        role: "BENCH",
+        ovr: Math.max(76, team.power - 15)
+      });
     }
-  }
 
-  function startQteLoop() {
-    stopQteLoop();
-    let lastTs = performance.now();
-    const tick = (now) => {
-      const m = CUP.match;
-      if (!m || !m.qte || m.qte.locked || CUP.stage !== "match") {
-        CUP.qteRaf = null;
-        return;
-      }
-      const dt = Math.min(0.05, (now - lastTs) / 1000);
-      lastTs = now;
-      m.qte.pos += m.qte.dir * m.qte.speed * 78 * dt;
-      if (m.qte.pos >= 97) { m.qte.pos = 97; m.qte.dir = -1; }
-      else if (m.qte.pos <= 3) { m.qte.pos = 3; m.qte.dir = 1; }
+    if (isAway) {
+      // 標記對手最強超巨為宿敵王牌
+      let aceIdx = 0;
+      baseList.forEach((p, idx) => { if (p.ovr > baseList[aceIdx].ovr) aceIdx = idx; });
+      baseList[aceIdx].isRival = true;
+      return baseList;
+    }
 
-      const cur = document.getElementById("lcQteCursor");
-      if (cur) cur.style.left = m.qte.pos.toFixed(2) + "%";
-      CUP.qteRaf = requestAnimationFrame(tick);
-    };
-    CUP.qteRaf = requestAnimationFrame(tick);
-  }
+    // 主隊：將玩家存檔角色加入陣容
+    const userObj = Object.assign({}, userSlot.rawPlayer, {
+      name: userSlot.name,
+      num: userSlot.num || 23,
+      pos: userSlot.pos,
+      ovr: userSlot.ovr,
+      role: roleType === "sixth_man" ? "BENCH" : "STARTER",
+      isUser: true,
+      skills: userSlot.skills.slice(),
+      attrs: Object.assign({}, userSlot.attrs)
+    });
+    // 確保 12 項屬性在頂層與 attrs 都可讀取
+    Object.keys(userSlot.attrs).forEach((k) => { userObj[k] = userSlot.attrs[k]; });
 
-  function resolveQTE() {
-    const m = CUP.match;
-    if (!m || !m.qte || m.qte.locked) return;
-    m.qte.locked = true;
-    stopQteLoop();
-
-    const qte = m.qte;
-    const p = CUP.bracket.player;
-    const inPerfect = qte.pos >= qte.perfectLeft && qte.pos <= (qte.perfectLeft + qte.perfectW);
-    const inGood = qte.pos >= qte.goodLeft && qte.pos <= (qte.goodLeft + qte.goodW);
-    const betMul = m.heatBet ? 2 : 1;
-
-    m.stats.qteTotal += 1;
-
-    // 模擬本節雙方基礎攻防分數
-    const myBasePower = (m.myTeam.power * 0.78 + p.ovr * 0.22);
-    const oppBasePower = m.oppTeam.power;
-    let qMy = Math.round(21 + (myBasePower - 90) * 0.55 + Math.random() * 8);
-    let qOpp = Math.round(21 + (oppBasePower - 90) * 0.55 + Math.random() * 8);
-
-    // 戰術微調
-    if (m.tactic === "space") { qMy += 2; qOpp += 1; }
-    else if (m.tactic === "paint") { qMy += 1; }
-    else if (m.tactic === "lock") { qOpp -= 2; qMy -= 1; }
-
-    // 個人本節基礎數據
-    const roleRatio = CUP.bracket.roleType === "starter" ? 1.0 : 0.78;
-    let qPts = Math.round((3 + p.ovr * 0.045 + Math.random() * 3) * roleRatio);
-    let qReb = Math.round(((p.pos === "C" || p.pos === "PF" ? 2.4 : 1.0) + Math.random() * 1.8) * roleRatio);
-    let qAst = Math.round(((p.pos === "PG" ? 2.4 : 1.1) + Math.random() * 1.6) * roleRatio);
-    let qStl = Math.random() < 0.35 ? 1 : 0;
-    let qBlk = Math.random() < (p.pos === "C" || p.pos === "PF" ? 0.45 : 0.15) ? 1 : 0;
-
-    let logType = "";
-    let msg = "";
-
-    if (inPerfect) {
-      SFX.perfect();
-      m.stats.qtePerfects += 1;
-      m.stats.qteHits += 1;
-      m.streak += 1;
-      const bonusPts = (qte.scenario.key === "three" ? 3 : 2) * betMul;
-      if (qte.scenario.key === "def") {
-        qOpp = Math.max(12, qOpp - 4 * betMul);
-        qStl += 1; qBlk += 1;
-        msg = `🌟 【完美鎖定】徹底封死 ${getPlayerName(m.oppAce)}！對手單節進攻崩盤${m.heatBet ? "（手感賭注 2x！）" : ""}`;
-      } else {
-        qMy += bonusPts + 2;
-        qPts += bonusPts + 2;
-        msg = `🌟 【完美鎖定】${p.name} 轟進致命一擊！個人飆分＋帶起全隊士氣${m.heatBet ? "（手感賭注 2x！）" : ""}`;
-      }
-      logType = "perfect";
-    } else if (inGood) {
-      SFX.good();
-      m.stats.qteHits += 1;
-      m.streak += 1;
-      if (qte.scenario.key === "def") {
-        qOpp = Math.max(14, qOpp - 2);
-        qStl += 1;
-        msg = `✅ 【精準協防】干擾 ${getPlayerName(m.oppAce)} 出手打鐵，守住關鍵回合！`;
-      } else {
-        qMy += 2; qPts += 2;
-        msg = `✅ 【穩健命中】${p.name} 頂住壓力穩穩拿下關鍵分！`;
-      }
-      logType = "good";
+    if (roleType === "sixth_man") {
+      // 取代第 6 人（首位替補）
+      baseList[5] = userObj;
     } else {
-      SFX.miss();
-      m.streak = 0;
-      if (m.heatBet) { qOpp += 4; }
-      else { qOpp += 2; }
-      msg = `❌ 【失手打鐵】${getPlayerName(m.oppAce)} 趁勢反擊得手！${m.heatBet ? "（手感賭注失敗，連擊中斷！）" : ""}`;
-      logType = "bad";
+      // 取代同位置先發，原本該位置先發退居第六人
+      let replaceIdx = baseList.findIndex((p, i) => i < 5 && p.pos === userSlot.pos);
+      if (replaceIdx < 0) replaceIdx = posOrder.indexOf(userSlot.pos);
+      if (replaceIdx < 0 || replaceIdx >= 5) replaceIdx = 1;
+      const bumped = Object.assign({}, baseList[replaceIdx], { role: "BENCH" });
+      baseList[replaceIdx] = userObj;
+      baseList[5] = bumped;
     }
-
-    m.heatBet = false;
-    m.myScore += Math.max(12, qMy);
-    m.oppScore += Math.max(12, qOpp);
-    m.stats.pts += qPts;
-    m.stats.reb += qReb;
-    m.stats.ast += qAst;
-    m.stats.stl += qStl;
-    m.stats.blk += qBlk;
-
-    m.log.unshift({ type: logType, text: `第 ${m.quarter} 節｜${msg}（本節 ${qMy}:${qOpp}）` });
-
-    // 判斷是否進入下一節／延長賽／終場
-    if (m.quarter < 4) {
-      m.quarter += 1;
-      render();
-      setTimeout(() => { if (CUP.stage === "match" && CUP.match === m) triggerQuarterQTE(); }, 420);
-    } else if (m.myScore === m.oppScore) {
-      // 平手進延長賽驟死回合！
-      m.quarter += 1;
-      m.log.unshift({ type: "perfect", text: `🔥 雙方戰成 ${m.myScore}:${m.oppScore} 平手！進入延長賽驟死對決！` });
-      render();
-      setTimeout(() => { if (CUP.stage === "match" && CUP.match === m) triggerQuarterQTE(); }, 480);
-    } else {
-      finishCurrentMatch();
-    }
+    return baseList;
   }
 
-  function finishCurrentMatch() {
-    const m = CUP.match;
+  // 直接呼叫主遊戲真實 5v5 比賽引擎！
+  function launchRealLegendsMatch() {
     const b = CUP.bracket;
-    m.finished = true;
-    const won = m.myScore > m.oppScore;
-    if (won) SFX.win(); else SFX.lose();
+    const m = getCurrentPlayerMatchup();
+    if (!b || !m) return;
+    const oppId = m.a === b.teamId ? m.b : m.a;
+    const myTeam = getTeamById(b.teamId);
+    const oppTeam = getTeamById(oppId);
+    const roundName = ["8 強淘汰賽", "4 強準決賽", "經典總決賽"][b.round];
 
-    // 寫入對陣表與 CPU 其他賽事
+    if (typeof global.BTLaunchLegendsMatch !== "function") {
+      alert("找不到主遊戲 5v5 比賽引擎橋接函式，請確認 index.html 已套用最新補丁。");
+      return;
+    }
+
+    const homeRoster = buildEngineRoster(myTeam, b.player, b.roleType, false);
+    const awayRoster = buildEngineRoster(oppTeam, null, "starter", true);
+
+    // 暫時隱藏彈窗，讓玩家進入 100% 真實 5v5 比賽畫面（viewMatch）
+    const modal = document.getElementById("btLegendsCupModal");
+    if (modal) modal.classList.add("hidden");
+
+    global.BTLaunchLegendsMatch({
+      roundName,
+      homeName: `${myTeam.badge} ${getTeamName(myTeam, true)}`,
+      awayName: `${oppTeam.badge} ${getTeamName(oppTeam, true)}`,
+      homeRoster,
+      awayRoster,
+      userPlayerSnapshot: b.player,
+      onComplete: (res) => {
+        handleRealMatchComplete(res, myTeam, oppTeam, roundName);
+      }
+    });
+  }
+
+  function handleRealMatchComplete(res, myTeam, oppTeam, roundName) {
+    const b = CUP.bracket;
     const curSlot = getCurrentPlayerMatchup();
-    if (curSlot.a === b.teamId) { curSlot.sa = m.myScore; curSlot.sb = m.oppScore; }
-    else { curSlot.sb = m.myScore; curSlot.sa = m.oppScore; }
-    curSlot.winner = won ? b.teamId : m.oppTeam.id;
+    const won = !!res.won;
+
+    if (curSlot.a === b.teamId) { curSlot.sa = res.myScore; curSlot.sb = res.oppScore; }
+    else { curSlot.sb = res.myScore; curSlot.sa = res.oppScore; }
+    curSlot.winner = won ? b.teamId : oppTeam.id;
 
     if (b.round === 0) {
       for (let i = 1; i < 4; i++) {
-        const res = simCpuMatch(b.qf[i].a, b.qf[i].b);
-        b.qf[i].sa = res.sa; b.qf[i].sb = res.sb; b.qf[i].winner = res.winner;
+        const c = simCpuMatch(b.qf[i].a, b.qf[i].b);
+        b.qf[i].sa = c.sa; b.qf[i].sb = c.sb; b.qf[i].winner = c.winner;
       }
       b.sf[0] = { a: b.qf[0].winner, b: b.qf[1].winner, sa: null, sb: null, winner: null, hasPlayer: won };
       b.sf[1] = { a: b.qf[2].winner, b: b.qf[3].winner, sa: null, sb: null, winner: null, hasPlayer: false };
     } else if (b.round === 1) {
-      const res = simCpuMatch(b.sf[1].a, b.sf[1].b);
-      b.sf[1].sa = res.sa; b.sf[1].sb = res.sb; b.sf[1].winner = res.winner;
+      const c = simCpuMatch(b.sf[1].a, b.sf[1].b);
+      b.sf[1].sa = c.sa; b.sf[1].sb = c.sb; b.sf[1].winner = c.winner;
       b.final = { a: b.sf[0].winner, b: b.sf[1].winner, sa: null, sb: null, winner: null, hasPlayer: won };
     }
 
-    // 累加本屆數據
     b.totals.games += 1;
-    b.totals.pts += m.stats.pts;
-    b.totals.reb += m.stats.reb;
-    b.totals.ast += m.stats.ast;
-    b.totals.stl += m.stats.stl;
-    b.totals.blk += m.stats.blk;
-    b.totals.diff += (m.myScore - m.oppScore);
-    b.totals.qtePerfects += m.stats.qtePerfects;
-    b.totals.qteHits += m.stats.qteHits;
-    b.totals.qteTotal += m.stats.qteTotal;
-    b.history.push({ round: m.roundName, oppId: m.oppTeam.id, myScore: m.myScore, oppScore: m.oppScore, won });
+    b.totals.pts += (res.pts || 0);
+    b.totals.reb += (res.reb || 0);
+    b.totals.ast += (res.ast || 0);
+    b.totals.stl += (res.stl || 0);
+    b.totals.blk += (res.blk || 0);
+    b.totals.diff += ((res.myScore || 0) - (res.oppScore || 0));
+    b.totals.qtePerfects += (res.qtePerfects || 0);
+    b.history.push({ round: roundName, oppId: oppTeam.id, myScore: res.myScore, oppScore: res.oppScore, won });
 
     if (won) {
       b.wins += 1;
@@ -748,8 +532,13 @@
       b.eliminated = true;
     }
 
-    // 0.55 秒防誤觸鎖定（避免玩家 QTE 連點直接跳過賽果）
+    CUP.lastMatchResult = Object.assign({ roundName, myTeam, oppTeam }, res);
     CUP.antiMisclickUntil = Date.now() + 550;
+    CUP.stage = "postmatch";
+    CUP.tab = "play";
+
+    const modal = document.getElementById("btLegendsCupModal");
+    if (modal) modal.classList.remove("hidden");
     render();
     setTimeout(() => {
       const btn = document.getElementById("btnLcAfterMatch");
@@ -767,7 +556,7 @@
     const winPts = b.wins * 1800 + (b.champion ? 2400 : 0);
     const effPts = Math.round(avgPts * 48 + avgReb * 28 + avgAst * 36 + (b.totals.stl + b.totals.blk) * 45);
     const diffPts = Math.max(0, b.totals.diff * 22);
-    const qtePts = b.totals.qtePerfects * 240 + b.totals.qteHits * 70;
+    const qtePts = b.totals.qtePerfects * 240;
     const raw = winPts + effPts + diffPts + qtePts;
     const total = Math.min(24900, Math.round(raw * b.mult));
     return {
@@ -801,7 +590,7 @@
       <div class="lc-header">
         <div class="lc-title-wrap">
           <div class="lc-title">🏆 經典傳奇盃</div>
-          <div class="lc-sub">8 強歷史超巨淘汰賽・全服聯網排行</div>
+          <div class="lc-sub">真實 5v5 歷史超巨淘汰賽・全服聯網排行</div>
         </div>
         <div class="lc-header-actions">
           <button type="button" class="lc-pill-btn ${isFic ? "fictional" : ""}" id="btnLcToggleRoster">
@@ -819,28 +608,21 @@
 
     document.getElementById("btnLcClose").onclick = close;
     document.getElementById("btnLcToggleRoster").onclick = async () => {
-      SFX.tap();
       CUP.rosterMode = CUP.rosterMode === "real" ? "fictional" : "real";
       if (global.BTLegendsLeaderboard) {
         await global.BTLegendsLeaderboard.kvSet("roster_mode", CUP.rosterMode);
       }
       render();
     };
-    document.getElementById("btnLcTabPlay").onclick = () => { SFX.tap(); CUP.tab = "play"; render(); };
-    document.getElementById("btnLcTabLb").onclick = () => { SFX.tap(); CUP.tab = "leaderboard"; render(); };
+    document.getElementById("btnLcTabPlay").onclick = () => { CUP.tab = "play"; render(); };
+    document.getElementById("btnLcTabLb").onclick = () => { CUP.tab = "leaderboard"; render(); };
 
     const body = document.getElementById("lcBody");
-    if (CUP.tab === "leaderboard") {
-      renderLeaderboardView(body);
-    } else if (CUP.stage === "setup") {
-      renderSetupView(body);
-    } else if (CUP.stage === "bracket") {
-      renderBracketView(body);
-    } else if (CUP.stage === "match") {
-      renderMatchView(body);
-    } else {
-      renderResultView(body);
-    }
+    if (CUP.tab === "leaderboard") renderLeaderboardView(body);
+    else if (CUP.stage === "setup") renderSetupView(body);
+    else if (CUP.stage === "bracket") renderBracketView(body);
+    else if (CUP.stage === "postmatch") renderPostMatchView(body);
+    else renderResultView(body);
   }
 
   function renderSetupView(body) {
@@ -901,26 +683,25 @@
       <div class="lc-summary-box">
         <div>出戰組合：<b>${escHtml(selSlot.name)} (OVR ${selSlot.ovr})</b> 加盟 <b>${selTeam.badge} ${escHtml(getTeamName(selTeam))}</b></div>
         <div>預估傳奇積分倍率：<b style="color:#FDE047; font-size:14px;">${mult.toFixed(2)}x</b> ${selSlot.ovr <= 85 ? "（⚡ 符合下克上專屬榜資格！）" : ""}</div>
+        <div style="font-size:11px; color:#93C5FD;">🏀 採用主遊戲真實 5v5 實戰模擬引擎（含必殺技／QTE／快速模擬），不影響生涯存檔</div>
       </div>
       <button type="button" class="lc-cta primary" id="btnLcStartTourney">🔥 開打 8 強單敗淘汰賽（3 勝奪冠）</button>
     `;
 
     body.querySelectorAll("[data-slot-idx]").forEach((el) => {
-      el.onclick = () => { SFX.tap(); CUP.selectedSlotIdx = Number(el.dataset.slotIdx); render(); };
+      el.onclick = () => { CUP.selectedSlotIdx = Number(el.dataset.slotIdx); render(); };
     });
     body.querySelectorAll("[data-team-id]").forEach((el) => {
-      el.onclick = () => { SFX.tap(); CUP.selectedTeamId = el.dataset.teamId; render(); };
+      el.onclick = () => { CUP.selectedTeamId = el.dataset.teamId; render(); };
     });
     body.querySelectorAll("[data-role]").forEach((el) => {
-      el.onclick = () => { SFX.tap(); CUP.roleType = el.dataset.role; render(); };
+      el.onclick = () => { CUP.roleType = el.dataset.role; render(); };
     });
     document.getElementById("btnLcStartTourney").onclick = startNewTournament;
   }
 
   function renderMatchupCard(m) {
-    if (!m || !m.a) {
-      return `<div class="lc-matchup" style="color:#94A3B8; text-align:center;">待定</div>`;
-    }
+    if (!m || !m.a) return `<div class="lc-matchup" style="color:#94A3B8; text-align:center;">待定</div>`;
     const ta = getTeamById(m.a);
     const tb = getTeamById(m.b);
     const isMine = m.a === CUP.bracket.teamId || m.b === CUP.bracket.teamId;
@@ -950,116 +731,46 @@
           ${renderMatchupCard(b.final)}
         </div>
       </div>
-      <button type="button" class="lc-cta primary" id="btnLcPlayRound">⚔️ 出戰 ${roundTitle}</button>
+      <button type="button" class="lc-cta primary" id="btnLcPlayRound">⚔️ 進入真實 5v5 賽場・${roundTitle}</button>
       <button type="button" class="lc-cta" id="btnLcBackSetup" style="background:#FFF; margin-top:6px; font-size:13px; padding:8px;">↺ 重新選擇角色／隊伍</button>
     `;
-    document.getElementById("btnLcPlayRound").onclick = startNextRoundMatch;
-    document.getElementById("btnLcBackSetup").onclick = () => { SFX.tap(); CUP.stage = "setup"; render(); };
+    document.getElementById("btnLcPlayRound").onclick = launchRealLegendsMatch;
+    document.getElementById("btnLcBackSetup").onclick = () => { CUP.stage = "setup"; render(); };
   }
 
-  function renderMatchView(body) {
-    const m = CUP.match;
-    const qte = m.qte;
-    const canHeatBet = !m.finished && m.streak >= 2 && qte && !qte.locked;
+  function renderPostMatchView(body) {
+    const r = CUP.lastMatchResult;
+    const b = CUP.bracket;
     const lockActive = Date.now() < CUP.antiMisclickUntil;
-
     body.innerHTML = `
-      <div class="lc-scoreboard">
-        <div class="lc-sb-top">
-          <span>${escHtml(m.roundName)}</span>
-          <span>${m.finished ? "🏁 終場" : (m.quarter > 4 ? `🔥 OT${m.quarter - 4}` : `第 ${m.quarter} / 4 節`)}</span>
+      <div class="lc-summary-box" style="text-align:center; padding:12px;">
+        <div style="font-size:12px; color:#FDE047; font-weight:900;">${escHtml(r.roundName)}・終場戰報</div>
+        <div style="font-size:20px; font-weight:900; color:${r.won ? "#FDE047" : "#FCA5A5"}; margin:4px 0;">
+          ${r.won ? "🎉 晉級下一輪！" : "💔 止步本輪，雖敗猶榮"}
         </div>
-        <div class="lc-sb-main">
-          <div class="lc-sb-team">${m.myTeam.badge} ${escHtml(getTeamName(m.myTeam, true))}</div>
-          <div class="lc-sb-score">${m.myScore} : ${m.oppScore}</div>
-          <div class="lc-sb-team">${m.oppTeam.badge} ${escHtml(getTeamName(m.oppTeam, true))}</div>
+        <div style="font-size:24px; font-weight:900; letter-spacing:1px;">
+          ${r.myTeam.badge} ${r.myScore} : ${r.oppScore} ${r.oppTeam.badge}
+        </div>
+        <div style="font-size:11.5px; color:#CBD5E1; margin-top:4px;">
+          🏆 本場 MVP：【${escHtml(r.mvpTeam)}】${escHtml(r.mvpName)}（${escHtml(r.mvpLine)}）
         </div>
         <div class="lc-box-strip">
-          <div>得分<b>${m.stats.pts}</b></div>
-          <div>籃板<b>${m.stats.reb}</b></div>
-          <div>助攻<b>${m.stats.ast}</b></div>
-          <div>抄/鍋<b>${m.stats.stl + m.stats.blk}</b></div>
-          <div>完美<b>${m.stats.qtePerfects}</b></div>
+          <div>得分<b>${r.pts}</b></div>
+          <div>籃板<b>${r.reb}</b></div>
+          <div>助攻<b>${r.ast}</b></div>
+          <div>抄/鍋<b>${(r.stl || 0) + (r.blk || 0)}</b></div>
+          <div>完美QTE<b>${r.qtePerfects || 0}</b></div>
         </div>
       </div>
-
-      ${!m.finished ? `
-        <div class="lc-tactics">
-          <button type="button" class="lc-tac-btn ${m.tactic === "space" ? "active" : ""}" data-tac="space">🎯 外線拉開</button>
-          <button type="button" class="lc-tac-btn ${m.tactic === "paint" ? "active" : ""}" data-tac="paint">💥 禁區強攻</button>
-          <button type="button" class="lc-tac-btn ${m.tactic === "lock" ? "active" : ""}" data-tac="lock">🛡️ 鐵血鎖防</button>
-        </div>
-        ${canHeatBet ? `
-          <button type="button" class="lc-cta" id="btnLcHeatBet" style="margin-top:7px; padding:7px; font-size:12.5px; background:${m.heatBet ? "#DC2626; color:#FFF" : "#FEF08A"};">
-            ${m.heatBet ? "🔥 已開啟手感發燙賭注（雙倍爆發 / 窄判定區）" : `🔥 連中 ${m.streak} 球！點擊開啟「手感發燙 2x 賭注」`}
-          </button>
-        ` : ""}
-        ${qte ? `
-          <div class="lc-qte-stage">
-            <div class="lc-qte-title">${escHtml(qte.scenario.title)}</div>
-            <div class="lc-qte-desc">${escHtml(qte.scenario.desc)}</div>
-            <div class="lc-qte-bar-wrap" id="lcQteBar">
-              <div class="lc-qte-good" style="left:${qte.goodLeft}%; width:${qte.goodW}%;"></div>
-              <div class="lc-qte-perfect" style="left:${qte.perfectLeft}%; width:${qte.perfectW}%;"></div>
-              <div class="lc-qte-cursor" id="lcQteCursor" style="left:${qte.pos}%;"></div>
-            </div>
-            <button type="button" class="lc-cta primary" id="btnLcQteLock" style="margin-top:8px; padding:10px;">⚡ 立即鎖定出手！</button>
-          </div>
-        ` : ""}
-      ` : `
-        <div class="lc-summary-box" style="margin-top:10px; text-align:center;">
-          <div style="font-size:16px; font-weight:900; color:${m.myScore > m.oppScore ? "#FDE047" : "#FCA5A5"};">
-            ${m.myScore > m.oppScore ? "🎉 晉級下一輪！" : "💔 止步本輪，雖敗猶榮"}
-          </div>
-          <div style="font-size:12px;">單場數據：${m.stats.pts} 分 ${m.stats.reb} 板 ${m.stats.ast} 助｜完美 QTE ${m.stats.qtePerfects} 次</div>
-        </div>
-        <button type="button" class="lc-cta primary" id="btnLcAfterMatch" ${lockActive ? "disabled" : ""}>
-          ${CUP.bracket.champion || CUP.bracket.eliminated ? "🏆 查看總決賽結算與上榜" : "➡️ 返回對陣圖準備下一戰"}
-        </button>
-      `}
-
-      <div class="lc-log">
-        ${m.log.map((l) => `<div class="lc-log-item ${l.type}">${escHtml(l.text)}</div>`).join("")}
-      </div>
+      <button type="button" class="lc-cta primary" id="btnLcAfterMatch" ${lockActive ? "disabled" : ""}>
+        ${b.champion || b.eliminated ? "🏆 查看總決賽結算與上榜" : "➡️ 返回對陣圖準備下一戰"}
+      </button>
     `;
-
-    body.querySelectorAll("[data-tac]").forEach((el) => {
-      el.onclick = () => {
-        if (m.finished) return;
-        SFX.tap();
-        m.tactic = el.dataset.tac;
-        render();
-        if (m.qte && !m.qte.locked) startQteLoop();
-      };
-    });
-
-    const heatBtn = document.getElementById("btnLcHeatBet");
-    if (heatBtn) {
-      heatBtn.onclick = () => {
-        SFX.tap();
-        m.heatBet = !m.heatBet;
-        triggerQuarterQTE();
-      };
-    }
-
-    const lockFn = (ev) => {
-      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-      resolveQTE();
+    document.getElementById("btnLcAfterMatch").onclick = () => {
+      if (b.champion || b.eliminated) CUP.stage = "result";
+      else CUP.stage = "bracket";
+      render();
     };
-    const bar = document.getElementById("lcQteBar");
-    const lockBtn = document.getElementById("btnLcQteLock");
-    if (bar) bar.onpointerdown = lockFn;
-    if (lockBtn) lockBtn.onpointerdown = lockFn;
-
-    const afterBtn = document.getElementById("btnLcAfterMatch");
-    if (afterBtn) {
-      afterBtn.onclick = () => {
-        SFX.tap();
-        if (CUP.bracket.champion || CUP.bracket.eliminated) CUP.stage = "result";
-        else CUP.stage = "bracket";
-        render();
-      };
-    }
   }
 
   async function renderResultView(body) {
@@ -1129,7 +840,6 @@
           duration_sec: durSec
         });
         if (res && res.ok) {
-          SFX.perfect();
           CUP.submitted = true;
           btn.textContent = res.queued ? "📦 已暫存離線佇列" : "✅ 上榜成功！";
           msgEl.style.color = "#166534";
@@ -1149,7 +859,6 @@
     };
 
     document.getElementById("btnLcCopyShare").onclick = async () => {
-      SFX.tap();
       const icons = b.history.map((h) => (h.won ? "✅" : "❌")).join("");
       const text = [
         `🏀《籃球時光》經典傳奇盃戰報`,
@@ -1167,8 +876,8 @@
       }
     };
 
-    document.getElementById("btnLcGoLb").onclick = () => { SFX.tap(); CUP.tab = "leaderboard"; render(); };
-    document.getElementById("btnLcPlayAgain").onclick = () => { SFX.tap(); CUP.stage = "setup"; render(); };
+    document.getElementById("btnLcGoLb").onclick = () => { CUP.tab = "leaderboard"; render(); };
+    document.getElementById("btnLcPlayAgain").onclick = () => { CUP.stage = "setup"; render(); };
   }
 
   async function renderLeaderboardView(body) {
@@ -1189,7 +898,7 @@
     `;
 
     body.querySelectorAll("[data-lb]").forEach((el) => {
-      el.onclick = () => { SFX.tap(); CUP.lbMode = el.dataset.lb; render(); };
+      el.onclick = () => { CUP.lbMode = el.dataset.lb; render(); };
     });
     const sel = document.getElementById("lcTeamFilter");
     if (sel) sel.onchange = () => { CUP.lbTeamFilter = sel.value; render(); };
@@ -1248,7 +957,6 @@
     }
   }
 
-  // ---------- 公開 API ----------
   async function open(defaultTab) {
     injectStyles();
     const modal = ensureOverlay();
@@ -1257,8 +965,7 @@
       await ensureDataLoaded();
       CUP.slots = await readAllCareerSlots();
       if (CUP.selectedSlotIdx >= CUP.slots.length) CUP.selectedSlotIdx = 0;
-      if (defaultTab === "leaderboard") CUP.tab = "leaderboard";
-      else CUP.tab = "play";
+      CUP.tab = defaultTab === "leaderboard" ? "leaderboard" : "play";
       if (!CUP.bracket) CUP.stage = "setup";
       render();
     } catch (e) {
@@ -1270,25 +977,10 @@
   }
 
   function close() {
-    stopQteLoop();
     const modal = document.getElementById("btLegendsCupModal");
     if (modal) modal.classList.add("hidden");
   }
 
-  // 鍵盤空白鍵支援 QTE
-  if (typeof global.addEventListener === "function") {
-    global.addEventListener("keydown", (ev) => {
-      if (ev.code === "Space" && CUP.stage === "match" && CUP.match && CUP.match.qte && !CUP.match.qte.locked) {
-        const modal = document.getElementById("btLegendsCupModal");
-        if (modal && !modal.classList.contains("hidden")) {
-          ev.preventDefault();
-          resolveQTE();
-        }
-      }
-    });
-  }
-
-  // 自動綁定主畫面與大廳入口按鈕
   function bindEntryButtons() {
     ["btnOpenLegendsCupTitle", "btnOpenLegendsCupHub"].forEach((id) => {
       const btn = document.getElementById(id);
