@@ -1612,9 +1612,9 @@
   </div>
 
   <script src="./ui-refactor.js?v=3.0.4"></script>
-  <script src="./js/match-v3-vfx.js?v=3.1.1"></script>
-  <script src="./js/match-v3-qte.js?v=3.1.1"></script>
-  <script src="./js/match-v3-director.js?v=3.1.1"></script>
+  <script src="./js/match-v3-vfx.js?v=3.1.2"></script>
+  <script src="./js/match-v3-qte.js?v=3.1.2"></script>
+  <script src="./js/match-v3-director.js?v=3.1.2"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -8126,13 +8126,13 @@
     }
 
     const QTE_PREP_GUIDE = {
-      SHOT_ARC:       { title: "🎯 弧線出手判定",   tip: "橘球滑過金色最高點時，點擊畫面或按 SPACE 出手！" },
-      RING_TIMING:    { title: "💥 縮圈精準鎖定",   tip: "白色外圈縮小到與金色圓環重疊瞬間，點擊鎖定！" },
-      DOUBLE_RING:    { title: "⚡ 二段時機縮圈",   tip: "連續鎖定 2 次：① 起跳假動作 → ② 加速縮圈終結！" },
-      DOUBLE_TAP:     { title: "💪 連續雙擊搶板",   tip: "縮圈對準金環瞬間，快速連續雙擊（① 卡位起跳 → ② 高空收板）！" },
-      DIRECTION_SNAP: { title: "🧭 三路方向判斷",   tip: "開始後看準金色亮起的方向，立刻點擊按鈕或按 ← ↑ →！" },
-      MASH_CLASH:     { title: "💪 極限角力連打",   tip: "開始後快速連點按鈕或連按 SPACE，將能量推過金線！" },
-      DUAL_SNAP:      { title: "⚡ 雙點快速鎖定",   tip: "開始後依序快速點擊 ① → ② 紅點（或按 SPACE）！" }
+      SHOT_ARC:       { title: "🎯 弧線出手判定",   tip: "【操作】橘球滑到金色最高點瞬間 → 點擊球場或按 SPACE 出手！" },
+      RING_TIMING:    { title: "💥 縮圈精準鎖定",   tip: "【操作】白色外圈縮到與金環重疊瞬間 → 點擊球場或按 SPACE 鎖定！" },
+      DOUBLE_RING:    { title: "⚡ 二段時機縮圈",   tip: "【操作】連續抓準金環 2 次：① 起跳假動作 → ② 加速縮圈終結！" },
+      DOUBLE_TAP:     { title: "💪 連續雙擊搶板",   tip: "【操作】縮圈對準金環快點 2 下：① 卡位起跳 → ② 高空收板！" },
+      DIRECTION_SNAP: { title: "🧭 三路方向判斷",   tip: "【操作】看準金色亮起的方向 → 立刻點擊對應方向鈕或按 ← ↑ →！" },
+      MASH_CLASH:     { title: "💪 極限角力連打",   tip: "【操作】快速狂點按鈕或連按 SPACE，將能量條推過金線！" },
+      DUAL_SNAP:      { title: "⚡ 雙點快速鎖定",   tip: "【操作】依序快速點擊 ① → ② 紅點（或按 SPACE 依序鎖定）！" }
     };
 
     function beginActiveQTE() {
@@ -8228,23 +8228,30 @@
         };
       }
 
-      // 首次遇到該 QTE 類型才進入「預備停頓說明」；之後選卡直接流暢進入 QTE！
+      // 每次選完動作卡皆進入「預備時間＋清晰操作說明」：
+      // 首次遇見該 QTE 類型會暫停待玩家確認；之後每次提供 1.45 秒自動倒數預備（也可點擊提早開跑）！
       Match.qte._wMul = wMul;
       const seenTypes = getSeenQteTypes();
       const needPrepTutorial = !seenTypes.has(Match.qte.type);
+      const guide = QTE_PREP_GUIDE[Match.qte.type] || { title: "🎯 動作判定", tip: "【操作】準備好後點擊開始！" };
+      Match.qte.awaitingStart = true;
+      Match.qte.isFirstTutorial = needPrepTutorial;
       if (needPrepTutorial) {
-        Match.qte.awaitingStart = true;
-        Match.qte.readyAt = now + 180;
-        const guide = QTE_PREP_GUIDE[Match.qte.type] || { title: "🎯 動作判定", tip: "準備好後點擊開始！" };
+        Match.qte.prepTotalSec = 0;
+        Match.qte.prepLeftSec = 0;
+        Match.qte.readyAt = now + 260;
         document.getElementById("qteSub").textContent = `⏸ 首次教學 · ${guide.title}`;
         btn.style.display = "block";
         btn.textContent = "▶ 了解了！點擊球場或按此開始";
         if (dirRow) dirRow.classList.remove("active");
       } else {
-        Match.qte.awaitingStart = true;
-        beginActiveQTE();
-        // Brief anti-misclick buffer while Pre-Shot Glide finishes
-        Match.qte.readyAt = now + 220;
+        Match.qte.prepTotalSec = 1.45;
+        Match.qte.prepLeftSec = 1.45;
+        Match.qte.readyAt = now + 280;
+        document.getElementById("qteSub").textContent = `⏳ 預備 1.5s · ${guide.title}`;
+        btn.style.display = "block";
+        btn.textContent = "⏳ 預備中 (1.5s) · 點擊立即開始";
+        if (dirRow) dirRow.classList.remove("active");
       }
     }
 
@@ -8458,16 +8465,32 @@
       const isStage2 = q.type === "DOUBLE_RING" && q.stage === 2;
       drawQteMangaStage(qCtx, w, h, isStage2 ? "#EF4444" : "#FACC15");
 
-      // 預備停頓畫面：漫畫斜切標題緞帶＋清楚說明
+      // 預備倒數／教學畫面：漫畫斜切標題緞帶＋清晰操作說明＋倒數進度條
       if (q.awaitingStart) {
-        const guide = QTE_PREP_GUIDE[q.type] || { title: "🎯 動作判定", tip: "準備好後點擊開始！" };
+        const guide = QTE_PREP_GUIDE[q.type] || { title: "🎯 動作判定", tip: "【操作】準備好後點擊開始！" };
+        const isAuto = !q.isFirstTutorial && Number.isFinite(q.prepTotalSec) && q.prepTotalSec > 0;
+        if (isAuto) {
+          q.prepLeftSec = Math.max(0, (q.prepLeftSec || 0) - dt);
+          const disp = q.prepLeftSec.toFixed(1);
+          if (q._lastPrepDisp !== disp) {
+            q._lastPrepDisp = disp;
+            const subEl = document.getElementById("qteSub");
+            const btnEl = document.getElementById("btnQteAction");
+            if (subEl) subEl.textContent = `⏳ 預備 ${disp}s · ${guide.title}`;
+            if (btnEl) btnEl.textContent = `⏳ 預備中 (${disp}s) · 點擊立即開始`;
+          }
+          if (q.prepLeftSec <= 0) {
+            beginActiveQTE();
+            return;
+          }
+        }
         qCtx.save();
         qCtx.strokeStyle = "#FACC15";
         qCtx.lineWidth = Math.max(3, minDim * 0.010);
         qCtx.strokeRect(14, 14, w - 28, h - 28);
 
         // Skewed crimson/gold title ribbon
-        const ribW = Math.min(w - 56, w * 0.78), ribH = Math.max(46, h * 0.18);
+        const ribW = Math.min(w - 56, w * 0.82), ribH = Math.max(42, h * 0.22);
         const ribX = (w - ribW) * 0.5, ribY = h * 0.22 - ribH * 0.5;
         qCtx.fillStyle = "#C81E1E";
         qCtx.strokeStyle = "#FACC15";
@@ -8482,10 +8505,20 @@
         qCtx.stroke();
 
         qCtx.textAlign = "center"; qCtx.textBaseline = "middle";
-        const titleSz = Math.min(44, Math.max(22, ribH * 0.52));
-        const tipSz = Math.min(32, Math.max(18, h * 0.075));
-        drawFittedText(qCtx, guide.title, w * 0.5, ribY + ribH * 0.52, ribW - 36, 900, titleSz, "#FAF7F0");
-        drawWrappedText(qCtx, guide.tip, w * 0.5, h * 0.60, w - 64, tipSz * 1.48, 800, tipSz, "#FAF7F0", 3);
+        const titleSz = Math.min(40, Math.max(20, ribH * 0.50));
+        const tipSz = Math.min(30, Math.max(17, h * 0.115));
+        const headerTxt = isAuto ? `${guide.title}  ·  ${q.prepLeftSec.toFixed(1)}s` : `${guide.title}（首次教學）`;
+        drawFittedText(qCtx, headerTxt, w * 0.5, ribY + ribH * 0.52, ribW - 36, 900, titleSz, "#FAF7F0");
+        drawWrappedText(qCtx, guide.tip, w * 0.5, isAuto ? h * 0.58 : h * 0.62, w - 64, tipSz * 1.42, 800, tipSz, "#FAF7F0", 3);
+
+        if (isAuto) {
+          const prog = Math.max(0, Math.min(1, q.prepLeftSec / q.prepTotalSec));
+          const barW = w - 72, barH = Math.max(8, h * 0.045), barX = 36, barY = h - 26 - barH;
+          qCtx.fillStyle = "rgba(255,255,255,0.16)";
+          qCtx.fillRect(barX, barY, barW, barH);
+          qCtx.fillStyle = q.prepLeftSec <= 0.45 ? "#4ADE80" : "#FACC15";
+          qCtx.fillRect(barX, barY, Math.max(6, barW * prog), barH);
+        }
         qCtx.restore();
         return;
       }
