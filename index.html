@@ -1618,7 +1618,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=3.2.3"></script>
+  <script src="./ui-refactor.js?v=3.2.4"></script>
   <script src="./js/match-v3-vfx.js?v=3.1.3"></script>
   <script src="./js/match-v3-qte.js?v=3.1.3"></script>
   <script src="./js/match-v3-director.js?v=3.1.5"></script>
@@ -7356,7 +7356,7 @@
     }
 
 
-    // ---------- 經典傳奇盃：真實 5v5 比賽引擎橋接（完整快照/還原＋64球星真實屬性技能） ----------
+    // ---------- 經典傳奇盃：真實 5v5 比賽引擎橋接（與正式賽共用同一套引擎、犯規、體力、快轉與快速模擬） ----------
     window._btSyncLastMs = () => { lastMs = performance.now(); };
     window.BTLaunchLegendsMatch = function (cfg) {
       if (!cfg) return;
@@ -7368,6 +7368,7 @@
         if (el) el.classList.add("hidden");
       });
       const _fsReset = document.getElementById("btnFastSim"); if (_fsReset) _fsReset.disabled = false;
+      const _spdBtn = document.getElementById("btnSpeedToggle"); if (_spdBtn) _spdBtn.textContent = `⏩ ${simSpeedMul}x`;
 
       const prevActiveViews = Array.from(document.querySelectorAll(".view-section.active")).map(el => el.id);
       const prevSeasonWasNull = !Season;
@@ -7429,12 +7430,14 @@
       Season.careerYear = cfg.userPlayerSnapshot.careerYear || 3;
       Season.coachTrust = 92;
 
+      // v3.2.4: 補齊 foulOutLimit: 6 並採用標準 8 分鐘/節（對齊引擎體力衰減 1.0x 基準與真實球星數據量級）
       const legendsLeagueObj = {
         id: "legends_cup",
         name: "經典傳奇盃",
         shortName: "傳奇盃",
-        quarterMinutes: 6,
-        otMinutes: 3,
+        quarterMinutes: 8,
+        otMinutes: 4,
+        foulOutLimit: 6,
         level: 6,
         difficultyTier: 4
       };
@@ -8384,12 +8387,14 @@
         const uH = p.heightCm || Match.userPlayer.heightCm || 185;
         const oH = (oppDef && oppDef.heightCm) || 188;
         const heightAdj = (a.zone === "PAINT" || a.statType === "BLOCK" || a.statType === "BOXOUT_DREB" || a.statType === "OREB_PUTBACK") ? Math.round((uH - oH) * 0.42) : Math.round((uH - oH) * 0.14);
-        const leagueDiffPenalty = ((Match.league && Match.league.difficultyTier) || 1) * 5;
+        // v3.2.4: 正式賽與經典盃統一成功率公式（移除雙重扣分，對位差為主導，與自動模擬基準對齊）
+        const _dTier = (Match.league && Match.league.difficultyTier) || 1;
+        const leagueDiffPenalty = Math.max(0, _dTier - 1) * 2;
         const condProf = getConditionProfile(p.condition, getInjuryLevel(p));
         const staminaPen = stamina < 30 ? -14 : (stamina < 55 ? -6 : 0);
         const effCondAdj = (Match.playingThroughInjury && condProf.shotRateAdj < 0) ? Math.round(condProf.shotRateAdj * 0.25) : condProf.shotRateAdj;
-        const statAdj = Math.round((relStat - oppVal) * 0.92) + heightAdj - leagueDiffPenalty + staminaPen + effCondAdj + (Match.isZone ? 10 : 0);
-        const baseSkillRate = (side === "DEFENSE" ? res.finalStats.defenseRating : res.finalStats.shootPct) - 8;
+        const statAdj = Math.round((relStat - oppVal) * 0.85) + heightAdj - leagueDiffPenalty + staminaPen + effCondAdj + (Match.isZone ? 10 : 0);
+        const baseSkillRate = (side === "DEFENSE" ? res.finalStats.defenseRating : res.finalStats.shootPct) - 4;
         // 相關能力值過低時設真實命中天花板；高區間（>62%）採遞減壓縮，防止後期高 OVR 陷入數值輾壓
         const statCeiling = Math.max(24, Math.min(78, Math.round(relStat * 0.84 + 4)));
         const rawRate = Math.round(baseSkillRate + statAdj);
@@ -8419,9 +8424,10 @@
         const perfCeiling = Math.max(30, Math.min(88, Math.round(relStat * 0.90 + 8)));
         const perfectRate = Math.max(12, Math.min(perfCeiling, Math.round(rate + perfBonus)));
         // 能力值直接影響 QTE 黃金區寬度（0.44x ~ 1.16x）與移動速度（低能力更急促、高能力更從容）
-        // v3.2.3: 全 7 種 QTE 統一能力值 -> 寬度/速度/連打力度連動曲線（低能力嚴苛急促、高能力從容霸氣）
-        const statQteScale = Math.max(0.42, Math.min(1.52, 0.50 + (relStat - 50) * 0.021 - (((Match.league && Match.league.difficultyTier) || 1) - 1) * 0.035)) * gritQteBoost * condProf.qteScaleAdj;
-        const qteSpeedMul = Math.max(0.74, Math.min(1.42, 1.38 - (relStat - 50) * 0.013));
+        // v3.2.4: 正式賽與經典盃統一 QTE 難度（我方單項能力 + 對位壓迫差 + 輕微聯賽強度，適用全 7 種 QTE）
+        const matchupQteAdj = Math.max(-0.22, Math.min(0.22, (relStat - oppVal) * 0.008));
+        const statQteScale = Math.max(0.42, Math.min(1.52, 0.54 + (relStat - 50) * 0.019 + matchupQteAdj - Math.max(0, _dTier - 1) * 0.02)) * gritQteBoost * condProf.qteScaleAdj;
+        const qteSpeedMul = Math.max(0.74, Math.min(1.42, 1.34 - (relStat - 50) * 0.012 - matchupQteAdj * 0.45));
         const feel = describeSuccessFeel(rate, Season.careerYear, eqSet, stamina);
 
         // 風險／報酬數值設定（供 applyActionOutcome 結算信任與提示）
@@ -9276,7 +9282,7 @@
       setDockMode("NONE");
       const card = Match.selectedAction;
       const p = Season && Season.player;
-      let prob = grade === "PERFECT" ? (card.perfectRate || Math.min(92, card.rate + 14)) : (grade === "GOOD" ? Math.round(card.rate * 0.75) : Math.max(4, Math.round(card.rate * 0.20)));
+      let prob = grade === "PERFECT" ? (card.perfectRate || Math.min(92, card.rate + 14)) : (grade === "GOOD" ? Math.round(card.rate * 0.92) : Math.max(4, Math.round(card.rate * 0.20)));
       // 帶傷硬撐「意志判定 (Grit Check)」：判定成功觸發專屬【帶傷死戰】Cut-in ＋ 命中 +18%！
       let injuredGritTriggered = false;
       if (Match.playingThroughInjury && p && getInjuryLevel(p) >= 1) {
@@ -9797,8 +9803,9 @@
     function fastSimMatchToEnd() {
       if (Match.phase === "IDLE" || Match.phase === "ENDED") return;
       clearToast();
-      const _fsBtn = document.getElementById("btnFastSim");
-      if (_fsBtn) { _fsBtn.disabled = true; _fsBtn.blur(); }
+      ["btnFastSim", "btnFastSimMatch"].forEach(id => {
+        const b = document.getElementById(id); if (b) { b.disabled = true; b.blur(); }
+      });
       if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
       document.getElementById("boxScoreModal").classList.add("hidden");
       setDockMode("NONE");
@@ -9828,6 +9835,7 @@
         handleQuarterEnd();
       }
       Match.fastSimming = false;
+      updateHUD();
       flushBroadcastLog();
     }
 
@@ -10623,7 +10631,7 @@
         resizeCanvas();
         if (Match.popupTimer > 0) Match.popupTimer = Math.max(0, Match.popupTimer - dt);
         if (Match.phase === "PLAYING") {
-          const interval = (Match.userPlayer && !Match.userPlayer.onFloor) ? 0.10 : (0.60 / simSpeedMul);
+          const interval = (Match.userPlayer && !Match.userPlayer.onFloor) ? Math.min(0.10, 0.32 / simSpeedMul) : (0.60 / simSpeedMul);
           Match.simAccumulator += dt;
           if (Match.simAccumulator >= interval) { Match.simAccumulator = 0; simulateNormalPossession(); }
         } else if (Match.phase === "QTE") updateAndDrawQTE(dt);
@@ -12791,7 +12799,7 @@
       document.getElementById("btnBsAwayTab").addEventListener("click", () => { activePauseTab = "AWAY"; renderPauseTab(); });
       document.getElementById("btnBsLogTab").addEventListener("click", () => { activePauseTab = "LOG"; renderPauseTab(); });
       document.getElementById("btnMute").addEventListener("click", (e) => { e.currentTarget.textContent = SoundFX.toggle() ? "🔇" : "🔊"; });
-      document.getElementById("btnSpeedToggle").addEventListener("click", (e) => { simSpeedMul = simSpeedMul === 1 ? 2 : 1; e.currentTarget.textContent = `⏩ ${simSpeedMul}x`; });
+      document.getElementById("btnSpeedToggle").addEventListener("click", (e) => { simSpeedMul = simSpeedMul === 1 ? 2 : (simSpeedMul === 2 ? 4 : 1); e.currentTarget.textContent = `⏩ ${simSpeedMul}x`; });
 
       document.getElementById("bulletCardGrid").addEventListener("click", (e) => {
         const btn = e.target.closest(".action-card"); if (!btn) return;
@@ -13086,7 +13094,7 @@
       bootGame();
     });
   </script>
-  <script src="./js/legends-leaderboard.js?v=3.2.3"></script>
-  <script src="./js/legends-cup.js?v=3.2.3"></script>
+  <script src="./js/legends-leaderboard.js?v=3.2.4"></script>
+  <script src="./js/legends-cup.js?v=3.2.4"></script>
 </body>
 </html>
