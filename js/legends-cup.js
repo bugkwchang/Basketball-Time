@@ -1,5 +1,5 @@
 /**
- * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.7 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
+ * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.3.0 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
  */
 (function (global) {
   "use strict";
@@ -630,7 +630,8 @@
           <button type="button" class="lc-pill-btn ${isFic ? "fictional" : ""}" id="btnLcToggleRoster">
             ${isFic ? "🛡️ 架空傳奇名" : "🏀 真實球星名"}
           </button>
-          <button type="button" class="lc-close-btn" id="btnLcClose" aria-label="關閉">✕</button>
+          <button type="button" class="bt-lang-toggle" data-no-i18n="1" style="font-size:10.5px; padding:4px 8px;">${(global.BTI18n && global.BTI18n.isEn && global.BTI18n.isEn()) ? "🌐 繁中" : "🌐 EN"}</button>
+            <button type="button" class="lc-close-btn" id="btnLcClose" aria-label="關閉">✕</button>
         </div>
       </div>
       <div class="lc-nav">
@@ -894,13 +895,21 @@
 
     document.getElementById("btnLcCopyShare").onclick = async () => {
       const icons = b.history.map((h) => (h.won ? "✅" : "❌")).join("");
-      const text = [
+      const isEn = !!(global.BTI18n && global.BTI18n.isEn && global.BTI18n.isEn());
+      const teamDisp = isEn && global.BTI18n ? global.BTI18n.translateText(getTeamName(myTeam, true)) : getTeamName(myTeam, true);
+      const text = (isEn ? [
+        `🏀 Basketball Time — Classic Legends Cup`,
+        `${b.champion ? "🏆 CHAMPION!" : `⚔️ ${b.wins} Win(s)`} | Score: ${calc.total.toLocaleString()}`,
+        `👤 ${b.player.name} (OVR ${b.player.ovr}) × ${myTeam.badge} ${teamDisp} (${calc.breakdown.mult.toFixed(2)}x)`,
+        `📊 Avg ${calc.avgPts} PTS / ${calc.avgReb} REB / ${calc.avgAst} AST | Run: ${icons}`,
+        `👉 https://bugkwchang.github.io/Basketball-Time/`
+      ] : [
         `🏀《籃球時光》經典傳奇盃戰報`,
         `${b.champion ? "🏆 奪得總冠軍！" : `⚔️ 取得 ${b.wins} 勝`}｜總分 ${calc.total.toLocaleString()}`,
         `👤 ${b.player.name} (OVR ${b.player.ovr}) × ${myTeam.badge} ${getTeamName(myTeam, true)} (${calc.breakdown.mult.toFixed(2)}x)`,
         `📊 場均 ${calc.avgPts}分 ${calc.avgReb}板 ${calc.avgAst}助｜淘汰賽：${icons}`,
         `👉 https://bugkwchang.github.io/Basketball-Time/`
-      ].join("\n");
+      ]).join("\n");
       const copyFallback = (str) => {
         const ta = document.createElement("textarea");
         ta.value = str;
