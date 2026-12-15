@@ -13,16 +13,231 @@
       "color": "#CE1141",
       "accent": "#111111",
       "power": 99,
-      "teamMult": 1.00,
+      "teamMult": 1.0,
       "style": "三角進攻・窒息外線鎖防",
       "roster": [
-        { "pos": "PG", "jersey": 9, "ovr": 84, "realName": "Ron Harper", "fictionalName": "羅恩・哈珀特", "threePt": 74, "inside": 82, "playmaking": 82, "def": 90, "clutch": 80 },
-        { "pos": "SG", "jersey": 23, "ovr": 99, "realName": "Michael Jordan", "fictionalName": "麥可・飛神喬", "threePt": 86, "inside": 98, "playmaking": 90, "def": 97, "clutch": 99 },
-        { "pos": "SF", "jersey": 33, "ovr": 95, "realName": "Scottie Pippen", "fictionalName": "史考提・全能蝙蝠", "threePt": 82, "inside": 92, "playmaking": 90, "def": 98, "clutch": 89 },
-        { "pos": "PF", "jersey": 91, "ovr": 90, "realName": "Dennis Rodman", "fictionalName": "丹尼斯・籃板魔蟲", "threePt": 45, "inside": 76, "playmaking": 68, "def": 98, "clutch": 82 },
-        { "pos": "C", "jersey": 13, "ovr": 80, "realName": "Luc Longley", "fictionalName": "盧克・高塔朗", "threePt": 50, "inside": 82, "playmaking": 74, "def": 83, "clutch": 74 },
-        { "pos": "SF", "jersey": 7, "ovr": 87, "realName": "Toni Kukoc", "fictionalName": "東尼・歐陸魔術師", "threePt": 87, "inside": 84, "playmaking": 86, "def": 78, "clutch": 88 },
-        { "pos": "PG", "jersey": 25, "ovr": 82, "realName": "Steve Kerr", "fictionalName": "史蒂夫・冷血箭頭", "threePt": 96, "inside": 68, "playmaking": 79, "def": 74, "clutch": 91 }
+        {
+          "pos": "PG",
+          "jersey": 9,
+          "ovr": 84,
+          "heightCm": 198,
+          "realName": "Ron Harper",
+          "fictionalName": "羅恩・哈珀特",
+          "stats": {
+            "threePt": 72,
+            "midRange": 81,
+            "inside": 82,
+            "playmaking": 82,
+            "perimDef": 91,
+            "intDef": 78,
+            "rebound": 76,
+            "speed": 82,
+            "vertical": 80,
+            "strength": 82,
+            "iq": 88,
+            "grit": 86
+          },
+          "skills": [
+            "perimeter_lockdown_t3",
+            "glue_guy",
+            "height_long"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 23,
+          "ovr": 99,
+          "heightCm": 198,
+          "realName": "Michael Jordan",
+          "fictionalName": "麥可・飛神喬",
+          "stats": {
+            "threePt": 85,
+            "midRange": 99,
+            "inside": 98,
+            "playmaking": 90,
+            "perimDef": 97,
+            "intDef": 82,
+            "rebound": 82,
+            "speed": 96,
+            "vertical": 98,
+            "strength": 89,
+            "iq": 98,
+            "grit": 99
+          },
+          "skills": [
+            "midrange_maestro_t3",
+            "posterizer_t3",
+            "perimeter_lockdown_t3",
+            "big_heart",
+            "buzzer_assassin",
+            "alpha_dog"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 33,
+          "ovr": 95,
+          "heightCm": 203,
+          "realName": "Scottie Pippen",
+          "fictionalName": "史考提・全能蝙蝠",
+          "stats": {
+            "threePt": 82,
+            "midRange": 87,
+            "inside": 92,
+            "playmaking": 91,
+            "perimDef": 98,
+            "intDef": 88,
+            "rebound": 86,
+            "speed": 93,
+            "vertical": 92,
+            "strength": 84,
+            "iq": 94,
+            "grit": 92
+          },
+          "skills": [
+            "perimeter_lockdown_t3",
+            "glove_steal_t4",
+            "fastbreak_king",
+            "help_def_anchor",
+            "height_wingspan"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 91,
+          "ovr": 90,
+          "heightCm": 201,
+          "realName": "Dennis Rodman",
+          "fictionalName": "丹尼斯・籃板魔蟲",
+          "stats": {
+            "threePt": 40,
+            "midRange": 56,
+            "inside": 74,
+            "playmaking": 68,
+            "perimDef": 95,
+            "intDef": 96,
+            "rebound": 99,
+            "speed": 86,
+            "vertical": 91,
+            "strength": 93,
+            "iq": 88,
+            "grit": 99
+          },
+          "skills": [
+            "glass_cleaner_t3",
+            "boxout_beast_t3",
+            "perpetual_motor",
+            "iron_lungs",
+            "help_def_anchor"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 13,
+          "ovr": 80,
+          "heightCm": 218,
+          "realName": "Luc Longley",
+          "fictionalName": "盧克・高塔朗",
+          "stats": {
+            "threePt": 42,
+            "midRange": 74,
+            "inside": 82,
+            "playmaking": 76,
+            "perimDef": 60,
+            "intDef": 84,
+            "rebound": 83,
+            "speed": 58,
+            "vertical": 64,
+            "strength": 91,
+            "iq": 82,
+            "grit": 78
+          },
+          "skills": [
+            "boxout_beast_t3",
+            "height_tower"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 7,
+          "ovr": 87,
+          "heightCm": 208,
+          "realName": "Toni Kukoc",
+          "fictionalName": "東尼・歐陸魔術師",
+          "stats": {
+            "threePt": 87,
+            "midRange": 88,
+            "inside": 85,
+            "playmaking": 88,
+            "perimDef": 76,
+            "intDef": 74,
+            "rebound": 78,
+            "speed": 82,
+            "vertical": 80,
+            "strength": 76,
+            "iq": 92,
+            "grit": 88
+          },
+          "skills": [
+            "big_heart",
+            "floor_iq",
+            "pullup_shot_t3",
+            "microwave"
+          ]
+        },
+        {
+          "pos": "PG",
+          "jersey": 25,
+          "ovr": 82,
+          "heightCm": 191,
+          "realName": "Steve Kerr",
+          "fictionalName": "史蒂夫・冷血箭頭",
+          "stats": {
+            "threePt": 97,
+            "midRange": 88,
+            "inside": 65,
+            "playmaking": 80,
+            "perimDef": 74,
+            "intDef": 52,
+            "rebound": 58,
+            "speed": 74,
+            "vertical": 64,
+            "strength": 66,
+            "iq": 92,
+            "grit": 91
+          },
+          "skills": [
+            "deadeye_three_t4",
+            "corner_specialist_t3",
+            "ice_in_veins"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 34,
+          "ovr": 77,
+          "heightCm": 213,
+          "realName": "Bill Wennington",
+          "fictionalName": "比爾・中投長人溫",
+          "stats": {
+            "threePt": 48,
+            "midRange": 82,
+            "inside": 78,
+            "playmaking": 68,
+            "perimDef": 56,
+            "intDef": 80,
+            "rebound": 79,
+            "speed": 55,
+            "vertical": 60,
+            "strength": 86,
+            "iq": 80,
+            "grit": 76
+          },
+          "skills": [
+            "glue_guy",
+            "boxout_beast_t3"
+          ]
+        }
       ]
     },
     {
@@ -36,16 +251,235 @@
       "color": "#1D428A",
       "accent": "#FFC72C",
       "power": 99,
-      "teamMult": 1.00,
+      "teamMult": 1.0,
       "style": "五小死亡陣容・無限三分火力",
       "roster": [
-        { "pos": "PG", "jersey": 30, "ovr": 98, "realName": "Stephen Curry", "fictionalName": "史蒂芬・萌神庫", "threePt": 99, "inside": 90, "playmaking": 94, "def": 82, "clutch": 97 },
-        { "pos": "SG", "jersey": 11, "ovr": 91, "realName": "Klay Thompson", "fictionalName": "克雷・佛光湯", "threePt": 97, "inside": 80, "playmaking": 76, "def": 91, "clutch": 93 },
-        { "pos": "SF", "jersey": 35, "ovr": 98, "realName": "Kevin Durant", "fictionalName": "凱文・死神杜", "threePt": 94, "inside": 95, "playmaking": 86, "def": 90, "clutch": 98 },
-        { "pos": "PF", "jersey": 23, "ovr": 90, "realName": "Draymond Green", "fictionalName": "卓雷蒙・鐵閘格", "threePt": 75, "inside": 80, "playmaking": 90, "def": 97, "clutch": 86 },
-        { "pos": "C", "jersey": 27, "ovr": 78, "realName": "Zaza Pachulia", "fictionalName": "札札・擋拆肉牆", "threePt": 40, "inside": 80, "playmaking": 72, "def": 81, "clutch": 72 },
-        { "pos": "SF", "jersey": 9, "ovr": 85, "realName": "Andre Iguodala", "fictionalName": "安德烈・鎖防老將", "threePt": 78, "inside": 85, "playmaking": 84, "def": 92, "clutch": 88 },
-        { "pos": "PG", "jersey": 34, "ovr": 81, "realName": "Shaun Livingston", "fictionalName": "尚恩・翻身中投王", "threePt": 55, "inside": 86, "playmaking": 82, "def": 83, "clutch": 84 }
+        {
+          "pos": "PG",
+          "jersey": 30,
+          "ovr": 98,
+          "heightCm": 188,
+          "realName": "Stephen Curry",
+          "fictionalName": "史蒂芬・萌神庫",
+          "stats": {
+            "threePt": 99,
+            "midRange": 95,
+            "inside": 90,
+            "playmaking": 94,
+            "perimDef": 82,
+            "intDef": 60,
+            "rebound": 72,
+            "speed": 92,
+            "vertical": 78,
+            "strength": 72,
+            "iq": 96,
+            "grit": 97
+          },
+          "skills": [
+            "limitless_range_t4",
+            "deadeye_three_t4",
+            "offball_ghost",
+            "ankle_breaker_t3",
+            "microwave",
+            "big_heart"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 11,
+          "ovr": 91,
+          "heightCm": 198,
+          "realName": "Klay Thompson",
+          "fictionalName": "克雷・佛光湯",
+          "stats": {
+            "threePt": 98,
+            "midRange": 91,
+            "inside": 80,
+            "playmaking": 74,
+            "perimDef": 92,
+            "intDef": 74,
+            "rebound": 70,
+            "speed": 84,
+            "vertical": 78,
+            "strength": 78,
+            "iq": 88,
+            "grit": 92
+          },
+          "skills": [
+            "deadeye_three_t4",
+            "microwave",
+            "offball_ghost",
+            "perimeter_lockdown_t3",
+            "corner_specialist_t3"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 35,
+          "ovr": 98,
+          "heightCm": 211,
+          "realName": "Kevin Durant",
+          "fictionalName": "凱文・死神杜",
+          "stats": {
+            "threePt": 94,
+            "midRange": 98,
+            "inside": 95,
+            "playmaking": 86,
+            "perimDef": 89,
+            "intDef": 89,
+            "rebound": 86,
+            "speed": 89,
+            "vertical": 88,
+            "strength": 82,
+            "iq": 94,
+            "grit": 97
+          },
+          "skills": [
+            "midrange_maestro_t3",
+            "deadeye_three_t4",
+            "pullup_shot_t3",
+            "height_unicorn",
+            "big_heart",
+            "buzzer_assassin"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 23,
+          "ovr": 90,
+          "heightCm": 198,
+          "realName": "Draymond Green",
+          "fictionalName": "卓雷蒙・鐵閘格",
+          "stats": {
+            "threePt": 74,
+            "midRange": 72,
+            "inside": 79,
+            "playmaking": 90,
+            "perimDef": 96,
+            "intDef": 97,
+            "rebound": 89,
+            "speed": 82,
+            "vertical": 78,
+            "strength": 90,
+            "iq": 96,
+            "grit": 94
+          },
+          "skills": [
+            "help_def_anchor",
+            "rim_eraser_t4",
+            "glue_guy",
+            "charge_card_t2",
+            "floor_iq"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 27,
+          "ovr": 78,
+          "heightCm": 211,
+          "realName": "Zaza Pachulia",
+          "fictionalName": "札札・擋拆肉牆",
+          "stats": {
+            "threePt": 35,
+            "midRange": 68,
+            "inside": 79,
+            "playmaking": 74,
+            "perimDef": 58,
+            "intDef": 81,
+            "rebound": 84,
+            "speed": 56,
+            "vertical": 58,
+            "strength": 90,
+            "iq": 82,
+            "grit": 80
+          },
+          "skills": [
+            "boxout_beast_t3",
+            "glue_guy"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 9,
+          "ovr": 85,
+          "heightCm": 198,
+          "realName": "Andre Iguodala",
+          "fictionalName": "安德烈・鎖防老將",
+          "stats": {
+            "threePt": 77,
+            "midRange": 80,
+            "inside": 86,
+            "playmaking": 85,
+            "perimDef": 94,
+            "intDef": 82,
+            "rebound": 78,
+            "speed": 86,
+            "vertical": 88,
+            "strength": 84,
+            "iq": 93,
+            "grit": 89
+          },
+          "skills": [
+            "perimeter_lockdown_t3",
+            "glove_steal_t4",
+            "fastbreak_king",
+            "floor_iq"
+          ]
+        },
+        {
+          "pos": "PG",
+          "jersey": 34,
+          "ovr": 81,
+          "heightCm": 201,
+          "realName": "Shaun Livingston",
+          "fictionalName": "尚恩・翻身中投王",
+          "stats": {
+            "threePt": 48,
+            "midRange": 94,
+            "inside": 84,
+            "playmaking": 83,
+            "perimDef": 84,
+            "intDef": 72,
+            "rebound": 72,
+            "speed": 78,
+            "vertical": 76,
+            "strength": 76,
+            "iq": 89,
+            "grit": 85
+          },
+          "skills": [
+            "midrange_maestro_t3",
+            "height_long",
+            "pace_changer_t3"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 3,
+          "ovr": 79,
+          "heightCm": 206,
+          "realName": "David West",
+          "fictionalName": "大衛・硬漢老將威",
+          "stats": {
+            "threePt": 55,
+            "midRange": 87,
+            "inside": 84,
+            "playmaking": 80,
+            "perimDef": 72,
+            "intDef": 82,
+            "rebound": 81,
+            "speed": 64,
+            "vertical": 66,
+            "strength": 90,
+            "iq": 88,
+            "grit": 86
+          },
+          "skills": [
+            "midrange_maestro_t3",
+            "glue_guy",
+            "boxout_beast_t3"
+          ]
+        }
       ]
     },
     {
@@ -62,13 +496,230 @@
       "teamMult": 1.05,
       "style": "內線統治・關鍵黑曼巴終結",
       "roster": [
-        { "pos": "PG", "jersey": 2, "ovr": 83, "realName": "Derek Fisher", "fictionalName": "德瑞克・老魚費", "threePt": 86, "inside": 74, "playmaking": 80, "def": 84, "clutch": 92 },
-        { "pos": "SG", "jersey": 8, "ovr": 97, "realName": "Kobe Bryant", "fictionalName": "柯比・黑曼巴布", "threePt": 86, "inside": 96, "playmaking": 88, "def": 94, "clutch": 98 },
-        { "pos": "SF", "jersey": 17, "ovr": 80, "realName": "Rick Fox", "fictionalName": "瑞克・狐狸側翼", "threePt": 83, "inside": 76, "playmaking": 76, "def": 84, "clutch": 80 },
-        { "pos": "PF", "jersey": 54, "ovr": 82, "realName": "Horace Grant", "fictionalName": "霍瑞斯・護目鏡將", "threePt": 55, "inside": 85, "playmaking": 74, "def": 88, "clutch": 81 },
-        { "pos": "C", "jersey": 34, "ovr": 99, "realName": "Shaquille O'Neal", "fictionalName": "俠客・禁區巨鯊", "threePt": 30, "inside": 99, "playmaking": 78, "def": 93, "clutch": 91 },
-        { "pos": "PF", "jersey": 5, "ovr": 82, "realName": "Robert Horry", "fictionalName": "羅伯特・關鍵七冠", "threePt": 86, "inside": 76, "playmaking": 77, "def": 85, "clutch": 96 },
-        { "pos": "SG", "jersey": 20, "ovr": 79, "realName": "Brian Shaw", "fictionalName": "布萊恩・老練控衛", "threePt": 79, "inside": 75, "playmaking": 81, "def": 80, "clutch": 79 }
+        {
+          "pos": "PG",
+          "jersey": 2,
+          "ovr": 83,
+          "heightCm": 185,
+          "realName": "Derek Fisher",
+          "fictionalName": "德瑞克・老魚費",
+          "stats": {
+            "threePt": 87,
+            "midRange": 82,
+            "inside": 74,
+            "playmaking": 80,
+            "perimDef": 85,
+            "intDef": 62,
+            "rebound": 65,
+            "speed": 80,
+            "vertical": 72,
+            "strength": 80,
+            "iq": 88,
+            "grit": 93
+          },
+          "skills": [
+            "big_heart",
+            "buzzer_assassin",
+            "corner_specialist_t3",
+            "charge_card_t2"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 8,
+          "ovr": 97,
+          "heightCm": 198,
+          "realName": "Kobe Bryant",
+          "fictionalName": "柯比・黑曼巴布",
+          "stats": {
+            "threePt": 86,
+            "midRange": 97,
+            "inside": 96,
+            "playmaking": 87,
+            "perimDef": 95,
+            "intDef": 78,
+            "rebound": 80,
+            "speed": 95,
+            "vertical": 96,
+            "strength": 84,
+            "iq": 94,
+            "grit": 99
+          },
+          "skills": [
+            "midrange_maestro_t3",
+            "posterizer_t3",
+            "perimeter_lockdown_t3",
+            "big_heart",
+            "buzzer_assassin",
+            "alpha_dog"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 17,
+          "ovr": 80,
+          "heightCm": 201,
+          "realName": "Rick Fox",
+          "fictionalName": "瑞克・狐狸側翼",
+          "stats": {
+            "threePt": 83,
+            "midRange": 78,
+            "inside": 76,
+            "playmaking": 76,
+            "perimDef": 85,
+            "intDef": 74,
+            "rebound": 74,
+            "speed": 76,
+            "vertical": 74,
+            "strength": 82,
+            "iq": 86,
+            "grit": 82
+          },
+          "skills": [
+            "corner_specialist_t3",
+            "glue_guy",
+            "perimeter_lockdown_t3"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 54,
+          "ovr": 82,
+          "heightCm": 208,
+          "realName": "Horace Grant",
+          "fictionalName": "霍瑞斯・護目鏡將",
+          "stats": {
+            "threePt": 50,
+            "midRange": 84,
+            "inside": 84,
+            "playmaking": 74,
+            "perimDef": 76,
+            "intDef": 88,
+            "rebound": 88,
+            "speed": 72,
+            "vertical": 76,
+            "strength": 88,
+            "iq": 86,
+            "grit": 84
+          },
+          "skills": [
+            "boxout_beast_t3",
+            "glass_cleaner_t3",
+            "help_def_anchor"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 34,
+          "ovr": 99,
+          "heightCm": 216,
+          "realName": "Shaquille O'Neal",
+          "fictionalName": "俠客・禁區巨鯊",
+          "stats": {
+            "threePt": 25,
+            "midRange": 68,
+            "inside": 99,
+            "playmaking": 79,
+            "perimDef": 64,
+            "intDef": 95,
+            "rebound": 96,
+            "speed": 78,
+            "vertical": 88,
+            "strength": 99,
+            "iq": 88,
+            "grit": 92
+          },
+          "skills": [
+            "paint_beast_t3",
+            "posterizer_t3",
+            "rim_eraser_t4",
+            "boxout_beast_t3",
+            "putback_boss_t3",
+            "height_tower"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 5,
+          "ovr": 82,
+          "heightCm": 208,
+          "realName": "Robert Horry",
+          "fictionalName": "羅伯特・關鍵七冠",
+          "stats": {
+            "threePt": 87,
+            "midRange": 80,
+            "inside": 76,
+            "playmaking": 78,
+            "perimDef": 82,
+            "intDef": 85,
+            "rebound": 80,
+            "speed": 76,
+            "vertical": 78,
+            "strength": 80,
+            "iq": 90,
+            "grit": 97
+          },
+          "skills": [
+            "big_heart",
+            "buzzer_assassin",
+            "corner_specialist_t3",
+            "help_def_anchor"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 20,
+          "ovr": 79,
+          "heightCm": 198,
+          "realName": "Brian Shaw",
+          "fictionalName": "布萊恩・老練控衛",
+          "stats": {
+            "threePt": 79,
+            "midRange": 78,
+            "inside": 75,
+            "playmaking": 82,
+            "perimDef": 80,
+            "intDef": 68,
+            "rebound": 72,
+            "speed": 74,
+            "vertical": 72,
+            "strength": 78,
+            "iq": 88,
+            "grit": 80
+          },
+          "skills": [
+            "lob_city_passer_t3",
+            "floor_iq",
+            "glue_guy"
+          ]
+        },
+        {
+          "pos": "PG",
+          "jersey": 10,
+          "ovr": 77,
+          "heightCm": 183,
+          "realName": "Tyronn Lue",
+          "fictionalName": "泰倫・貼防快腿魯",
+          "stats": {
+            "threePt": 78,
+            "midRange": 76,
+            "inside": 72,
+            "playmaking": 78,
+            "perimDef": 88,
+            "intDef": 55,
+            "rebound": 58,
+            "speed": 90,
+            "vertical": 74,
+            "strength": 68,
+            "iq": 82,
+            "grit": 84
+          },
+          "skills": [
+            "height_petite",
+            "perimeter_lockdown_t3",
+            "perpetual_motor"
+          ]
+        }
       ]
     },
     {
@@ -85,13 +736,227 @@
       "teamMult": 1.08,
       "style": "前場三巨頭・極致球商傳切",
       "roster": [
-        { "pos": "PG", "jersey": 3, "ovr": 86, "realName": "Dennis Johnson", "fictionalName": "丹尼斯・鐵防控場", "threePt": 72, "inside": 84, "playmaking": 86, "def": 93, "clutch": 89 },
-        { "pos": "SG", "jersey": 44, "ovr": 84, "realName": "Danny Ainge", "fictionalName": "丹尼・冷箭射手", "threePt": 88, "inside": 79, "playmaking": 82, "def": 82, "clutch": 85 },
-        { "pos": "SF", "jersey": 33, "ovr": 98, "realName": "Larry Bird", "fictionalName": "賴瑞・大鳥傳奇", "threePt": 96, "inside": 92, "playmaking": 94, "def": 86, "clutch": 99 },
-        { "pos": "PF", "jersey": 32, "ovr": 93, "realName": "Kevin McHale", "fictionalName": "凱文・低位腳步王", "threePt": 55, "inside": 97, "playmaking": 76, "def": 91, "clutch": 88 },
-        { "pos": "C", "jersey": 0, "ovr": 90, "realName": "Robert Parish", "fictionalName": "羅伯特・酋長巨塔", "threePt": 40, "inside": 92, "playmaking": 72, "def": 90, "clutch": 84 },
-        { "pos": "C", "jersey": 5, "ovr": 86, "realName": "Bill Walton", "fictionalName": "比爾・策應大師", "threePt": 45, "inside": 86, "playmaking": 90, "def": 89, "clutch": 85 },
-        { "pos": "SF", "jersey": 8, "ovr": 79, "realName": "Scott Wedman", "fictionalName": "史考特・板凳神射", "threePt": 84, "inside": 77, "playmaking": 74, "def": 79, "clutch": 82 }
+        {
+          "pos": "PG",
+          "jersey": 3,
+          "ovr": 86,
+          "heightCm": 193,
+          "realName": "Dennis Johnson",
+          "fictionalName": "丹尼斯・鐵防控場",
+          "stats": {
+            "threePt": 70,
+            "midRange": 84,
+            "inside": 84,
+            "playmaking": 86,
+            "perimDef": 95,
+            "intDef": 76,
+            "rebound": 74,
+            "speed": 84,
+            "vertical": 80,
+            "strength": 84,
+            "iq": 90,
+            "grit": 91
+          },
+          "skills": [
+            "perimeter_lockdown_t3",
+            "big_heart",
+            "floor_iq",
+            "glove_steal_t4"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 44,
+          "ovr": 84,
+          "heightCm": 193,
+          "realName": "Danny Ainge",
+          "fictionalName": "丹尼・冷箭射手",
+          "stats": {
+            "threePt": 89,
+            "midRange": 84,
+            "inside": 78,
+            "playmaking": 82,
+            "perimDef": 83,
+            "intDef": 64,
+            "rebound": 68,
+            "speed": 82,
+            "vertical": 76,
+            "strength": 76,
+            "iq": 88,
+            "grit": 87
+          },
+          "skills": [
+            "deadeye_three_t4",
+            "offball_ghost",
+            "perpetual_motor"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 33,
+          "ovr": 98,
+          "heightCm": 206,
+          "realName": "Larry Bird",
+          "fictionalName": "賴瑞・大鳥傳奇",
+          "stats": {
+            "threePt": 96,
+            "midRange": 97,
+            "inside": 92,
+            "playmaking": 95,
+            "perimDef": 86,
+            "intDef": 82,
+            "rebound": 92,
+            "speed": 80,
+            "vertical": 78,
+            "strength": 86,
+            "iq": 99,
+            "grit": 99
+          },
+          "skills": [
+            "deadeye_three_t4",
+            "midrange_maestro_t3",
+            "buzzer_assassin",
+            "floor_iq",
+            "big_heart",
+            "road_silencer"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 32,
+          "ovr": 93,
+          "heightCm": 208,
+          "realName": "Kevin McHale",
+          "fictionalName": "凱文・低位腳步王",
+          "stats": {
+            "threePt": 52,
+            "midRange": 90,
+            "inside": 98,
+            "playmaking": 76,
+            "perimDef": 80,
+            "intDef": 92,
+            "rebound": 89,
+            "speed": 74,
+            "vertical": 80,
+            "strength": 89,
+            "iq": 90,
+            "grit": 90
+          },
+          "skills": [
+            "dream_shake_t4",
+            "paint_beast_t3",
+            "rim_eraser_t4",
+            "height_wingspan"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 0,
+          "ovr": 90,
+          "heightCm": 216,
+          "realName": "Robert Parish",
+          "fictionalName": "羅伯特・酋長巨塔",
+          "stats": {
+            "threePt": 38,
+            "midRange": 85,
+            "inside": 92,
+            "playmaking": 72,
+            "perimDef": 68,
+            "intDef": 91,
+            "rebound": 92,
+            "speed": 72,
+            "vertical": 78,
+            "strength": 91,
+            "iq": 86,
+            "grit": 86
+          },
+          "skills": [
+            "rim_eraser_t4",
+            "boxout_beast_t3",
+            "iron_lungs",
+            "height_tower"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 5,
+          "ovr": 86,
+          "heightCm": 211,
+          "realName": "Bill Walton",
+          "fictionalName": "比爾・策應大師",
+          "stats": {
+            "threePt": 42,
+            "midRange": 82,
+            "inside": 87,
+            "playmaking": 92,
+            "perimDef": 70,
+            "intDef": 90,
+            "rebound": 90,
+            "speed": 68,
+            "vertical": 72,
+            "strength": 88,
+            "iq": 96,
+            "grit": 87
+          },
+          "skills": [
+            "dimer_general_t3",
+            "floor_iq",
+            "rim_eraser_t4",
+            "glue_guy"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 8,
+          "ovr": 79,
+          "heightCm": 201,
+          "realName": "Scott Wedman",
+          "fictionalName": "史考特・板凳神射",
+          "stats": {
+            "threePt": 85,
+            "midRange": 86,
+            "inside": 76,
+            "playmaking": 74,
+            "perimDef": 79,
+            "intDef": 70,
+            "rebound": 72,
+            "speed": 74,
+            "vertical": 72,
+            "strength": 78,
+            "iq": 84,
+            "grit": 82
+          },
+          "skills": [
+            "microwave",
+            "corner_specialist_t3"
+          ]
+        },
+        {
+          "pos": "PG",
+          "jersey": 12,
+          "ovr": 76,
+          "heightCm": 185,
+          "realName": "Jerry Sichting",
+          "fictionalName": "傑瑞・穩定雙能衛",
+          "stats": {
+            "threePt": 82,
+            "midRange": 84,
+            "inside": 70,
+            "playmaking": 80,
+            "perimDef": 76,
+            "intDef": 54,
+            "rebound": 58,
+            "speed": 76,
+            "vertical": 66,
+            "strength": 68,
+            "iq": 86,
+            "grit": 80
+          },
+          "skills": [
+            "ice_in_veins",
+            "glue_guy"
+          ]
+        }
       ]
     },
     {
@@ -108,13 +973,230 @@
       "teamMult": 1.08,
       "style": "閃電反擊・極限體能全場壓迫",
       "roster": [
-        { "pos": "PG", "jersey": 15, "ovr": 80, "realName": "Mario Chalmers", "fictionalName": "馬里奧・大心臟控衛", "threePt": 84, "inside": 76, "playmaking": 79, "def": 82, "clutch": 85 },
-        { "pos": "SG", "jersey": 3, "ovr": 93, "realName": "Dwyane Wade", "fictionalName": "德韋恩・閃電俠韋", "threePt": 74, "inside": 96, "playmaking": 89, "def": 91, "clutch": 94 },
-        { "pos": "SF", "jersey": 6, "ovr": 99, "realName": "LeBron James", "fictionalName": "勒布朗・天選皇者", "threePt": 88, "inside": 99, "playmaking": 96, "def": 96, "clutch": 97 },
-        { "pos": "PF", "jersey": 1, "ovr": 90, "realName": "Chris Bosh", "fictionalName": "克里斯・龍王波", "threePt": 82, "inside": 90, "playmaking": 79, "def": 88, "clutch": 89 },
-        { "pos": "C", "jersey": 40, "ovr": 78, "realName": "Udonis Haslem", "fictionalName": "尤多尼斯・鐵血隊長", "threePt": 48, "inside": 80, "playmaking": 70, "def": 86, "clutch": 82 },
-        { "pos": "SG", "jersey": 34, "ovr": 86, "realName": "Ray Allen", "fictionalName": "雷・君子劍阿倫", "threePt": 98, "inside": 79, "playmaking": 78, "def": 79, "clutch": 97 },
-        { "pos": "SF", "jersey": 31, "ovr": 81, "realName": "Shane Battier", "fictionalName": "尚恩・底角鎖防", "threePt": 86, "inside": 70, "playmaking": 75, "def": 89, "clutch": 85 }
+        {
+          "pos": "PG",
+          "jersey": 15,
+          "ovr": 80,
+          "heightCm": 188,
+          "realName": "Mario Chalmers",
+          "fictionalName": "馬里奧・大心臟控衛",
+          "stats": {
+            "threePt": 85,
+            "midRange": 78,
+            "inside": 76,
+            "playmaking": 79,
+            "perimDef": 83,
+            "intDef": 60,
+            "rebound": 64,
+            "speed": 83,
+            "vertical": 76,
+            "strength": 74,
+            "iq": 80,
+            "grit": 86
+          },
+          "skills": [
+            "corner_specialist_t3",
+            "big_heart",
+            "clutch_stealer"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 3,
+          "ovr": 93,
+          "heightCm": 193,
+          "realName": "Dwyane Wade",
+          "fictionalName": "德韋恩・閃電俠韋",
+          "stats": {
+            "threePt": 72,
+            "midRange": 89,
+            "inside": 96,
+            "playmaking": 89,
+            "perimDef": 92,
+            "intDef": 82,
+            "rebound": 78,
+            "speed": 94,
+            "vertical": 94,
+            "strength": 86,
+            "iq": 92,
+            "grit": 95
+          },
+          "skills": [
+            "eurostep_assassin_t3",
+            "posterizer_t3",
+            "fastbreak_king",
+            "chasedown_artist_t4",
+            "big_heart"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 6,
+          "ovr": 99,
+          "heightCm": 206,
+          "realName": "LeBron James",
+          "fictionalName": "勒布朗・天選皇者",
+          "stats": {
+            "threePt": 88,
+            "midRange": 90,
+            "inside": 99,
+            "playmaking": 96,
+            "perimDef": 95,
+            "intDef": 91,
+            "rebound": 90,
+            "speed": 96,
+            "vertical": 97,
+            "strength": 97,
+            "iq": 98,
+            "grit": 97
+          },
+          "skills": [
+            "transition_finisher_t3",
+            "chasedown_artist_t4",
+            "dimer_general_t3",
+            "posterizer_t3",
+            "alpha_dog",
+            "iron_lungs"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 1,
+          "ovr": 90,
+          "heightCm": 211,
+          "realName": "Chris Bosh",
+          "fictionalName": "克里斯・龍王波",
+          "stats": {
+            "threePt": 82,
+            "midRange": 92,
+            "inside": 89,
+            "playmaking": 78,
+            "perimDef": 84,
+            "intDef": 88,
+            "rebound": 87,
+            "speed": 80,
+            "vertical": 82,
+            "strength": 84,
+            "iq": 88,
+            "grit": 89
+          },
+          "skills": [
+            "midrange_maestro_t3",
+            "help_def_anchor",
+            "pnr_maestro_t3",
+            "big_heart"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 40,
+          "ovr": 78,
+          "heightCm": 203,
+          "realName": "Udonis Haslem",
+          "fictionalName": "尤多尼斯・鐵血隊長",
+          "stats": {
+            "threePt": 42,
+            "midRange": 82,
+            "inside": 79,
+            "playmaking": 68,
+            "perimDef": 74,
+            "intDef": 85,
+            "rebound": 86,
+            "speed": 68,
+            "vertical": 70,
+            "strength": 88,
+            "iq": 86,
+            "grit": 92
+          },
+          "skills": [
+            "boxout_beast_t3",
+            "glue_guy",
+            "charge_card_t2"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 34,
+          "ovr": 86,
+          "heightCm": 196,
+          "realName": "Ray Allen",
+          "fictionalName": "雷・君子劍阿倫",
+          "stats": {
+            "threePt": 99,
+            "midRange": 90,
+            "inside": 78,
+            "playmaking": 78,
+            "perimDef": 79,
+            "intDef": 62,
+            "rebound": 68,
+            "speed": 80,
+            "vertical": 76,
+            "strength": 74,
+            "iq": 92,
+            "grit": 95
+          },
+          "skills": [
+            "deadeye_three_t4",
+            "corner_specialist_t3",
+            "offball_ghost",
+            "buzzer_assassin"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 31,
+          "ovr": 81,
+          "heightCm": 203,
+          "realName": "Shane Battier",
+          "fictionalName": "尚恩・底角鎖防",
+          "stats": {
+            "threePt": 87,
+            "midRange": 74,
+            "inside": 68,
+            "playmaking": 75,
+            "perimDef": 90,
+            "intDef": 82,
+            "rebound": 74,
+            "speed": 74,
+            "vertical": 70,
+            "strength": 80,
+            "iq": 94,
+            "grit": 88
+          },
+          "skills": [
+            "corner_specialist_t3",
+            "charge_card_t2",
+            "help_def_anchor",
+            "floor_iq"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 11,
+          "ovr": 79,
+          "heightCm": 208,
+          "realName": "Chris Andersen",
+          "fictionalName": "克里斯・鳥人飛蓋",
+          "stats": {
+            "threePt": 30,
+            "midRange": 58,
+            "inside": 86,
+            "playmaking": 64,
+            "perimDef": 66,
+            "intDef": 90,
+            "rebound": 87,
+            "speed": 78,
+            "vertical": 90,
+            "strength": 84,
+            "iq": 78,
+            "grit": 88
+          },
+          "skills": [
+            "putback_boss_t3",
+            "rim_eraser_t4",
+            "perpetual_motor"
+          ]
+        }
       ]
     },
     {
@@ -131,13 +1213,228 @@
       "teamMult": 1.12,
       "style": "華麗快攻・不看人妙傳海嘯",
       "roster": [
-        { "pos": "PG", "jersey": 32, "ovr": 98, "realName": "Magic Johnson", "fictionalName": "魔術師・傳奇強森", "threePt": 78, "inside": 93, "playmaking": 99, "def": 85, "clutch": 97 },
-        { "pos": "SG", "jersey": 4, "ovr": 86, "realName": "Byron Scott", "fictionalName": "拜倫・快攻箭頭", "threePt": 87, "inside": 85, "playmaking": 79, "def": 84, "clutch": 85 },
-        { "pos": "SF", "jersey": 42, "ovr": 92, "realName": "James Worthy", "fictionalName": "詹姆士・關鍵先生沃", "threePt": 68, "inside": 95, "playmaking": 80, "def": 86, "clutch": 94 },
-        { "pos": "PF", "jersey": 45, "ovr": 82, "realName": "A.C. Green", "fictionalName": "鐵人・藍領悍將", "threePt": 50, "inside": 85, "playmaking": 70, "def": 86, "clutch": 79 },
-        { "pos": "C", "jersey": 33, "ovr": 93, "realName": "Kareem Abdul-Jabbar", "fictionalName": "賈霸・天鉤傳奇", "threePt": 35, "inside": 97, "playmaking": 82, "def": 89, "clutch": 95 },
-        { "pos": "SG", "jersey": 21, "ovr": 86, "realName": "Michael Cooper", "fictionalName": "麥可・年度最佳防守", "threePt": 85, "inside": 80, "playmaking": 82, "def": 96, "clutch": 85 },
-        { "pos": "C", "jersey": 43, "ovr": 81, "realName": "Mychal Thompson", "fictionalName": "麥卡爾・替補雙塔", "threePt": 40, "inside": 84, "playmaking": 73, "def": 85, "clutch": 78 }
+        {
+          "pos": "PG",
+          "jersey": 32,
+          "ovr": 98,
+          "heightCm": 206,
+          "realName": "Magic Johnson",
+          "fictionalName": "魔術師・傳奇強森",
+          "stats": {
+            "threePt": 78,
+            "midRange": 88,
+            "inside": 93,
+            "playmaking": 99,
+            "perimDef": 84,
+            "intDef": 78,
+            "rebound": 88,
+            "speed": 88,
+            "vertical": 82,
+            "strength": 88,
+            "iq": 99,
+            "grit": 97
+          },
+          "skills": [
+            "dimer_general_t3",
+            "lob_city_passer_t3",
+            "fastbreak_king",
+            "floor_iq",
+            "big_heart",
+            "height_tower"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 4,
+          "ovr": 86,
+          "heightCm": 191,
+          "realName": "Byron Scott",
+          "fictionalName": "拜倫・快攻箭頭",
+          "stats": {
+            "threePt": 88,
+            "midRange": 86,
+            "inside": 85,
+            "playmaking": 79,
+            "perimDef": 85,
+            "intDef": 66,
+            "rebound": 70,
+            "speed": 89,
+            "vertical": 86,
+            "strength": 78,
+            "iq": 85,
+            "grit": 86
+          },
+          "skills": [
+            "fastbreak_king",
+            "deadeye_three_t4",
+            "transition_finisher_t3"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 42,
+          "ovr": 92,
+          "heightCm": 206,
+          "realName": "James Worthy",
+          "fictionalName": "詹姆士・關鍵先生沃",
+          "stats": {
+            "threePt": 68,
+            "midRange": 88,
+            "inside": 96,
+            "playmaking": 80,
+            "perimDef": 85,
+            "intDef": 80,
+            "rebound": 82,
+            "speed": 92,
+            "vertical": 91,
+            "strength": 84,
+            "iq": 88,
+            "grit": 95
+          },
+          "skills": [
+            "transition_finisher_t3",
+            "big_heart",
+            "dream_shake_t4",
+            "late_bloomer_match"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 45,
+          "ovr": 82,
+          "heightCm": 206,
+          "realName": "A.C. Green",
+          "fictionalName": "鐵人・藍領悍將",
+          "stats": {
+            "threePt": 48,
+            "midRange": 76,
+            "inside": 85,
+            "playmaking": 70,
+            "perimDef": 78,
+            "intDef": 84,
+            "rebound": 88,
+            "speed": 78,
+            "vertical": 82,
+            "strength": 86,
+            "iq": 82,
+            "grit": 90
+          },
+          "skills": [
+            "iron_lungs",
+            "glass_cleaner_t3",
+            "putback_boss_t3"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 33,
+          "ovr": 93,
+          "heightCm": 218,
+          "realName": "Kareem Abdul-Jabbar",
+          "fictionalName": "賈霸・天鉤傳奇",
+          "stats": {
+            "threePt": 30,
+            "midRange": 92,
+            "inside": 98,
+            "playmaking": 82,
+            "perimDef": 66,
+            "intDef": 91,
+            "rebound": 89,
+            "speed": 72,
+            "vertical": 78,
+            "strength": 88,
+            "iq": 96,
+            "grit": 95
+          },
+          "skills": [
+            "dream_shake_t4",
+            "paint_beast_t3",
+            "rim_eraser_t4",
+            "height_tower",
+            "big_heart"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 21,
+          "ovr": 86,
+          "heightCm": 196,
+          "realName": "Michael Cooper",
+          "fictionalName": "麥可・年度最佳防守",
+          "stats": {
+            "threePt": 86,
+            "midRange": 80,
+            "inside": 80,
+            "playmaking": 82,
+            "perimDef": 97,
+            "intDef": 78,
+            "rebound": 72,
+            "speed": 88,
+            "vertical": 86,
+            "strength": 78,
+            "iq": 90,
+            "grit": 87
+          },
+          "skills": [
+            "perimeter_lockdown_t3",
+            "glove_steal_t4",
+            "corner_specialist_t3",
+            "lob_city_passer_t3"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 43,
+          "ovr": 81,
+          "heightCm": 208,
+          "realName": "Mychal Thompson",
+          "fictionalName": "麥卡爾・替補雙塔",
+          "stats": {
+            "threePt": 38,
+            "midRange": 78,
+            "inside": 85,
+            "playmaking": 73,
+            "perimDef": 70,
+            "intDef": 85,
+            "rebound": 84,
+            "speed": 70,
+            "vertical": 74,
+            "strength": 88,
+            "iq": 82,
+            "grit": 80
+          },
+          "skills": [
+            "boxout_beast_t3",
+            "paint_beast_t3"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 31,
+          "ovr": 77,
+          "heightCm": 203,
+          "realName": "Kurt Rambis",
+          "fictionalName": "庫特・眼鏡苦工蘭",
+          "stats": {
+            "threePt": 35,
+            "midRange": 66,
+            "inside": 80,
+            "playmaking": 68,
+            "perimDef": 74,
+            "intDef": 82,
+            "rebound": 86,
+            "speed": 70,
+            "vertical": 72,
+            "strength": 86,
+            "iq": 82,
+            "grit": 88
+          },
+          "skills": [
+            "glue_guy",
+            "boxout_beast_t3",
+            "perpetual_motor"
+          ]
+        }
       ]
     },
     {
@@ -154,13 +1451,231 @@
       "teamMult": 1.16,
       "style": "極致團隊傳導・無死角外線雨",
       "roster": [
-        { "pos": "PG", "jersey": 9, "ovr": 90, "realName": "Tony Parker", "fictionalName": "東尼・法國小跑車", "threePt": 80, "inside": 93, "playmaking": 90, "def": 80, "clutch": 91 },
-        { "pos": "SG", "jersey": 14, "ovr": 84, "realName": "Danny Green", "fictionalName": "丹尼・聖城神射", "threePt": 93, "inside": 72, "playmaking": 74, "def": 89, "clutch": 86 },
-        { "pos": "SF", "jersey": 2, "ovr": 90, "realName": "Kawhi Leonard", "fictionalName": "科懷・死亡纏繞爪", "threePt": 86, "inside": 88, "playmaking": 78, "def": 97, "clutch": 91 },
-        { "pos": "PF", "jersey": 21, "ovr": 93, "realName": "Tim Duncan", "fictionalName": "提姆・石佛鄧肯", "threePt": 55, "inside": 94, "playmaking": 85, "def": 96, "clutch": 94 },
-        { "pos": "C", "jersey": 22, "ovr": 80, "realName": "Tiago Splitter", "fictionalName": "提亞哥・擋拆終結", "threePt": 42, "inside": 84, "playmaking": 76, "def": 85, "clutch": 76 },
-        { "pos": "SG", "jersey": 20, "ovr": 89, "realName": "Manu Ginobili", "fictionalName": "馬努・鬼切妖刀", "threePt": 87, "inside": 89, "playmaking": 91, "def": 84, "clutch": 95 },
-        { "pos": "PF", "jersey": 33, "ovr": 83, "realName": "Boris Diaw", "fictionalName": "鮑里斯・法式魔術師", "threePt": 82, "inside": 81, "playmaking": 89, "def": 83, "clutch": 84 }
+        {
+          "pos": "PG",
+          "jersey": 9,
+          "ovr": 90,
+          "heightCm": 188,
+          "realName": "Tony Parker",
+          "fictionalName": "東尼・法國小跑車",
+          "stats": {
+            "threePt": 80,
+            "midRange": 90,
+            "inside": 93,
+            "playmaking": 90,
+            "perimDef": 80,
+            "intDef": 58,
+            "rebound": 64,
+            "speed": 94,
+            "vertical": 78,
+            "strength": 74,
+            "iq": 92,
+            "grit": 91
+          },
+          "skills": [
+            "floater_wizard_t3",
+            "pnr_maestro_t3",
+            "pace_changer_t3",
+            "fastbreak_king"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 14,
+          "ovr": 84,
+          "heightCm": 198,
+          "realName": "Danny Green",
+          "fictionalName": "丹尼・聖城神射",
+          "stats": {
+            "threePt": 94,
+            "midRange": 78,
+            "inside": 72,
+            "playmaking": 74,
+            "perimDef": 90,
+            "intDef": 78,
+            "rebound": 72,
+            "speed": 82,
+            "vertical": 78,
+            "strength": 78,
+            "iq": 86,
+            "grit": 86
+          },
+          "skills": [
+            "deadeye_three_t4",
+            "corner_specialist_t3",
+            "chasedown_artist_t4",
+            "perimeter_lockdown_t3"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 2,
+          "ovr": 90,
+          "heightCm": 201,
+          "realName": "Kawhi Leonard",
+          "fictionalName": "科懷・死亡纏繞爪",
+          "stats": {
+            "threePt": 86,
+            "midRange": 88,
+            "inside": 89,
+            "playmaking": 78,
+            "perimDef": 98,
+            "intDef": 86,
+            "rebound": 86,
+            "speed": 87,
+            "vertical": 88,
+            "strength": 88,
+            "iq": 90,
+            "grit": 92
+          },
+          "skills": [
+            "glove_steal_t4",
+            "perimeter_lockdown_t3",
+            "height_wingspan",
+            "ice_in_veins",
+            "corner_specialist_t3"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 21,
+          "ovr": 93,
+          "heightCm": 211,
+          "realName": "Tim Duncan",
+          "fictionalName": "提姆・石佛鄧肯",
+          "stats": {
+            "threePt": 50,
+            "midRange": 92,
+            "inside": 95,
+            "playmaking": 85,
+            "perimDef": 76,
+            "intDef": 97,
+            "rebound": 95,
+            "speed": 72,
+            "vertical": 74,
+            "strength": 93,
+            "iq": 98,
+            "grit": 96
+          },
+          "skills": [
+            "dream_shake_t4",
+            "rim_eraser_t4",
+            "boxout_beast_t3",
+            "floor_iq",
+            "help_def_anchor",
+            "ice_in_veins"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 22,
+          "ovr": 80,
+          "heightCm": 211,
+          "realName": "Tiago Splitter",
+          "fictionalName": "提亞哥・擋拆終結",
+          "stats": {
+            "threePt": 35,
+            "midRange": 70,
+            "inside": 85,
+            "playmaking": 76,
+            "perimDef": 66,
+            "intDef": 86,
+            "rebound": 84,
+            "speed": 68,
+            "vertical": 72,
+            "strength": 86,
+            "iq": 85,
+            "grit": 78
+          },
+          "skills": [
+            "pnr_maestro_t3",
+            "boxout_beast_t3"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 20,
+          "ovr": 89,
+          "heightCm": 198,
+          "realName": "Manu Ginobili",
+          "fictionalName": "馬努・鬼切妖刀",
+          "stats": {
+            "threePt": 88,
+            "midRange": 86,
+            "inside": 91,
+            "playmaking": 91,
+            "perimDef": 85,
+            "intDef": 70,
+            "rebound": 74,
+            "speed": 86,
+            "vertical": 84,
+            "strength": 78,
+            "iq": 95,
+            "grit": 95
+          },
+          "skills": [
+            "eurostep_assassin_t3",
+            "microwave",
+            "big_heart",
+            "pace_changer_t3",
+            "dimer_general_t3"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 33,
+          "ovr": 83,
+          "heightCm": 203,
+          "realName": "Boris Diaw",
+          "fictionalName": "鮑里斯・法式魔術師",
+          "stats": {
+            "threePt": 82,
+            "midRange": 82,
+            "inside": 82,
+            "playmaking": 90,
+            "perimDef": 78,
+            "intDef": 82,
+            "rebound": 80,
+            "speed": 72,
+            "vertical": 70,
+            "strength": 88,
+            "iq": 94,
+            "grit": 84
+          },
+          "skills": [
+            "dimer_general_t3",
+            "floor_iq",
+            "glue_guy"
+          ]
+        },
+        {
+          "pos": "PG",
+          "jersey": 8,
+          "ovr": 81,
+          "heightCm": 183,
+          "realName": "Patty Mills",
+          "fictionalName": "派蒂・澳洲火槍手",
+          "stats": {
+            "threePt": 92,
+            "midRange": 82,
+            "inside": 76,
+            "playmaking": 78,
+            "perimDef": 78,
+            "intDef": 52,
+            "rebound": 58,
+            "speed": 90,
+            "vertical": 74,
+            "strength": 68,
+            "iq": 84,
+            "grit": 86
+          },
+          "skills": [
+            "microwave",
+            "offball_ghost",
+            "perpetual_motor",
+            "height_petite"
+          ]
+        }
       ]
     },
     {
@@ -177,13 +1692,228 @@
       "teamMult": 1.24,
       "style": "歷史級鐵血防守・平民五虎下克上",
       "roster": [
-        { "pos": "PG", "jersey": 1, "ovr": 90, "realName": "Chauncey Billups", "fictionalName": "昌西・關鍵先生畢", "threePt": 89, "inside": 84, "playmaking": 89, "def": 88, "clutch": 96 },
-        { "pos": "SG", "jersey": 32, "ovr": 88, "realName": "Richard Hamilton", "fictionalName": "理查・面具無球王", "threePt": 82, "inside": 86, "playmaking": 82, "def": 85, "clutch": 89 },
-        { "pos": "SF", "jersey": 22, "ovr": 85, "realName": "Tayshaun Prince", "fictionalName": "泰夏安・長臂小王子", "threePt": 81, "inside": 82, "playmaking": 78, "def": 93, "clutch": 85 },
-        { "pos": "PF", "jersey": 30, "ovr": 89, "realName": "Rasheed Wallace", "fictionalName": "拉希德・怒吼天尊", "threePt": 84, "inside": 89, "playmaking": 80, "def": 92, "clutch": 88 },
-        { "pos": "C", "jersey": 3, "ovr": 91, "realName": "Ben Wallace", "fictionalName": "班・大班火鍋牆", "threePt": 25, "inside": 76, "playmaking": 68, "def": 99, "clutch": 83 },
-        { "pos": "PG", "jersey": 10, "ovr": 78, "realName": "Lindsey Hunter", "fictionalName": "林賽・外線撕咬者", "threePt": 80, "inside": 72, "playmaking": 77, "def": 89, "clutch": 78 },
-        { "pos": "C", "jersey": 13, "ovr": 80, "realName": "Mehmet Okur", "fictionalName": "梅米特・拉開空間塔", "threePt": 83, "inside": 81, "playmaking": 74, "def": 80, "clutch": 80 }
+        {
+          "pos": "PG",
+          "jersey": 1,
+          "ovr": 90,
+          "heightCm": 191,
+          "realName": "Chauncey Billups",
+          "fictionalName": "昌西・關鍵先生畢",
+          "stats": {
+            "threePt": 89,
+            "midRange": 88,
+            "inside": 84,
+            "playmaking": 89,
+            "perimDef": 89,
+            "intDef": 70,
+            "rebound": 72,
+            "speed": 83,
+            "vertical": 76,
+            "strength": 86,
+            "iq": 94,
+            "grit": 97
+          },
+          "skills": [
+            "big_heart",
+            "buzzer_assassin",
+            "pnr_maestro_t3",
+            "ice_in_veins",
+            "foul_merchant"
+          ]
+        },
+        {
+          "pos": "SG",
+          "jersey": 32,
+          "ovr": 88,
+          "heightCm": 201,
+          "realName": "Richard Hamilton",
+          "fictionalName": "理查・面具無球王",
+          "stats": {
+            "threePt": 82,
+            "midRange": 95,
+            "inside": 85,
+            "playmaking": 82,
+            "perimDef": 86,
+            "intDef": 68,
+            "rebound": 70,
+            "speed": 88,
+            "vertical": 80,
+            "strength": 74,
+            "iq": 88,
+            "grit": 90
+          },
+          "skills": [
+            "midrange_maestro_t3",
+            "offball_ghost",
+            "perpetual_motor",
+            "iron_lungs"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 22,
+          "ovr": 85,
+          "heightCm": 206,
+          "realName": "Tayshaun Prince",
+          "fictionalName": "泰夏安・長臂小王子",
+          "stats": {
+            "threePt": 81,
+            "midRange": 82,
+            "inside": 82,
+            "playmaking": 79,
+            "perimDef": 94,
+            "intDef": 86,
+            "rebound": 78,
+            "speed": 82,
+            "vertical": 84,
+            "strength": 74,
+            "iq": 88,
+            "grit": 86
+          },
+          "skills": [
+            "perimeter_lockdown_t3",
+            "chasedown_artist_t4",
+            "height_wingspan",
+            "glue_guy"
+          ]
+        },
+        {
+          "pos": "PF",
+          "jersey": 30,
+          "ovr": 89,
+          "heightCm": 211,
+          "realName": "Rasheed Wallace",
+          "fictionalName": "拉希德・怒吼天尊",
+          "stats": {
+            "threePt": 85,
+            "midRange": 89,
+            "inside": 89,
+            "playmaking": 80,
+            "perimDef": 82,
+            "intDef": 93,
+            "rebound": 86,
+            "speed": 78,
+            "vertical": 82,
+            "strength": 90,
+            "iq": 88,
+            "grit": 90
+          },
+          "skills": [
+            "dream_shake_t4",
+            "rim_eraser_t4",
+            "help_def_anchor",
+            "deadeye_three_t4"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 3,
+          "ovr": 91,
+          "heightCm": 206,
+          "realName": "Ben Wallace",
+          "fictionalName": "班・大班火鍋牆",
+          "stats": {
+            "threePt": 25,
+            "midRange": 48,
+            "inside": 76,
+            "playmaking": 68,
+            "perimDef": 84,
+            "intDef": 99,
+            "rebound": 98,
+            "speed": 82,
+            "vertical": 90,
+            "strength": 99,
+            "iq": 86,
+            "grit": 96
+          },
+          "skills": [
+            "rim_eraser_t4",
+            "glass_cleaner_t3",
+            "boxout_beast_t3",
+            "chasedown_artist_t4",
+            "help_def_anchor"
+          ]
+        },
+        {
+          "pos": "PG",
+          "jersey": 10,
+          "ovr": 78,
+          "heightCm": 188,
+          "realName": "Lindsey Hunter",
+          "fictionalName": "林賽・外線撕咬者",
+          "stats": {
+            "threePt": 80,
+            "midRange": 76,
+            "inside": 72,
+            "playmaking": 77,
+            "perimDef": 91,
+            "intDef": 60,
+            "rebound": 62,
+            "speed": 84,
+            "vertical": 74,
+            "strength": 74,
+            "iq": 84,
+            "grit": 84
+          },
+          "skills": [
+            "glove_steal_t4",
+            "perimeter_lockdown_t3",
+            "clutch_stealer"
+          ]
+        },
+        {
+          "pos": "C",
+          "jersey": 13,
+          "ovr": 80,
+          "heightCm": 211,
+          "realName": "Mehmet Okur",
+          "fictionalName": "梅米特・拉開空間塔",
+          "stats": {
+            "threePt": 84,
+            "midRange": 82,
+            "inside": 81,
+            "playmaking": 74,
+            "perimDef": 64,
+            "intDef": 80,
+            "rebound": 84,
+            "speed": 64,
+            "vertical": 68,
+            "strength": 88,
+            "iq": 82,
+            "grit": 82
+          },
+          "skills": [
+            "deadeye_three_t4",
+            "boxout_beast_t3"
+          ]
+        },
+        {
+          "pos": "SF",
+          "jersey": 34,
+          "ovr": 79,
+          "heightCm": 201,
+          "realName": "Corliss Williamson",
+          "fictionalName": "柯利斯・重裝第六人",
+          "stats": {
+            "threePt": 52,
+            "midRange": 82,
+            "inside": 88,
+            "playmaking": 72,
+            "perimDef": 76,
+            "intDef": 76,
+            "rebound": 78,
+            "speed": 76,
+            "vertical": 78,
+            "strength": 90,
+            "iq": 82,
+            "grit": 84
+          },
+          "skills": [
+            "paint_beast_t3",
+            "microwave",
+            "foul_merchant"
+          ]
+        }
       ]
     }
   ]
