@@ -1860,7 +1860,22 @@ window.BTUI = (() => {
     const active = SaveManager.getActiveSlot();
     const allEmpty = slots.every(s => s.empty || !s.meta);
 
-    wrap.innerHTML = slots.map(s => {
+    let envWarnHtml = "";
+    if (typeof SaveManager.getStorageEnvironment === "function") {
+      const env = SaveManager.getStorageEnvironment();
+      if (env.isInAppBrowser) {
+        envWarnHtml = `
+          <div class="save-slot-card bt-env-warn-banner" style="background:#FFF4E5;border:2px solid #D97706;color:#7C2D12;padding:10px 12px;margin-bottom:8px;font-size:12.5px;line-height:1.45;border-radius:10px;">
+            <strong>⚠️ 偵測到 ${env.inAppName} 內建瀏覽器</strong>：關閉視窗後存檔極易被系統清空！強烈建議點右上角改用 <strong>Safari / Chrome</strong> 開啟，或定期點擊 📤 匯出存檔備份。
+          </div>`;
+      } else if (!env.canUseLocalStorage) {
+        envWarnHtml = `
+          <div class="save-slot-card bt-env-warn-banner" style="background:#FEF2F2;border:2px solid #DC2626;color:#7F1D1D;padding:10px 12px;margin-bottom:8px;font-size:12.5px;line-height:1.45;border-radius:10px;">
+            <strong>⚠️ 偵測到無痕模式或瀏覽器封鎖本機儲存</strong>：關閉視窗將無法保留進度，請改用一般瀏覽模式或點擊 📤 匯出備份。
+          </div>`;
+      }
+    }
+    wrap.innerHTML = envWarnHtml + slots.map(s => {
       const isAct = s.slot === active;
       if (s.empty || !s.meta) {
         if (allEmpty && s.slot === 1) {

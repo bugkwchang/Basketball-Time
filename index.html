@@ -1611,7 +1611,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=3.0.4"></script>
+  <script src="./ui-refactor.js?v=3.1.4"></script>
   <script src="./js/match-v3-vfx.js?v=3.1.3"></script>
   <script src="./js/match-v3-qte.js?v=3.1.3"></script>
   <script src="./js/match-v3-director.js?v=3.1.3"></script>
@@ -2052,17 +2052,20 @@
       clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("show"), 2100);
     }
 
-    // ---------- 1. INDEXEDDB PERSISTENCE MANAGER ----------
+    // ---------- 1. INDEXEDDB PERSISTENCE MANAGER (v3.1.4 Hardened) ----------
     const SaveManager = (() => {
       const DB_NAME = "BasketballTimeDB";
       const STORE = "saves";
       const SLOT_PREF_KEY = "bt_active_slot_v1";
       const SLOT_COUNT = 3;
+      const IDB_OPEN_TIMEOUT_MS = 2500;
       let dbPromise = null;
       let activeSlot = 1;
       const _tabId = "tab_" + Math.random().toString(36).slice(2, 10);
       let _conflictLocked = false;
       let _syncCh = null;
+      let _saveQueue = Promise.resolve();
+      let _persistedResult = null;
       try {
         if (typeof BroadcastChannel !== "undefined") {
           _syncCh = new BroadcastChannel("bt_save_sync_v1");
@@ -2070,7 +2073,7 @@
             const d = ev && ev.data;
             if (d && d.type === "SAVED" && d.tabId !== _tabId && Number(d.slot) === Number(activeSlot)) {
               _conflictLocked = true;
-              if (typeof showToast === "function") showToast("⚠️ 另一分頁已更新存檔，本頁已鎖定寫入以防覆蓋，請重新整理！");
+              if (typeof showToast === "function") showToast("⚠️ 另一分頁已更新存檔，本頁已鎖定自動寫入以防覆蓋，請重新整理或手動存檔選擇覆蓋！");
             }
           };
         }
@@ -2081,22 +2084,201 @@
       } catch (_) {}
 
       const slotKey = (slot) => `career_slot_${Math.max(1, Math.min(SLOT_COUNT, Number(slot) || activeSlot))}`;
+      const mirrorKey = (slot) => `bt_save_mirror_slot_${Math.max(1, Math.min(SLOT_COUNT, Number(slot) || activeSlot))}`;
+      const isValidCareerState = (st) => Boolean(st && st.player && st.player.stats && Array.isArray(st.standings) && Array.isArray(st.schedule));
 
-      function openDB() {
+      function resetDBCache(dbObj = null) {
+        if (dbObj) {
+          try { dbObj.close(); } catch (_) {}
+        }
+        dbPromise = null;
+      }
+
+      function openDB(forceReset = false) {
+        if (forceReset) dbPromise = null;
         if (dbPromise) return dbPromise;
         dbPromise = new Promise((resolve) => {
+          let settled = false;
+          const finish = (val, keepCache = true) => {
+            if (settled) return;
+            settled = true;
+            if (!keepCache || !val) dbPromise = null;
+            resolve(val);
+          };
+          const timer = setTimeout(() => finish(null, false), IDB_OPEN_TIMEOUT_MS);
           try {
-            if (!window.indexedDB) { resolve(null); return; }
+            if (!window.indexedDB) { clearTimeout(timer); finish(null, false); return; }
             const req = indexedDB.open(DB_NAME, 1);
             req.onupgradeneeded = (e) => {
               const db = e.target.result;
               if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
             };
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => resolve(null);
-          } catch (_) { resolve(null); }
+            req.onsuccess = () => {
+              clearTimeout(timer);
+              const db = req.result;
+              try {
+                db.onclose = () => { dbPromise = null; };
+                db.onversionchange = () => { resetDBCache(db); };
+              } catch (_) {}
+              finish(db, true);
+            };
+            req.onerror = () => { clearTimeout(timer); finish(null, false); };
+            req.onblocked = () => { clearTimeout(timer); finish(null, false); };
+          } catch (_) {
+            clearTimeout(timer);
+            finish(null, false);
+          }
         });
         return dbPromise;
+      }
+
+      async function idbPutWithRetry(key, val) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const db = await openDB(attempt > 0);
+          if (!db) continue;
+          const ok = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE, "readwrite");
+              tx.objectStore(STORE).put(val, key);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+              tx.onabort = () => resolve(false);
+            } catch (_) {
+              resetDBCache(db);
+              resolve(false);
+            }
+          });
+          if (ok) return true;
+          resetDBCache(db);
+        }
+        return false;
+      }
+
+      async function idbGetWithRetry(key) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const db = await openDB(attempt > 0);
+          if (!db) continue;
+          const res = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE, "readonly");
+              const req = tx.objectStore(STORE).get(key);
+              req.onsuccess = () => resolve({ ok: true, val: req.result || null });
+              req.onerror = () => resolve({ ok: false, val: null });
+            } catch (_) {
+              resetDBCache(db);
+              resolve({ ok: false, val: null });
+            }
+          });
+          if (res.ok) return res.val;
+          resetDBCache(db);
+        }
+        return null;
+      }
+
+      async function idbDeleteWithRetry(key) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const db = await openDB(attempt > 0);
+          if (!db) continue;
+          const ok = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE, "readwrite");
+              tx.objectStore(STORE).delete(key);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+              tx.onabort = () => resolve(false);
+            } catch (_) {
+              resetDBCache(db);
+              resolve(false);
+            }
+          });
+          if (ok) return true;
+          resetDBCache(db);
+        }
+        return false;
+      }
+
+      // 精簡 localStorage 鏡像：保留完整進度與最近 4 場詳細 BoxScore，裁切過舊場次冗餘 BoxScore 以防 3 槽滿載爆 5MB 配額
+      function buildCompactMirror(cleanCopy) {
+        if (!cleanCopy || !Array.isArray(cleanCopy.schedule)) return cleanCopy;
+        const playedIndices = [];
+        for (let i = 0; i < cleanCopy.schedule.length; i++) {
+          if (cleanCopy.schedule[i] && cleanCopy.schedule[i].played && cleanCopy.schedule[i].boxScore) {
+            playedIndices.push(i);
+          }
+        }
+        if (playedIndices.length <= 4) return cleanCopy;
+        const keepSet = new Set(playedIndices.slice(-4));
+        const slim = Object.assign({}, cleanCopy);
+        slim.schedule = cleanCopy.schedule.map((g, idx) => {
+          if (!g || !g.boxScore || keepSet.has(idx)) return g;
+          const copyG = Object.assign({}, g);
+          delete copyG.boxScore;
+          return copyG;
+        });
+        return slim;
+      }
+
+      function writeLocalMirror(targetSlot, cleanCopy) {
+        try {
+          const slim = buildCompactMirror(cleanCopy);
+          localStorage.setItem(mirrorKey(targetSlot), JSON.stringify(slim));
+          return true;
+        } catch (_) {
+          // 若配額緊繃，嘗試再移除全部 schedule.boxScore 重試一次鏡像備援
+          try {
+            const ultraSlim = Object.assign({}, cleanCopy);
+            if (Array.isArray(cleanCopy.schedule)) {
+              ultraSlim.schedule = cleanCopy.schedule.map((g) => {
+                if (!g || !g.boxScore) return g;
+                const copyG = Object.assign({}, g);
+                delete copyG.boxScore;
+                return copyG;
+              });
+            }
+            localStorage.setItem(mirrorKey(targetSlot), JSON.stringify(ultraSlim));
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+      }
+
+      function getStorageEnvironment() {
+        const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+        let inAppName = "";
+        if (/Barcelona/i.test(ua)) inAppName = "Threads";
+        else if (/Instagram/i.test(ua)) inAppName = "Instagram";
+        else if (/FBAN|FBAV/i.test(ua)) inAppName = "Facebook";
+        else if (/Line\//i.test(ua)) inAppName = "LINE";
+        else if (/MicroMessenger/i.test(ua)) inAppName = "WeChat";
+        else if (/BytedanceWebview|Musical_ly|TikTok/i.test(ua)) inAppName = "TikTok";
+        else if (/Twitter/i.test(ua)) inAppName = "X (Twitter)";
+        let canUseLocalStorage = false;
+        try {
+          const probe = "__bt_probe_v1__";
+          localStorage.setItem(probe, "1");
+          canUseLocalStorage = (localStorage.getItem(probe) === "1");
+          localStorage.removeItem(probe);
+        } catch (_) {
+          canUseLocalStorage = false;
+        }
+        return {
+          isInAppBrowser: Boolean(inAppName),
+          inAppName,
+          canUseLocalStorage,
+          hasIndexedDB: Boolean(typeof window !== "undefined" && window.indexedDB),
+          persisted: _persistedResult
+        };
+      }
+
+      async function requestPersistentStorage() {
+        try {
+          if (navigator.storage && typeof navigator.storage.persist === "function") {
+            _persistedResult = await navigator.storage.persist();
+            return _persistedResult;
+          }
+        } catch (_) {}
+        return null;
       }
 
       function buildMeta(stateObj, slot) {
@@ -2124,8 +2306,27 @@
         };
       }
 
-      const mirrorKey = (slot) => `bt_save_mirror_slot_${Math.max(1, Math.min(SLOT_COUNT, Number(slot) || activeSlot))}`;
-      const isValidCareerState = (st) => Boolean(st && st.player && st.player.stats && Array.isArray(st.standings) && Array.isArray(st.schedule));
+      async function _loadRaw(targetSlot) {
+        const idbData = await idbGetWithRetry(slotKey(targetSlot));
+        let lsData = null;
+        try {
+          const raw = localStorage.getItem(mirrorKey(targetSlot));
+          if (raw) lsData = JSON.parse(raw);
+        } catch (_) {}
+
+        const idbOk = isValidCareerState(idbData);
+        const lsOk = isValidCareerState(lsData);
+        if (idbOk && lsOk) {
+          return (Number(lsData._savedAt || 0) > Number(idbData._savedAt || 0)) ? lsData : idbData;
+        }
+        return idbOk ? idbData : (lsOk ? lsData : null);
+      }
+
+      function _enqueue(taskFn) {
+        const next = _saveQueue.then(taskFn, taskFn);
+        _saveQueue = next.catch(() => {});
+        return next;
+      }
 
       return {
         SLOT_COUNT,
@@ -2137,67 +2338,78 @@
           return activeSlot;
         },
         isConflictLocked() { return _conflictLocked; },
+        clearConflictLock() { _conflictLocked = false; },
         _simulateExternalTabSave(slotNum) {
           if (Number(slotNum) === Number(activeSlot)) _conflictLocked = true;
         },
-        async save(stateObj, slot = null) {
-          if (_conflictLocked) return false;
-          // 防護：絕不把尚未完成創角的空狀態（player === null）寫入存檔槽覆蓋既有進度！
-          if (!isValidCareerState(stateObj)) return false;
+        getStorageEnvironment,
+        requestPersistentStorage,
+        flushSyncMirror(stateObj, slot = null) {
+          if (_conflictLocked || !isValidCareerState(stateObj)) return false;
           const targetSlot = slot ? Math.max(1, Math.min(SLOT_COUNT, Number(slot))) : activeSlot;
-          let cleanCopy;
           try {
             stateObj._savedAt = Date.now();
-            cleanCopy = JSON.parse(JSON.stringify(stateObj));
+            const cleanCopy = JSON.parse(JSON.stringify(stateObj));
+            return writeLocalMirror(targetSlot, cleanCopy);
           } catch (_) {
             return false;
           }
-          // 雙重備援：同步寫入 localStorage 備份（避免私密瀏覽或 IndexedDB 異常掉檔）
-          let lsOk = false;
-          try {
-            localStorage.setItem(mirrorKey(targetSlot), JSON.stringify(cleanCopy));
-            try { if (_syncCh) _syncCh.postMessage({ type: "SAVED", slot: targetSlot, ts: stateObj._savedAt, tabId: _tabId }); } catch (_) {}
-            lsOk = true;
-          } catch (_) {}
-
-          const db = await openDB();
-          if (!db) return lsOk;
-          return new Promise((resolve) => {
+        },
+        async saveDetailed(stateObj, slot = null, opts = {}) {
+          return _enqueue(async () => {
+            const targetSlot = slot ? Math.max(1, Math.min(SLOT_COUNT, Number(slot))) : activeSlot;
+            if (_conflictLocked) {
+              if (opts && opts.forceOverride) {
+                _conflictLocked = false;
+              } else {
+                return { ok: false, idbOk: false, lsOk: false, verified: false, reason: "CONFLICT_LOCKED", slot: targetSlot };
+              }
+            }
+            // 防護：絕不把尚未完成創角的空狀態（player === null）寫入存檔槽覆蓋既有進度！
+            if (!isValidCareerState(stateObj)) {
+              return { ok: false, idbOk: false, lsOk: false, verified: false, reason: "INVALID_STATE", slot: targetSlot };
+            }
+            let cleanCopy;
+            let rawBytes = 0;
             try {
-              const tx = db.transaction(STORE, "readwrite");
-              tx.objectStore(STORE).put(cleanCopy, slotKey(targetSlot));
-              tx.oncomplete = () => resolve(true);
-              tx.onerror = () => resolve(lsOk);
-              tx.onabort = () => resolve(lsOk);
-            } catch (_) { resolve(lsOk); }
+              stateObj._savedAt = Date.now();
+              const rawStr = JSON.stringify(stateObj);
+              rawBytes = rawStr.length;
+              cleanCopy = JSON.parse(rawStr);
+            } catch (_) {
+              return { ok: false, idbOk: false, lsOk: false, verified: false, reason: "SERIALIZE_ERROR", slot: targetSlot };
+            }
+
+            // 雙重備援：先寫入精簡 localStorage 鏡像，再寫入完整 IndexedDB（含自動重連重試）
+            const lsOk = writeLocalMirror(targetSlot, cleanCopy);
+            const idbOk = await idbPutWithRetry(slotKey(targetSlot), cleanCopy);
+            const ok = Boolean(idbOk || lsOk);
+            if (ok) {
+              try { if (_syncCh) _syncCh.postMessage({ type: "SAVED", slot: targetSlot, ts: stateObj._savedAt, tabId: _tabId }); } catch (_) {}
+            }
+
+            let verified = ok;
+            let reason = ok ? "OK" : "STORAGE_UNAVAILABLE";
+            if (ok && opts && opts.verify) {
+              const readBack = await _loadRaw(targetSlot);
+              verified = Boolean(
+                readBack
+                && Number(readBack._savedAt || 0) >= Number(stateObj._savedAt || 0)
+                && readBack.leagueId === stateObj.leagueId
+                && Number(readBack.careerYear || 0) === Number(stateObj.careerYear || 0)
+              );
+              if (!verified) reason = "VERIFY_MISMATCH";
+            }
+            return { ok: ok && verified, idbOk, lsOk, verified, reason, bytes: rawBytes, slot: targetSlot };
           });
+        },
+        async save(stateObj, slot = null, opts = {}) {
+          const res = await this.saveDetailed(stateObj, slot, opts);
+          return Boolean(res && res.ok);
         },
         async load(slot = null) {
           const targetSlot = slot ? Math.max(1, Math.min(SLOT_COUNT, Number(slot))) : activeSlot;
-          let idbData = null;
-          const db = await openDB();
-          if (db) {
-            idbData = await new Promise((resolve) => {
-              try {
-                const tx = db.transaction(STORE, "readonly");
-                const req = tx.objectStore(STORE).get(slotKey(targetSlot));
-                req.onsuccess = () => resolve(req.result || null);
-                req.onerror = () => resolve(null);
-              } catch (_) { resolve(null); }
-            });
-          }
-          let lsData = null;
-          try {
-            const raw = localStorage.getItem(mirrorKey(targetSlot));
-            if (raw) lsData = JSON.parse(raw);
-          } catch (_) {}
-
-          const idbOk = isValidCareerState(idbData);
-          const lsOk = isValidCareerState(lsData);
-          if (idbOk && lsOk) {
-            return (Number(lsData._savedAt || 0) > Number(idbData._savedAt || 0)) ? lsData : idbData;
-          }
-          return idbOk ? idbData : (lsOk ? lsData : null);
+          return _loadRaw(targetSlot);
         },
         async listSlots() {
           const out = [];
@@ -2209,20 +2421,13 @@
           return out;
         },
         async clear(slot = null) {
-          const targetSlot = slot ? Math.max(1, Math.min(SLOT_COUNT, Number(slot))) : activeSlot;
-          try {
-            localStorage.removeItem(mirrorKey(targetSlot));
-            localStorage.removeItem(`bt_match_checkpoint_slot_${targetSlot}`);
-          } catch (_) {}
-          const db = await openDB();
-          if (!db) return true;
-          return new Promise((resolve) => {
+          return _enqueue(async () => {
+            const targetSlot = slot ? Math.max(1, Math.min(SLOT_COUNT, Number(slot))) : activeSlot;
             try {
-              const tx = db.transaction(STORE, "readwrite");
-              tx.objectStore(STORE).delete(slotKey(targetSlot));
-              tx.oncomplete = () => resolve(true);
-              tx.onerror = () => resolve(false);
-            } catch (_) { resolve(false); }
+              localStorage.removeItem(mirrorKey(targetSlot));
+              localStorage.removeItem(`bt_match_checkpoint_slot_${targetSlot}`);
+            } catch (_) {}
+            return idbDeleteWithRetry(slotKey(targetSlot));
           });
         },
         async exportSlotJson(slot = null) {
@@ -2236,7 +2441,8 @@
           if (!isValidCareerState(candidate)) {
             throw new Error("檔案格式不符，請確認為《籃球時光》匯出的存檔備份");
           }
-          await this.save(candidate, slot);
+          const res = await this.saveDetailed(candidate, slot, { verify: true, forceOverride: true });
+          if (!res.ok) throw new Error("瀏覽器儲存空間寫入失敗，無法還原存檔");
           return candidate;
         }
       };
@@ -12199,11 +12405,37 @@
       });
 
       document.getElementById("btnSaveDB").addEventListener("click", async () => {
-        const ok = await SaveManager.save(Season);
-        showToast(ok ? "💾 已成功寫入 IndexedDB 存檔！" : "存檔完成（記憶體模式）");
+        let forceOverride = false;
+        if (SaveManager.isConflictLocked()) {
+          const go = window.confirm("⚠️ 偵測到另一個分頁曾更新此存檔槽，繼續存檔將以目前畫面覆蓋該槽位。\n\n確定要強制覆蓋存檔嗎？（建議先按取消並重新整理）");
+          if (!go) {
+            showToast("已取消覆蓋，建議重新整理以讀取最新存檔");
+            return;
+          }
+          forceOverride = true;
+        }
+        const res = await SaveManager.saveDetailed(Season, null, { verify: true, forceOverride });
+        if (res && res.ok && res.verified) {
+          const modeTxt = (res.idbOk && res.lsOk) ? "雙重備援" : (res.idbOk ? "IndexedDB" : "本機備援");
+          showToast(`💾 存檔槽 ${res.slot} 已寫入並驗證完成！（${modeTxt}）`);
+        } else {
+          const reasonMap = {
+            CONFLICT_LOCKED: "多分頁鎖定",
+            INVALID_STATE: "尚未建立有效生涯",
+            SERIALIZE_ERROR: "資料序列化異常",
+            STORAGE_UNAVAILABLE: "瀏覽器封鎖或空間不足",
+            VERIFY_MISMATCH: "讀回驗證不一致"
+          };
+          const why = reasonMap[(res && res.reason) || ""] || "儲存空間異常";
+          showToast(`⚠️ 存檔失敗（${why}）！關閉視窗將遺失進度，請立即回標題頁點擊 📤 匯出備份！`);
+        }
       });
 
       document.getElementById("btnResetCareer").addEventListener("click", async () => {
+        const slotNum = SaveManager.getActiveSlot();
+        if (!window.confirm(`確定要清除【存檔槽 ${slotNum}】並重新建立新秀生涯嗎？\n此操作無法復原（建議先回標題頁點擊 📤 匯出備份）。`)) {
+          return;
+        }
         clearMatchCheckpoint();
         await SaveManager.clear();
         createNewCareer("hs_nationals", [], 1, null);
@@ -12382,13 +12614,15 @@
           }).observe(stageShell);
         }
       }
-      // 比賽中切換分頁、鎖屏或重整時立即保存中斷點，並於未完賽時提醒防誤觸
+      // 切換分頁、鎖屏或關閉前：大廳即時同步鏡像備援，比賽中則保存中斷點
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden" && Match.phase !== "IDLE" && Match.phase !== "ENDED") {
-          saveMatchCheckpoint(true);
+        if (document.visibilityState === "hidden") {
+          if (typeof Season !== "undefined" && Season && Season.player) SaveManager.flushSyncMirror(Season);
+          if (Match.phase !== "IDLE" && Match.phase !== "ENDED") saveMatchCheckpoint(true);
         }
       });
       window.addEventListener("pagehide", () => {
+        if (typeof Season !== "undefined" && Season && Season.player) SaveManager.flushSyncMirror(Season);
         if (Match.phase !== "IDLE" && Match.phase !== "ENDED") saveMatchCheckpoint(true);
       });
       window.addEventListener("beforeunload", (e) => {
@@ -12438,6 +12672,7 @@
       // Cut-in & splash images load lazily on demand (Runtime Cache)
 
       buildWoodTexture();
+      if (SaveManager.requestPersistentStorage) SaveManager.requestPersistentStorage();
       const allSlots = await SaveManager.listSlots();
       let saved = await SaveManager.load(SaveManager.getActiveSlot());
       if (!(saved && saved.schedule && saved.standings && saved.player)) {
@@ -12500,7 +12735,13 @@
       if (_pl.heightCm !== undefined) _pl.heightCm = _clampNum(_pl.heightCm, 160, 230, 185);
       if (Array.isArray(targetSeason.userRoster)) targetSeason.userRoster.forEach(r => r && _clampStatsObj(r.stats));
       if (targetSeason.leagueRosters && typeof targetSeason.leagueRosters === "object") {
-        Object.values(targetSeason.leagueRosters).forEach(arr => Array.isArray(arr) && arr.forEach(r => r && _clampStatsObj(r.stats)));
+        Object.values(targetSeason.leagueRosters).forEach(lgVal => {
+          if (Array.isArray(lgVal)) {
+            lgVal.forEach(r => r && _clampStatsObj(r.stats));
+          } else if (lgVal && typeof lgVal === "object") {
+            Object.values(lgVal).forEach(teamArr => Array.isArray(teamArr) && teamArr.forEach(r => r && _clampStatsObj(r.stats)));
+          }
+        });
       }
       if (!targetSeason.seasonTotals || typeof targetSeason.seasonTotals !== "object") {
         targetSeason.seasonTotals = { gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, mvps: 0 };

@@ -1,10 +1,10 @@
 /* 籃球時光 Offline Service Worker (PWA V3.0.5 — Modular 3-File Engine + 18x8-Frame 144-Frame Library) */
-const CACHE_NAME = "bt-cache-v3.1.3";
+const CACHE_NAME = "bt-cache-v3.1.4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./ui-refactor.css?v=3.0.4",
-  "./ui-refactor.js?v=3.0.4",
+  "./ui-refactor.js?v=3.1.4",
   "./intro-papercraft.js?v=3.0.4",
   "./js/match-v3-vfx.js?v=3.1.3",
   "./js/match-v3-qte.js?v=3.1.3",
