@@ -173,6 +173,7 @@ window.BTUI = (() => {
     if (!wrap) return;
     const isFull = forceVal !== null ? Boolean(forceVal) : !wrap.classList.contains("bs-full-mode");
     wrap.classList.toggle("bs-full-mode", isFull);
+    wrap.style.touchAction = isFull ? "pan-x pan-y" : "";
     if (btn) {
       btn.textContent = isFull ? "📱 切換精簡 6 欄" : "📊 展開詳盡 16 欄";
       btn.className = `manga-btn ${isFull ? "gold" : ""}`;
@@ -326,7 +327,7 @@ window.BTUI = (() => {
     `;
 
     const focusBox = document.getElementById("ldsFocusBox");
-    const f = getActiveCoachFocus();
+    const f = match._legendsCupMode ? null : getActiveCoachFocus();
     if (focusBox) {
       if (f) {
         const opt = COACH_FOCUS_OPTIONS.find(x => x.id === f.id);
@@ -348,7 +349,10 @@ window.BTUI = (() => {
     }
 
     const fullBtn = document.getElementById("btnLiveOpenFullBox");
-    if (fullBtn) fullBtn.style.display = "inline-flex";
+    if (fullBtn) {
+      fullBtn.style.display = "inline-flex";
+      fullBtn.textContent = match._legendsCupMode ? "📋 查看雙方完整 Box Score" : "📋 查看雙方 12 人完整 Box Score";
+    }
     // Top-right circular X (#btnCloseLiveDetailStats) keeps fixed "✕" glyph
     modal.classList.remove("hidden");
   }
@@ -378,14 +382,48 @@ window.BTUI = (() => {
     const bsStillOpen = bsModal && !bsModal.classList.contains("hidden");
     if (match && !bsStillOpen && match.phase === "PAUSED_MENU") {
       match.phase = sanitizeResumePhase(phaseBeforeLiveDetail);
+      if (typeof window._btSyncLastMs === "function") window._btSyncLastMs();
     }
     phaseBeforeLiveDetail = null;
   }
 
   /* -------------------- LEAGUE BENCHMARK COMPUTATION -------------------- */
   function computeLeagueBenchmarks() {
+    const match = getMatch();
     const season = getSeason();
     const db = getDB();
+    if (match && match._legendsCupMode && Array.isArray(match.homeTeam) && match.homeTeam.length) {
+      const allPlayers = [...match.homeTeam, ...(match.awayTeam || [])].map(pl => ({
+        name: pl.name,
+        ovr: pl.ovr || 85,
+        pos: pl.pos || "SG",
+        heightCm: pl.heightCm || 195,
+        isUser: Boolean(pl.isUser),
+        stats: pl.stats || null
+      }));
+      const totalPlayers = Math.max(1, allPlayers.length);
+      const playerAvgOvr = Math.round(allPlayers.reduce((s, x) => s + x.ovr, 0) / totalPlayers);
+      const sortedAll = [...allPlayers].sort((a, b) => b.ovr - a.ovr);
+      const getOverallRank = (val) => 1 + sortedAll.filter(x => x.ovr > val).length;
+      const getPosRank = (val, posCode) => {
+        const pool = allPlayers.filter(x => x.pos === posCode);
+        return { rank: 1 + pool.filter(x => x.ovr > val).length, total: Math.max(1, pool.length) };
+      };
+      const uObj = match.userPlayer || allPlayers[0];
+      const userOvr = (uObj && uObj.ovr) || 85;
+      const userPos = (uObj && uObj.pos) || "SG";
+      const upr = getPosRank(userOvr, userPos);
+      return {
+        leagueName: "經典傳奇盃",
+        userOvr, playerAvgOvr, playerOvrDiff: userOvr - playerAvgOvr,
+        playerOvrRank: getOverallRank(userOvr), totalPlayers,
+        allPlayersSorted: sortedAll, getOverallRank, getPosRank,
+        userPos, posRank: upr.rank, posTotal: upr.total, posAvgHeight: 196,
+        userTeamOvr: playerAvgOvr, teamAvgOvr: playerAvgOvr, teamOvrDiff: 0,
+        teamOvrRank: 1, teamCount: 8, standingRank: 1,
+        statAvgs: {}, avgBase: { ppg: 18.0, rpg: 6.5, apg: 4.5, spg: 1.4, bpg: 1.0 }
+      };
+    }
     if (!season || !db || !db.leagues) return null;
     const league = db.leagues.leagues.find(l => l.id === season.leagueId) || db.leagues.leagues[0];
     const pObj = season.player;
@@ -3876,8 +3914,10 @@ window.BTUI = (() => {
           if (isModalBackdrop) break;
           const cs = typeof window.getComputedStyle === "function" ? window.getComputedStyle(node) : null;
           const oy = cs ? cs.overflowY : "";
-          const isScrollableStyle = (oy === "auto" || oy === "scroll" || oy === "overlay");
-          if (isScrollableStyle && node.scrollHeight > node.clientHeight + 1) {
+          const ox = cs ? cs.overflowX : "";
+          const isScrollableY = (oy === "auto" || oy === "scroll" || oy === "overlay");
+          const isScrollableX = (ox === "auto" || ox === "scroll" || ox === "overlay");
+          if ((isScrollableY && node.scrollHeight > node.clientHeight + 1) || (isScrollableX && node.scrollWidth > node.clientWidth + 1)) {
             canScrollInside = true;
             break;
           }
