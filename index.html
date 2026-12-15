@@ -1612,9 +1612,9 @@
   </div>
 
   <script src="./ui-refactor.js?v=3.0.4"></script>
-  <script src="./js/match-v3-vfx.js?v=3.0.11"></script>
-  <script src="./js/match-v3-qte.js?v=3.0.11"></script>
-  <script src="./js/match-v3-director.js?v=3.0.11"></script>
+  <script src="./js/match-v3-vfx.js?v=3.1.0"></script>
+  <script src="./js/match-v3-qte.js?v=3.1.0"></script>
+  <script src="./js/match-v3-director.js?v=3.1.0"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -6312,15 +6312,23 @@
 
     const SoundFX = (() => {
       let ctx = null, muted = !GameSettings.get().sfx;
+      let reverbNode = null, wetGain = null, dryGain = null;
+      const decodedBuffers = {};
+      const decodingPromises = {};
+      const SFX_VER = "?v=3.1.0";
       const SFX_FILES = {
-        swish: "./assets/audio/sfx_swish.mp3",
-        dunk: "./assets/audio/sfx_dunk.mp3",
-        clank: "./assets/audio/sfx_clank.mp3",
-        squeak: "./assets/audio/sfx_squeak.mp3",
+        swish:   "./assets/audio/sfx_swish.mp3" + SFX_VER,
+        dunk:    "./assets/audio/sfx_dunk.mp3" + SFX_VER,
+        clank:   "./assets/audio/sfx_clank.mp3" + SFX_VER,
+        squeak:  "./assets/audio/sfx_squeak.mp3" + SFX_VER,
         whistle: "./assets/audio/sfx_whistle.mp3",
-        buzzer: "./assets/audio/sfx_buzzer.mp3",
-        cheer: "./assets/audio/sfx_cheer.mp3",
-        block: "./assets/audio/sfx_block.mp3"
+        buzzer:  "./assets/audio/sfx_buzzer.mp3",
+        cheer:   "./assets/audio/sfx_cheer.mp3",
+        block:   "./assets/audio/sfx_block.mp3" + SFX_VER,
+        dribble: "./assets/audio/sfx_dribble.mp3" + SFX_VER,
+        pass:    "./assets/audio/sfx_pass.mp3" + SFX_VER,
+        lock:    "./assets/audio/sfx_lock.mp3" + SFX_VER,
+        perfect: "./assets/audio/sfx_perfect.mp3" + SFX_VER
       };
       const sfxCache = {};
       for (const [k, url] of Object.entries(SFX_FILES)) {
@@ -6330,43 +6338,88 @@
         sfxCache[k] = a;
       }
 
-      const HUMANIZE_KEYS = new Set(["swish", "clank", "squeak", "block", "dunk"]);
+      const HUMANIZE_KEYS = new Set(["swish", "clank", "squeak", "block", "dunk", "dribble", "pass", "lock"]);
+      function ensure() {
+        if (muted) return null;
+        try {
+          if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+            // Build lightweight indoor gymnasium early-reflection impulse response
+            dryGain = ctx.createGain();
+            dryGain.gain.value = 0.86;
+            dryGain.connect(ctx.destination);
+            reverbNode = ctx.createConvolver();
+            const irLen = Math.floor(ctx.sampleRate * 0.28);
+            const irBuf = ctx.createBuffer(2, irLen, ctx.sampleRate);
+            for (let ch = 0; ch < 2; ch++) {
+              const d = irBuf.getChannelData(ch);
+              for (let i = 0; i < irLen; i++) {
+                const env = Math.exp(-i / (ctx.sampleRate * 0.075));
+                d[i] = (Math.random() * 2 - 1) * env * 0.42;
+              }
+            }
+            reverbNode.buffer = irBuf;
+            wetGain = ctx.createGain();
+            wetGain.gain.value = 0.16;
+            reverbNode.connect(wetGain);
+            wetGain.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          if (ctx.state !== "running") return null;
+          return ctx;
+        } catch (_) { return null; }
+      }
+
+      function warmBuffer(key) {
+        if (decodedBuffers[key] || decodingPromises[key] || !SFX_FILES[key]) return;
+        const c = ensure();
+        if (!c) return;
+        decodingPromises[key] = fetch(SFX_FILES[key])
+          .then(r => r.ok ? r.arrayBuffer() : null)
+          .then(ab => ab ? c.decodeAudioData(ab) : null)
+          .then(buf => { if (buf) decodedBuffers[key] = buf; })
+          .catch(() => {});
+      }
+
       function playMp3(key, vol = 0.72) {
         if (muted) return false;
+        const jitterVol = HUMANIZE_KEYS.has(key) ? (0.93 + Math.random() * 0.14) : 1.0;
+        const finalVol = Math.max(0.04, Math.min(1.0, vol * jitterVol));
+        const rate = HUMANIZE_KEYS.has(key) ? Number((0.94 + Math.random() * 0.13).toFixed(3)) : 1.0;
+        const c = ensure();
+        if (c && decodedBuffers[key]) {
+          try {
+            const src = c.createBufferSource();
+            src.buffer = decodedBuffers[key];
+            src.playbackRate.value = rate;
+            const g = c.createGain();
+            g.gain.value = finalVol;
+            src.connect(g);
+            g.connect(dryGain);
+            if (reverbNode) g.connect(reverbNode);
+            src.start(0);
+            return true;
+          } catch (_) {}
+        } else if (c) {
+          warmBuffer(key);
+        }
         try {
           const base = sfxCache[key];
           if (!base) return false;
           if (base._src && !base.getAttribute("src")) base.src = base._src;
           const inst = base.cloneNode(true);
-          const jitterVol = HUMANIZE_KEYS.has(key) ? (0.93 + Math.random() * 0.14) : 1.0;
-          inst.volume = Math.max(0.05, Math.min(1.0, vol * jitterVol));
-          if (HUMANIZE_KEYS.has(key) && "playbackRate" in inst) {
-            inst.playbackRate = Number((0.94 + Math.random() * 0.13).toFixed(3));
-          }
+          inst.volume = finalVol;
+          if (HUMANIZE_KEYS.has(key) && "playbackRate" in inst) inst.playbackRate = rate;
           const p = inst.play();
           if (p && typeof p.catch === "function") p.catch(() => {});
           return true;
         } catch (_) { return false; }
       }
 
-      function ensure() {
-        if (muted) return null;
-        try {
-          if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
-          if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); }
-          if (ctx.state === "suspended") ctx.resume().catch(() => {});
-          if (ctx.state !== "running") return null;
-          return ctx;
-        } catch (_) { return null; }
-      }
-      function tone(type, f1, f2, dur, gVal, delay = 0) {
-        const c = ensure(); if (!c) return;
-        const t = c.currentTime + delay, osc = c.createOscillator(), g = c.createGain();
-        osc.type = type; osc.frequency.setValueAtTime(f1, t); osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
-        g.gain.setValueAtTime(gVal, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        osc.connect(g); g.connect(c.destination); osc.start(t); osc.stop(t + dur);
-      }
-      return {
+      const api = {
         toggle() {
           muted = !muted;
           if (window.BTAudioEngine) window.BTAudioEngine.setEnabled(!muted && GameSettings.get().bgm !== false);
@@ -6374,26 +6427,33 @@
         },
         setMuted(val) { muted = Boolean(val); return muted; },
         isMuted() { return muted; },
-        tap() { tone("triangle", 520, 760, 0.045, 0.08); },
-        whistle() { if (!playMp3("whistle", 0.62)) tone("sine", 2650, 2780, 0.20, 0.08); },
-        buzzer() { if (!playMp3("buzzer", 0.68)) tone("sawtooth", 145, 138, 0.55, 0.15); },
-        swish() { playMp3("swish", 0.78); playMp3("cheer", 0.28); },
-        clank() { if (!playMp3("clank", 0.65)) tone("square", 220, 95, 0.13, 0.13); },
-        block() { playMp3("block", 0.80); playMp3("cheer", 0.35); },
-        squeak() { playMp3("squeak", 0.52); },
-        cheer() { playMp3("cheer", 0.42); },
-        dunk() { playMp3("dunk", 0.84); },
-        highlight() { playMp3("squeak", 0.48); tone("triangle", 380, 780, 0.12, 0.10); },
+        tap() { playMp3("lock", 0.54); },
+        perfect(vol = 0.64) { playMp3("perfect", vol); },
+        dribble(vol = 0.28) { playMp3("dribble", vol); },
+        pass(vol = 0.48) { playMp3("pass", vol); },
+        whistle() { playMp3("whistle", 0.62); },
+        buzzer() { playMp3("buzzer", 0.68); },
+        swish() { playMp3("swish", 0.80); playMp3("cheer", 0.30); },
+        swishQuiet(vol = 0.34) { playMp3("swish", vol); },
+        clank() { playMp3("clank", 0.68); },
+        clankQuiet(vol = 0.24) { playMp3("clank", vol); },
+        block() { playMp3("block", 0.82); playMp3("cheer", 0.34); },
+        squeak(vol = 0.46) { playMp3("squeak", vol); },
+        cheer(vol = 0.42) { playMp3("cheer", vol); },
+        dunk() { playMp3("dunk", 0.88); playMp3("cheer", 0.44); },
+        highlight() { playMp3("squeak", 0.44); playMp3("perfect", 0.56); },
         cutin(sfx) {
-          if (sfx === "RIM_SHATTER") { playMp3("dunk", 0.88); }
-          else if (sfx === "ZONE_IGNITE") { playMp3("cheer", 0.55); tone("sawtooth", 220, 880, 0.24, 0.12); }
-          else if (sfx === "SWISH_IMPACT") { playMp3("swish", 0.85); playMp3("cheer", 0.48); }
+          if (sfx === "RIM_SHATTER") { playMp3("dunk", 0.90); playMp3("cheer", 0.46); }
+          else if (sfx === "ZONE_IGNITE") { playMp3("perfect", 0.72); playMp3("cheer", 0.54); }
+          else if (sfx === "SWISH_IMPACT") { playMp3("swish", 0.86); playMp3("cheer", 0.48); }
           else if (sfx === "BLOCK_THUNDER") { playMp3("block", 0.88); playMp3("cheer", 0.48); }
-          else if (sfx === "NEG_CLANK") { playMp3("clank", 0.85); tone("sawtooth", 180, 95, 0.22, 0.10); }
-          else if (sfx === "NEG_WHISTLE") { playMp3("whistle", 0.82); tone("sawtooth", 210, 110, 0.18, 0.08); }
-          else { playMp3("dunk", 0.78); }
+          else if (sfx === "NEG_CLANK") { playMp3("clank", 0.84); }
+          else if (sfx === "NEG_WHISTLE") { playMp3("whistle", 0.82); }
+          else { playMp3("dunk", 0.80); }
         }
       };
+      if (typeof window !== "undefined") window.SoundFX = api;
+      return api;
     })();
 
     const ConditionEvaluator = {
@@ -7355,6 +7415,13 @@
         away5.forEach((p, i) => { p.tx = right ? (0.68 + (i % 3) * 0.08) : (0.24 + (i % 3) * 0.11 + (Math.random() - 0.5) * 0.06); p.ty = 0.16 + i * 0.17; });
         Match.ballHolder = right ? home5[Math.floor(Math.random() * home5.length)] : away5[Math.floor(Math.random() * away5.length)];
       }
+      const _cg = window.MatchV3Director && window.MatchV3Director.CourtGeo;
+      if (_cg) {
+        [...home5, ...away5].forEach(p => {
+          const cl = _cg.clampVisibleCourt(p.tx, p.ty);
+          p.tx = cl.x; p.ty = cl.y;
+        });
+      }
       if (scenarioId) { [...home5, ...away5].forEach(p => { if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) { p.x = p.tx; p.y = p.ty; } }); Match._bulletGlideT = 0.38; }
     }
 
@@ -7507,6 +7574,12 @@
           broadcast(Commentary.block(rimProtector.name, shooter.name));
         } else if (Math.random() < makeProb) {
           shooter.fgm += 1; if (is3) shooter.tpm += 1; shooter.pts += pts; addScore(right ? "HOME" : "AWAY", pts);
+          if (!Match.fastSimming && !skipHighlights && Match.phase === "PLAYING" && !Match.shotAnim) {
+            const _cg = window.MatchV3Director && window.MatchV3Director.CourtGeo;
+            const _sp = _cg ? _cg.getShotSpotForZone(shooter.x, shooter.y, shotZone, right) : { x: shooter.x, y: shooter.y };
+            shooter.tx = _sp.x; shooter.ty = _sp.y;
+            Match.bgShotAnim = { sx: _sp.x, sy: _sp.y, ex: right ? 0.91 : 0.09, ey: 0.44, t: 0, dur: 0.68, made: true, kind: shotZone === "PAINT" ? "layup" : "shot", actor: shooter };
+          }
           if (shooter.isUser) { Match.makeStreak += 1; Match.missStreak = 0; if (!Match.isZone && (Match.zoneUsedCount < 1 || Match.quarter >= 5)) Match.zoneGauge = Math.min(100, (Match.zoneGauge || 0) + 6); }
           let astN = null;
           if (Math.random() < 0.66) {
@@ -7525,6 +7598,12 @@
           if (!right && shooter.isRival && (is3 || Math.abs(Match.homeScore - Match.awayScore) <= 3)) { rivalBig = true; broadcast(Commentary.rivalBig(shooter.name, pts), true); }
           else broadcast(is3 ? Commentary.score3(shooter.name, astN) : Commentary.score2(shooter.name, astN));
         } else {
+          if (!Match.fastSimming && !skipHighlights && Match.phase === "PLAYING" && !Match.shotAnim) {
+            const _cg = window.MatchV3Director && window.MatchV3Director.CourtGeo;
+            const _sp = _cg ? _cg.getShotSpotForZone(shooter.x, shooter.y, shotZone, right) : { x: shooter.x, y: shooter.y };
+            shooter.tx = _sp.x; shooter.ty = _sp.y;
+            Match.bgShotAnim = { sx: _sp.x, sy: _sp.y, ex: right ? 0.91 : 0.09, ey: 0.44, t: 0, dur: 0.68, made: false, kind: shotZone === "PAINT" ? "layup" : "shot", actor: shooter };
+          }
           if (shooter.isUser) { Match.makeStreak = 0; Match.missStreak += 1; if (!Match.isZone) Match.zoneGauge = Math.max(0, (Match.zoneGauge || 0) - 5); }
           const offRebPow = off5.reduce((s, p) => s + (p.stats ? p.stats.rebound : 70) + ((p.heightCm || 188) - 180) * 0.8, 0);
           const defRebPow = def5.reduce((s, p) => s + (p.stats ? p.stats.rebound : 70) + ((p.heightCm || 188) - 180) * 0.8, 0);
@@ -8017,10 +8096,53 @@
       setDockMode("BULLET"); updateHUD();
     }
 
+    const QTE_SEEN_KEY = "bt_seen_qte_types_v1";
+    function getSeenQteTypes() {
+      try { return new Set(JSON.parse(localStorage.getItem(QTE_SEEN_KEY) || "[]")); } catch (_) { return new Set(); }
+    }
+    function markQteTypeSeen(qType) {
+      try {
+        const s = getSeenQteTypes();
+        s.add(qType);
+        localStorage.setItem(QTE_SEEN_KEY, JSON.stringify(Array.from(s)));
+      } catch (_) {}
+    }
+
     function chooseBulletCard(card) {
       if (window.Haptics) window.Haptics.tap();
       Match.selectedAction = card;
       if (card.id !== "act_zone_hidden") { Match.recentActionIds.push(card.id); if (Match.recentActionIds.length > 3) Match.recentActionIds.shift(); }
+      // Pre-Shot Tactical Glide: move shooter & defender into exact legal 2PT/3PT/PAINT spot matching chosen card!
+      const cg = window.MatchV3Director && window.MatchV3Director.CourtGeo;
+      const u = Match.userPlayer;
+      if (cg && u) {
+        if (card.side === "OFFENSE" && (card.zone === "THREE" || card.zone === "MID" || card.zone === "PAINT")) {
+          const isCorner = /底角|corner/i.test((card.name || "") + " " + (card.id || ""));
+          const isLogo = /logo|超遠/i.test((card.name || "") + " " + (card.id || ""));
+          const spot = cg.getShotSpotForZone(u.x, u.y, card.zone, true, { corner: isCorner, logo: isLogo });
+          u.tx = spot.x; u.ty = spot.y;
+          const awayOn = activeLineup(Match.awayTeam);
+          let def = null, bestD = 99;
+          for (const ap of awayOn) {
+            const dd = Math.hypot(ap.x - u.x, ap.y - u.y);
+            if (dd < bestD) { bestD = dd; def = ap; }
+          }
+          if (def) {
+            const ds = cg.clampVisibleCourt(spot.x + 0.055, spot.y);
+            def.tx = ds.x; def.ty = ds.y;
+          }
+          Match._preShotGlideT = 0.30;
+          SoundFX.squeak(0.32);
+        } else if (card.side === "DEFENSE" && Match.rivalPlayer) {
+          const r = Match.rivalPlayer;
+          const defZone = isDefThreeAction(card) ? "THREE" : (card.statType === "BLOCK" || card.statType === "BOXOUT_DREB" ? "PAINT" : "MID");
+          const rSpot = cg.getShotSpotForZone(r.x, r.y, defZone, false);
+          r.tx = rSpot.x; r.ty = rSpot.y;
+          const uSpot = cg.clampVisibleCourt(rSpot.x - 0.055, rSpot.y);
+          u.tx = uSpot.x; u.ty = uSpot.y;
+          Match._preShotGlideT = 0.28;
+        }
+      }
       startQTE();
     }
 
@@ -8045,6 +8167,7 @@
     function beginActiveQTE() {
       const q = Match.qte;
       if (!q || !q.awaitingStart) return;
+      markQteTypeSeen(q.type);
       q.awaitingStart = false;
       q.readyAt = performance.now() + 120;
       const btn = document.getElementById("btnQteAction");
@@ -8134,14 +8257,24 @@
         };
       }
 
-      // 統一進入「預備停頓說明」狀態，待玩家看完玩法並點擊後才開始計時／移動
-      Match.qte.awaitingStart = true; Match.qte._wMul = wMul;
-      Match.qte.readyAt = now + 180;
-      const guide = QTE_PREP_GUIDE[Match.qte.type] || { title: "🎯 動作判定", tip: "準備好後點擊開始！" };
-      document.getElementById("qteSub").textContent = `⏸ 預備中 · ${guide.title}`;
-      btn.style.display = "block";
-      btn.textContent = "▶ 準備好了！點擊球場或按此開始";
-      if (dirRow) dirRow.classList.remove("active");
+      // 首次遇到該 QTE 類型才進入「預備停頓說明」；之後選卡直接流暢進入 QTE！
+      Match.qte._wMul = wMul;
+      const seenTypes = getSeenQteTypes();
+      const needPrepTutorial = !seenTypes.has(Match.qte.type);
+      if (needPrepTutorial) {
+        Match.qte.awaitingStart = true;
+        Match.qte.readyAt = now + 180;
+        const guide = QTE_PREP_GUIDE[Match.qte.type] || { title: "🎯 動作判定", tip: "準備好後點擊開始！" };
+        document.getElementById("qteSub").textContent = `⏸ 首次教學 · ${guide.title}`;
+        btn.style.display = "block";
+        btn.textContent = "▶ 了解了！點擊球場或按此開始";
+        if (dirRow) dirRow.classList.remove("active");
+      } else {
+        Match.qte.awaitingStart = true;
+        beginActiveQTE();
+        // Brief anti-misclick buffer while Pre-Shot Glide finishes
+        Match.qte.readyAt = now + 220;
+      }
     }
 
     function handleQteDirection(dirIdx) {
@@ -8165,6 +8298,10 @@
       if (q.awaitingStart) { if (window.Haptics) window.Haptics.tap(); beginActiveQTE(); return; }
       if (window.Haptics) window.Haptics.tap();
       const showTimingFb = (txt, tone) => {
+        if (window.MatchV3VFX && window.MatchV3VFX.spawnQteVerdict && q && q._fxCenter) {
+          window.MatchV3VFX.spawnQteVerdict(q._fxCenter.x, q._fxCenter.y - 18, txt, tone);
+        }
+        if (tone === "perf" && SoundFX.perfect) SoundFX.perfect(0.55);
         const fb = document.getElementById("qteFeedbackPill");
         if (!fb) return;
         fb.textContent = txt;
@@ -8855,19 +8992,48 @@
       }
 
       const hoopX = card.side === "OFFENSE" ? 0.945 : 0.055;
+      const _cg = window.MatchV3Director && window.MatchV3Director.CourtGeo;
+      // Helper: defer scoreboard update & rim-contact SFX until the exact frame the ball touches rim/net!
+      const deferImpact = (fn) => {
+        if (Match.fastSimming) { fn(); return null; }
+        return () => { fn(); updateHUD(); };
+      };
       let splash = { art: "result_swish", head: "結果結算", sub: "", good: success };
 
       if (card.side === "OFFENSE") {
         if (card.statType === "ASSIST" || card.statType === "PASS") {
-          const mate = pickWeighted(home5.filter(p => !p.isUser), "ovr"); mate.fga += 1;
+          const mates = home5.filter(p => !p.isUser);
           const pts = card.pts || 2;
+          // Pick the teammate best matched to the assist zone (3PT shooter for +3, cutter/big for +2)
+          const mate = mates.reduce((best, cur) => {
+            if (!best) return cur;
+            const sc = (pl) => pts === 3
+              ? ((pl.stats && pl.stats.threePt) || pl.ovr || 70) + (pl.pos === "SG" || pl.pos === "SF" ? 14 : 0)
+              : ((pl.stats && pl.stats.inside) || pl.ovr || 70) + (pl.pos === "C" || pl.pos === "PF" ? 14 : 0) + (pl.x > 0.72 ? 10 : 0);
+            return sc(cur) > sc(best) ? cur : best;
+          }, mates[0]) || pickWeighted(mates, "ovr");
+          mate.fga += 1;
           if (success) {
-            mate.fgm += 1; if (pts === 3) { mate.tpa += 1; mate.tpm += 1; } mate.pts += pts; u.ast += 1; addScore("HOME", pts); SoundFX.swish();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: mate.x, ey: mate.y, t: 0, dur: 1.05, made: true, kind: "pass", pts, finishKind: (pts === 3 ? "shot" : "layup"), actor: u, targetActor: mate };
-            broadcast(`神來之筆！#${u.num} ${u.name} 施展【${card.name}】助攻 ${mate.name} 命中 ${pts} 分！`, true);
+            mate.fgm += 1; if (pts === 3) { mate.tpa += 1; mate.tpm += 1; } mate.pts += pts; u.ast += 1;
+            const isLobOrBig = (mate.pos === "C" || mate.pos === "PF") && (((mate.stats && mate.stats.vertical) || 70) >= 72 || /空接|扣/.test(card.name || ""));
+            const curZoneM = _cg ? _cg.getCourtZone(mate.x, mate.y, true) : "MID";
+            const finishKind = pts === 3 ? "shot" : (isLobOrBig ? "dunk" : (curZoneM === "MID" && Math.random() < 0.45 ? "shot" : "layup"));
+            const targetZone = pts === 3 ? "THREE" : (finishKind === "shot" ? "MID" : "PAINT");
+            const catchSpot = _cg ? _cg.getShotSpotForZone(mate.x, mate.y, targetZone, true) : { x: mate.x, y: mate.y };
+            const onRimImpact = deferImpact(() => {
+              addScore("HOME", pts);
+              if (finishKind === "dunk") SoundFX.dunk(); else SoundFX.swish();
+            });
+            Match.shotAnim = {
+              sx: u.x, sy: u.y, ex: catchSpot.x, ey: catchSpot.y,
+              rx0: mate.x, ry0: mate.y, catchX: catchSpot.x, catchY: catchSpot.y,
+              t: 0, dur: 1.42, made: true, kind: "pass", pts, finishKind,
+              actor: u, targetActor: mate, onRimImpact
+            };
+            broadcast(`神來之筆！#${u.num} ${u.name} 施展【${card.name}】助攻 ${mate.name} ${finishKind === "dunk" ? "空接暴扣" : (pts === 3 ? "接球飆進三分" : "切入得手")} +${pts} 分！`, true);
             splash = { art: "result_assist", head: `ASSIST! 妙傳助攻 +${pts}`, sub: `${mate.name} 接球得分 ｜ #${u.num} ${u.name} AST +1 (${grade})`, good: true };
           } else {
-            u.tov += 1; SoundFX.clank();
+            u.tov += 1;
             Match.shotAnim = { sx: u.x, sy: u.y, ex: Math.min(0.86, u.x + 0.14), ey: Math.max(0.22, Math.min(0.78, u.y + 0.08)), t: 0, dur: 0.78, made: false, blocked: true, kind: "pass", actor: u, oppActor: r };
             broadcast(`可惜！#${u.num} ${u.name} 傳球意圖被對方看穿，記一次失誤！`);
             splash = { art: "result_steal", head: `TURNOVER! 傳球被斷`, sub: `#${u.num} ${u.name} TOV +1 ｜ 球權轉換 (${grade})`, good: false };
@@ -8875,27 +9041,43 @@
         } else if (card.statType === "OREB_PUTBACK") {
           const _isPutbackDunk = isDunkAction(card);
           if (success) {
-            u.oreb += 1; u.fga += 1; u.fgm += 1; u.pts += 2; addScore("HOME", 2); SoundFX.swish();
-            if (_isPutbackDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); }
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isPutbackDunk ? 0.86 : 0.72, made: true, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r };
+            u.oreb += 1; u.fga += 1; u.fgm += 1; u.pts += 2;
+            const onRimImpact = deferImpact(() => {
+              addScore("HOME", 2);
+              if (_isPutbackDunk) SoundFX.dunk(); else SoundFX.swish();
+            });
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isPutbackDunk ? 0.90 : 0.76, made: true, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r, onRimImpact };
             broadcast(_isPutbackDunk ? `炸裂補扣！#${u.num} ${u.name} 凌空摘下前場板雙手暴扣得手！` : `熱血沸騰！#${u.num} ${u.name} 摘下前場板二次補籃得手！`, true);
             splash = { art: _isPutbackDunk ? "tomahawk_poster" : "result_rebound", head: _isPutbackDunk ? `PUTBACK DUNK! 凌空補扣 +2` : `OREB +2! 前場板補籃`, sub: `#${u.num} ${u.name} OREB +1 · PTS +2 (${grade})`, good: true };
           } else {
-            pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: 0.82, made: false, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r };
+            pickWeighted(away5, "rebW").dreb += 1;
+            const onRimImpact = deferImpact(() => { SoundFX.clank(); });
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: 0.82, made: false, kind: _isPutbackDunk ? "dunk" : "rebound", actor: u, oppActor: r, onRimImpact };
             broadcast(`禁區卡位太硬，對方搶先保護住防守籃板。`);
             splash = { art: "result_rebound", head: `BOXED OUT! 卡位失利`, sub: `對手保護住防守籃板 (${grade})`, good: false };
           }
         } else {
           u.fga += 1; if (card.pts === 3) u.tpa += 1;
+          // Ensure shooter's launch coordinates are strictly in the legal 2PT/3PT/PAINT zone!
+          if (_cg && (card.zone === "THREE" || card.zone === "MID" || card.zone === "PAINT")) {
+            const curZ = _cg.getCourtZone(u.x, u.y, true);
+            if (curZ !== card.zone) {
+              const fixSpot = _cg.getShotSpotForZone(u.x, u.y, card.zone, true);
+              u.x = fixSpot.x; u.y = fixSpot.y; u.tx = fixSpot.x; u.ty = fixSpot.y;
+            }
+          }
           const _isDunk = isDunkAction(card);
           const _offKind = card.zone === "PAINT" ? (_isDunk ? "dunk" : "layup") : "shot";
+          const _isFade = /後仰|撤步|fadeaway|stepback/i.test((card.name || "") + " " + (card.id || ""));
           if (success) {
-            u.fgm += 1; if (card.pts === 3) u.tpm += 1; u.pts += card.pts; addScore("HOME", card.pts); Match.makeStreak += 1; Match.missStreak = 0;
-            let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; addScore("HOME", 1); and1 = true; }
-            SoundFX.swish();
-            if (_isDunk && window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(9, 0.055, 0.24); }
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.92 : (_offKind === "layup" ? 0.88 : 0.86), made: true, kind: _offKind, zone: card.zone, pts: card.pts || 2, and1, actor: u, oppActor: r };
+            u.fgm += 1; if (card.pts === 3) u.tpm += 1; u.pts += card.pts; Match.makeStreak += 1; Match.missStreak = 0;
+            let and1 = false; if (card.statType === "AND1" && grade === "PERFECT") { u.fta += 1; u.ftm += 1; u.pts += 1; and1 = true; }
+            const totalAdd = (card.pts || 2) + (and1 ? 1 : 0);
+            const onRimImpact = deferImpact(() => {
+              addScore("HOME", totalAdd);
+              if (_isDunk) SoundFX.dunk(); else SoundFX.swish();
+            });
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.94 : (_offKind === "layup" ? 0.88 : 0.86), made: true, kind: _offKind, zone: card.zone, pts: card.pts || 2, and1, fadeaway: _isFade, actor: u, oppActor: r, onRimImpact };
             broadcast(and1 ? `全場炸裂！#${u.num} ${u.name} 施展【${card.name}】打成 2+1！` : (_isDunk ? `轟炸籃框！#${u.num} ${u.name} 施展【${card.name}】霸氣暴扣拿下 ${card.pts} 分！` : `進了！#${u.num} ${u.name} 施展【${card.name}】空心刷網拿下 ${card.pts} 分！`), true);
             splash = {
               art: _isDunk ? "tomahawk_poster" : "result_swish",
@@ -8917,8 +9099,9 @@
               });
             }
           } else {
-            Match.makeStreak = 0; Match.missStreak += 1; pickWeighted(away5, "rebW").dreb += 1; SoundFX.clank();
-            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.88 : 0.84, made: false, kind: _offKind, zone: card.zone, actor: u, oppActor: r };
+            Match.makeStreak = 0; Match.missStreak += 1; pickWeighted(away5, "rebW").dreb += 1;
+            const onRimImpact = deferImpact(() => { SoundFX.clank(); });
+            Match.shotAnim = { sx: u.x, sy: u.y, ex: hoopX, ey: 0.45, t: 0, dur: _isDunk ? 0.88 : 0.84, made: false, kind: _offKind, zone: card.zone, fadeaway: _isFade, actor: u, oppActor: r, onRimImpact };
             broadcast(_isDunk ? `扣飛了！#${u.num} ${u.name} 的【${card.name}】砸在籃框後沿彈出！` : `差一點！#${u.num} ${u.name} 的【${card.name}】彈框而出！`);
             splash = { art: "result_clank", head: _isDunk ? `RIM OUT! 扣籃砸框` : `CLANK! 彈框而出`, sub: `對手收下防守籃板 (${grade})`, good: false };
           }
@@ -8926,8 +9109,7 @@
       } else {
         if (success) {
           if (card.statType === "BLOCK") {
-            u.blk += 1; r.fga += 1; pickWeighted(home5, "rebW").dreb += 1; SoundFX.block();
-            if (window.MatchV3VFX) { window.MatchV3VFX.triggerImpact(7, 0.05, 0.20); }
+            u.blk += 1; r.fga += 1; pickWeighted(home5, "rebW").dreb += 1;
             Match.shotAnim = { sx: u.x, sy: u.y, ex: Math.min(0.45, r.x + 0.16), ey: Math.max(0.18, r.y - 0.14), t: 0, dur: 0.78, blocked: true, made: false, kind: "block", actor: u, oppActor: r };
             broadcast(`太誇張啦！#${u.num} ${u.name} 騰空釘板大帽封殺 ${r.name}！`, true);
             splash = { art: card.id === "def_close_swat3" ? "def_perimeter_contest" : "chasedown_reject", head: card.id === "def_close_swat3" ? `SWAT! 外線封阻` : `BLOCK! 釘板大帽`, sub: `#${u.num} ${u.name} BLK +1 ｜ 成功封殺 ${r.name} (${grade})`, good: true };
@@ -8945,8 +9127,9 @@
             const stealPts = card.pts || 0;
             u.stl += 1; r.tov += 1;
             if (stealPts >= 2) {
-              u.fga += 1; u.fgm += 1; u.pts += stealPts; addScore("HOME", stealPts); SoundFX.swish();
-              Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.945, ey: 0.46, t: 0, dur: 0.96, made: true, kind: "steal", pts: stealPts, actor: u, oppActor: r };
+              u.fga += 1; u.fgm += 1; u.pts += stealPts;
+              const onRimImpact = deferImpact(() => { addScore("HOME", stealPts); SoundFX.swish(); });
+              Match.shotAnim = { sx: u.x, sy: u.y, ex: 0.945, ey: 0.46, t: 0, dur: 1.02, made: true, kind: "steal", pts: stealPts, actor: u, oppActor: r, onRimImpact };
               broadcast(`閃電偷球！#${u.num} ${u.name} 斷球成功，一條龍反擊上籃得分！`, true);
               splash = { art: "result_steal", head: `STEAL! 偷球反擊 +${stealPts}`, sub: `#${u.num} ${u.name} STL +1 · PTS +${stealPts} (${grade})`, good: true };
             } else {
@@ -8984,8 +9167,16 @@
           }
         } else {
           const awayPts = isDefThreeAction(card) ? 3 : 2;
-          r.fga += 1; r.fgm += 1; if (awayPts === 3) { r.tpa += 1; r.tpm += 1; } r.pts += awayPts; addScore("AWAY", awayPts);
-          Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.90, made: true, kind: "opp_shot", pts: awayPts, actor: r, defActor: u };
+          if (_cg) {
+            const wantZ = awayPts === 3 ? "THREE" : "MID";
+            if (_cg.getCourtZone(r.x, r.y, false) !== wantZ) {
+              const rFix = _cg.getShotSpotForZone(r.x, r.y, wantZ, false);
+              r.x = rFix.x; r.y = rFix.y; r.tx = rFix.x; r.ty = rFix.y;
+            }
+          }
+          r.fga += 1; r.fgm += 1; if (awayPts === 3) { r.tpa += 1; r.tpm += 1; } r.pts += awayPts;
+          const onRimImpact = deferImpact(() => { addScore("AWAY", awayPts); SoundFX.swishQuiet(0.55); });
+          Match.shotAnim = { sx: r.x, sy: r.y, ex: 0.055, ey: 0.46, t: 0, dur: 0.90, made: true, kind: "opp_shot", pts: awayPts, actor: r, defActor: u, onRimImpact };
           const defFailFoulProb = (card.statType === "BLOCK" || card.statType === "CHARGE") ? 0.58 : (card.statType === "STEAL" ? 0.38 : 0.18);
           if (Math.random() < defFailFoulProb && u.pf < Match.league.foulOutLimit) {
             u.pf += 1;
@@ -9148,6 +9339,11 @@
       if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
       document.getElementById("boxScoreModal").classList.add("hidden");
       setDockMode("NONE");
+      if (Match.shotAnim && typeof Match.shotAnim.onRimImpact === "function" && !Match.shotAnim._rimImpactFired) {
+        Match.shotAnim._rimImpactFired = true;
+        Match.shotAnim.onRimImpact();
+      }
+      Match.shotAnim = null; Match.bgShotAnim = null;
       Match.activeScenario = null;
       Match.pendingPostCutIn = null;
       Match.resultSplash = null;
@@ -12098,12 +12294,15 @@
         const card = (document.getElementById("bulletCardGrid")._cards || [])[Number(btn.dataset.cardIdx)];
         if (card) chooseBulletCard(card);
       });
-      document.getElementById("btnQteAction").addEventListener("click", () => handleQteInput(null, null));
+      document.getElementById("btnQteAction").addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        handleQteInput(null, null);
+      });
       const qteDirRowEl = document.getElementById("qteDirRow");
       if (qteDirRowEl) {
-        qteDirRowEl.addEventListener("click", (e) => {
+        qteDirRowEl.addEventListener("pointerdown", (e) => {
           const b = e.target.closest("[data-qdir]");
-          if (b) handleQteDirection(Number(b.dataset.qdir));
+          if (b) { e.preventDefault(); handleQteDirection(Number(b.dataset.qdir)); }
         });
       }
       canvas.addEventListener("pointerdown", (e) => {
@@ -12113,7 +12312,7 @@
           const nx = r.width > 0 ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0.5;
           const ny = r.height > 0 ? Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) : 0.5;
           handleQteInput(nx, ny);
-        } else if (Match.phase === "RESULT_SPLASH") {
+        } else if (Match.phase === "RESULT_SPLASH" && Match.resultSplash && (performance.now() - (Match.resultSplash.startMs || 0)) >= 350) {
           Match.resultSplash = null; Match.phase = "PLAYING";
         }
       });
