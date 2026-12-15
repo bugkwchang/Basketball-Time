@@ -665,7 +665,7 @@
         <div class="title-hero-overlay"></div>
         <div class="title-hero-top">
           <span class="stamp title-ribbon">HIGH SCHOOL → PRO LEGEND</span>
-          <span class="title-ver-pill">V2.0</span>
+          <div style="display:flex; align-items:center; gap:6px;"><button type="button" id="btnLangToggleTitle" class="bt-lang-toggle" data-no-i18n="1" title="Switch Language">🌐 EN</button><span class="title-ver-pill">V2.0</span></div>
         </div>
         <div class="title-hero-content">
           <div class="title-logo-main">籃球時光</div>
@@ -1538,6 +1538,14 @@
         </div>
 
         <div class="set-block">
+          <div class="set-block-title" data-no-i18n="1">🌐 語言 / Language</div>
+          <div class="pace-seg-group" id="settingLangGroup">
+            <button type="button" class="pace-seg-btn active" id="btnSettingLangZh" data-no-i18n="1">繁體中文</button>
+            <button type="button" class="pace-seg-btn" id="btnSettingLangEn" data-no-i18n="1">English</button>
+          </div>
+        </div>
+
+        <div class="set-block">
           <div class="set-block-title">⚡ 比賽節奏速度</div>
           <div class="pace-seg-group" id="settingPaceGroup">
             <button type="button" class="pace-seg-btn active" data-pace="1">標準 1.0x</button>
@@ -1617,7 +1625,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=3.2.7"></script>
+  <script src="./ui-refactor.js?v=3.3.0"></script>
   <script src="./js/match-v3-vfx.js?v=3.1.3"></script>
   <script src="./js/match-v3-qte.js?v=3.1.3"></script>
   <script src="./js/match-v3-director.js?v=3.1.5"></script>
@@ -13094,7 +13102,8 @@
       bootGame();
     });
   </script>
-  <script src="./js/legends-leaderboard.js?v=3.2.7"></script>
-  <script src="./js/legends-cup.js?v=3.2.7"></script>
+  <script src="./js/bt-i18n.js?v=3.3.0"></script>
+  <script src="./js/legends-leaderboard.js?v=3.3.0"></script>
+  <script src="./js/legends-cup.js?v=3.3.0"></script>
 </body>
 </html>
