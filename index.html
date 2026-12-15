@@ -7356,7 +7356,7 @@
     }
 
 
-    // ---------- 經典傳奇盃：真實 5v5 比賽引擎橋接（不污染生涯存檔） ----------
+    // ---------- 經典傳奇盃：真實 5v5 比賽引擎橋接（保留完整球星 12 項屬性與專屬技能） ----------
     window.BTLaunchLegendsMatch = function (cfg) {
       if (!cfg) return;
       clearToast();
@@ -7366,7 +7366,6 @@
       const apModal = document.getElementById("apReminderModal"); if (apModal) apModal.classList.add("hidden");
       const _fsReset = document.getElementById("btnFastSim"); if (_fsReset) _fsReset.disabled = false;
 
-      // 保存目前生涯狀態與來源畫面，完賽後完整還原
       const prevActiveViews = Array.from(document.querySelectorAll(".view-section.active")).map(el => el.id);
       const prevPlayer = Season.player;
       const prevUserRoster = Season.userRoster;
@@ -7374,17 +7373,41 @@
       const prevLeagueId = Season.leagueId;
 
       const userClone = JSON.parse(JSON.stringify(cfg.userPlayerSnapshot.rawPlayer || cfg.userPlayerSnapshot));
+      const uStats = Object.assign({}, cfg.userPlayerSnapshot.stats || cfg.userPlayerSnapshot.attrs || userClone.stats || {});
       userClone.name = cfg.userPlayerSnapshot.name;
       userClone.pos = cfg.userPlayerSnapshot.pos;
       userClone.ovr = cfg.userPlayerSnapshot.ovr;
       userClone.num = cfg.userPlayerSnapshot.num || 23;
+      userClone.heightCm = cfg.userPlayerSnapshot.heightCm || userClone.heightCm || 192;
       userClone.skills = Array.isArray(cfg.userPlayerSnapshot.skills) ? cfg.userPlayerSnapshot.skills.slice() : [];
-      userClone.attrs = Object.assign({}, cfg.userPlayerSnapshot.attrs || {});
+      userClone.stats = uStats;
+      userClone.attrs = Object.assign({}, uStats);
+      Object.keys(uStats).forEach(k => { userClone[k] = uStats[k]; });
       userClone.condition = 100;
       userClone.injury = 0;
+      userClone.injuryLevel = 0;
 
-      const builtHome = (cfg.homeRoster || []).map(p => p.isUser ? Object.assign({}, p) : generateNpcProfile(p));
-      const builtAway = (cfg.awayRoster || []).map(p => generateNpcProfile(p));
+      // 保留每位歷史球星量身訂做的 12 項 stats 與專屬 skills，不被 generateNpcProfile 覆蓋
+      const hydrateExact = (p) => {
+        if (p.isUser) return Object.assign({}, p, { stats: Object.assign({}, uStats), skills: userClone.skills.slice() });
+        if (p._legendsExactProfile && p.stats) {
+          const base = generateNpcProfile(p);
+          base.stats = Object.assign({}, base.stats || {}, p.stats);
+          Object.keys(p.stats).forEach(k => { base[k] = p.stats[k]; });
+          base.skills = Array.isArray(p.skills) ? p.skills.slice() : (base.skills || []);
+          base.heightCm = p.heightCm || base.heightCm;
+          base.ovr = p.ovr || base.ovr;
+          if (p.rebW) base.rebW = p.rebW;
+          if (p.astW) base.astW = p.astW;
+          if (p.stlW) base.stlW = p.stlW;
+          if (p.blkW) base.blkW = p.blkW;
+          return base;
+        }
+        return generateNpcProfile(p);
+      };
+
+      const builtHome = (cfg.homeRoster || []).map(hydrateExact);
+      const builtAway = (cfg.awayRoster || []).map(hydrateExact);
 
       Season.player = userClone;
       Season.userRoster = builtHome;
@@ -7396,7 +7419,8 @@
         shortName: "傳奇盃",
         quarterMinutes: 6,
         otMinutes: 3,
-        level: 6
+        level: 6,
+        difficultyTier: 4
       };
 
       Match._legendsCupMode = true;
@@ -8369,8 +8393,9 @@
         const perfCeiling = Math.max(30, Math.min(88, Math.round(relStat * 0.90 + 8)));
         const perfectRate = Math.max(12, Math.min(perfCeiling, Math.round(rate + perfBonus)));
         // 能力值直接影響 QTE 黃金區寬度（0.44x ~ 1.16x）與移動速度（低能力更急促、高能力更從容）
-        const statQteScale = Math.max(0.42, Math.min(1.18, 0.48 + (relStat - 50) * 0.0155 - (((Match.league && Match.league.difficultyTier) || 1) - 1) * 0.06)) * gritQteBoost * condProf.qteScaleAdj;
-        const qteSpeedMul = relStat < 58 ? 1.34 : (relStat < 70 ? 1.16 : (relStat >= 86 ? 0.90 : 1.03));
+        // v3.2.2: 平滑且高辨識度的能力值 -> QTE 寬度與速度曲線（低能力急促窄區、高能力從容寬區）
+        const statQteScale = Math.max(0.42, Math.min(1.52, 0.50 + (relStat - 50) * 0.021 - (((Match.league && Match.league.difficultyTier) || 1) - 1) * 0.035)) * gritQteBoost * condProf.qteScaleAdj;
+        const qteSpeedMul = Math.max(0.74, Math.min(1.42, 1.38 - (relStat - 50) * 0.013));
         const feel = describeSuccessFeel(rate, Season.careerYear, eqSet, stamina);
 
         // 風險／報酬數值設定（供 applyActionOutcome 結算信任與提示）
@@ -8534,7 +8559,7 @@
 
       if (card.qteType === "SHOT_ARC") {
         // v20.11: Fair ~3-frame (46-56ms) PERFECT window at 60Hz while preserving strict stats-driven scaling
-        const span = Math.min(0.21, Math.max(0.072, 0.115 * wMul));
+        const span = Math.min(0.28, Math.max(0.068, 0.118 * wMul));
         Match.qte = {
           type: "SHOT_ARC", pos: 0.02, dir: 1, trail: [],
           speed: (Match.isGrit ? 1.62 : (Match.isZone ? 1.22 : 1.48)) * tierMul,
@@ -8543,7 +8568,7 @@
           activeSub: "金色最高點精準鎖定", activeBtnText: "🏀 出手 (SPACE)"
         };
       } else if (card.qteType === "DOUBLE_RING") {
-        const tol = Math.min(0.095, Math.max(0.036, 0.054 * wMul));
+        const tol = Math.min(0.125, Math.max(0.032, 0.056 * wMul));
         Match.qte = {
           type: "DOUBLE_RING", stage: 1, stage1Grade: null,
           ringR: 1.0, speed: (Match.isZone ? 0.86 : 1.08) * tierMul,
@@ -8559,7 +8584,7 @@
           activeSub: "瞬間點擊金色方向（或按 ← ↑ →）", activeBtnText: ""
         };
       } else if (card.qteType === "RING_TIMING") {
-        const tol = Math.min(0.085, Math.max(0.032, 0.048 * wMul));
+        const tol = Math.min(0.115, Math.max(0.030, 0.050 * wMul));
         Match.qte = {
           type: "RING_TIMING", ringR: 1.0,
           speed: (Match.isGrit ? 1.18 : (Match.isZone ? 0.88 : 1.12)) * tierMul,
@@ -13008,7 +13033,7 @@
       bootGame();
     });
   </script>
-  <script src="./js/legends-leaderboard.js?v=3.2.1"></script>
-  <script src="./js/legends-cup.js?v=3.2.1"></script>
+  <script src="./js/legends-leaderboard.js?v=3.2.2"></script>
+  <script src="./js/legends-cup.js?v=3.2.2"></script>
 </body>
 </html>
