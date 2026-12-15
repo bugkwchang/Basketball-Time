@@ -1,5 +1,5 @@
 /**
- * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.2 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
+ * 籃球時光 — 《經典傳奇盃》8 強單敗淘汰賽 (V3.2.3 — 64 位真實球星完整屬性/技能＋QTE 能力連動版)
  */
 (function (global) {
   "use strict";
@@ -200,7 +200,9 @@
     attrKeys.forEach((k) => {
       stats[k] = clamp(Math.round(Number(srcStats[k]) || ovr), 40, 99);
     });
-    const skills = Array.isArray(p.skills) ? p.skills.slice() : [];
+    const eqTraits = Array.isArray(raw.equippedTraits) ? raw.equippedTraits : [];
+    const pSkills = Array.isArray(p.skills) ? p.skills : [];
+    const skills = Array.from(new Set([...eqTraits, ...pSkills]));
     const retired = !!(raw.retired || raw.isRetired || (raw.age && raw.age >= 38));
     return {
       slot: slotNum,
@@ -210,6 +212,7 @@
       pos,
       ovr,
       age: Number(p.age || raw.age || 18),
+      careerYear: Number(raw.careerYear || 3),
       heightCm: Number(p.heightCm || 192),
       leagueLabel: (raw.league && (raw.league.name || raw.league.shortName)) || (retired ? "名人堂傳奇" : "生涯進行中"),
       retired,
@@ -487,6 +490,7 @@
 
     global.BTLaunchLegendsMatch({
       roundName,
+      roleType: b.roleType,
       homeName: `${myTeam.badge} ${getTeamName(myTeam, true)}`,
       awayName: `${oppTeam.badge} ${getTeamName(oppTeam, true)}`,
       homeRoster,
