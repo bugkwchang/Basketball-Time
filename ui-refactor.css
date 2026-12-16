@@ -528,7 +528,7 @@ html, body {
   .sched-item { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 11.5px; }
   .match-hud-bar .top-inner { gap: 5px; }
   .team-score { padding: 2px 6px; }
-  .team-score .t-name { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .team-score .t-name { max-width: min(24vw, 96px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .team-score .t-pts { font-size: 16px; }
   .match-hud-bar .manga-btn { min-height: 44px; padding: 6px 8px; font-size: 11.5px; }
   .data-table { font-size: 11px; min-width: 320px; }
@@ -2597,12 +2597,12 @@ body.bt-v19-p1 #bulletPanel .sit-stamp {
 }
 
 body.bt-v19-p1 #bulletPanel #bulletSub {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   font-weight: 800 !important;
   color: #FAF7F0 !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 body.bt-v19-p1 #bulletCardGrid {
@@ -3989,8 +3989,9 @@ body.bt-v19-p1 #unifiedSettlementModal .settlement-actions .manga-btn {
   max-width: 100% !important;
   min-height: 44px !important;
   padding: 6px 8px !important;
-  font-size: 13.5px !important;
-  white-space: nowrap !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  white-space: normal !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   box-sizing: border-box !important;
@@ -5566,9 +5567,11 @@ body.bt-v19-p1 #viewTitle .title-mod-bar button {
 #createStep1 .pos-pick-desc {
   font-size: 11px !important;
   line-height: 1.25 !important;
-  white-space: nowrap;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 #createStep1 #btnStep1Next {
