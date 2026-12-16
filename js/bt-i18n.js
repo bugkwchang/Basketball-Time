@@ -3423,6 +3423,10 @@
     "魁朋監督・黑田 徹": "T. Kuroda",
     "[🏅 專屬徽章・固定強度]": "[🏅 Signature Badge]",
     "[系統狀態]": "[System]",
+    // === v2.5.3 Round-3 Screenshot Zero-Leak Additions ===
+    "★ 主角球員": "★ My Player",
+    "主角球員": "My Player",
+    "已備戰完畢": "Ready to Play",
     // === v2.5.2 Screenshot & Skill-Up Zero-Leak Additions ===
     "靈巧小鋼炮": "Nimble Sparkplug",
     "標準黃金體型": "Balanced Frame",
@@ -3910,6 +3914,13 @@
     [/·\s*現役王牌/g, "· Active Ace"],
     [/劣勢\s*(-?\d+)/g, "Deficit $1"],
 
+    // === v2.5.3 Round-3 Screenshot Priority Patterns ===
+    [/★\s*主角球員/g, "★ My Player"],
+    [/可培育\s*(\d+)\s*次/g, "$1 AP Train"],
+    [/對決時高光張力\s*×([\d.]+)\s*·\s*勝場(?:名氣|Fame)\s*\+(\d+)\s*[／/]\s*信任\s*\+(\d+)/g, "Clutch Tension ×$1 · Win Fame +$2 / Trust +$3"],
+    [/對決時高光張力\s*正常（火藥味達\s*40\s*解鎖宿敵實戰加成）/g, "Normal Tension (Reach 40 Heat for rivalry boost)"],
+    [/全隊士氣炸裂！與宿敵\s*(.+?)（(.+?)）的火藥味瞬間飆升！/g, (_, n, tm) => `Team morale explodes! The bad blood with rival ${translateText(n)} (${translateText(tm)}) boils over!`],
+    [/氣勢上稍遜一籌，但心底對宿敵\s*(.+?)（(.+?)）燃起熊熊復仇之火。/g, (_, n, tm) => `Outmatched in swagger, but a burning fire for revenge against rival ${translateText(n)} (${translateText(tm)}) ignites.`],
     // === v2.5.2 Screenshot & Skill-Up Priority Patterns ===
     // QTE difficulty hints & combined activeSub (Screenshot 4)
     [/\s*·\s*能力優勢（黃金區擴大）/g, " · Rating Edge (Wider Gold Zone)"],
@@ -6184,15 +6195,63 @@
         font-size: 12.5px !important;
         padding: 6px 10px !important;
       }
-      body.bt-v19-p1.lang-en .pd-cat-pill,
+      body.bt-v19-p1.lang-en .pd-cat-pill {
+        font-size: 9.5px !important;
+        gap: 2px !important;
+        padding: 4px 2px !important;
+        letter-spacing: -0.02em !important;
+        overflow: hidden !important;
+      }
+      body.bt-v19-p1.lang-en .pd-cat-pill strong {
+        font-size: 11.5px !important;
+      }
+      body.bt-v19-p1.lang-en .pd-cat-dot {
+        width: 5px !important;
+        height: 5px !important;
+      }
       body.bt-v19-p1.lang-en .pd-v195-lbl {
         font-size: 11px !important;
       }
+      body.bt-v19-p1.lang-en .ops-meter-card {
+        padding: 7px 6px !important;
+        overflow: hidden !important;
+      }
+      body.bt-v19-p1.lang-en .ops-meter-top {
+        gap: 2px !important;
+        align-items: center !important;
+      }
       body.bt-v19-p1.lang-en .ops-meter-lbl {
-        font-size: 10.5px !important;
+        font-size: 9.5px !important;
+        letter-spacing: -0.02em !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
       }
       body.bt-v19-p1.lang-en .ops-meter-val {
-        font-size: 13px !important;
+        font-size: 11.5px !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+      }
+      body.bt-v19-p1.lang-en .ops-meter-val span {
+        font-size: 9px !important;
+      }
+      body.bt-v19-p1.lang-en .rv-tile {
+        padding: 6px 6px !important;
+      }
+      body.bt-v19-p1.lang-en .rv-tile-top {
+        gap: 4px !important;
+      }
+      body.bt-v19-p1.lang-en .rv-tile-pos {
+        font-size: 9.5px !important;
+        padding: 1px 4px !important;
+      }
+      body.bt-v19-p1.lang-en .rv-tile-name {
+        font-size: 11px !important;
+        letter-spacing: -0.02em !important;
+      }
+      body.bt-v19-p1.lang-en .rv-tile-ovr {
+        font-size: 11px !important;
+        padding: 1px 4px !important;
       }
     `;
     document.head.appendChild(st);
