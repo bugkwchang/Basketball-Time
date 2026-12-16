@@ -617,8 +617,8 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.7" />
-  <script src="./intro-papercraft.js?v=2.5.7" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.8" />
+  <script src="./intro-papercraft.js?v=2.5.8" defer></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -1625,10 +1625,10 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=2.5.7"></script>
-  <script src="./js/match-v3-vfx.js?v=2.5.7"></script>
-  <script src="./js/match-v3-qte.js?v=2.5.7"></script>
-  <script src="./js/match-v3-director.js?v=2.5.7"></script>
+  <script src="./ui-refactor.js?v=2.5.8"></script>
+  <script src="./js/match-v3-vfx.js?v=2.5.8"></script>
+  <script src="./js/match-v3-qte.js?v=2.5.8"></script>
+  <script src="./js/match-v3-director.js?v=2.5.8"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -9760,8 +9760,10 @@
 
     function updateHUD() {
       const qLbl = Match.quarter > 4 ? `OT${Match.quarter - 4}` : `Q${Match.quarter}`;
-      document.getElementById("hudHomeName").textContent = Match.homeName;
-      document.getElementById("hudAwayName").textContent = Match.awayName;
+      const _hNameEl = document.getElementById("hudHomeName"), _aNameEl = document.getElementById("hudAwayName");
+      const _hNameTr = _btTr(Match.homeName), _aNameTr = _btTr(Match.awayName);
+      if (_hNameEl && _hNameEl.textContent !== _hNameTr) _hNameEl.textContent = _hNameTr;
+      if (_aNameEl && _aNameEl.textContent !== _aNameTr) _aNameEl.textContent = _aNameTr;
       document.getElementById("hudHomeScore").textContent = Match.homeScore;
       document.getElementById("hudAwayScore").textContent = Match.awayScore;
       document.getElementById("hudClock").textContent = `${qLbl} · ${formatClock(Match.timeLeftSec)}`;
@@ -9781,20 +9783,22 @@
         document.getElementById("hudBoxLine").innerHTML = `<span><strong>PTS ${u.pts}</strong></span><span>REB ${u.oreb + u.dreb}</span><span>AST ${u.ast}</span>`;
       }
       const badges = [];
-      if (Match.isZone) badges.push(`<span class="s-badge zone">🔥 ZONE 覺醒(${Match.zonePossessionsLeft || 1})</span>`);
-      if (Match.playingThroughInjury) badges.push(`<span class="s-badge" style="background:#FEE2E2; color:#991B1B; border-color:#C81E1E;">🩹 帶傷死戰</span>`);
-      if (Match.isGrit) badges.push(`<span class="s-badge grit">⚡ 極限意志</span>`);
-      if (u && !u.onFloor) badges.push(`<span class="s-badge bench">🪑 板凳休戰</span>`);
-      if (Match.makeStreak >= 2) badges.push(`<span class="s-badge hot">🔥 手感火熱</span>`);
-      else if (Match.missStreak >= 2) badges.push(`<span class="s-badge cold">❄️ 手感冰冷</span>`);
+      if (Match.isZone) badges.push(`<span class="s-badge zone">${escapeHtml(_btTr(`🔥 ZONE 覺醒(${Match.zonePossessionsLeft || 1})`))}</span>`);
+      if (Match.playingThroughInjury) badges.push(`<span class="s-badge" style="background:#FEE2E2; color:#991B1B; border-color:#C81E1E;">${escapeHtml(_btTr("🩹 帶傷死戰"))}</span>`);
+      if (Match.isGrit) badges.push(`<span class="s-badge grit">${escapeHtml(_btTr("⚡ 極限意志"))}</span>`);
+      if (u && !u.onFloor) badges.push(`<span class="s-badge bench">${escapeHtml(_btTr("🪑 板凳休戰"))}</span>`);
+      if (Match.makeStreak >= 2) badges.push(`<span class="s-badge hot">${escapeHtml(_btTr("🔥 手感火熱"))}</span>`);
+      else if (Match.missStreak >= 2) badges.push(`<span class="s-badge cold">${escapeHtml(_btTr("❄️ 手感冰冷"))}</span>`);
       if (u) {
         const ctx = getLiveContext("MID", "OFFENSE");
         DB.skills.skills.filter(s => (s.category === "BLUE_TRAIT" || s.category === "RED_TRAIT") && eqSet.has(s.id) && ConditionEvaluator.evalAll(s.conditions, ctx))
-          .forEach(tr => badges.push(renderSkillChip(tr.id, "font-size:10.5px; padding:2px 6px;")));
+          .forEach(tr => badges.push(renderSkillChip(tr.id, "font-size:10.5px; padding:2px 6px;").replace(/>([^<]+)</g, (m, txt) => ">" + _btTr(txt) + "<")));
       }
-      if (Match.coachFocus) badges.unshift(`<span class="s-badge zone">${Match.coachFocus.icon} ${Match.coachFocus.tag}</span>`);
-      if (!badges.length) badges.push(`<span class="s-badge">常態作戰</span>`);
-      document.getElementById("hudStateBadges").innerHTML = badges.join("");
+      if (Match.coachFocus) badges.unshift(`<span class="s-badge zone">${Match.coachFocus.icon} ${escapeHtml(_btTr(Match.coachFocus.tag))}</span>`);
+      if (!badges.length) badges.push(`<span class="s-badge">${escapeHtml(_btTr("常態作戰"))}</span>`);
+      const _badgeEl = document.getElementById("hudStateBadges");
+      const _badgeHtml = badges.join("");
+      if (_badgeEl && _badgeEl._lastHtml !== _badgeHtml) { _badgeEl._lastHtml = _badgeHtml; _badgeEl.innerHTML = _badgeHtml; }
     }
 
     // ---------- PAUSE & FINAL CENTER ----------
@@ -9807,8 +9811,8 @@
         saveMatchCheckpoint(true);
       }
       const won = Match.homeScore > Match.awayScore;
-      document.getElementById("bsHeaderSub").textContent = isFinal ? (won ? "🏆 VICTORY · 已寫入賽季戰績與 IndexedDB" : "💀 FINAL · 已寫入賽季戰績與 IndexedDB") : "⏸ 比賽暫停中 · 全隊數據與旁述記錄";
-      document.getElementById("bsHeaderScore").textContent = `${Match.homeName} ${Match.homeScore} - ${Match.awayScore} ${Match.awayName}`;
+      document.getElementById("bsHeaderSub").textContent = _btTr(isFinal ? (won ? "🏆 VICTORY · 已寫入賽季戰績與 IndexedDB" : "💀 FINAL · 已寫入賽季戰績與 IndexedDB") : "⏸ 比賽暫停中 · 全隊數據與旁述記錄");
+      document.getElementById("bsHeaderScore").textContent = _btTr(`${Match.homeName} ${Match.homeScore} - ${Match.awayScore} ${Match.awayName}`);
 
       const stamp = document.getElementById("bsRankStamp");
       if (isFinal && Match.userPlayer) {
@@ -13197,8 +13201,8 @@
       bootGame();
     });
   </script>
-  <script src="./js/bt-i18n.js?v=2.5.7"></script>
-  <script src="./js/legends-leaderboard.js?v=2.5.7"></script>
-  <script src="./js/legends-cup.js?v=2.5.7"></script>
+  <script src="./js/bt-i18n.js?v=2.5.8"></script>
+  <script src="./js/legends-leaderboard.js?v=2.5.8"></script>
+  <script src="./js/legends-cup.js?v=2.5.8"></script>
 </body>
 </html>
