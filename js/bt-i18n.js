@@ -4110,6 +4110,12 @@
     [/機動吃餅(?:中鋒|Center)/g, "Lob-Threat Center"],
     [/·\s*組織\s*·/g, "· PASS ·"],
     [/·\s*中投\s*·/g, "· MID ·"],
+    [/空降先發（(.+?)\s*改打替補）/g, "joins Starting 5 ($1 moves to bench)"],
+    [/空降先發主力/g, "joins Starting 5"],
+    [/出任替補輪換/g, "as Bench Rotation"],
+    [/籌碼[：:]\s*送出\s*/g, "Chip: Send "],
+    [/🔄\s*以\s*(.+?)\s*(?:提案交易|Propose Trade)/g, "🔄 Offer $1 in Trade"],
+    [/✓\s*本季交易上限已滿/g, "✓ Trade Limit Reached"],
     [/老將組織(?:控衛|\s*PG)/g, "Vet Floor General"],
     [/3D\s*外線(?:射手|\s*SG)/g, "3&D Shooter"],
     [/(?:死亡纏繞|Clamp God)滑步逼迫失誤/g, "Clamp Slide Forced Turnover"],
@@ -6554,7 +6560,7 @@
         }
         // 3. Replace player names embedded in Canvas nameplates, Matchup Bar, or Play-by-Play
         if (CJK_RE.test(out)) {
-          out = out.replace(/[A-Z]{1,3}・[\u4e00-\u9fff\-]{1,12}(?:・[\u4e00-\u9fff\-]{1,12})?|[\u4e00-\u9fff]{1,6}(?:[・ ][\u4e00-\u9fff\-]{1,12}){1,3}|[\u4e00-\u9fff]{2,6}/g, (m) => {
+          out = out.replace(/[A-Z]{1,3}・[\u4e00-\u9fff\-]{1,12}(?:・[\u4e00-\u9fff\-]{1,12})?|[\u4e00-\u9fff]{1,6}(?:・[\u4e00-\u9fff\-]{1,12}){1,2}|[\u4e00-\u9fff]{1,6} [\u4e00-\u9fff]{1,6}|[\u4e00-\u9fff]{2,6}/g, (m) => {
             if (PLAYER_NAMES[m]) return PLAYER_NAMES[m];
             const sep = m.indexOf("・") !== -1 ? "・" : (m.indexOf(" ") !== -1 ? " " : "");
             if (sep) {
