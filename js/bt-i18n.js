@@ -3422,7 +3422,104 @@
     "高頭力": "R. Takato",
     "魁朋監督・黑田 徹": "T. Kuroda",
     "[🏅 專屬徽章・固定強度]": "[🏅 Signature Badge]",
-    "[系統狀態]": "[System]"
+    "[系統狀態]": "[System]",
+    // === v2.5.1 QC Zero-Leak Additions ===
+    "最佳第六人": "Sixth Man",
+    "板凳新人": "Bench Rookie",
+    "策!!": "READ!!",
+    "經典名校＆NBA 2026-27 最新球季試玩範本 Mod": "Classic Schools & NBA 2026-27 Sample Mod",
+    "落後逆境扛隊前進！下半場落後時命中率 +7%、張力累積 +20%。": "Carry the team from behind! +7% FG% & +20% Tension when trailing in 2nd half.",
+    "剛過半場就進入射程！三分命中率 +12%、張力累積 +18%，解鎖【超遠死神三分】特寫。": "Logo range right past halfcourt! +12% 3PT & +18% Tension; unlocks [Deep Logo 3] Cut-In.",
+    "衝搶進攻籃板直接補扣得分！禁區終結 +9%，解鎖【霸王補扣】特寫。": "Crash the offensive glass for a putback slam! +9% Inside; unlocks [Putback Slam] Cut-In.",
+    "連環假動作晃飛防守者！中投與背打命中率 +11%，解鎖【低位夢幻步】特寫。": "Chain post fakes to shake defenders! +11% Mid & Post; unlocks [Dream Shake] Cut-In.",
+    "待定": "TBD",
+    "🏆 奪得總冠軍！": "🏆 Champion!",
+    "此分類尚無紀錄，快來搶下第一位傳奇王座！": "No records in this category yet. Claim the #1 Legend throne!",
+    "得分 PTS": "PTS",
+    "籃板 (進/防)": "REB (O/D)",
+    "籃板 REB": "REB",
+    "助攻 AST": "AST",
+    "抄截 / 封阻": "STL / BLK",
+    "投籃 FG": "FG",
+    "三分 3PT": "3PT",
+    "罰球 FT": "FT",
+    "失誤 / 犯規": "TOV / PF",
+    "上場 / +/-": "MIN / +/-",
+    "正負值 +/-": "+/-",
+    "體力剩餘": "Stamina Left",
+    "球隊": "Team",
+    "總分": "Total",
+    "場均得分 PPG": "PPG",
+    "場均籃板 RPG": "RPG",
+    "場均助攻 APG": "APG",
+    "⚠️ 違背教練指示": "⚠️ Ignored Coach",
+    "🎯 執行教練指令": "🎯 Followed Coach",
+    "下一場": "Next",
+    "未賽": "TBD",
+    "羅恩・哈珀特": "Ron Harper",
+    "麥可・飛神喬": "Michael Jordan",
+    "史考提・全能蝙蝠": "Scottie Pippen",
+    "丹尼斯・籃板魔蟲": "Dennis Rodman",
+    "盧克・高塔朗": "Luc Longley",
+    "東尼・歐陸魔術師": "Toni Kukoc",
+    "史蒂夫・冷血箭頭": "Steve Kerr",
+    "比爾・中投長人溫": "Bill Wennington",
+    "史蒂芬・萌神庫": "Stephen Curry",
+    "克雷・佛光湯": "Klay Thompson",
+    "凱文・死神杜": "Kevin Durant",
+    "卓雷蒙・鐵閘格": "Draymond Green",
+    "札札・擋拆肉牆": "Zaza Pachulia",
+    "安德烈・鎖防老將": "Andre Iguodala",
+    "尚恩・翻身中投王": "Shaun Livingston",
+    "大衛・硬漢老將威": "David West",
+    "德瑞克・老魚費": "Derek Fisher",
+    "柯比・黑曼巴布": "Kobe Bryant",
+    "瑞克・狐狸側翼": "Rick Fox",
+    "霍瑞斯・護目鏡將": "Horace Grant",
+    "俠客・禁區巨鯊": "Shaquille O'Neal",
+    "羅伯特・關鍵七冠": "Robert Horry",
+    "布萊恩・老練控衛": "Brian Shaw",
+    "泰倫・貼防快腿魯": "Tyronn Lue",
+    "丹尼斯・鐵防控場": "Dennis Johnson",
+    "丹尼・冷箭射手": "Danny Ainge",
+    "賴瑞・大鳥傳奇": "Larry Bird",
+    "凱文・低位腳步王": "Kevin McHale",
+    "羅伯特・酋長巨塔": "Robert Parish",
+    "比爾・策應大師": "Bill Walton",
+    "史考特・板凳神射": "Scott Wedman",
+    "傑瑞・穩定雙能衛": "Jerry Sichting",
+    "馬里奧・大心臟控衛": "Mario Chalmers",
+    "德韋恩・閃電俠韋": "Dwyane Wade",
+    "勒布朗・天選皇者": "LeBron James",
+    "克里斯・龍王波": "Chris Bosh",
+    "尤多尼斯・鐵血隊長": "Udonis Haslem",
+    "雷・君子劍阿倫": "Ray Allen",
+    "尚恩・底角鎖防": "Shane Battier",
+    "克里斯・鳥人飛蓋": "Chris Andersen",
+    "魔術師・傳奇強森": "Magic Johnson",
+    "拜倫・快攻箭頭": "Byron Scott",
+    "詹姆士・關鍵先生沃": "James Worthy",
+    "鐵人・藍領悍將": "A.C. Green",
+    "賈霸・天鉤傳奇": "Kareem Abdul-Jabbar",
+    "麥可・年度最佳防守": "Michael Cooper",
+    "麥卡爾・替補雙塔": "Mychal Thompson",
+    "庫特・眼鏡苦工蘭": "Kurt Rambis",
+    "東尼・法國小跑車": "Tony Parker",
+    "丹尼・聖城神射": "Danny Green",
+    "科懷・死亡纏繞爪": "Kawhi Leonard",
+    "提姆・石佛鄧肯": "Tim Duncan",
+    "提亞哥・擋拆終結": "Tiago Splitter",
+    "馬努・鬼切妖刀": "Manu Ginobili",
+    "鮑里斯・法式魔術師": "Boris Diaw",
+    "派蒂・澳洲火槍手": "Patty Mills",
+    "昌西・關鍵先生畢": "Chauncey Billups",
+    "理查・面具無球王": "Richard Hamilton",
+    "泰夏安・長臂小王子": "Tayshaun Prince",
+    "拉希德・怒吼天尊": "Rasheed Wallace",
+    "班・大班火鍋牆": "Ben Wallace",
+    "林賽・外線撕咬者": "Lindsey Hunter",
+    "梅米特・拉開空間塔": "Mehmet Okur",
+    "柯利斯・重裝第六人": "Corliss Williamson"
 };
 
   // Regex patterns for dynamic interpolated UI & gameplay strings
@@ -3671,6 +3768,41 @@
     [/·\s*現役王牌/g, "· Active Ace"],
     [/劣勢\s*(-?\d+)/g, "Deficit $1"],
 
+    // === v2.5.1 QC QTE / Legends Cup / UI Priority Patterns ===
+    [/【預備\s*(\d+(?:\.\d+)?)s】/g, "[Ready $1s]"],
+    [/預備\s*(\d+(?:\.\d+)?)s/g, "Ready $1s"],
+    [/🎯\s*弧線出手/g, "🎯 Shot Arc"],
+    [/💥\s*縮圈鎖定/g, "💥 Ring Lock"],
+    [/⚡\s*二段縮圈/g, "⚡ Double Ring"],
+    [/💪\s*雙擊搶板/g, "💪 Double-Tap Board"],
+    [/🧭\s*方向判斷/g, "🧭 Direction Snap"],
+    [/💪\s*極限連打/g, "💪 Mash Clash"],
+    [/⚡\s*雙點鎖定/g, "⚡ Dual Snap"],
+    [/🎯\s*動作判定/g, "🎯 Action QTE"],
+    [/最佳第六人/g, "Sixth Man"],
+    [/板凳新人/g, "Bench Rookie"],
+    [/🏆\s*奪得總冠軍！/g, "🏆 Champion!"],
+    [/⚔️\s*止步\s*8\s*強/g, "⚔️ Eliminated: Quarterfinals"],
+    [/⚔️\s*止步\s*4\s*強/g, "⚔️ Eliminated: Semifinals"],
+    [/⚔️\s*止步\s*總決賽亞軍/g, "⚔️ Finals Runner-Up"],
+    [/上傳成績至全服排行榜/g, "Submit Score to Global Leaderboard"],
+    [/📊\s*場均\s*(\d+(?:\.\d+)?)分\s*(\d+(?:\.\d+)?)板\s*(\d+(?:\.\d+)?)助\s*[｜|]\s*淘汰賽：/g, "📊 Avg $1 PTS $2 REB $3 AST | Bracket: "],
+    [/[｜|]\s*總分\s*([\d,]+)/g, " | Total $1"],
+    [/目前為本地示範榜單/g, "Local Demo Leaderboard"],
+    [/❌\s*載入經典傳奇盃失敗：/g, "❌ Failed to load Legends Cup: "],
+    [/📏\s*身高\s*(\d+)cm（([A-Z]+)\s*頂級身材錯位）/g, "📏 $1cm ($2 Elite Size Mismatch)"],
+    [/📏\s*身高\s*(\d+)cm（([A-Z]+)\s*身材優勢）/g, "📏 $1cm ($2 Size Advantage)"],
+    [/📏\s*身高\s*(\d+)cm（([A-Z]+)\s*靈巧矮個）/g, "📏 $1cm ($2 Agile Undersized)"],
+    [/📏\s*身高\s*(\d+)cm（([A-Z]+)\s*標準體型）/g, "📏 $1cm ($2 Standard Frame)"],
+    [/🏆\s+最燃一勝：\s*/g, "🏆 Signature Win: "],
+    [/💔\s+刻骨一敗：\s*/g, "💔 Tough Loss: "],
+    [/累計蛻變/g, "Career Growth"],
+    [/▼老化\s*(-?\d+)/g, "▼Aging $1"],
+    [/(\d+)勝(\d+)負/g, "$1W-$2L"],
+    [/戰績\s*(\d+)W-(\d+)L/g, "Record $1W-$2L"],
+    [/🤝\s*自由簽約：/g, "🤝 Free Agent Signed: "],
+    [/；裁掉\s*/g, "; Waived "],
+    [/（化學\s*([+-]?\d+)）/g, " (Chem $1)"],
     // === v3.4.2 Priority Patterns (must run BEFORE generic catch-alls) ===
     [/無法載入\s*(.+?)（(.+?)，HTTP\s*(\d+)）/g, "Failed to load $1 ($2, HTTP $3)"],
     [/JSON\s*解析失敗：(.+?)（(.+?)）/g, "JSON parse failed: $1 ($2)"],
@@ -5733,15 +5865,23 @@
       }
       /* === v3.4.2 High-Specificity EN Mobile Layout Guards (0 impact on zh-Hant) === */
       body.bt-v19-p1.lang-en #viewTitle .title-logo-main {
-        font-size: clamp(18px, 5.2vw, 25px) !important;
-        letter-spacing: 0.02em !important;
-        white-space: nowrap !important;
+        font-size: clamp(17px, 4.8vw, 25px) !important;
+        letter-spacing: 0.01em !important;
+        white-space: normal !important;
+        line-height: 1.15 !important;
       }
       body.bt-v19-p1.lang-en #viewTitle .title-hero-content .stamp {
         font-size: 10px !important;
-        letter-spacing: 0.03em !important;
-        padding: 3px 7px !important;
-        white-space: nowrap !important;
+        letter-spacing: 0.02em !important;
+        padding: 3px 6px !important;
+        white-space: normal !important;
+        max-width: 100% !important;
+      }
+      body.bt-v19-p1.lang-en #qtePanel #qteSub,
+      body.bt-v19-p1.lang-en #qtePanel #btnQteAction {
+        white-space: normal !important;
+        line-height: 1.25 !important;
+        word-break: break-word !important;
       }
       body.bt-v19-p1.lang-en #viewTitle .title-mod-bar > div:first-child > span:first-child,
       body.bt-v19-p1.lang-en #viewTitle #titleModStatus {
@@ -5825,6 +5965,7 @@
     const proto = global.CanvasRenderingContext2D.prototype;
     const origFill = proto.fillText;
     const origStroke = proto.strokeText;
+    const origMeasure = proto.measureText;
     proto.fillText = function (text, x, y, maxWidth) {
       const t = (currentLocale === "en" && typeof text === "string") ? translateText(text) : text;
       return maxWidth !== undefined ? origFill.call(this, t, x, y, maxWidth) : origFill.call(this, t, x, y);
@@ -5833,6 +5974,12 @@
       const t = (currentLocale === "en" && typeof text === "string") ? translateText(text) : text;
       return maxWidth !== undefined ? origStroke.call(this, t, x, y, maxWidth) : origStroke.call(this, t, x, y);
     };
+    if (typeof origMeasure === "function") {
+      proto.measureText = function (text) {
+        const t = (currentLocale === "en" && typeof text === "string") ? translateText(text) : text;
+        return origMeasure.call(this, t);
+      };
+    }
     proto._btI18nPatched = true;
   }
 

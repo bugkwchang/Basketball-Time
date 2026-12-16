@@ -1062,5 +1062,14 @@
     bindEntryButtons();
   }
 
+  if (typeof global.addEventListener === "function") {
+    global.addEventListener("bt:langchange", () => {
+      const ov = document.getElementById("lcOverlay");
+      if (ov && !ov.classList.contains("hidden") && ov.style.display !== "none") {
+        try { render(); } catch (_) {}
+      }
+    });
+  }
+
   global.BTLegendsCup = { open, close, bindEntryButtons };
 })(window);

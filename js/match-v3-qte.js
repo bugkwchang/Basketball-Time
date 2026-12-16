@@ -140,7 +140,7 @@
       ctx.beginPath(); ctx.roundRect(tx, ty, tw, 19, 5); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(tagTxt, tx + tw * 0.5, ty + 10);
+      ctx.fillText(tagTxt, tx + tw * 0.5, ty + 10, Math.max(24, tw - 8));
 
     } else if (q.type === "RING_TIMING" || q.type === "DOUBLE_RING") {
       const isOff = Match.selectedAction && Match.selectedAction.side === "OFFENSE";
@@ -180,9 +180,10 @@
       ctx.font = `900 ${clamp(Math.round(W * 0.032), 12, 16)}px "Noto Sans TC", sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.strokeStyle = "#0B0F19"; ctx.lineWidth = 3.8;
-      ctx.strokeText(lbl, tx, ty);
+      const ringLblMaxW = Math.max(46, tR * 1.8);
+      ctx.strokeText(lbl, tx, ty, ringLblMaxW);
       ctx.fillStyle = inPerf ? "#4ADE80" : (q.stage === 2 ? "#FB7185" : "#FDE047");
-      ctx.fillText(lbl, tx, ty);
+      ctx.fillText(lbl, tx, ty, ringLblMaxW);
 
     } else if (q.type === "DOUBLE_TAP") {
       const maxR = clamp(Math.round(Math.min(W, H) * 0.26), 60, 88);
@@ -206,9 +207,10 @@
         ctx.font = `900 ${clamp(Math.round(W * 0.030), 12, 16)}px "Noto Sans TC", sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.strokeStyle = "#0B0F19"; ctx.lineWidth = 3.5;
-        ctx.strokeText("① 起跳", tx, ty);
+        const dtMaxW = Math.max(46, tR * 1.8);
+        ctx.strokeText("① 起跳", tx, ty, dtMaxW);
         ctx.fillStyle = inPerf ? "#4ADE80" : "#FACC15";
-        ctx.fillText("① 起跳", tx, ty);
+        ctx.fillText("① 起跳", tx, ty, dtMaxW);
       } else {
         const frac = clamp((q.tap2Left || 0) / Math.max(0.1, q.tap2Max || 0.54), 0, 1);
         const rPulse = maxR * (0.48 + pulse * 0.08);
@@ -224,9 +226,10 @@
         ctx.font = `900 ${clamp(Math.round(W * 0.032), 13, 17)}px "Noto Sans TC", sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.strokeStyle = "#0B0F19"; ctx.lineWidth = 3.8;
-        ctx.strokeText("② 快按收板!", tx, ty);
+        const dt2MaxW = Math.max(58, rPulse * 1.85);
+        ctx.strokeText("② 快按收板!", tx, ty, dt2MaxW);
         ctx.fillStyle = "#4ADE80";
-        ctx.fillText("② 快按收板!", tx, ty);
+        ctx.fillText("② 快按收板!", tx, ty, dt2MaxW);
       }
 
     } else if (q.type === "DUAL_SNAP") {

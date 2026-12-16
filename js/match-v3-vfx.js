@@ -245,7 +245,7 @@
     ctx.fillStyle = isThree ? "#FEF08A" : "#E0F2FE";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(zoneLabel, x, by + 7.8);
+    ctx.fillText(zoneLabel, x, by + 7.8, Math.max(24, tw - 8));
     ctx.restore();
   }
 

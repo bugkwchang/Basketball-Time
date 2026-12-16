@@ -1253,7 +1253,12 @@
       const aboveUser = !p.isUser && userPt && Math.abs(px - userPt.px) < 48 && py < userPt.py && (userPt.py - py) < userPt.sprH * 1.4;
       const ny = aboveUser ? (py - sprH * 0.98) : (py + 10);
       ctx.font = `900 ${fz}px "Noto Sans TC", sans-serif`;
-      const tw = Math.min(68, ctx.measureText(p.name || "").width + 18);
+      const isEnLoc = !!(global.BTI18n && global.BTI18n.isEn && global.BTI18n.isEn());
+      const rawDispName = isEnLoc ? global.BTI18n.translateText(p.name || "") : (p.name || "");
+      const dispName = isEnLoc
+        ? (rawDispName.includes(" ") ? rawDispName.split(" ").pop() : rawDispName).slice(0, 12)
+        : rawDispName.slice(0, 5);
+      const tw = Math.min(82, ctx.measureText(dispName).width + 18);
       ctx.fillStyle = p.isUser ? "rgba(17,17,17,0.92)" : (isAssistTarget ? "rgba(6,78,59,0.92)" : "rgba(24,20,18,0.84)");
       ctx.fillRect(px - tw / 2, ny - 6, tw, 12);
       if (p.isUser || isAssistTarget) {
@@ -1270,7 +1275,7 @@
       ctx.fillStyle = p.isUser ? "#FACC15" : "#FAF7F0";
       ctx.font = `900 ${fz}px "Noto Sans TC", sans-serif`;
       ctx.textAlign = "left";
-      ctx.fillText((p.name || "").slice(0, 5), px - tw / 2 + 13.5, ny + 0.5);
+      ctx.fillText(dispName, px - tw / 2 + 13.5, ny + 0.5, Math.max(24, tw - 16));
     }
 
     function drawBallTrail(bx, by, br, rgb) {
