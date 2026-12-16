@@ -617,8 +617,8 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.3" />
-  <script src="./intro-papercraft.js?v=2.5.3" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.4" />
+  <script src="./intro-papercraft.js?v=2.5.4" defer></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -1625,10 +1625,10 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=2.5.3"></script>
-  <script src="./js/match-v3-vfx.js?v=2.5.3"></script>
-  <script src="./js/match-v3-qte.js?v=2.5.3"></script>
-  <script src="./js/match-v3-director.js?v=2.5.3"></script>
+  <script src="./ui-refactor.js?v=2.5.4"></script>
+  <script src="./js/match-v3-vfx.js?v=2.5.4"></script>
+  <script src="./js/match-v3-qte.js?v=2.5.4"></script>
+  <script src="./js/match-v3-director.js?v=2.5.4"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -2875,7 +2875,7 @@
 
       const svgW = Math.max(320, chartNodes.length * 84);
       const svgH = compact ? 130 : 152;
-      const padL = 34, padR = 28, padT = 26, padB = 34;
+      const padL = 42, padR = 42, padT = 26, padB = 34;
       const plotW = svgW - padL - padR;
       const plotH = svgH - padT - padB;
 
@@ -2889,7 +2889,7 @@
       const areaPts = `${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ${polyPts} ${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)}`;
 
       const svgHtml = `
-        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; min-width:${Math.min(svgW, 300)}px; height:${svgH}px; display:block;">
+        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; min-width:${chartNodes.length <= 3 ? '100%' : Math.min(svgW, 300) + 'px'}; height:${svgH}px; display:block;">
           <line x1="${padL}" y1="${padT}" x2="${svgW - padR}" y2="${padT}" stroke="rgba(17,17,17,0.14)" stroke-dasharray="4 4" />
           <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${svgW - padR}" y2="${padT + plotH * 0.5}" stroke="rgba(17,17,17,0.14)" stroke-dasharray="4 4" />
           <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#111" stroke-width="2" />
@@ -13196,8 +13196,8 @@
       bootGame();
     });
   </script>
-  <script src="./js/bt-i18n.js?v=2.5.3"></script>
-  <script src="./js/legends-leaderboard.js?v=2.5.3"></script>
-  <script src="./js/legends-cup.js?v=2.5.3"></script>
+  <script src="./js/bt-i18n.js?v=2.5.4"></script>
+  <script src="./js/legends-leaderboard.js?v=2.5.4"></script>
+  <script src="./js/legends-cup.js?v=2.5.4"></script>
 </body>
 </html>
