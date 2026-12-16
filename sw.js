@@ -1,17 +1,17 @@
 /* 籃球時光 Offline Service Worker (PWA V3.0.5 — Modular 3-File Engine + 18x8-Frame 144-Frame Library) */
-const CACHE_NAME = "bt-cache-v2.5.4";
+const CACHE_NAME = "bt-cache-v2.5.6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./ui-refactor.css?v=2.5.4",
-  "./ui-refactor.js?v=2.5.4",
-  "./intro-papercraft.js?v=2.5.4",
-  "./js/match-v3-vfx.js?v=2.5.4",
-  "./js/match-v3-qte.js?v=2.5.4",
-  "./js/match-v3-director.js?v=2.5.4",
-  "./js/bt-i18n.js?v=2.5.4",
-  "./js/legends-leaderboard.js?v=2.5.4",
-  "./js/legends-cup.js?v=2.5.4",
+  "./ui-refactor.css?v=2.5.6",
+  "./ui-refactor.js?v=2.5.6",
+  "./intro-papercraft.js?v=2.5.6",
+  "./js/match-v3-vfx.js?v=2.5.6",
+  "./js/match-v3-qte.js?v=2.5.6",
+  "./js/match-v3-director.js?v=2.5.6",
+  "./js/bt-i18n.js?v=2.5.6",
+  "./js/legends-leaderboard.js?v=2.5.6",
+  "./js/legends-cup.js?v=2.5.6",
   "./assets/audio/sfx_dribble.mp3?v=3.1.3",
   "./assets/audio/sfx_pass.mp3?v=3.1.3",
   "./assets/audio/sfx_lock.mp3?v=3.1.3",
