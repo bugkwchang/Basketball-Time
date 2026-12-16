@@ -7456,3 +7456,25 @@ body.bt-v19-p1 #bulletCardGrid:has(> .action-card:nth-child(4)) .action-card {
     line-height: 1.2 !important;
   }
 }
+
+/* v2.5.10 — Pro Transfer Coach Trust Gate Banner */
+.ops-trust-gate {
+  margin: 5px 0 7px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  border: 2px solid #151311;
+}
+.ops-trust-gate.is-locked {
+  background: #FEF2F2;
+  border-color: #B91C1C;
+  color: #991B1B;
+  box-shadow: 2px 2px 0 rgba(185, 28, 28, 0.28);
+}
+.ops-trust-gate.is-unlocked {
+  background: #ECFDF5;
+  border-color: #15803D;
+  color: #166534;
+}

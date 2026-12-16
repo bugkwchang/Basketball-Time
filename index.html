@@ -617,8 +617,8 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.8" />
-  <script src="./intro-papercraft.js?v=2.5.8" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.10" />
+  <script src="./intro-papercraft.js?v=2.5.10" defer></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -1625,10 +1625,10 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=2.5.8"></script>
-  <script src="./js/match-v3-vfx.js?v=2.5.8"></script>
-  <script src="./js/match-v3-qte.js?v=2.5.8"></script>
-  <script src="./js/match-v3-director.js?v=2.5.8"></script>
+  <script src="./ui-refactor.js?v=2.5.10"></script>
+  <script src="./js/match-v3-vfx.js?v=2.5.10"></script>
+  <script src="./js/match-v3-qte.js?v=2.5.10"></script>
+  <script src="./js/match-v3-director.js?v=2.5.10"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -5448,7 +5448,8 @@
         leaguePlayerTotals: {},
         archive: keepArchive,
         careerHistory: keepHistory ? JSON.parse(JSON.stringify(keepHistory)) : { rivalries: {}, classicMoments: [] },
-        teamOps: keepTeamOps ? JSON.parse(JSON.stringify(keepTeamOps)) : null
+        teamOps: keepTeamOps ? JSON.parse(JSON.stringify(keepTeamOps)) : null,
+        seenQteTypes: (yearNum > 1 && Season && Array.isArray(Season.seenQteTypes)) ? [...Season.seenQteTypes] : []
       };
       Season.userRoster = ensureRosterProfiles(customRoster || buildLeagueUserRoster(league.id, Season.player, resolvedUserTeamId));
       ensureLeagueRosters(Season, league.id);
@@ -6216,12 +6217,18 @@
         const activeMktTab = ops.activeMarketTab === "TRADE" ? "TRADE" : "SIGN";
         const signUsed = ops.signSuccessCount || 0;
         const tradeUsed = ops.tradeSuccessCount || 0;
+        const opsCurTrust = (Season.player && typeof Season.player.coachTrust === "number") ? Math.round(Season.player.coachTrust) : 35;
+        const opsReqTrust = (window.ROLE_TRUST_GATES && window.ROLE_TRUST_GATES.STARTER) || 70;
+        const hasFrontOfficeVoice = (opsCurTrust >= opsReqTrust || Season.rotationKey === "STARTER" || Season.rotationKey === "STAR");
+        const trustGateHtml = hasFrontOfficeVoice
+          ? `<div class="ops-trust-gate is-unlocked">✅ 已達轉會話語權門檻（先發主力／教練信任 ${opsCurTrust} ≥ ${opsReqTrust}），可向管理層建議補強</div>`
+          : `<div class="ops-trust-gate is-locked">🔒 需先發主力或教練信任 ≥ ${opsReqTrust} 才可向管理層建議簽約／交易（目前信任：${opsCurTrust}/${opsReqTrust}）</div>`;
         const lgAvgOps = league ? Math.round(league.teams.reduce((s, t) => s + (t.ovr || 75), 0) / Math.max(1, league.teams.length)) : 80;
         const signListHtml = (ops.freeAgents && ops.freeAgents.length)
           ? ops.freeAgents.map(fa => {
               const ratePct = Math.round(calcFaSignChance(fa, Season) * 100);
               const chemPen = (fa.ovr || 80) > lgAvgOps + 1 ? 14 : 10;
-              const disabled = ops.movesLeft <= 0 || signUsed >= 1;
+              const disabled = !hasFrontOfficeVoice || ops.movesLeft <= 0 || signUsed >= 1;
               return `
                 <div class="ops-fa-card">
                   <div class="ops-fa-top">
@@ -6237,7 +6244,7 @@
                     <span class="ops-chem-warn">⚠️ 化學 -${chemPen}</span>
                   </div>
                   <div class="ops-fa-btns">
-                    <button type="button" class="manga-btn gold" data-fa-sign="${fa.id}" ${disabled ? "disabled" : ""}>${signUsed >= 1 ? "✓ 本季簽約上限已滿" : "🤝 提出簽約報價"}</button>
+                    <button type="button" class="manga-btn gold" data-fa-sign="${fa.id}" ${disabled ? "disabled" : ""}>${!hasFrontOfficeVoice ? `🔒 需教練信任 ≥ ${opsReqTrust}` : (signUsed >= 1 ? "✓ 本季簽約上限已滿" : "🤝 提出簽約報價")}</button>
                   </div>
                 </div>`;
             }).join("")
@@ -6248,7 +6255,7 @@
               const chip = findMatchingTradeChip(tr, Season.userRoster);
               const ratePct = chip ? Math.round(calcTradeChance(tr, chip, Season) * 100) : 0;
               const chemPen = chip && chip.role === "STARTER" ? 18 : 14;
-              const disabled = ops.movesLeft <= 0 || tradeUsed >= 1 || !chip;
+              const disabled = !hasFrontOfficeVoice || ops.movesLeft <= 0 || tradeUsed >= 1 || !chip;
               return `
                 <div class="ops-fa-card is-trade">
                   <div class="ops-fa-top">
@@ -6264,7 +6271,7 @@
                     <span class="ops-chem-warn">⚠️ 化學 -${chemPen}</span>
                   </div>
                   <div class="ops-fa-btns">
-                    <button type="button" class="manga-btn" data-fa-trade="${tr.id}" ${disabled ? "disabled" : ""}>${tradeUsed >= 1 ? "✓ 本季交易上限已滿" : (chip ? `🔄 以 ${escapeHtml(chip.name)} 提案交易` : "籌碼不足")}</button>
+                    <button type="button" class="manga-btn" data-fa-trade="${tr.id}" ${disabled ? "disabled" : ""}>${!hasFrontOfficeVoice ? `🔒 需教練信任 ≥ ${opsReqTrust}` : (tradeUsed >= 1 ? "✓ 本季交易上限已滿" : (chip ? `🔄 以 ${escapeHtml(chip.name)} 提案交易` : "籌碼不足"))}</button>
                   </div>
                 </div>`;
             }).join("")
@@ -6276,6 +6283,7 @@
                 <span class="ops-sec-title">💼 職業轉會與補強</span>
                 <span class="ops-moves-pill">提案 ${ops.movesLeft}/2 · 簽約 ${signUsed}/1 · 交易 ${tradeUsed}/1</span>
               </div>
+              ${trustGateHtml}
               <div class="ops-mkt-tabs">
                 <button type="button" class="ops-mkt-tab ${activeMktTab === "SIGN" ? "active" : ""}" data-ops-mkt-tab="SIGN">🤝 自由市場簽約 (${signUsed}/1)</button>
                 <button type="button" class="ops-mkt-tab ${activeMktTab === "TRADE" ? "active" : ""}" data-ops-mkt-tab="TRADE">🔄 球隊對等交易 (${tradeUsed}/1)</button>
@@ -8576,11 +8584,18 @@
 
     const QTE_SEEN_KEY = "bt_seen_qte_types_v313";
     function getSeenQteTypes() {
+      if (typeof Season !== "undefined" && Season && Array.isArray(Season.seenQteTypes)) {
+        return new Set(Season.seenQteTypes);
+      }
       try { return new Set(JSON.parse(localStorage.getItem(QTE_SEEN_KEY) || "[]")); } catch (_) { return new Set(); }
     }
     function markQteTypeSeen(qType) {
+      if (typeof Season !== "undefined" && Season) {
+        if (!Array.isArray(Season.seenQteTypes)) Season.seenQteTypes = Array.from(getSeenQteTypes());
+        if (!Season.seenQteTypes.includes(qType)) Season.seenQteTypes.push(qType);
+      }
       try {
-        const s = getSeenQteTypes();
+        const s = new Set(JSON.parse(localStorage.getItem(QTE_SEEN_KEY) || "[]"));
         s.add(qType);
         localStorage.setItem(QTE_SEEN_KEY, JSON.stringify(Array.from(s)));
       } catch (_) {}
@@ -8641,7 +8656,7 @@
       Match.phase = "QTE"; setDockMode("QTE"); resizeQteCanvas(); requestAnimationFrame(resizeQteCanvas);
       const card = Match.selectedAction, wMul = card.qteWidthMul || 1, spdMul = card.qteSpeedMul || 1, now = performance.now();
       const tierMul = (1 + (((Match.league && Match.league.difficultyTier) || 1) - 1) * 0.10) * spdMul;
-      document.getElementById("qteTitle").textContent = card.name;
+      document.getElementById("qteTitle").textContent = _btTr(card.name);
       const btn = document.getElementById("btnQteAction");
       const dirRow = document.getElementById("qteDirRow");
 
@@ -8725,10 +8740,10 @@
       if (needPrepTutorial) {
         Match.qte.prepTotalSec = 0;
         Match.qte.prepLeftSec = 0;
-        Match.qte.readyAt = now + 260;
+        Match.qte.readyAt = now + 550;
         document.getElementById("qteSub").textContent = _btTr(`⏸ 首次教學 · ${guide.title}`);
         btn.style.display = "block";
-        btn.textContent = "▶ 了解了！點擊球場或按此開始";
+        btn.textContent = _btTr("▶ 了解了！點擊球場或按此開始");
         if (dirRow) dirRow.classList.remove("active");
       } else {
         Match.qte.prepTotalSec = 1.45;
@@ -8736,7 +8751,7 @@
         Match.qte.readyAt = now + 280;
         document.getElementById("qteSub").textContent = _btTr(`⏳ 預備 1.5s · ${guide.title}`);
         btn.style.display = "block";
-        btn.textContent = "⏳ 預備中 (1.5s) · 點擊立即開始";
+        btn.textContent = _btTr("⏳ 預備中 (1.5s) · 點擊立即開始");
         if (dirRow) dirRow.classList.remove("active");
       }
     }
@@ -11146,6 +11161,7 @@
         stats: { ...createDraft.stats }, flags: [...createDraft.flags],
         ap: 2, rivalHeat: 35, eventTriggeredThisRound: false
       };
+      Season.seenQteTypes = [];
       Season.equippedTraits = [...createDraft.skills];
       if (createDraft.startingCutIn === "tomahawk_poster" && !Season.equippedTraits.includes("paint_beast_t3")) Season.equippedTraits.push("paint_beast_t3");
       syncUserTeamRole(false);
@@ -12358,6 +12374,11 @@
           ? `<div style="background:#FEFCE8; border:2px solid var(--ink); padding:7px 10px; font-size:12px; font-weight:800; margin-bottom:4px;">🏅 本季國家隊紀錄：${Season._fibaLastSummary}</div>`
           : "");
 
+      const _isRealMod = Boolean(DB && DB.leagues && Array.isArray(DB.leagues.leagues) && DB.leagues.leagues.some(l => l.id === "nba_prime" && /NBA/i.test(l.name || "")));
+      const _nbaLbl = _isRealMod ? "NBA" : "北美職籃 PBA";
+      const _euroLbl = _isRealMod ? "EuroLeague" : "歐洲王者聯賽 EBL";
+      const _ncaaLbl = _isRealMod ? "NCAA" : "全美大學聯賽 UCAA";
+      const _ncaaShort = _isRealMod ? "NCAA" : "UCAA";
       const isNcaaGrad = (Season.leagueId === "ncaa_madness" && ((Season.leagueYear || 1) >= 4 || p.age >= 22));
       if (p.age === 18 && Season.leagueId === "hs_nationals") {
         document.getElementById("crStamp").textContent = "🎓 18 歲畢業選秀大會";
@@ -12365,19 +12386,19 @@
         document.getElementById("crDesc").textContent = `${growthMsg} 本季榮譽：${rec.honor}。📋 全球球探選秀預測：【${draftPickLabel}】！（點選聯賽後可從 3 支邀約球隊中自由挑選加盟）`;
         optsBox.innerHTML = `
           ${natBanner}
-          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 北美職籃 PBA（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>
-          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 歐洲王者聯賽 EBL（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 4★+評級74 或 評級77"}</span></button>
-          <button type="button" class="choice-btn" data-cr-league="ncaa_madness"><span>🎓 遠赴全美大學聯賽 UCAA（查看 3 校獎學金邀約）</span><span class="tag win">3 校邀約</span></button>
+          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 ${_nbaLbl}（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 ${_euroLbl}（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 4★+評級74 或 評級77"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="ncaa_madness"><span>🎓 遠赴${_ncaaLbl}（查看 3 校獎學金邀約）</span><span class="tag win">3 校邀約</span></button>
           <button type="button" class="choice-btn" data-cr-league="asia_pro"><span>🌏 簽約亞洲職業聯賽（查看 3 隊合約邀約）</span><span class="tag win">3 隊邀約</span></button>
         `;
       } else if (isNcaaGrad) {
         document.getElementById("crStamp").textContent = "🎓 大四畢業・正式投入職籃選秀";
-        document.getElementById("crTitle").textContent = `UCAA 四年圓滿畢業！球探評級 ${"★".repeat(p.stars)}（評級 ${curOvr}）— 邁向職業舞台`;
+        document.getElementById("crTitle").textContent = `${_ncaaShort} 四年圓滿畢業！球探評級 ${"★".repeat(p.stars)}（評級 ${curOvr}）— 邁向職業舞台`;
         document.getElementById("crDesc").textContent = `${growthMsg} 本季榮譽：${rec.honor}。📋 全球球探選秀預測：【${draftPickLabel}】！（完成大學學業，請選擇職業聯賽展開下一章）`;
         optsBox.innerHTML = `
           ${natBanner}
-          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 北美職籃 PBA（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>
-          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 歐洲王者聯賽 EBL（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 4★+評級74 或 評級77"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 衝擊北美頂級聯賽 ${_nbaLbl}（查看 3 隊選秀邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "已獲 3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>
+          <button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 登陸歐洲頂級聯賽 ${_euroLbl}（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "已獲 3 隊邀約" : "需 4★+評級74 或 評級77"}</span></button>
           <button type="button" class="choice-btn" data-cr-league="asia_pro"><span>🌏 簽約亞洲職業聯賽（查看 3 隊合約邀約）</span><span class="tag win">3 隊邀約</span></button>
           <button type="button" class="choice-btn" data-cr-league="RETIRE"><span>🏛️ 功成身退・進入名人堂結算</span><span class="tag loss">退役結算</span></button>
         `;
@@ -12388,7 +12409,7 @@
         optsBox.innerHTML = `
           ${natBanner}
           <button type="button" class="choice-btn" data-cr-league="${Season.leagueId}"><span>🏀 留隊續戰 ${league.name}（邁入第 ${Season.careerYear + 1} 年）</span><span class="tag win">續約留隊</span></button>
-          ${Season.leagueId !== "nba_prime" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 轉戰北美 北美職籃 PBA（查看 3 隊邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>` : ""}
+          ${Season.leagueId !== "nba_prime" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="nba_prime" ${canNBA ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇺🇸 轉戰北美 ${_nbaLbl}（查看 3 隊邀約）</span><span class="tag ${canNBA ? "gold" : "loss"}">${canNBA ? "3 隊邀約" : "需 5★+評級79 或 評級82"}</span></button>` : ""}
           ${Season.leagueId !== "euro_elite" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="euro_elite" ${canEuro ? "" : "disabled style='opacity:0.48; cursor:not-allowed;'"}><span>🇪🇺 轉戰歐洲頂級聯賽（查看 3 隊邀約）</span><span class="tag ${canEuro ? "gold" : "loss"}">${canEuro ? "3 隊邀約" : "需 4★+評級74 或 評級77"}</span></button>` : ""}
           ${Season.leagueId !== "asia_pro" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="asia_pro"><span>🌏 轉戰亞洲職業聯賽（查看 3 隊邀約）</span><span class="tag">3 隊邀約</span></button>` : ""}
           ${Season.leagueId !== "hs_nationals" && p.age >= 18 ? `<button type="button" class="choice-btn" data-cr-league="${Season.leagueId}" data-cr-freeagent="1"><span>✈️ 投入本聯賽自由市場（另挑 3 隊報價）</span><span class="tag">自由轉隊</span></button>` : ""}
@@ -13201,8 +13222,8 @@
       bootGame();
     });
   </script>
-  <script src="./js/bt-i18n.js?v=2.5.8"></script>
-  <script src="./js/legends-leaderboard.js?v=2.5.8"></script>
-  <script src="./js/legends-cup.js?v=2.5.8"></script>
+  <script src="./js/bt-i18n.js?v=2.5.10"></script>
+  <script src="./js/legends-leaderboard.js?v=2.5.10"></script>
+  <script src="./js/legends-cup.js?v=2.5.10"></script>
 </body>
 </html>
