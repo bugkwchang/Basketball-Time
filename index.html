@@ -617,8 +617,8 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.6" />
-  <script src="./intro-papercraft.js?v=2.5.6" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.7" />
+  <script src="./intro-papercraft.js?v=2.5.7" defer></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -1625,10 +1625,10 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=2.5.6"></script>
-  <script src="./js/match-v3-vfx.js?v=2.5.6"></script>
-  <script src="./js/match-v3-qte.js?v=2.5.6"></script>
-  <script src="./js/match-v3-director.js?v=2.5.6"></script>
+  <script src="./ui-refactor.js?v=2.5.7"></script>
+  <script src="./js/match-v3-vfx.js?v=2.5.7"></script>
+  <script src="./js/match-v3-qte.js?v=2.5.7"></script>
+  <script src="./js/match-v3-director.js?v=2.5.7"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -6978,14 +6978,14 @@
     function flushBroadcastLog() {
       const head = document.getElementById("commHeadline");
       const el = document.getElementById("pbpLog");
-      if (head && Match.commHistory.length) head.textContent = Match.commHistory[0].msg;
+      if (head && Match.commHistory.length) head.textContent = _btTr(Match.commHistory[0].msg);
       if (!el) return;
       const frag = document.createDocumentFragment();
       const slice = Match.commHistory.slice(0, 30);
       for (const item of slice) {
         const row = document.createElement("div");
         row.className = "pbp-row";
-        row.innerHTML = `<span class="pbp-time">[${escapeHtml(item.ts)}]</span><span style="${item.hl ? "font-weight:900; color:#FEF08A;" : ""}">${escapeHtml(item.msg)}</span>`;
+        row.innerHTML = `<span class="pbp-time">[${escapeHtml(item.ts)}]</span><span style="${item.hl ? "font-weight:900; color:#FEF08A;" : ""}">${escapeHtml(_btTr(item.msg))}</span>`;
         frag.appendChild(row);
       }
       el.innerHTML = "";
@@ -6998,12 +6998,13 @@
       Match.commHistory.unshift({ ts, msg, hl });
       if (Match.commHistory.length > 200) Match.commHistory.pop();
       if (Match.fastSimming) return;
+      const _trMsg = _btTr(msg);
       const head = document.getElementById("commHeadline");
-      if (head) head.textContent = msg;
+      if (head) head.textContent = _trMsg;
       const el = document.getElementById("pbpLog");
       if (!el) return;
       const row = document.createElement("div"); row.className = "pbp-row";
-      row.innerHTML = `<span class="pbp-time">[${escapeHtml(ts)}]</span><span style="${hl ? "font-weight:900; color:#FEF08A;" : ""}">${escapeHtml(msg)}</span>`;
+      row.innerHTML = `<span class="pbp-time">[${escapeHtml(ts)}]</span><span style="${hl ? "font-weight:900; color:#FEF08A;" : ""}">${escapeHtml(_trMsg)}</span>`;
       el.prepend(row);
       while (el.children.length > 30) el.removeChild(el.lastChild);
     }
@@ -7204,7 +7205,7 @@
         row.innerHTML = `<span class="pbp-time">[${escapeHtml(item.ts)}]</span><span style="${item.hl ? "font-weight:900; color:#FEF08A;" : ""}">${escapeHtml(item.msg)}</span>`;
         pbpEl.appendChild(row);
       }
-      if (recentLogs[0]) document.getElementById("commHeadline").textContent = recentLogs[0].msg;
+      if (recentLogs[0]) document.getElementById("commHeadline").textContent = _btTr(recentLogs[0].msg);
 
       document.getElementById("viewCreate").classList.remove("active");
       document.getElementById("viewHub").classList.remove("active");
@@ -8524,8 +8525,8 @@
       if (Match.isGrit) sitTags.push("🔥極限意志");
 
       const noiseBand = getJudgmentNoiseBand(Season.careerYear, eqSet, stamina);
-      document.getElementById("bulletBanner").textContent = `${triggerTag} · ${scenario.label}`;
-      document.getElementById("bulletSub").textContent = `${scenario.ballHolder === "USER" ? "🏀 你持球" : (side === "OFFENSE" ? "🏃 無球走位" : "🛡️ 防守站位")} ｜ 👁️ 判斷誤差 ±${noiseBand}% ｜ 📋 信任 ${trust}(${trustProf.label})${sitTags.length ? " · " + sitTags.join(" ") : ""}`;
+      document.getElementById("bulletBanner").textContent = _btTr(`${triggerTag} · ${scenario.label}`);
+      document.getElementById("bulletSub").textContent = _btTr(`${scenario.ballHolder === "USER" ? "🏀 你持球" : (side === "OFFENSE" ? "🏃 無球走位" : "🛡️ 防守站位")} ｜ 👁️ 判斷誤差 ±${noiseBand}% ｜ 📋 信任 ${trust}(${trustProf.label})${sitTags.length ? " · " + sitTags.join(" ") : ""}`);
       const _muBar = document.getElementById("bulletMatchupBar");
       if (_muBar && Match.userPlayer) {
         const _awayOn = activeLineup(Match.awayTeam);
@@ -13196,8 +13197,8 @@
       bootGame();
     });
   </script>
-  <script src="./js/bt-i18n.js?v=2.5.6"></script>
-  <script src="./js/legends-leaderboard.js?v=2.5.6"></script>
-  <script src="./js/legends-cup.js?v=2.5.6"></script>
+  <script src="./js/bt-i18n.js?v=2.5.7"></script>
+  <script src="./js/legends-leaderboard.js?v=2.5.7"></script>
+  <script src="./js/legends-cup.js?v=2.5.7"></script>
 </body>
 </html>
