@@ -1,6 +1,6 @@
 /**
  * 籃球時光 (Basketball Time) — Bilingual i18n Engine (zh-Hant / en)
- * Version: v3.4.0
+ * Version: v3.4.2
  * Features:
  *  - Instant live toggle (zh-Hant <-> en) with zero page reload & zero save corruption
  *  - WeakMap original-text preservation for 100% lossless restoration to zh-Hant
@@ -1887,7 +1887,7 @@
   "名朋工業": "Meiho Tech",
   "防守": "Defense",
   "進攻": "Offense",
-    // === v3.4.0 Comprehensive UI/QTE/Director/Intro/Mod Additions ===
+    // === v3.4.2 Comprehensive UI/QTE/Director/Intro/Mod Additions ===
     "高中起步 → 職業傳奇": "HS → PRO LEGEND",
     "點擊進行遊戲": "TAP TO START",
     "🔊 點擊開啟音效": "🔊 TAP FOR SOUND",
@@ -2705,7 +2705,7 @@
     "法國男籃": "Team France",
     "加拿大男籃": "Team Canada",
     "澳洲男籃": "Team Australia",
-    // === v3.4.0 Career Random Events (96 Events) ===
+    // === v3.4.2 Career Random Events (96 Events) ===
     "暴雨夜的空曠體育館": "Empty Gym on a Stormy Night",
     "賽後下起暴雨，隊友全離開了，只剩你和 500 球外線加練清單。": "A torrential downpour hits after the game. Everyone else has gone home—leaving just you and a 500-shot perimeter workout list.",
     "死磕 500 球底角三分": "Grind 500 Corner Threes",
@@ -3313,12 +3313,135 @@
     "愈急愈亂，仍被教練點名反應偏慢。": "Rushing makes it worse—Coach still flags your slow reads.",
     "靠直覺補防先撐過本週": "Rely on instincts to survive the week",
     "靠運動能力勉強補救，但教練仍不滿意紀律。": "Athleticism bails you out, though Coach still hates the sloppy discipline.",
-    "屢次破壞防守輪轉，防守評價與信任雙雙大跌！": "Repeated blown rotations tank both your defense grade and Coach's trust!"
+    "屢次破壞防守輪轉，防守評價與信任雙雙大跌！": "Repeated blown rotations tank both your defense grade and Coach's trust!",
+    // === v3.4.2 Screenshot & TriggerDesc Fixes ===
+    "高中校隊固定名單": "High School Fixed Roster",
+    "大學校隊招生制度": "College Recruiting System",
+    "主力先發": "Starter",
+    "板凳末尾": "Deep Bench",
+    "核心輪換": "Rotation",
+    "[正面藍特]": "[Positive]",
+    "[負面紅特]": "[Flaw]",
+    "[身體天賦]": "[Physical]",
+    "[👑 傳說徽章・固定強度]": "[👑 Legend Badge]",
+    // === v3.4.2 Coaches & Badges ===
+    "JJ・雷迪克": "JJ Redick",
+    "丘斯・馬特奧": "Chus Mateo",
+    "丹・赫利": "Dan Hurley",
+    "丹尼爾・哈里斯": "Daniel Harris",
+    "休伯特・戴維斯": "Hubert Davis",
+    "休斯・達文波特": "Hugh Davenport",
+    "克里斯・芬利": "Chris Finley",
+    "克里斯・芬奇": "Chris Finch",
+    "全 宰勳": "J.H. Jeon",
+    "全希澈": "H.C. Jeon",
+    "史蒂夫・科爾": "Steve Kerr",
+    "史蒂文・柯爾森": "Steven Colson",
+    "名朋監督": "Meiho Coach",
+    "喬・馬祖拉": "Joe Mazzulla",
+    "喬恩・謝爾": "Jon Scheyer",
+    "喬治・巴爾卡斯": "George Barkas",
+    "喬治斯・巴爾佐卡斯": "Georgios Bartzokas",
+    "喬瑟夫・馬佐拉": "Joseph Mazzola",
+    "喬迪・費爾南多": "Jordi Fernando",
+    "喬迪・費爾南德斯": "Jordi Fernandez",
+    "埃托雷・梅西納": "Ettore Messina",
+    "埃托雷・馬爾科尼": "Ettore Marconi",
+    "埃爾坎・阿塔爾": "Erkan Atar",
+    "埃爾金・阿塔曼": "Ergin Ataman",
+    "堂島 嚴五": "G. Dojima",
+    "堂本五郎": "G. Domoto",
+    "大衛・阿德勒": "David Adler",
+    "大衛・阿德爾曼": "David Adelman",
+    "威廉・索爾斯": "William Soles",
+    "安西光義": "M. Anzai",
+    "布萊恩・古德溫": "Brian Goodwin",
+    "布萊恩・戈爾吉安": "Brian Goorjian",
+    "布魯斯・珀爾": "Bruce Pearl",
+    "布魯諾・佩爾頓": "Bruno Pelton",
+    "弗雷德里克・福圖": "Frederic Fauthoux",
+    "弗雷德里克・福雷": "Frederic Foret",
+    "愛和監督": "Aiwa Coach",
+    "拉爾斯・托爾森": "Lars Thorsen",
+    "拉西・圖奧維": "Lassi Tuovi",
+    "斯維托・佩特羅夫": "Sveto Petrov",
+    "斯維蒂斯拉夫・佩西奇": "Svetislav Pesic",
+    "星和監督・大森 誠": "M. Omori",
+    "杜 鎮海": "Z.H. Du",
+    "杜鋒": "F. Du",
+    "楊 振鋒": "Z.F. Yang",
+    "楊鳴": "M. Yang",
+    "比爾・塞爾夫": "Bill Self",
+    "泰勒・詹金斯": "Taylor Jenkins",
+    "湯姆・霍瓦斯": "Tom Hovasse",
+    "特雷弗・格里森": "Trevor Gleeson",
+    "瓦西里・斯帕諾斯": "Vasili Spanos",
+    "瓦西里斯・斯潘諾利斯": "Vassilis Spanoulis",
+    "田岡茂一": "M. Taoka",
+    "田村 茂造": "S. Tamura",
+    "盧卡・巴爾迪": "Luca Baldi",
+    "盧卡・班基": "Luca Banchi",
+    "米奇・約翰森": "Mitch Johnson",
+    "米契・強森": "Mitch Johnson",
+    "胡安・佩納羅亞": "Joan Penarroya",
+    "胡安・佩雷拉": "Juan Pereira",
+    "薩魯納斯・亞當斯": "Sarunas Adams",
+    "薩魯納斯・賈西凱維休斯": "Sarunas Jasikevicius",
+    "藤真健司": "K. Fujima",
+    "許 振華": "Z.H. Hsu",
+    "許晉哲": "C.C. Hsu",
+    "迪倫・維克托": "Dylan Victor",
+    "迪恩・維克曼": "Dean Vickerman",
+    "道格拉斯・里維拉": "Douglas Rivera",
+    "金平監督": "Kanehira Coach",
+    "金森 健作": "K. Kanamori",
+    "馬丁・帕克": "Martin Parker",
+    "馬克・戴格勒": "Mark Daigneault",
+    "馬克・戴格諾特": "Mark Daigneault",
+    "馬克・波普": "Mark Pope",
+    "高城 鐵力": "T. Takagi",
+    "高頭力": "R. Takato",
+    "魁朋監督・黑田 徹": "T. Kuroda",
+    "[🏅 專屬徽章・固定強度]": "[🏅 Signature Badge]",
+    "[系統狀態]": "[System]"
 };
 
   // Regex patterns for dynamic interpolated UI & gameplay strings
   const PATTERNS = [
-    // === v3.4.0 Career Random Events (Parameterized) ===
+
+    // === v3.4.2 Final Screenshot Fixes ===
+    [/⚡\s*隱藏突變[：:]\s*(.+?)\s*—\s*(.+)/g, (_, n, d) => "⚡ Hidden Mutation: " + (EXACT[n.trim()] || translateText(n.trim())) + " — " + (EXACT[d.trim()] || translateText(d.trim()))],
+    [/⚡\s*高一自帶大招[：:]\s*(.+)/g, (_, c) => "⚡ Starter Signature: " + (EXACT[c.trim()] || translateText(c.trim()))],
+    [/徽章絕技\s*\((\d+)\)/g, "Signature Badges ($1)"],
+    [/\[🏅\s*專屬徽章・固定強度\]/g, "[🏅 Signature Badge]"],
+    [/還差\s*(\d+)\s*信任解鎖切換/g, "$1 more Trust to unlock"],
+    [/^(禁區|中投|三分|組織|防守|進攻|快攻|護框|籃板)\s*·\s*/g, (_, k) => ({ "禁區":"PAINT · ", "中投":"MID · ", "三分":"3PT · ", "組織":"PASS · ", "防守":"DEF · ", "進攻":"OFF · ", "快攻":"BREAK · ", "護框":"RIM · ", "籃板":"REB · " }[k] || k)],
+
+    // === v3.4.2 Screenshot Zero-Leak Priority Fixes ===
+    [/⚡\s*觸發條件：(.+)/g, (_, rest) => "⚡ Trigger: " + (EXACT[rest.trim()] || translateText(rest.trim()))],
+    [/^勝\s+(\d+:\d+)$/g, "W $1"],
+    [/^負\s+(\d+:\d+)$/g, "L $1"],
+    [/^(防守|進攻)\s*·\s*/g, (_, side) => (side === "防守" ? "DEF · " : "OFF · ")],
+    [/教練在場邊緊盯你的每一次選擇！/g, "Coach watches your every move from the sideline!"],
+    [/瞬間判讀戰局！/g, "reads the floor! "],
+    [/（(\d+\s*GP\+OVR)）/g, " ($1)"],
+    [/\s*／\s*(\d+\s*Ace)/g, " / $1"],
+    [/教練喊出戰術手勢：「最後一擊交給你處理！」/g, "Coach signals: 'The final shot is yours!'"],
+    [/天賦與特質\s*\((\d+)\)/g, "Talents & Traits ($1)"],
+    [/負面紅特\s*\((\d+)\)/g, "Flaws ($1)"],
+    [/招牌徽章\s*\((\d+)\)/g, "Badges ($1)"],
+    [/\[正面藍特\]/g, "[Positive]"],
+    [/\[負面紅特\]/g, "[Flaw]"],
+    [/\[身體天賦\]/g, "[Physical]"],
+    [/\((早熟型|標準型|晚熟型)\)/g, (_, gt) => " (" + ({ "早熟型": "Early Peak", "標準型": "Standard", "晚熟型": "Late Bloom" }[gt] || gt) + ")"],
+    [/·\s*替補輪換/g, "· Bench"],
+    [/·\s*主力先發/g, "· Starter"],
+    [/已達\s*(.+)/g, "Reached $1"],
+    [/距(.+?)差\s*(\d+)/g, "$2 to $1"],
+    [/(\d+)場\+OVR/g, "$1 GP+OVR"],
+    [/(\d+)\s*王牌（/g, "$1 Ace ("],
+    [/·\s*尚需\s*OVR\s*[／\/]\s*出賽場次達標/g, "· Needs OVR / GP"],
+    // === v3.4.2 Career Random Events (Parameterized) ===
     [/^退役傳奇 (.+?)的深夜點撥$/g, "Midnight Clinic with Legend $1"],
     [/^球場管理員認出你是每晚留下加練的苦練狂，竟然是退役傳奇 (.+?)！他親自示範背身與急停步法。$/g, "The gym caretaker recognizes you as the relentless late-night grinder—turns out he's retired legend $1! He steps on the floor to demo post moves and pull-up footwork."],
     [/^宿敵 (.+?)（(.+?)）宣言：賽前走廊的火花$/g, "Rival $1 ($2): Tunnel Sparks"],
@@ -3450,7 +3573,7 @@
     [/^🚨 場上火爆衝突：(.+?)惡意動作引爆推擠！$/g, "🚨 Hardwood Brawl: $1's Dirty Play Sparks Shoving!"],
     [/^對抗賽中，(.+?) 在你起跳瞬間使出危險拉人動作，落地後還貼臉噴垃圾話，雙方隊友瞬間衝上前推擠成一團！$/g, "Mid-scrimmage, $1 yanks you mid-air on a dangerous play and talks trash right in your face after you hit the deck. Both benches surge in!"],
 
-    // === v3.4.0 Final Zero-Leak Edge-Case Patterns ===
+    // === v3.4.2 Final Zero-Leak Edge-Case Patterns ===
     [/·\s*進入休賽季抉擇/g, "· Enter Offseason"],
     [/·\s*(主場|主)\s*vs/g, "· Home vs"],
     [/·\s*(客場|客)\s*vs/g, "· Away vs"],
@@ -3472,7 +3595,7 @@
     [/·\s*現役王牌/g, "· Active Ace"],
     [/劣勢\s*(-?\d+)/g, "Deficit $1"],
 
-    // === v3.4.0 Priority Patterns (must run BEFORE generic catch-alls) ===
+    // === v3.4.2 Priority Patterns (must run BEFORE generic catch-alls) ===
     [/無法載入\s*(.+?)（(.+?)，HTTP\s*(\d+)）/g, "Failed to load $1 ($2, HTTP $3)"],
     [/JSON\s*解析失敗：(.+?)（(.+?)）/g, "JSON parse failed: $1 ($2)"],
     [/聯賽「(.+?)」至少需包含\s*2\s*支球隊/g, "League '$1' must have at least 2 teams"],
@@ -3575,7 +3698,7 @@
     [/^或\s*VS Code Live Server）。$/g, "or VS Code Live Server)."],
     [/^目錄下的\s*6\s*個\s*JSON\s*檔案存在且網路連線正常後重試。$/g, "folder has all 6 JSON files and check your network, then retry."],
 
-    // === v3.4.0 QTE / Director / Match / UI-Refactor / Index.html Dynamic Patterns ===
+    // === v3.4.2 QTE / Director / Match / UI-Refactor / Index.html Dynamic Patterns ===
     [/^預備\s*(\d+(?:\.\d+)?)s$/g, "Ready $1s"],
     [/^連點發力\s*(\d+)%$/g, "MASH $1%"],
     [/^空接暴扣!!\s*\+(\d+)$/g, "ALLEY-OOP!! +$1"],
@@ -4702,7 +4825,7 @@
     "籃球聯賽",
     "Basketball League"
   ],
-    // === v3.4.0 Sample Mod & Embedded Terms ===
+    // === v3.4.2 Sample Mod & Embedded Terms ===
     ["全國高校大賽（經典熱血試玩版）", "High School Nationals (Demo)"],
     ["全美大學三月瘋（NCAA 試玩版）", "March Madness (NCAA Demo)"],
     ["亞洲職籃超級聯賽（東亞＆澳職）", "Asia Pro Super League"],
@@ -4784,7 +4907,7 @@
 ];
 
 
-  const PLAYER_NAMES = {"林逸風": "Y.F. Lin", "陳冠宇": "K.Y. Chen", "張翔": "X. Chang", "許明軒": "M.X. Hsu", "周子豪": "Z.H. Chou", "黃俊傑": "J.J. Huang", "江柏翰": "B.H. Chiang", "吳承恩": "C.E. Wu", "鄭浩然": "H.R. Cheng", "葉星辰": "X.C. Yeh", "梁凱文": "K.W. Liang", "高志遠": "Z.Y. Kao", "謝明哲": "M.Z. Hsieh", "蘇宇軒": "Y.X. Su", "彭家豪": "J.H. Peng", "RJ・達文特": "RJ Davant", "一宮 聰太": "S. Ichimiya", "三宅 翔平": "S. Miyake", "上野 誠司": "S. Ueno", "中島 陸斗": "R. Nakajima", "中西 健太": "K. Nakanishi", "丹尼爾・加西亞": "Daniel Garcia", "丹尼爾・博格": "Daniel Borg", "丹尼爾・波波夫": "Daniel Popov", "井原 拓也": "T. Ihara", "井口 誠也": "S. Iguchi", "亞歷克斯・卡蘭": "Alex Callahan", "亞歷克斯・羅西": "Alex Rossi", "亞歷山大・席爾瓦": "Alex Silva", "亞歷山大・沃克": "Alex Walker", "亞歷山大・科內": "Alex Kone", "亨利克・席爾瓦": "Henrik Silva", "亨利克・羅西": "Henrik Rossi", "亨利克・馬林": "Henrik Marin", "亨特・布萊德利": "Hunter Bradley", "仙石 彰人": "A. Sengoku", "以賽亞・格里芬": "Isaiah Griffin", "伊東 拓真": "T. Ito", "伊桑・巴恩斯": "Ethan Barnes", "伊桑・錢德勒": "Ethan Chandler", "伊桑・麥克雷": "Ethan McRae", "伊澤 卓也": "T. Izawa", "伊萊・特納": "Eli Turner", "伊萊・霍金斯": "Eli Hawkins", "伊萬・加西亞": "Ivan Garcia", "伊萬・揚科夫": "Ivan Jankov", "伊萬・林德": "Ivan Lind", "佐久間 健": "K. Sakuma", "佐倉 智樹": "T. Sakura", "佐竹 翔馬": "S. Satake", "佐藤 冠宇": "K.Y. Sato", "佐藤 宇軒": "Y.X. Sato", "佐藤 承翰": "C.H. Sato", "佐藤 柏翰": "B.H. Sato", "保羅・施密特": "Paul Schmidt", "保羅・科內": "Paul Kone", "保羅・維拉": "Paul Vera", "保羅・莫雷蒂": "Paul Moretti", "健太・阿爾瓦雷斯": "Kenta Alvarez", "傑倫・布萊克": "Jalen Black", "傑倫・沃克": "Jalen Walker", "傑森・泰勒姆": "Jayson Tatum", "傑瑞・格雷森": "Jerry Grayson", "傑瑞・沃森": "Jerry Watson", "傑登・卡特": "Jaden Carter", "傑登・羅傑斯": "Jaden Rogers", "克里斯・布里奇斯": "Chris Bridges", "克里斯・席爾瓦": "Chris Silva", "克里斯・戈登": "Chris Gordon", "克里斯・科瓦奇": "Chris Kovac", "克里斯・考德威爾": "Chris Caldwell", "內納德・席爾瓦": "Nenad Silva", "內納德・納瓦羅": "Nenad Navarro", "八神 雷司": "R. Yagami", "凱文・史特林": "Kevin Sterling", "凱文・布萊克斯頓": "Kevin Braxton", "凱文・帕爾默": "Kevin Palmer", "凱文・杜蘭斯": "Kevin Durant", "凱文・格里芬": "Kevin Griffin", "凱文・羅傑斯": "Kevin Rogers", "凱文・范斯": "Kevin Vance", "凱文・蘭福德": "Kevin Langford", "凱文・道森": "Kevin Dawson", "凱爾・哈里斯": "Kyle Harris", "凱爾・曼寧": "Kyle Manning", "凱爾・格雷森": "Kyle Grayson", "凱爾・華盛頓": "Kyle Washington", "凱爾・蘭福德": "Kyle Langford", "切特・霍爾曼": "Chet Holman", "前川 剛史": "T. Maekawa", "劉 冠宇": "K.Y. Liu", "劉 哲維": "Z.W. Liu", "劉 宇軒": "Y.X. Liu", "劉 承翰": "C.H. Liu", "劉 柏翰": "B.H. Liu", "加賀 蓮司": "R. Kaga", "南條 炎壽": "E. Nanjo", "南雲 烈火": "R. Nagumo", "博揚・科斯塔": "Bojan Costa", "博揚・米勒": "Bojan Miller", "博揚・羅西": "Bojan Rossi", "博揚・諾瓦克": "Bojan Novak", "博格丹・恩迪亞耶": "Bogdan Ndiaye", "卡梅隆・曼寧": "Cam Manning", "卡梅隆・桑頓": "Cam Thornton", "卡梅隆・沃克": "Cam Walker", "卡梅隆・霍洛威": "Cam Holloway", "卡洛斯・薩維奇": "Carlos Savage", "卡洛斯・費雷拉": "Carlos Ferreira", "原口 樹也": "T. Haraguchi", "史凱・柯林斯": "Sky Collins", "史考特・波特": "Scott Porter", "史考特・考德威爾": "Scott Caldwell", "史考特・霍洛威": "Scott Holloway", "吉川 颯太": "S. Yoshikawa", "吉米・巴頓": "Jimmy Barton", "吳 俊凱": "J.K. Wu", "吳 冠宇": "K.Y. Wu", "吳 宇軒": "Y.X. Wu", "吳 承翰": "C.H. Wu", "吳 柏翰": "B.H. Wu", "周 冠宇": "K.Y. Chou", "周 宇軒": "Y.X. Chou", "周 承翰": "C.H. Chou", "周 柏翰": "B.H. Chou", "喬丹・弗萊明": "Jordan Fleming", "喬丹・道森": "Jordan Dawson", "喬治・克萊頓": "George Clayton", "喬治・蘭福德": "George Langford", "喬治・霍洛威": "George Holloway", "喬許・吉爾伯": "Josh Gilbert", "喬許・本森": "Josh Benson", "喬許・費南德茲": "Josh Fernandez", "坂口 翼人": "T. Sakaguchi", "堂島 健太": "K. Dojima", "塞巴斯蒂安・納瓦羅": "Seb Navarro", "多諾萬・克萊頓": "Donovan Clayton", "多諾萬・布里奇斯": "Donovan Bridges", "大森 剛志": "T. Omori", "大河 輝司": "K. Taiga", "大衛・麥克斯韋": "David Maxwell", "奈傑爾・海登": "Nigel Hayden", "奧利佛・瓦格納": "Oliver Wagner", "奧利佛・科瓦奇": "Oliver Kovac", "奧利佛・費雷拉": "Oliver Ferreira", "奧斯丁・歐文斯": "Austin Owens", "奧斯汀・曼寧": "Austin Manning", "奧斯汀・桑頓": "Austin Thornton", "奧斯汀・霍洛威": "Austin Holloway", "奧村 健太": "K. Okumura", "宇軒・迪亞洛": "Yuxuan Diallo", "安德烈・卡瓦略": "Andre Carvalho", "安德烈・林德": "Andre Lind", "安德烈・米勒": "Andre Miller", "安德烈・迪亞洛": "Andre Diallo", "安東・愛德華": "Anton Edwards", "安東尼・戴爾": "Anthony Dale", "安東尼・考德威爾": "Anthony Caldwell", "安東尼・蒙羅": "Anthony Monroe", "安藤 晴也": "H. Ando", "宮本 義明": "Y. Miyamoto", "宮澤 剛一": "K. Miyazawa", "富永 勇人": "H. Tominaga", "小川 誠一": "S. Ogawa", "小澤 誠司": "S. Ozawa", "小笠原 健": "K. Ogasawara", "尚恩・蘭登": "Sean Landon", "尼古拉・博格": "Nikola Borg", "尼古拉・席爾瓦": "Nikola Silva", "尼古拉・科瓦奇": "Nikola Kovac", "尼古拉・米勒": "Nikola Miller", "尼古拉・米蘭諾夫": "Nikola Milanov", "尼古拉・約萬諾夫": "Nikola Jovanov", "尼古拉・薩維奇": "Nikola Savage", "尼古拉・諾瓦克": "Nikola Novak", "山崎 翼斗": "T. Yamazaki", "岡崎 翼人": "T. Okazaki", "岡村 樹人": "T. Okamura", "岩崎 三郎": "S. Iwasaki", "岸田 實哉": "M. Kishida", "崔 冠宇": "K.Y. Choi", "崔 宇軒": "Y.X. Choi", "崔 承翰": "C.H. Choi", "崔 柏翰": "B.H. Choi", "崔佛・布萊德利": "Trevor Bradley", "崔佛・錢德勒": "Trevor Chandler", "崔佛・霍金斯": "Trevor Hawkins", "川村 閃光": "F. Kawamura", "布萊斯・卡特": "Bryce Carter", "布萊斯・皮爾斯": "Bryce Pierce", "布萊斯・錢德勒": "Bryce Chandler", "布萊斯・霍金斯": "Bryce Hawkins", "布蘭登・史特林": "Brandon Sterling", "布蘭登・布里奇斯": "Brandon Bridges", "布蘭登・弗萊明": "Brandon Fleming", "布蘭登・桑頓": "Brandon Thornton", "布蘭登・霍洛威": "Brandon Holloway", "布蘭登・麥克斯韋": "Brandon Maxwell", "帕特・米勒斯": "Pat Miles", "帕特里克・羅素": "Patrick Russell", "帕特里克・蒙羅": "Patrick Monroe", "庫爾・佛斯特": "Cole Foster", "張 冠宇": "K.Y. Chang", "張 哲維": "Z.W. Chang", "張 宇軒": "Y.X. Chang", "張 承翰": "C.H. Chang", "張 柏翰": "B.H. Chang", "張 鎮宇": "Z.Y. Chang", "強尼・布魯克": "Johnny Brooks", "徐 飛揚": "F.Y. Hsu", "德文・克勞福德": "Devin Crawford", "德文・卡特": "Devin Carter", "德文・本森": "Devin Benson", "德文・班奈特": "Devin Bennett", "德文・范斯": "Devin Vance", "德文・華盛頓": "Devin Washington", "德文・蘭福德": "Devin Langford", "德文・霍爾特": "Devin Holt", "德瑞克・巴恩斯": "Derrick Barnes", "德瑞克・桑頓": "Derrick Thornton", "德瑞克・羅素": "Derrick Russell", "德瑞克・范斯": "Derrick Vance", "德瑞克・錢德勒": "Derrick Chandler", "德雷・格蘭特": "Dray Grant", "戈蘭・林德": "Goran Lind", "戈蘭・波波夫": "Goran Popov", "戴森・馬丁": "Dyson Martin", "托馬斯・博吉奇": "Thomas Bogic", "托馬斯・羅西": "Thomas Rossi", "托馬斯・費雷拉": "Thomas Ferreira", "托馬斯・門德斯": "Thomas Mendez", "托馬斯・阿爾瓦雷斯": "Thomas Alvarez", "拉斐爾・博吉奇": "Rafael Bogic", "拉斐爾・卡瓦略": "Rafael Carvalho", "拉斐爾・比安奇": "Rafael Bianchi", "拉斐爾・科斯塔": "Rafael Costa", "拉斐爾・門德斯": "Rafael Mendez", "拉斐爾・馬林": "Rafael Marin", "拉梅洛・本森": "LaMelo Benson", "拉梅洛・麥克斯韋": "LaMelo Maxwell", "提姆・維拉": "Tim Vera", "提姆・門德斯": "Tim Mendez", "提姆・阿爾瓦雷斯": "Tim Alvarez", "揚尼斯・安德烈斯": "Giannis Andres", "揚尼斯・施密特": "Giannis Schmidt", "揚尼斯・馬林": "Giannis Marin", "文森・羅素": "Vincent Russell", "斯特凡・席爾瓦": "Stefan Silva", "斯特凡・揚科夫": "Stefan Jankov", "斯特凡・比安奇": "Stefan Bianchi", "斯特凡・科斯塔": "Stefan Costa", "斯特凡・莫雷蒂": "Stefan Moretti", "斯特凡・諾瓦克": "Stefan Novak", "斯特凡・費雷拉": "Stefan Ferreira", "斯特凡・馬林": "Stefan Marin", "昆汀・西蒙斯": "Quentin Simmons", "昆汀・麥克雷": "Quentin McRae", "星野 大河": "T. Hoshino", "曾 冠宇": "K.Y. Tseng", "曾 宇軒": "Y.X. Tseng", "曾 承翰": "C.H. Tseng", "曾 柏翰": "B.H. Tseng", "木下 樹生": "T. Kinoshita", "札克・史特林": "Zach Sterling", "札克・哈里斯": "Zach Harris", "札克・沃克": "Zach Walker", "札克・皮爾斯": "Zach Pierce", "札克・羅傑斯": "Zach Rogers", "札克・西蒙斯": "Zach Simmons", "札克・霍爾特": "Zach Holt", "朴 冠宇": "K.Y. Park", "朴 宇軒": "Y.X. Park", "朴 承翰": "C.H. Park", "朴 柏翰": "B.H. Park", "杉浦 翔太": "S. Sugiura", "李 冠宇": "K.Y. Lee", "李 哲維": "Z.W. Lee", "李 宇軒": "Y.X. Lee", "李 承翰": "C.H. Lee", "李 柏翰": "B.H. Lee", "村田 翼也": "T. Murata", "松原 稔司": "S. Matsubara", "松尾 健治": "K. Matsuo", "板橋 大朗": "T. Itabashi", "林 冠宇": "K.Y. Lin", "林 哲維": "Z.W. Lin", "林 宇軒": "Y.X. Lin", "林 志豪": "Z.H. Lin", "林 承翰": "C.H. Lin", "林 柏翰": "B.H. Lin", "柯爾・克勞福德": "Cole Crawford", "柴崎 剛志": "T. Shibasaki", "梅森・布萊德利": "Mason Bradley", "梅森・道森": "Mason Dawson", "森山 剛太": "G. Moriyama", "森岡 鐵雄": "T. Morioka", "森本 健吾": "K. Morimoto", "植木 智也": "T. Ueki", "橋口 蓮也": "R. Hashiguchi", "橫田 陸生": "R. Yokota", "武田 正樹": "M. Takeda", "永田 滿男": "M. Nagata", "汐見 哲也": "T. Shiomi", "池本 翼司": "T. Ikemoto", "池谷 亮介": "R. Iketani", "河原 巨力": "J.L. Kawahara", "河原 雅人": "M. Kawahara", "河村 駿介": "S. Kawamura", "法昆多・卡斯楚": "Facundo Castro", "法蘭克・伊凡諾夫": "Frank Ivanov", "泰勒・克萊頓": "Tyler Clayton", "泰勒・弗萊明": "Tyler Fleming", "泰勒・班克斯": "Tyler Banks", "泰勒・皮爾斯": "Tyler Pierce", "泰勒・華盛頓": "Tyler Washington", "泰勒・西蒙斯": "Tyler Simmons", "泰宇・博吉奇": "Taiyu Bogic", "泰宇・比安奇": "Taiyu Bianchi", "泰森・特納": "Tyson Turner", "洛倫佐・博格": "Lorenzo Borg", "洛倫佐・米勒": "Lorenzo Miller", "海原 純一": "J. Kaibara", "深谷 一誠": "I. Fukaya", "淺井 蓮太": "R. Asai", "清原 信彥": "N. Kiyohara", "清川 悠斗": "Y. Kiyokawa", "渡海 翔平": "S. Tokai", "渡部 雄飛": "X.F. Watanabe", "渡部 駿介": "S. Watanabe", "漢特・迪克森": "Hunter Dixon", "澤城 榮司": "E. Sawashiro", "澤維爾・庫柏": "Xavier Cooper", "濱口 誠人": "M. Hamaguchi", "牧野 帝一": "T. Makino", "特倫斯・桑頓": "Terance Thornton", "特倫斯・西蒙斯": "Terance Simmons", "特雷・克萊頓": "Trae Clayton", "特雷・弗萊明": "Trae Fleming", "特雷・沃克": "Trae Walker", "特雷・班克斯": "Trae Banks", "狄倫・沃森": "Dillon Watson", "狄倫・羅傑斯": "Dillon Rogers", "王 冠宇": "K.Y. Wang", "王 哲維": "Z.W. Wang", "王 宇軒": "Y.X. Wang", "王 承翰": "C.H. Wang", "王 柏翰": "B.H. Wang", "白河 電光": "D. Shirakawa", "盧卡・唐尼奇": "Luka Doncic", "盧卡・戈麥斯": "Luka Gomez", "盧卡・揚科夫": "Luka Jankov", "盧卡・林德": "Luka Lind", "盧卡・波波夫": "Luka Popov", "盧卡・科內": "Luka Kone", "盧卡・米勒": "Luka Miller", "盧卡・諾瓦克": "Luka Novak", "盧卡・費雷拉": "Luka Ferreira", "盧卡斯・霍金斯": "Lucas Hawkins", "相澤 彥太": "H. Aizawa", "矢吹 京介": "K. Yabuki", "石橋 健一": "K. Ishibashi", "石田 翼生": "T. Ishida", "神谷 宗司": "S. Kamiya", "福山 吉星": "J.X. Fukuyama", "科斯塔斯・加西亞": "Kostas Garcia", "科斯塔斯・科瓦奇": "Kostas Kovac", "科比・格里芬": "Coby Griffin", "科比・考德威爾": "Coby Caldwell", "科比・麥克斯韋": "Coby Maxwell", "米格爾・席爾瓦": "Miguel Silva", "米格爾・揚科夫": "Miguel Jankov", "米格爾・科內": "Miguel Kone", "米格爾・莫雷蒂": "Miguel Moretti", "約翰・加西亞": "John Garcia", "約翰・科斯塔": "John Costa", "紅林 烈火": "R. Kurebayashi", "維克・文森特": "Vic Vincent", "維克・索薩": "Vic Sosa", "維克多・波波夫": "Victor Popov", "維克多・瓦格納": "Victor Wagner", "維克多・納瓦羅": "Victor Navarro", "羅伯特・哈里斯": "Robert Harris", "羅伯特・桑頓": "Robert Thornton", "羅伯特・羅素": "Robert Russell", "羅萬・巴雷特": "Rowan Barrett", "肖恩・沃森": "Shaun Watson", "肖恩・班克斯": "Shaun Banks", "肯德里克・諾蘭": "Kendrick Nolan", "胡 明陽": "M.Y. Hu", "艾利亞斯・恩迪亞耶": "Elias Ndiaye", "艾利亞斯・戈麥斯": "Elias Gomez", "艾利亞斯・揚科夫": "Elias Jankov", "艾利亞斯・薩維奇": "Elias Savage", "艾文・費南德茲": "Evan Fernandez", "艾瑞克・布萊德利": "Eric Bradley", "艾瑞克・蘭福德": "Eric Langford", "艾米爾・施密特": "Emil Schmidt", "艾米爾・莫雷蒂": "Emil Moretti", "艾迪・托雷斯": "Eddie Torres", "花城 透司": "T. Hanashiro", "若昂・戈麥斯": "Joao Gomez", "菅原 健司": "K. Sugawara", "萊恩・特納": "Ryan Turner", "萊恩・道森": "Ryan Dawson", "薩沙・維克多夫": "Sasha Viktorov", "藤原 健太": "K. Fujiwara", "藤田 健人": "K. Fujita", "蘭登・克勞福德": "Landon Crawford", "蘭登・巴恩斯": "Landon Barnes", "西岡 亮平": "R. Nishioka", "角谷 聰志": "S. Kadoya", "許 冠宇": "K.Y. Hsu", "許 宇軒": "Y.X. Hsu", "許 承翰": "C.H. Hsu", "許 柏翰": "B.H. Hsu", "諾亞・雷諾茲": "Noah Reynolds", "謝伊・亞歷克斯": "Shai Alex", "谷本 翔吾": "S. Tanimoto", "費利佩・加西亞": "Felipe Garcia", "費利佩・瓦格納": "Felipe Wagner", "費利佩・納瓦羅": "Felipe Navarro", "費利佩・薩維奇": "Felipe Savage", "費德里科・揚科夫": "Federico Jankov", "費德里科・納瓦羅": "Federico Navarro", "賈倫・范斯": "Jaren Vance", "賈倫・蒙羅": "Jaren Monroe", "賈斯汀・雷諾茲": "Justin Reynolds", "賈斯汀・霍爾特": "Justin Holt", "賈馬爾・摩根": "Jamal Morgan", "賈馬爾・本森": "Jamal Benson", "賈馬爾・考德威爾": "Jamal Caldwell", "賈馬爾・華倫": "Jamal Warren", "賈馬爾・華盛頓": "Jamal Washington", "賈馬爾・蒙羅": "Jamal Monroe", "賽巴斯・席爾瓦": "Seb Silva", "越智 宏樹": "H. Ochi", "趙 繼風": "J.F. Chao", "近江 駿太": "S. Omi", "迪倫・伊凡諾夫": "Dylan Ivanov", "迪倫・費南德茲": "Dylan Fernandez", "達倫・福斯特": "Darren Foster", "達米安・史特林": "Damian Sterling", "達米安・布里奇斯": "Damian Bridges", "達米安・波特": "Damian Porter", "達米安・范斯": "Damian Vance", "達米安・里德": "Damian Reid", "達里奧・巴比奇": "Dario Babic", "達里奧・米勒": "Dario Miller", "達里奧・諾瓦克": "Dario Novak", "達里奧・馬林": "Dario Marin", "達里爾・雷諾茲": "Daryl Reynolds", "達里爾・麥克雷": "Daryl McRae", "遠山 陸斗": "R. Toyama", "邁爾斯・波特": "Myles Porter", "郭 冠宇": "K.Y. Kuo", "郭 宇軒": "Y.X. Kuo", "郭 承翰": "C.H. Kuo", "郭 柏翰": "B.H. Kuo", "鄭 冠宇": "K.Y. Cheng", "鄭 宇軒": "Y.X. Cheng", "鄭 承翰": "C.H. Cheng", "鄭 柏翰": "B.H. Cheng", "野口 將大": "M. Noguchi", "金 冠宇": "K.Y. Kim", "金 宇軒": "Y.X. Kim", "金 承翰": "C.H. Kim", "金 柏翰": "B.H. Kim", "鈴村 大輔": "D. Suzumura", "鎮宇・索薩": "Zhenyu Sosa", "長岡 一志": "K. Nagaoka", "閃光・馬丁": "Flash Martin", "陳 冠宇": "K.Y. Chen", "陳 哲維": "Z.W. Chen", "陳 宇軒": "Y.X. Chen", "陳 承翰": "C.H. Chen", "陳 柏翰": "B.H. Chen", "雄飛・迪亞洛": "Xiongfei Diallo", "雨果・科瓦奇": "Hugo Kovac", "雷吉・格里芬": "Reggie Griffin", "雷歐・詹森": "Leo Jansen", "霧島 蒼楓": "S. Kirishima", "青木 延平": "Y.P. Aoki", "韓 德泰": "D.T. Han", "馬利克・史特林": "Malik Sterling", "馬利克・哈里斯": "Malik Harris", "馬利克・班克斯": "Malik Banks", "馬利克・麥克雷": "Malik McRae", "馬庫斯・卡特": "Marcus Carter", "馬庫斯・格雷森": "Marcus Grayson", "馬庫斯・特納": "Marcus Turner", "馬庫斯・皮爾斯": "Marcus Pierce", "馬爾科・施密特": "Marko Schmidt", "馬爾科・波波夫": "Marko Popov", "馬爾科・瓦格納": "Marko Wagner", "馬爾科・米勒": "Marko Miller", "馬爾科・羅西": "Marko Rossi", "馬爾科・莫雷蒂": "Marko Moretti", "馬爾科・費雷拉": "Marko Ferreira", "馬特奧・伊凡諾夫": "Matteo Ivanov", "馬特奧・博格": "Matteo Borg", "馬特奧・席爾瓦": "Matteo Silva", "馬特奧・施密特": "Matteo Schmidt", "馬特奧・科斯塔": "Matteo Costa", "馬特奧・羅西": "Matteo Rossi", "馬特奧・薩維奇": "Matteo Savage", "高 冠宇": "K.Y. Kao", "高 宇軒": "Y.X. Kao", "高 承翰": "C.H. Kao", "高 柏翰": "B.H. Kao", "高木 昭人": "A. Takagi", "高松 一馬": "K. Takamatsu", "高橋 冠宇": "K.Y. Takahashi", "高橋 宇軒": "Y.X. Takahashi", "高橋 承翰": "C.H. Takahashi", "高橋 柏翰": "B.H. Takahashi", "高瀨 雄介": "Y. Takase", "魯迪・高登": "Rudy Gordon", "麥可・傑森": "Michael Jason", "黃 冠宇": "K.Y. Huang", "黃 哲維": "Z.W. Huang", "黃 宇軒": "Y.X. Huang", "黃 承翰": "C.H. Huang", "黃 柏翰": "B.H. Huang", "黑木 鐵憲": "T. Kuroki", "齋木 亮太": "R. Saiki", "馬庫斯・霍爾": "Marcus Hall", "傑登・布魯克斯": "Jaden Brooks", "伊桑・帕克": "Ethan Parker", "泰勒・金": "Tyler King", "盧卡斯・懷特": "Lucas White", "渡邊 健太": "K. Watanabe", "德馬庫斯・瓊斯": "DeMarcus Jones", "金 敏俊": "M.J. Kim", "佐藤 翔太": "S. Sato", "尼古拉・佩特羅維奇": "Nikola Petrovic", "馬克・加西亞": "Marc Garcia", "盧卡・科瓦奇": "Luka Kovac", "揚尼斯・帕帕斯": "Giannis Papas", "托馬斯・韋伯": "Thomas Weber", "傑倫・卡特": "Jalen Carter", "馬利克・格林": "Malik Green", "克里斯・透納": "Chris Turner", "德文・布朗": "Devin Brown", "以賽亞・摩爾": "Isaiah Moore", "高橋 龍一": "R. Takahashi", "亞歷克斯・陳": "Alex Chen", "丹尼爾・李": "Daniel Lee", "中村 健": "K. Nakamura", "櫻木花道": "H. Sakuragi", "流川楓": "K. Rukawa", "赤木剛憲": "T. Akagi", "三井壽": "H. Mitsui", "宮城良田": "R. Miyagi", "木暮公延": "K. Kogure", "仙道彰": "A. Sendoh", "魚住純": "J. Uozumi", "福田吉兆": "K. Fukuda", "牧紳一": "S. Maki", "神宗一郎": "S. Jin", "清田信長": "N. Kiyota", "藤真健司": "K. Fujima", "花形透": "T. Hanagata", "澤北榮治": "E. Sawakita", "深津一成": "K. Fukatsu", "河田雅史": "M. Kawata", "野邊將廣": "M. Nobe", "松本稔": "M. Matsumoto", "一之倉聰": "S. Ichinokura", "森重寬": "H. Morishige", "諸星大": "D. Moroboshi", "南烈": "T. Minami", "岸本實理": "M. Kishimoto", "勒布朗・詹姆斯": "LeBron James", "史蒂芬・柯瑞": "Stephen Curry", "尼古拉・約基奇": "Nikola Jokic", "傑森・塔圖姆": "Jayson Tatum", "揚尼斯・安戴托昆波": "Giannis Antetokounmpo", "盧卡・唐西奇": "Luka Doncic", "維克多・文班亞馬": "Victor Wembanyama", "謝伊・吉爾傑斯-亞歷山大": "Shai Gilgeous-Alexander", "安東尼・愛德華茲": "Anthony Edwards", "凱文・杜蘭特": "Kevin Durant", "安東尼・戴維斯": "Anthony Davis", "傑倫・布朗": "Jaylen Brown", "傑倫・威廉斯": "Jalen Williams", "切特・霍姆格倫": "Chet Holmgren", "河村勇輝": "Y. Kawamura", "八村壘": "R. Hachimura", "渡邊雄太": "Y. Watanabe", "富永啟生": "K. Tominaga"};
+  const PLAYER_NAMES = {"林逸風": "Y.F. Lin", "陳冠宇": "K.Y. Chen", "張翔": "X. Chang", "許明軒": "M.X. Hsu", "周子豪": "Z.H. Chou", "黃俊傑": "J.J. Huang", "江柏翰": "B.H. Chiang", "吳承恩": "C.E. Wu", "鄭浩然": "H.R. Cheng", "葉星辰": "X.C. Yeh", "梁凱文": "K.W. Liang", "高志遠": "Z.Y. Kao", "謝明哲": "M.Z. Hsieh", "蘇宇軒": "Y.X. Su", "彭家豪": "J.H. Peng", "RJ・達文特": "RJ Davant", "一宮 聰太": "S. Ichimiya", "三宅 翔平": "S. Miyake", "上野 誠司": "S. Ueno", "中島 陸斗": "R. Nakajima", "中西 健太": "K. Nakanishi", "丹尼爾・加西亞": "Daniel Garcia", "丹尼爾・博格": "Daniel Borg", "丹尼爾・波波夫": "Daniel Popov", "井原 拓也": "T. Ihara", "井口 誠也": "S. Iguchi", "亞歷克斯・卡蘭": "Alex Callahan", "亞歷克斯・羅西": "Alex Rossi", "亞歷山大・席爾瓦": "Alex Silva", "亞歷山大・沃克": "Alex Walker", "亞歷山大・科內": "Alex Kone", "亨利克・席爾瓦": "Henrik Silva", "亨利克・羅西": "Henrik Rossi", "亨利克・馬林": "Henrik Marin", "亨特・布萊德利": "Hunter Bradley", "仙石 彰人": "A. Sengoku", "以賽亞・格里芬": "Isaiah Griffin", "伊東 拓真": "T. Ito", "伊桑・巴恩斯": "Ethan Barnes", "伊桑・錢德勒": "Ethan Chandler", "伊桑・麥克雷": "Ethan McRae", "伊澤 卓也": "T. Izawa", "伊萊・特納": "Eli Turner", "伊萊・霍金斯": "Eli Hawkins", "伊萬・加西亞": "Ivan Garcia", "伊萬・揚科夫": "Ivan Jankov", "伊萬・林德": "Ivan Lind", "佐久間 健": "K. Sakuma", "佐倉 智樹": "T. Sakura", "佐竹 翔馬": "S. Satake", "佐藤 冠宇": "K.Y. Sato", "佐藤 宇軒": "Y.X. Sato", "佐藤 承翰": "C.H. Sato", "佐藤 柏翰": "B.H. Sato", "保羅・施密特": "Paul Schmidt", "保羅・科內": "Paul Kone", "保羅・維拉": "Paul Vera", "保羅・莫雷蒂": "Paul Moretti", "健太・阿爾瓦雷斯": "Kenta Alvarez", "傑倫・布萊克": "Jalen Black", "傑倫・沃克": "Jalen Walker", "傑森・泰勒姆": "Jayson Tatum", "傑瑞・格雷森": "Jerry Grayson", "傑瑞・沃森": "Jerry Watson", "傑登・卡特": "Jaden Carter", "傑登・羅傑斯": "Jaden Rogers", "克里斯・布里奇斯": "Chris Bridges", "克里斯・席爾瓦": "Chris Silva", "克里斯・戈登": "Chris Gordon", "克里斯・科瓦奇": "Chris Kovac", "克里斯・考德威爾": "Chris Caldwell", "內納德・席爾瓦": "Nenad Silva", "內納德・納瓦羅": "Nenad Navarro", "八神 雷司": "R. Yagami", "凱文・史特林": "Kevin Sterling", "凱文・布萊克斯頓": "Kevin Braxton", "凱文・帕爾默": "Kevin Palmer", "凱文・杜蘭斯": "Kevin Durant", "凱文・格里芬": "Kevin Griffin", "凱文・羅傑斯": "Kevin Rogers", "凱文・范斯": "Kevin Vance", "凱文・蘭福德": "Kevin Langford", "凱文・道森": "Kevin Dawson", "凱爾・哈里斯": "Kyle Harris", "凱爾・曼寧": "Kyle Manning", "凱爾・格雷森": "Kyle Grayson", "凱爾・華盛頓": "Kyle Washington", "凱爾・蘭福德": "Kyle Langford", "切特・霍爾曼": "Chet Holman", "前川 剛史": "T. Maekawa", "劉 冠宇": "K.Y. Liu", "劉 哲維": "Z.W. Liu", "劉 宇軒": "Y.X. Liu", "劉 承翰": "C.H. Liu", "劉 柏翰": "B.H. Liu", "加賀 蓮司": "R. Kaga", "南條 炎壽": "E. Nanjo", "南雲 烈火": "R. Nagumo", "博揚・科斯塔": "Bojan Costa", "博揚・米勒": "Bojan Miller", "博揚・羅西": "Bojan Rossi", "博揚・諾瓦克": "Bojan Novak", "博格丹・恩迪亞耶": "Bogdan Ndiaye", "卡梅隆・曼寧": "Cam Manning", "卡梅隆・桑頓": "Cam Thornton", "卡梅隆・沃克": "Cam Walker", "卡梅隆・霍洛威": "Cam Holloway", "卡洛斯・薩維奇": "Carlos Savage", "卡洛斯・費雷拉": "Carlos Ferreira", "原口 樹也": "T. Haraguchi", "史凱・柯林斯": "Sky Collins", "史考特・波特": "Scott Porter", "史考特・考德威爾": "Scott Caldwell", "史考特・霍洛威": "Scott Holloway", "吉川 颯太": "S. Yoshikawa", "吉米・巴頓": "Jimmy Barton", "吳 俊凱": "J.K. Wu", "吳 冠宇": "K.Y. Wu", "吳 宇軒": "Y.X. Wu", "吳 承翰": "C.H. Wu", "吳 柏翰": "B.H. Wu", "周 冠宇": "K.Y. Chou", "周 宇軒": "Y.X. Chou", "周 承翰": "C.H. Chou", "周 柏翰": "B.H. Chou", "喬丹・弗萊明": "Jordan Fleming", "喬丹・道森": "Jordan Dawson", "喬治・克萊頓": "George Clayton", "喬治・蘭福德": "George Langford", "喬治・霍洛威": "George Holloway", "喬許・吉爾伯": "Josh Gilbert", "喬許・本森": "Josh Benson", "喬許・費南德茲": "Josh Fernandez", "坂口 翼人": "T. Sakaguchi", "堂島 健太": "K. Dojima", "塞巴斯蒂安・納瓦羅": "Seb Navarro", "多諾萬・克萊頓": "Donovan Clayton", "多諾萬・布里奇斯": "Donovan Bridges", "大森 剛志": "T. Omori", "大河 輝司": "K. Taiga", "大衛・麥克斯韋": "David Maxwell", "奈傑爾・海登": "Nigel Hayden", "奧利佛・瓦格納": "Oliver Wagner", "奧利佛・科瓦奇": "Oliver Kovac", "奧利佛・費雷拉": "Oliver Ferreira", "奧斯丁・歐文斯": "Austin Owens", "奧斯汀・曼寧": "Austin Manning", "奧斯汀・桑頓": "Austin Thornton", "奧斯汀・霍洛威": "Austin Holloway", "奧村 健太": "K. Okumura", "宇軒・迪亞洛": "Yuxuan Diallo", "安德烈・卡瓦略": "Andre Carvalho", "安德烈・林德": "Andre Lind", "安德烈・米勒": "Andre Miller", "安德烈・迪亞洛": "Andre Diallo", "安東・愛德華": "Anton Edwards", "安東尼・戴爾": "Anthony Dale", "安東尼・考德威爾": "Anthony Caldwell", "安東尼・蒙羅": "Anthony Monroe", "安藤 晴也": "H. Ando", "宮本 義明": "Y. Miyamoto", "宮澤 剛一": "K. Miyazawa", "富永 勇人": "H. Tominaga", "小川 誠一": "S. Ogawa", "小澤 誠司": "S. Ozawa", "小笠原 健": "K. Ogasawara", "尚恩・蘭登": "Sean Landon", "尼古拉・博格": "Nikola Borg", "尼古拉・席爾瓦": "Nikola Silva", "尼古拉・科瓦奇": "Nikola Kovac", "尼古拉・米勒": "Nikola Miller", "尼古拉・米蘭諾夫": "Nikola Milanov", "尼古拉・約萬諾夫": "Nikola Jovanov", "尼古拉・薩維奇": "Nikola Savage", "尼古拉・諾瓦克": "Nikola Novak", "山崎 翼斗": "T. Yamazaki", "岡崎 翼人": "T. Okazaki", "岡村 樹人": "T. Okamura", "岩崎 三郎": "S. Iwasaki", "岸田 實哉": "M. Kishida", "崔 冠宇": "K.Y. Choi", "崔 宇軒": "Y.X. Choi", "崔 承翰": "C.H. Choi", "崔 柏翰": "B.H. Choi", "崔佛・布萊德利": "Trevor Bradley", "崔佛・錢德勒": "Trevor Chandler", "崔佛・霍金斯": "Trevor Hawkins", "川村 閃光": "F. Kawamura", "布萊斯・卡特": "Bryce Carter", "布萊斯・皮爾斯": "Bryce Pierce", "布萊斯・錢德勒": "Bryce Chandler", "布萊斯・霍金斯": "Bryce Hawkins", "布蘭登・史特林": "Brandon Sterling", "布蘭登・布里奇斯": "Brandon Bridges", "布蘭登・弗萊明": "Brandon Fleming", "布蘭登・桑頓": "Brandon Thornton", "布蘭登・霍洛威": "Brandon Holloway", "布蘭登・麥克斯韋": "Brandon Maxwell", "帕特・米勒斯": "Pat Miles", "帕特里克・羅素": "Patrick Russell", "帕特里克・蒙羅": "Patrick Monroe", "庫爾・佛斯特": "Cole Foster", "張 冠宇": "K.Y. Chang", "張 哲維": "Z.W. Chang", "張 宇軒": "Y.X. Chang", "張 承翰": "C.H. Chang", "張 柏翰": "B.H. Chang", "張 鎮宇": "Z.Y. Chang", "強尼・布魯克": "Johnny Brooks", "徐 飛揚": "F.Y. Hsu", "德文・克勞福德": "Devin Crawford", "德文・卡特": "Devin Carter", "德文・本森": "Devin Benson", "德文・班奈特": "Devin Bennett", "德文・范斯": "Devin Vance", "德文・華盛頓": "Devin Washington", "德文・蘭福德": "Devin Langford", "德文・霍爾特": "Devin Holt", "德瑞克・巴恩斯": "Derrick Barnes", "德瑞克・桑頓": "Derrick Thornton", "德瑞克・羅素": "Derrick Russell", "德瑞克・范斯": "Derrick Vance", "德瑞克・錢德勒": "Derrick Chandler", "德雷・格蘭特": "Dray Grant", "戈蘭・林德": "Goran Lind", "戈蘭・波波夫": "Goran Popov", "戴森・馬丁": "Dyson Martin", "托馬斯・博吉奇": "Thomas Bogic", "托馬斯・羅西": "Thomas Rossi", "托馬斯・費雷拉": "Thomas Ferreira", "托馬斯・門德斯": "Thomas Mendez", "托馬斯・阿爾瓦雷斯": "Thomas Alvarez", "拉斐爾・博吉奇": "Rafael Bogic", "拉斐爾・卡瓦略": "Rafael Carvalho", "拉斐爾・比安奇": "Rafael Bianchi", "拉斐爾・科斯塔": "Rafael Costa", "拉斐爾・門德斯": "Rafael Mendez", "拉斐爾・馬林": "Rafael Marin", "拉梅洛・本森": "LaMelo Benson", "拉梅洛・麥克斯韋": "LaMelo Maxwell", "提姆・維拉": "Tim Vera", "提姆・門德斯": "Tim Mendez", "提姆・阿爾瓦雷斯": "Tim Alvarez", "揚尼斯・安德烈斯": "Giannis Andres", "揚尼斯・施密特": "Giannis Schmidt", "揚尼斯・馬林": "Giannis Marin", "文森・羅素": "Vincent Russell", "斯特凡・席爾瓦": "Stefan Silva", "斯特凡・揚科夫": "Stefan Jankov", "斯特凡・比安奇": "Stefan Bianchi", "斯特凡・科斯塔": "Stefan Costa", "斯特凡・莫雷蒂": "Stefan Moretti", "斯特凡・諾瓦克": "Stefan Novak", "斯特凡・費雷拉": "Stefan Ferreira", "斯特凡・馬林": "Stefan Marin", "昆汀・西蒙斯": "Quentin Simmons", "昆汀・麥克雷": "Quentin McRae", "星野 大河": "T. Hoshino", "曾 冠宇": "K.Y. Tseng", "曾 宇軒": "Y.X. Tseng", "曾 承翰": "C.H. Tseng", "曾 柏翰": "B.H. Tseng", "木下 樹生": "T. Kinoshita", "札克・史特林": "Zach Sterling", "札克・哈里斯": "Zach Harris", "札克・沃克": "Zach Walker", "札克・皮爾斯": "Zach Pierce", "札克・羅傑斯": "Zach Rogers", "札克・西蒙斯": "Zach Simmons", "札克・霍爾特": "Zach Holt", "朴 冠宇": "K.Y. Park", "朴 宇軒": "Y.X. Park", "朴 承翰": "C.H. Park", "朴 柏翰": "B.H. Park", "杉浦 翔太": "S. Sugiura", "李 冠宇": "K.Y. Lee", "李 哲維": "Z.W. Lee", "李 宇軒": "Y.X. Lee", "李 承翰": "C.H. Lee", "李 柏翰": "B.H. Lee", "村田 翼也": "T. Murata", "松原 稔司": "S. Matsubara", "松尾 健治": "K. Matsuo", "板橋 大朗": "T. Itabashi", "林 冠宇": "K.Y. Lin", "林 哲維": "Z.W. Lin", "林 宇軒": "Y.X. Lin", "林 志豪": "Z.H. Lin", "林 承翰": "C.H. Lin", "林 柏翰": "B.H. Lin", "柯爾・克勞福德": "Cole Crawford", "柴崎 剛志": "T. Shibasaki", "梅森・布萊德利": "Mason Bradley", "梅森・道森": "Mason Dawson", "森山 剛太": "G. Moriyama", "森岡 鐵雄": "T. Morioka", "森本 健吾": "K. Morimoto", "植木 智也": "T. Ueki", "橋口 蓮也": "R. Hashiguchi", "橫田 陸生": "R. Yokota", "武田 正樹": "M. Takeda", "永田 滿男": "M. Nagata", "汐見 哲也": "T. Shiomi", "池本 翼司": "T. Ikemoto", "池谷 亮介": "R. Iketani", "河原 巨力": "J.L. Kawahara", "河原 雅人": "M. Kawahara", "河村 駿介": "S. Kawamura", "法昆多・卡斯楚": "Facundo Castro", "法蘭克・伊凡諾夫": "Frank Ivanov", "泰勒・克萊頓": "Tyler Clayton", "泰勒・弗萊明": "Tyler Fleming", "泰勒・班克斯": "Tyler Banks", "泰勒・皮爾斯": "Tyler Pierce", "泰勒・華盛頓": "Tyler Washington", "泰勒・西蒙斯": "Tyler Simmons", "泰宇・博吉奇": "Taiyu Bogic", "泰宇・比安奇": "Taiyu Bianchi", "泰森・特納": "Tyson Turner", "洛倫佐・博格": "Lorenzo Borg", "洛倫佐・米勒": "Lorenzo Miller", "海原 純一": "J. Kaibara", "深谷 一誠": "I. Fukaya", "淺井 蓮太": "R. Asai", "清原 信彥": "N. Kiyohara", "清川 悠斗": "Y. Kiyokawa", "渡海 翔平": "S. Tokai", "渡部 雄飛": "X.F. Watanabe", "渡部 駿介": "S. Watanabe", "漢特・迪克森": "Hunter Dixon", "澤城 榮司": "E. Sawashiro", "澤維爾・庫柏": "Xavier Cooper", "濱口 誠人": "M. Hamaguchi", "牧野 帝一": "T. Makino", "特倫斯・桑頓": "Terance Thornton", "特倫斯・西蒙斯": "Terance Simmons", "特雷・克萊頓": "Trae Clayton", "特雷・弗萊明": "Trae Fleming", "特雷・沃克": "Trae Walker", "特雷・班克斯": "Trae Banks", "狄倫・沃森": "Dillon Watson", "狄倫・羅傑斯": "Dillon Rogers", "王 冠宇": "K.Y. Wang", "王 哲維": "Z.W. Wang", "王 宇軒": "Y.X. Wang", "王 承翰": "C.H. Wang", "王 柏翰": "B.H. Wang", "白河 電光": "D. Shirakawa", "盧卡・唐尼奇": "Luka Doncic", "盧卡・戈麥斯": "Luka Gomez", "盧卡・揚科夫": "Luka Jankov", "盧卡・林德": "Luka Lind", "盧卡・波波夫": "Luka Popov", "盧卡・科內": "Luka Kone", "盧卡・米勒": "Luka Miller", "盧卡・諾瓦克": "Luka Novak", "盧卡・費雷拉": "Luka Ferreira", "盧卡斯・霍金斯": "Lucas Hawkins", "相澤 彥太": "H. Aizawa", "矢吹 京介": "K. Yabuki", "石橋 健一": "K. Ishibashi", "石田 翼生": "T. Ishida", "神谷 宗司": "S. Kamiya", "福山 吉星": "J.X. Fukuyama", "科斯塔斯・加西亞": "Kostas Garcia", "科斯塔斯・科瓦奇": "Kostas Kovac", "科比・格里芬": "Coby Griffin", "科比・考德威爾": "Coby Caldwell", "科比・麥克斯韋": "Coby Maxwell", "米格爾・席爾瓦": "Miguel Silva", "米格爾・揚科夫": "Miguel Jankov", "米格爾・科內": "Miguel Kone", "米格爾・莫雷蒂": "Miguel Moretti", "約翰・加西亞": "John Garcia", "約翰・科斯塔": "John Costa", "紅林 烈火": "R. Kurebayashi", "維克・文森特": "Vic Vincent", "維克・索薩": "Vic Sosa", "維克多・波波夫": "Victor Popov", "維克多・瓦格納": "Victor Wagner", "維克多・納瓦羅": "Victor Navarro", "羅伯特・哈里斯": "Robert Harris", "羅伯特・桑頓": "Robert Thornton", "羅伯特・羅素": "Robert Russell", "羅萬・巴雷特": "Rowan Barrett", "肖恩・沃森": "Shaun Watson", "肖恩・班克斯": "Shaun Banks", "肯德里克・諾蘭": "Kendrick Nolan", "胡 明陽": "M.Y. Hu", "艾利亞斯・恩迪亞耶": "Elias Ndiaye", "艾利亞斯・戈麥斯": "Elias Gomez", "艾利亞斯・揚科夫": "Elias Jankov", "艾利亞斯・薩維奇": "Elias Savage", "艾文・費南德茲": "Evan Fernandez", "艾瑞克・布萊德利": "Eric Bradley", "艾瑞克・蘭福德": "Eric Langford", "艾米爾・施密特": "Emil Schmidt", "艾米爾・莫雷蒂": "Emil Moretti", "艾迪・托雷斯": "Eddie Torres", "花城 透司": "T. Hanashiro", "若昂・戈麥斯": "Joao Gomez", "菅原 健司": "K. Sugawara", "萊恩・特納": "Ryan Turner", "萊恩・道森": "Ryan Dawson", "薩沙・維克多夫": "Sasha Viktorov", "藤原 健太": "K. Fujiwara", "藤田 健人": "K. Fujita", "蘭登・克勞福德": "Landon Crawford", "蘭登・巴恩斯": "Landon Barnes", "西岡 亮平": "R. Nishioka", "角谷 聰志": "S. Kadoya", "許 冠宇": "K.Y. Hsu", "許 宇軒": "Y.X. Hsu", "許 承翰": "C.H. Hsu", "許 柏翰": "B.H. Hsu", "諾亞・雷諾茲": "Noah Reynolds", "謝伊・亞歷克斯": "Shai Alex", "谷本 翔吾": "S. Tanimoto", "費利佩・加西亞": "Felipe Garcia", "費利佩・瓦格納": "Felipe Wagner", "費利佩・納瓦羅": "Felipe Navarro", "費利佩・薩維奇": "Felipe Savage", "費德里科・揚科夫": "Federico Jankov", "費德里科・納瓦羅": "Federico Navarro", "賈倫・范斯": "Jaren Vance", "賈倫・蒙羅": "Jaren Monroe", "賈斯汀・雷諾茲": "Justin Reynolds", "賈斯汀・霍爾特": "Justin Holt", "賈馬爾・摩根": "Jamal Morgan", "賈馬爾・本森": "Jamal Benson", "賈馬爾・考德威爾": "Jamal Caldwell", "賈馬爾・華倫": "Jamal Warren", "賈馬爾・華盛頓": "Jamal Washington", "賈馬爾・蒙羅": "Jamal Monroe", "賽巴斯・席爾瓦": "Seb Silva", "越智 宏樹": "H. Ochi", "趙 繼風": "J.F. Chao", "近江 駿太": "S. Omi", "迪倫・伊凡諾夫": "Dylan Ivanov", "迪倫・費南德茲": "Dylan Fernandez", "達倫・福斯特": "Darren Foster", "達米安・史特林": "Damian Sterling", "達米安・布里奇斯": "Damian Bridges", "達米安・波特": "Damian Porter", "達米安・范斯": "Damian Vance", "達米安・里德": "Damian Reid", "達里奧・巴比奇": "Dario Babic", "達里奧・米勒": "Dario Miller", "達里奧・諾瓦克": "Dario Novak", "達里奧・馬林": "Dario Marin", "達里爾・雷諾茲": "Daryl Reynolds", "達里爾・麥克雷": "Daryl McRae", "遠山 陸斗": "R. Toyama", "邁爾斯・波特": "Myles Porter", "郭 冠宇": "K.Y. Kuo", "郭 宇軒": "Y.X. Kuo", "郭 承翰": "C.H. Kuo", "郭 柏翰": "B.H. Kuo", "鄭 冠宇": "K.Y. Cheng", "鄭 宇軒": "Y.X. Cheng", "鄭 承翰": "C.H. Cheng", "鄭 柏翰": "B.H. Cheng", "野口 將大": "M. Noguchi", "金 冠宇": "K.Y. Kim", "金 宇軒": "Y.X. Kim", "金 承翰": "C.H. Kim", "金 柏翰": "B.H. Kim", "鈴村 大輔": "D. Suzumura", "鎮宇・索薩": "Zhenyu Sosa", "長岡 一志": "K. Nagaoka", "閃光・馬丁": "Flash Martin", "陳 冠宇": "K.Y. Chen", "陳 哲維": "Z.W. Chen", "陳 宇軒": "Y.X. Chen", "陳 承翰": "C.H. Chen", "陳 柏翰": "B.H. Chen", "雄飛・迪亞洛": "Xiongfei Diallo", "雨果・科瓦奇": "Hugo Kovac", "雷吉・格里芬": "Reggie Griffin", "雷歐・詹森": "Leo Jansen", "霧島 蒼楓": "S. Kirishima", "青木 延平": "Y.P. Aoki", "韓 德泰": "D.T. Han", "馬利克・史特林": "Malik Sterling", "馬利克・哈里斯": "Malik Harris", "馬利克・班克斯": "Malik Banks", "馬利克・麥克雷": "Malik McRae", "馬庫斯・卡特": "Marcus Carter", "馬庫斯・格雷森": "Marcus Grayson", "馬庫斯・特納": "Marcus Turner", "馬庫斯・皮爾斯": "Marcus Pierce", "馬爾科・施密特": "Marko Schmidt", "馬爾科・波波夫": "Marko Popov", "馬爾科・瓦格納": "Marko Wagner", "馬爾科・米勒": "Marko Miller", "馬爾科・羅西": "Marko Rossi", "馬爾科・莫雷蒂": "Marko Moretti", "馬爾科・費雷拉": "Marko Ferreira", "馬特奧・伊凡諾夫": "Matteo Ivanov", "馬特奧・博格": "Matteo Borg", "馬特奧・席爾瓦": "Matteo Silva", "馬特奧・施密特": "Matteo Schmidt", "馬特奧・科斯塔": "Matteo Costa", "馬特奧・羅西": "Matteo Rossi", "馬特奧・薩維奇": "Matteo Savage", "高 冠宇": "K.Y. Kao", "高 宇軒": "Y.X. Kao", "高 承翰": "C.H. Kao", "高 柏翰": "B.H. Kao", "高木 昭人": "A. Takagi", "高松 一馬": "K. Takamatsu", "高橋 冠宇": "K.Y. Takahashi", "高橋 宇軒": "Y.X. Takahashi", "高橋 承翰": "C.H. Takahashi", "高橋 柏翰": "B.H. Takahashi", "高瀨 雄介": "Y. Takase", "魯迪・高登": "Rudy Gordon", "麥可・傑森": "Michael Jason", "黃 冠宇": "K.Y. Huang", "黃 哲維": "Z.W. Huang", "黃 宇軒": "Y.X. Huang", "黃 承翰": "C.H. Huang", "黃 柏翰": "B.H. Huang", "黑木 鐵憲": "T. Kuroki", "齋木 亮太": "R. Saiki", "馬庫斯・霍爾": "Marcus Hall", "傑登・布魯克斯": "Jaden Brooks", "伊桑・帕克": "Ethan Parker", "泰勒・金": "Tyler King", "盧卡斯・懷特": "Lucas White", "渡邊 健太": "K. Watanabe", "德馬庫斯・瓊斯": "DeMarcus Jones", "金 敏俊": "M.J. Kim", "佐藤 翔太": "S. Sato", "尼古拉・佩特羅維奇": "Nikola Petrovic", "馬克・加西亞": "Marc Garcia", "盧卡・科瓦奇": "Luka Kovac", "揚尼斯・帕帕斯": "Giannis Papas", "托馬斯・韋伯": "Thomas Weber", "傑倫・卡特": "Jalen Carter", "馬利克・格林": "Malik Green", "克里斯・透納": "Chris Turner", "德文・布朗": "Devin Brown", "以賽亞・摩爾": "Isaiah Moore", "高橋 龍一": "R. Takahashi", "亞歷克斯・陳": "Alex Chen", "丹尼爾・李": "Daniel Lee", "中村 健": "K. Nakamura", "櫻木花道": "H. Sakuragi", "流川楓": "K. Rukawa", "赤木剛憲": "T. Akagi", "三井壽": "H. Mitsui", "宮城良田": "R. Miyagi", "木暮公延": "K. Kogure", "仙道彰": "A. Sendoh", "魚住純": "J. Uozumi", "福田吉兆": "K. Fukuda", "牧紳一": "S. Maki", "神宗一郎": "S. Jin", "清田信長": "N. Kiyota", "藤真健司": "K. Fujima", "花形透": "T. Hanagata", "澤北榮治": "E. Sawakita", "深津一成": "K. Fukatsu", "河田雅史": "M. Kawata", "野邊將廣": "M. Nobe", "松本稔": "M. Matsumoto", "一之倉聰": "S. Ichinokura", "森重寬": "H. Morishige", "諸星大": "D. Moroboshi", "南烈": "T. Minami", "岸本實理": "M. Kishimoto", "勒布朗・詹姆斯": "LeBron James", "史蒂芬・柯瑞": "Stephen Curry", "尼古拉・約基奇": "Nikola Jokic", "傑森・塔圖姆": "Jayson Tatum", "揚尼斯・安戴托昆波": "Giannis Antetokounmpo", "盧卡・唐西奇": "Luka Doncic", "維克多・文班亞馬": "Victor Wembanyama", "謝伊・吉爾傑斯-亞歷山大": "Shai Gilgeous-Alexander", "安東尼・愛德華茲": "Anthony Edwards", "凱文・杜蘭特": "Kevin Durant", "安東尼・戴維斯": "Anthony Davis", "傑倫・布朗": "Jaylen Brown", "傑倫・威廉斯": "Jalen Williams", "切特・霍姆格倫": "Chet Holmgren", "河村勇輝": "Y. Kawamura", "八村壘": "R. Hachimura", "渡邊雄太": "Y. Watanabe", "富永啟生": "K. Tominaga", "JJ・雷迪克": "JJ Redick", "丘斯・馬特奧": "Chus Mateo", "丹・赫利": "Dan Hurley", "丹尼爾・哈里斯": "Daniel Harris", "休伯特・戴維斯": "Hubert Davis", "休斯・達文波特": "Hugh Davenport", "傑森・雷德蒙": "Jason Redmond", "克里斯・芬利": "Chris Finley", "克里斯・芬奇": "Chris Finch", "全 宰勳": "J.H. Jeon", "全希澈": "H.C. Jeon", "卡洛斯・馬丁內斯": "Carlos Martinez", "史蒂夫・科爾": "Steve Kerr", "史蒂文・柯爾森": "Steven Colson", "名朋監督": "Meiho Coach", "喬・馬祖拉": "Joe Mazzulla", "喬恩・謝爾": "Jon Scheyer", "喬治・巴爾卡斯": "George Barkas", "喬治斯・巴爾佐卡斯": "Georgios Bartzokas", "喬瑟夫・馬佐拉": "Joseph Mazzola", "喬納森・席爾瓦": "Jonathan Silva", "喬迪・費爾南多": "Jordi Fernando", "喬迪・費爾南德斯": "Jordi Fernandez", "埃托雷・梅西納": "Ettore Messina", "埃托雷・馬爾科尼": "Ettore Marconi", "埃爾坎・阿塔爾": "Erkan Atar", "埃爾金・阿塔曼": "Ergin Ataman", "堂島 嚴五": "G. Dojima", "堂本五郎": "G. Domoto", "大衛・阿德勒": "David Adler", "大衛・阿德爾曼": "David Adelman", "威廉・索爾斯": "William Soles", "安原 宗義": "M. Yasuhara", "安西光義": "M. Anzai", "布萊恩・古德溫": "Brian Goodwin", "布萊恩・戈爾吉安": "Brian Goorjian", "布魯斯・珀爾": "Bruce Pearl", "布魯諾・佩爾頓": "Bruno Pelton", "弗雷德里克・福圖": "Frederic Fauthoux", "弗雷德里克・福雷": "Frederic Foret", "愛和監督": "Aiwa Coach", "拉爾斯・托爾森": "Lars Thorsen", "拉西・圖奧維": "Lassi Tuovi", "斯維托・佩特羅夫": "Sveto Petrov", "斯維蒂斯拉夫・佩西奇": "Svetislav Pesic", "星和監督・大森 誠": "M. Omori", "杜 鎮海": "Z.H. Du", "杜鋒": "F. Du", "楊 振鋒": "Z.F. Yang", "楊鳴": "M. Yang", "比爾・塞爾夫": "Bill Self", "泰勒・詹金斯": "Taylor Jenkins", "湯姆・霍瓦斯": "Tom Hovasse", "湯姆・霍金斯": "Tom Hawkins", "特雷・格蘭傑": "Trey Granger", "特雷弗・格里森": "Trevor Gleeson", "瓦西里・斯帕諾斯": "Vasili Spanos", "瓦西里斯・斯潘諾利斯": "Vassilis Spanoulis", "田岡茂一": "M. Taoka", "田村 茂造": "S. Tamura", "盧卡・巴爾迪": "Luca Baldi", "盧卡・班基": "Luca Banchi", "米奇・約翰森": "Mitch Johnson", "米契・強森": "Mitch Johnson", "胡安・佩納羅亞": "Joan Penarroya", "胡安・佩雷拉": "Juan Pereira", "薩魯納斯・亞當斯": "Sarunas Adams", "薩魯納斯・賈西凱維休斯": "Sarunas Jasikevicius", "許 振華": "Z.H. Hsu", "許晉哲": "C.C. Hsu", "迪倫・維克托": "Dylan Victor", "迪恩・維克曼": "Dean Vickerman", "道格拉斯・里維拉": "Douglas Rivera", "金平監督": "Kanehira Coach", "金森 健作": "K. Kanamori", "馬丁・帕克": "Martin Parker", "馬克・戴格勒": "Mark Daigneault", "馬克・戴格諾特": "Mark Daigneault", "馬克・波普": "Mark Pope", "高城 鐵力": "T. Takagi", "高頭力": "R. Takato", "魁朋監督・黑田 徹": "T. Kuroda"};
   const NAME_PARTS = {"佐佐木": "Sasaki", "高橋": "Takahashi", "小林": "Kobayashi", "渡邊": "Watanabe", "中村": "Nakamura", "伊藤": "Ito", "加藤": "Kato", "山本": "Yamamoto", "森田": "Morita", "井上": "Inoue", "木村": "Kimura", "清水": "Shimizu", "林": "Lin", "齊藤": "Saito", "吉田": "Yoshida", "山田": "Yamada", "松本": "Matsumoto", "阿部": "Abe", "橋本": "Hashimoto", "石川": "Ishikawa", "前田": "Maeda", "藤田": "Fujita", "岡田": "Okada", "長谷川": "Hasegawa", "村上": "Murakami", "近藤": "Kondo", "坂本": "Sakamoto", "遠藤": "Endo", "青木": "Aoki", "藤井": "Fujii", "西村": "Nishimura", "福田": "Fukuda", "太田": "Ota", "三浦": "Miura", "岡本": "Okamoto", "松田": "Matsuda", "中川": "Nakagawa", "原田": "Harada", "小川": "Ogawa", "竹內": "Takeuchi", "佐藤": "Sato", "田中": "Tanaka", "鈴木": "Suzuki", "渡部": "Watanabe", "八神": "Yagami", "陳": "Chen", "張": "Chang", "王": "Wang", "李": "Lee", "劉": "Liu", "黃": "Huang", "吳": "Wu", "周": "Chou", "徐": "Hsu", "高": "Kao", "郭": "Kuo", "何": "Ho", "鄭": "Cheng", "謝": "Hsieh", "羅": "Lo", "梁": "Liang", "宋": "Sung", "許": "Hsu", "韓": "Han", "馮": "Feng", "鄧": "Teng", "曹": "Tsao", "彭": "Peng", "曾": "Tseng", "肖": "Hsiao", "田": "Tien", "董": "Tung", "潘": "Pan", "袁": "Yuan", "金": "Kim", "朴": "Park", "崔": "Choi", "姜": "Kang", "趙": "Chao", "卡特": "Carter", "布魯克斯": "Brooks", "哈珀": "Harper", "科爾曼": "Coleman", "福斯特": "Foster", "詹金斯": "Jenkins", "莫拉萊斯": "Morales", "班奈特": "Bennett", "海耶斯": "Hayes", "桑德斯": "Sanders", "普萊斯": "Price", "布萊恩": "Bryant", "格里芬": "Griffin", "羅素": "Russell", "西蒙斯": "Simmons", "華萊士": "Wallace", "伍茲": "Woods", "科爾": "Cole", "韋斯特": "West", "特納": "Turner", "霍金斯": "Hawkins", "班克斯": "Banks", "麥克雷": "McRae", "弗萊明": "Fleming", "布萊德利": "Bradley", "皮爾斯": "Pierce", "道森": "Dawson", "錢德勒": "Chandler", "羅傑斯": "Rogers", "巴恩斯": "Barnes", "沃森": "Watson", "克勞福德": "Crawford", "格雷森": "Grayson", "霍爾特": "Holt", "曼寧": "Manning", "雷諾茲": "Reynolds", "派克": "Parker", "摩爾": "Moore", "艾利斯": "Ellis", "葛蘭特": "Grant", "格蘭特": "Grant", "諾瓦克": "Novak", "佩特羅維奇": "Petrovic", "科瓦奇": "Kovac", "羅西": "Rossi", "納瓦羅": "Navarro", "波波維奇": "Popovic", "林德奎斯特": "Lindqvist", "巴比奇": "Babic", "武科維奇": "Vukovic", "莫雷蒂": "Moretti", "席爾瓦": "Silva", "凱勒": "Keller", "揚科維奇": "Jankovic", "莫利納": "Molina", "鮑爾": "Bauer", "薩維奇": "Savic", "費雷拉": "Ferreira", "施密特": "Schmidt", "瓦格納": "Wagner", "博格": "Borg", "科斯塔": "Costa", "馬林": "Marin", "米蘭諾夫": "Milanov", "托雷斯": "Torres", "阿爾瓦雷斯": "Alvarez", "卡斯特羅": "Castro", "德拉季奇": "Dragic", "帕帕斯": "Papas", "拉多維奇": "Radovic", "克里斯滕森": "Christensen", "貝爾格": "Berg", "維克多夫": "Viktorov", "馬爾科尼": "Marconi", "杜邦": "Dupont", "勒克萊爾": "Leclerc", "費爾南多": "Fernando", "霍洛威": "Holloway", "范斯": "Vance", "莫瑟": "Mercer", "史特林": "Sterling", "桑頓": "Thornton", "蘭福德": "Langford", "考德威爾": "Caldwell", "布萊克斯頓": "Braxton", "馬龍": "Malone", "瑞佛斯": "Rivers", "布里奇斯": "Bridges", "波特": "Porter", "華盛頓": "Washington", "蒙羅": "Monroe", "麥克斯韋": "Maxwell", "哈里斯": "Harris", "沃克": "Walker", "傑克森": "Jackson", "克萊頓": "Clayton", "本森": "Benson", "懷特": "White", "布朗": "Brown", "威爾森": "Wilson", "湯普森": "Thompson", "戴維斯": "Davis", "羅賓森": "Robinson", "克拉克": "Clark", "劉易斯": "Lewis", "楊格": "Young", "艾倫": "Allen", "金恩": "King", "萊特": "Wright", "史考特": "Scott", "格林": "Green", "亞當斯": "Adams", "尼爾森": "Nelson", "希爾": "Hill", "貝克": "Baker", "費南德茲": "Fernandez", "迪亞洛": "Diallo", "博吉奇": "Bogic", "馬丁": "Martin", "戈麥斯": "Gomez", "科內": "Kone", "伊凡諾夫": "Ivanov", "門德斯": "Mendes", "恩迪亞耶": "Ndiaye", "比安奇": "Bianchi", "索薩": "Sosa", "卡瓦略": "Carvalho", "維拉": "Vera", "奧卡福": "Okafor", "阿德巴約": "Adebayo", "帕克": "Parker", "巴圖": "Batum", "米勒斯": "Mills", "英格爾": "Ingles", "加索": "Gasol", "魯比奧": "Rubio", "施羅德": "Schroder", "佩特羅夫": "Petrov", "威廉斯": "Williams", "史都華": "Stewart", "約翰遜": "Johnson", "米勒": "Miller", "瓊斯": "Jones", "史密斯": "Smith", "泰勒": "Taylor", "安德森": "Anderson", "托馬斯": "Thomas", "拉拉維亞": "LaRavia", "麥克丹尼爾斯": "McDaniels", "波爾津吉斯": "Porzingis", "布勞恩": "Braun", "普里查德": "Pritchard", "喬治": "George", "卡魯索": "Caruso", "哈爾滕施泰因": "Hartenstein", "巴雷特": "Barrett", "埃克薩姆": "Exum", "迪金森": "Dickinson", "彼得斯": "Peters", "傑登": "Jaden", "馬庫斯": "Marcus", "德文": "Devin", "凱文": "Kevin", "萊恩": "Ryan", "艾瑞克": "Eric", "卡梅隆": "Cam", "布萊斯": "Bryce", "伊桑": "Ethan", "盧卡斯": "Lucas", "諾亞": "Noah", "肖恩": "Shaun", "札克": "Zach", "特雷": "Trae", "以賽亞": "Isaiah", "柯爾": "Cole", "梅森": "Mason", "伊萊": "Eli", "泰森": "Tyson", "凱爾": "Kyle", "德瑞克": "Derrick", "馬利克": "Malik", "昆汀": "Quentin", "賈斯汀": "Justin", "狄倫": "Dillon", "布蘭登": "Brandon", "喬丹": "Jordan", "奧斯汀": "Austin", "蘭登": "Landon", "亨特": "Hunter", "崔佛": "Trevor", "達里爾": "Daryl", "傑瑞": "Jerry", "盧卡": "Luka", "馬爾科": "Marko", "亞歷克斯": "Alex", "達里奧": "Dario", "費利佩": "Felipe", "尼古拉": "Nikola", "艾米爾": "Emil", "斯特凡": "Stefan", "伊萬": "Ivan", "維克多": "Victor", "克里斯": "Chris", "馬特奧": "Matteo", "安德烈": "Andre", "塞巴斯蒂安": "Seb", "保羅": "Paul", "拉斐爾": "Rafael", "丹尼爾": "Daniel", "雨果": "Hugo", "米格爾": "Miguel", "卡洛斯": "Carlos", "博揚": "Bojan", "戈蘭": "Goran", "內納德": "Nenad", "揚尼斯": "Giannis", "科斯塔斯": "Kostas", "洛倫佐": "Lorenzo", "費德里科": "Federico", "奧利佛": "Oliver", "亨利克": "Henrik", "約翰": "John", "艾利亞斯": "Elias", "賈馬爾": "Jamal", "達米安": "Damian", "安東尼": "Anthony", "邁爾斯": "Myles", "雷吉": "Reggie", "拉梅洛": "LaMelo", "文森": "Vincent", "傑倫": "Jalen", "多諾萬": "Donovan", "賈倫": "Jaren", "喬許": "Josh", "科比": "Coby", "帕特里克": "Patrick", "特倫斯": "Terance", "羅伯特": "Robert", "大衛": "David", "提姆": "Tim", "若昂": "Joao", "賽巴斯": "Seb", "亞歷山大": "Alex", "博格丹": "Bogdan", "法蘭克": "Frank", "艾文": "Evan", "迪倫": "Dylan", "帕特": "Pat", "戴森": "Dyson", "維克": "Vic", "傑克": "Jack", "傑森": "Jayson", "傑林": "Jalen", "伊恩": "Ian", "佩頓": "Payton", "克里斯塔普斯": "Kristaps", "克里斯托弗": "Chris", "克里斯蒂安": "Christian", "丹": "Dan", "丹特": "Dante", "健": "Ken", "翔太": "Shota", "翼": "Tsubasa", "陸": "Riku", "陽斗": "Haruto", "隼人": "Hayato", "悠馬": "Yuma", "大輝": "Daiki", "颯": "Hayate", "蓮": "Ren", "海斗": "Kaito", "拓海": "Takumi", "蒼太": "Sota", "悠真": "Yuma", "奏汰": "Kanata", "樹": "Itsuki", "律": "Ritsu", "朝陽": "Asahi", "大和": "Yamato", "湊": "Minato", "晴翔": "Haruto", "結翔": "Yuito", "新": "Arata", "瑛太": "Eita", "陽向": "Hinata", "伊織": "Iori", "蒼": "Ao", "颯真": "Soma", "碧": "Aoi", "理人": "Rihito", "陽太": "Yota", "悠人": "Yuto", "颯太": "Sota", "廉": "Ren", "昂": "Subaru", "龍之介": "Ryunosuke", "健太": "Kenta", "翔平": "Shohei", "大輔": "Daisuke", "柏宇": "B.Y.", "冠廷": "K.T.", "哲維": "Z.W.", "俊凱": "J.K.", "浩然": "H.R.", "承翰": "C.H.", "家豪": "J.H.", "宇軒": "Y.X.", "彥廷": "Y.T.", "子豪": "Z.H.", "志豪": "Z.H.", "明軒": "M.X.", "冠宇": "K.Y.", "柏翰": "B.H.", "俊傑": "J.J.", "浩宇": "H.Y.", "志強": "Z.Q.", "政霖": "Z.L.", "偉倫": "W.L.", "威廷": "W.T.", "泰宇": "T.Y.", "敏俊": "M.J.", "智勳": "J.H.", "信宏": "X.H.", "成勳": "S.H.", "宰賢": "J.H.", "鎮宇": "Z.Y.", "宗翰": "Z.H.", "嘉豪": "J.H.", "世豪": "S.H.", "雄飛": "X.F.", "閃光": "Flash"};
   const SCENARIO_AND_ACTION = {"進攻・側翼持球單打": "OFF · Wing Isolation", "進攻・無球繞掩護跑位": "OFF · Off-Ball Screen", "進攻・快攻反擊 2打1": "OFF · 2-on-1 Fast Break", "進攻・遭遇雙人包夾": "OFF · Facing Double Team", "進攻・高位擋拆配合": "OFF · High Pick & Roll", "進攻・低位錯位背身": "OFF · Post-Up Mismatch", "進攻・底線反跑空切": "OFF · Baseline Backdoor Cut", "進攻・24秒讀秒拆炸彈": "OFF · Shot-Clock Buzzer", "進攻・轉換拖車跟進": "OFF · Transition Trailer", "進攻・牛角陣雙掩護": "OFF · Horns Double Screen", "進攻・破解全場緊逼": "OFF · Break Full-Court Press", "進攻・邊線發球戰術": "OFF · Sideline Out-of-Bounds", "防守・單防持球宿敵": "DEF · Lock Up Ball Handler", "防守・緊急被快攻退防": "DEF · Transition Stop", "防守・無球協防搶板": "DEF · Weakside Help & Glass", "防守・換防錯位扛大個": "DEF · Post Switch Battle", "防守・應對對手擋拆": "DEF · Defend Pick & Roll", "防守・急撲底角射手": "DEF · Corner 3 Closeout", "防守・封鎖邊線發球": "DEF · Deny Inbound Pass", "防守・關鍵一擊死守": "DEF · Final-Shot Lockdown"};
 
@@ -4814,6 +4937,10 @@
     }
     if (out === undefined) {
       out = trimmed;
+      // Pre-replace scenario labels BEFORE generic PATTERNS (prevents e.g. 射手 -> SG inside 防守・急撲底角射手)
+      for (const k in SCENARIO_AND_ACTION) {
+        if (out.indexOf(k) !== -1) out = out.split(k).join(SCENARIO_AND_ACTION[k]);
+      }
       for (let i = 0; i < PATTERNS.length; i++) {
         const [re, rep] = PATTERNS[i];
         out = out.replace(re, rep);
@@ -4821,10 +4948,6 @@
       if (EXACT[out] !== undefined) {
         out = EXACT[out];
       } else if (CJK_RE.test(out)) {
-        // 1. Replace scenario labels (e.g. inside HIGHLIGHT or Play-by-Play)
-        for (const k in SCENARIO_AND_ACTION) {
-          if (out.indexOf(k) !== -1) out = out.split(k).join(SCENARIO_AND_ACTION[k]);
-        }
         // 2. Replace team/league terms
         if (CJK_RE.test(out)) {
           for (let i = 0; i < SUB_TERMS.length; i++) {
@@ -5050,7 +5173,7 @@
         body.lang-en .lc-hdr { gap: 6px; }
         body.lang-en .lc-cta { font-size: 12px; padding: 9px 10px; }
       }
-      /* === v3.4.0 High-Specificity EN Mobile Layout Guards (0 impact on zh-Hant) === */
+      /* === v3.4.2 High-Specificity EN Mobile Layout Guards (0 impact on zh-Hant) === */
       body.bt-v19-p1.lang-en #viewTitle .title-logo-main {
         font-size: clamp(18px, 5.2vw, 25px) !important;
         letter-spacing: 0.02em !important;
@@ -5127,6 +5250,12 @@
       body.bt-v19-p1.lang-en .pd-cat-pill,
       body.bt-v19-p1.lang-en .pd-v195-lbl {
         font-size: 11px !important;
+      }
+      body.bt-v19-p1.lang-en .ops-meter-lbl {
+        font-size: 10.5px !important;
+      }
+      body.bt-v19-p1.lang-en .ops-meter-val {
+        font-size: 13px !important;
       }
     `;
     document.head.appendChild(st);
