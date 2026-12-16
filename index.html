@@ -617,8 +617,8 @@
       border: 0 !important;
     }
   </style>
-  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.1" />
-  <script src="./intro-papercraft.js?v=2.5.1" defer></script>
+  <link rel="stylesheet" href="./ui-refactor.css?v=2.5.2" />
+  <script src="./intro-papercraft.js?v=2.5.2" defer></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -1625,10 +1625,10 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=2.5.1"></script>
-  <script src="./js/match-v3-vfx.js?v=2.5.1"></script>
-  <script src="./js/match-v3-qte.js?v=2.5.1"></script>
-  <script src="./js/match-v3-director.js?v=2.5.1"></script>
+  <script src="./ui-refactor.js?v=2.5.2"></script>
+  <script src="./js/match-v3-vfx.js?v=2.5.2"></script>
+  <script src="./js/match-v3-qte.js?v=2.5.2"></script>
+  <script src="./js/match-v3-director.js?v=2.5.2"></script>
   <script>
     /* =========================================================================
        《Basketball Time》 Phase 2 — Season Schedule, LOD Simulation, IndexedDB & Roster Import
@@ -8630,7 +8630,7 @@
         if (dirRow) dirRow.classList.add("active");
       } else {
         btn.style.display = "block";
-        btn.textContent = (q.activeBtnText || "💥 鎖定 (SPACE)").replace("(SPACE)", "(點擊球場 / SPACE)");
+        btn.textContent = _btTr((q.activeBtnText || "💥 鎖定 (SPACE)").replace("(SPACE)", "(點擊球場 / SPACE)"));
         if (dirRow) dirRow.classList.remove("active");
       }
       SoundFX.tap();
@@ -10232,9 +10232,13 @@
         isNegative: isNeg || Boolean(base.isNegative),
         durationMs: badgeTag === "開場常駐" ? 1550 : 1700,
         badgeTag: effectiveTag,
-        voiceLine: customVoice || (isNeg
-          ? `「⚠️ ${cleanName}發作！${cleanDesc}」`
-          : `「${cleanName} ${badgeTag}！${cleanDesc}」`),
+        voiceLine: customVoice ? _btTr(customVoice) : ((window.BTI18n && window.BTI18n.isEn && window.BTI18n.isEn())
+          ? (isNeg
+            ? `"⚠️ ${_btTr(cleanName)} Active! ${_btTr(cleanDesc)}"`
+            : `"${_btTr(cleanName)} — ${_btTr(badgeTag)}! ${_btTr(cleanDesc)}"`)
+          : (isNeg
+            ? `「⚠️ ${cleanName}發作！${cleanDesc}」`
+            : `「${cleanName} ${badgeTag}！${cleanDesc}」`)),
         _p1Fired: false,
         _p2Fired: false
       };
@@ -10458,6 +10462,8 @@
       // Vertical classic manga title stamp (Top-Left)
       if (t >= 0.06) {
         const s = easeOutBack((t - 0.06) / 0.16);
+        const _isEnCutin = !!(window.BTI18n && window.BTI18n.isEn && window.BTI18n.isEn());
+        const _trTitle = _isEnCutin ? _btTr(data.name || "必殺技").replace(/[^\w\s\-]/g, "").trim() : "";
         const cleanTitle = String(data.name || "必殺技").replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, "").slice(0, 5) || "必殺技";
         const chars = Array.from(cleanTitle);
         ctx.save();
@@ -10472,13 +10478,21 @@
         ctx.fillRect(0, 0, bw, bh);
         ctx.strokeRect(0, 0, bw, bh);
         ctx.fillStyle = "#FAF6EE";
-        ctx.font = `900 ${Math.round(bw * 0.60)}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const stepY = bh / (chars.length + 0.6);
-        chars.forEach((ch, idx) => {
-          ctx.fillText(ch, bw / 2, stepY * (idx + 0.8));
-        });
+        if (_isEnCutin && _trTitle) {
+          ctx.save();
+          ctx.translate(bw / 2, bh / 2);
+          ctx.rotate(-Math.PI / 2);
+          drawFittedText(ctx, _trTitle.toUpperCase(), 0, 0, bh - 12, 900, Math.round(bw * 0.54), "#FAF6EE");
+          ctx.restore();
+        } else {
+          ctx.font = `900 ${Math.round(bw * 0.60)}px sans-serif`;
+          const stepY = bh / (chars.length + 0.6);
+          chars.forEach((ch, idx) => {
+            ctx.fillText(ch, bw / 2, stepY * (idx + 0.8));
+          });
+        }
         // v20.4: Dynamic protagonist real jersey number badge right beneath the manga title stamp!
         const _uNum = (typeof Match !== "undefined" && Match && Match.userPlayer && Match.userPlayer.num != null)
           ? Match.userPlayer.num
@@ -10502,22 +10516,24 @@
       // Raw hand-brushed manga onomatopoeia (Bottom-Right)
       if (t >= 0.47) {
         const s = easeOutBack((t - 0.47) / 0.15);
-        const ono = data.ono || "轟!!";
+        const ono = _btTr(data.ono || "轟!!");
+        const isLongOno = ono.length >= 5;
+        const onoMaxW = w * 0.46;
         ctx.save();
-        ctx.translate(w * 0.83, h * 0.68);
-        ctx.rotate(-0.15);
+        ctx.translate(w * (isLongOno ? 0.72 : 0.81), h * 0.68);
+        ctx.rotate(-0.14);
         ctx.scale(s, s);
-        const fs = Math.round(h * (ono.length >= 4 ? 0.16 : 0.21));
+        const fs = Math.round(h * (isLongOno ? 0.145 : (ono.length >= 4 ? 0.16 : 0.21)));
         ctx.font = `900 ${fs}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.lineWidth = Math.max(7, h * 0.032);
         ctx.strokeStyle = "#FAF6EE";
-        ctx.strokeText(ono, 0, 0);
+        ctx.strokeText(ono, 0, 0, onoMaxW);
         ctx.fillStyle = "#141210";
-        ctx.fillText(ono, 0, 0);
+        ctx.fillText(ono, 0, 0, onoMaxW);
         ctx.fillStyle = "rgba(185, 28, 28, 0.90)";
-        ctx.fillText(ono, -3, -3);
+        ctx.fillText(ono, -3, -3, onoMaxW);
         ctx.restore();
       }
 
@@ -11652,7 +11668,7 @@
           batchXpNotes.slice(0, 2).forEach(n => _pills.push({ text: n, kind: "xp" }));
         }
         if (_cDiff !== 0) _pills.push({ text: `體力 ${_cDiff > 0 ? "+" + _cDiff : _cDiff}`, kind: _cDiff > 0 ? "heal" : "cost" });
-        if (_pills.length) BTUI.spawnTrainFloatFX(_pills);
+        if (_pills.length) BTUI.spawnTrainFloatFX(_pills.map(it => ({ ...it, text: _btTr(it.text) })));
       }
       syncUserTeamRole(false);
       SaveManager.save(Season); renderHub();
@@ -11860,7 +11876,12 @@
     function formatEventText(str, nctx) {
       if (!str || typeof str !== "string") return "";
       const c = nctx || getEventNameContext();
-      return str.replace(/\{\{(\w+)\}\}/g, (_, k) => c[k] || "");
+      const isEn = !!(window.BTI18n && window.BTI18n.isEn && window.BTI18n.isEn());
+      const tpl = isEn ? window.BTI18n.translateText(str) : str;
+      return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+        const val = c[k] || "";
+        return isEn ? window.BTI18n.translateText(val) : val;
+      });
     }
 
     // EventEngine Modal (100% Automatic Time-Driven Life-Story Events)
@@ -13175,8 +13196,8 @@
       bootGame();
     });
   </script>
-  <script src="./js/bt-i18n.js?v=2.5.1"></script>
-  <script src="./js/legends-leaderboard.js?v=2.5.1"></script>
-  <script src="./js/legends-cup.js?v=2.5.1"></script>
+  <script src="./js/bt-i18n.js?v=2.5.2"></script>
+  <script src="./js/legends-leaderboard.js?v=2.5.2"></script>
+  <script src="./js/legends-cup.js?v=2.5.2"></script>
 </body>
 </html>
