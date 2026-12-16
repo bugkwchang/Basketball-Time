@@ -1625,7 +1625,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=3.4.0"></script>
+  <script src="./ui-refactor.js?v=3.4.2"></script>
   <script src="./js/match-v3-vfx.js?v=3.1.3"></script>
   <script src="./js/match-v3-qte.js?v=3.1.3"></script>
   <script src="./js/match-v3-director.js?v=3.1.5"></script>
@@ -2441,6 +2441,10 @@
               localStorage.removeItem(mirrorKey(targetSlot));
               localStorage.removeItem(`bt_match_checkpoint_slot_${targetSlot}`);
             } catch (_) {}
+            if (Number(targetSlot) === Number(activeSlot) && typeof Season !== "undefined" && Season) {
+              Season.player = null;
+              Season.retired = false;
+            }
             return idbDeleteWithRetry(slotKey(targetSlot));
           });
         },
@@ -12895,14 +12899,15 @@
         }
       }
       // 切換分頁、鎖屏或關閉前：大廳即時同步鏡像備援，比賽中則保存中斷點
+      const isOnTitleScreen = () => Boolean(document.getElementById("viewTitle")?.classList.contains("active"));
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {
-          if (typeof Season !== "undefined" && Season && Season.player) SaveManager.flushSyncMirror(Season);
+          if (!isOnTitleScreen() && typeof Season !== "undefined" && Season && Season.player) SaveManager.flushSyncMirror(Season);
           if (Match.phase !== "IDLE" && Match.phase !== "ENDED") saveMatchCheckpoint(true);
         }
       });
       window.addEventListener("pagehide", () => {
-        if (typeof Season !== "undefined" && Season && Season.player) SaveManager.flushSyncMirror(Season);
+        if (!isOnTitleScreen() && typeof Season !== "undefined" && Season && Season.player) SaveManager.flushSyncMirror(Season);
         if (Match.phase !== "IDLE" && Match.phase !== "ENDED") saveMatchCheckpoint(true);
       });
       window.addEventListener("beforeunload", (e) => {
@@ -13102,8 +13107,8 @@
       bootGame();
     });
   </script>
-  <script src="./js/bt-i18n.js?v=3.4.0"></script>
-  <script src="./js/legends-leaderboard.js?v=3.4.0"></script>
-  <script src="./js/legends-cup.js?v=3.4.0"></script>
+  <script src="./js/bt-i18n.js?v=3.4.2"></script>
+  <script src="./js/legends-leaderboard.js?v=3.4.2"></script>
+  <script src="./js/legends-cup.js?v=3.4.2"></script>
 </body>
 </html>
