@@ -529,42 +529,118 @@ window.BTUI = (() => {
     const db = getDB();
     const match = getMatch();
     if (!name) return null;
-    const target = name.trim();
+    const rawTarget = String(name).trim();
+    const cleanTarget = rawTarget.replace(/^#\d+\s*/, "").replace(/\s*\((?:PG|SG|SF|PF|C)\)\s*$/i, "").trim();
+    const isMatchName = (plName) => {
+      if (!plName) return false;
+      const s = String(plName).trim();
+      return s === rawTarget || s === cleanTarget;
+    };
+    const ensureProfiled = (pl, overrideName) => {
+      if (!pl) return null;
+      const base = overrideName ? { ...pl, name: overrideName } : pl;
+      return (base.stats && base.heightCm) ? base : (typeof generateNpcProfile === "function" ? generateNpcProfile({ ...base }) : base);
+    };
+    const resolveTeamName = (tid, lid) => {
+      if (season && Array.isArray(season.standings)) {
+        const st = season.standings.find(t => t && t.id === tid);
+        if (st && st.name) return st.name;
+      }
+      if (db && db.leagues && Array.isArray(db.leagues.leagues)) {
+        const lg = lid ? db.leagues.leagues.find(l => l.id === lid) : null;
+        const pool = lg ? [lg, ...db.leagues.leagues] : db.leagues.leagues;
+        for (const l of pool) {
+          const tm = (l.teams || []).find(t => t && t.id === tid);
+          if (tm && tm.name) return tm.name;
+        }
+      }
+      return teamHint || "球隊";
+    };
 
+    // 1. Active match rosters first
     if (match && match.phase !== "IDLE") {
       for (const pl of [...(match.homeTeam || []), ...(match.awayTeam || [])]) {
-        if (pl && pl.name === target) return { player: pl, teamName: pl.team === "HOME" ? match.homeName : match.awayName };
+        if (pl && isMatchName(pl.name)) return { player: ensureProfiled(pl), teamName: pl.team === "HOME" ? match.homeName : match.awayName };
       }
     }
+    // 2. User roster
     if (season && Array.isArray(season.userRoster)) {
       const ut = (season.standings || []).find(t => t.isUserTeam);
       for (const pl of season.userRoster) {
-        if (pl && pl.name === target) {
+        if (pl && isMatchName(pl.name)) {
           const merged = pl.isUser && season.player
             ? { ...pl, stats: season.player.stats, heightCm: season.player.heightCm, skills: season.equippedTraits, ovr: calcOVR(season.player.stats, season.player.pos, season.equippedTraits), age: season.player.age }
-            : pl;
+            : ensureProfiled(pl);
           return { player: merged, teamName: ut ? ut.name : "本隊" };
         }
       }
     }
-    if (season && db && db.leagues) {
-      const league = db.leagues.leagues.find(l => l.id === season.leagueId) || db.leagues.leagues[0];
-      const orderedTeams = [...(league.teams || [])].sort((a, b) => (a.name === teamHint ? -1 : (b.name === teamHint ? 1 : 0)));
-      for (const tm of orderedTeams) {
-        const list = (typeof window.getLiveTeamRoster === "function")
-          ? window.getLiveTeamRoster(tm.id, season.leagueId)
-          : ((Array.isArray(tm.roster) && tm.roster.length) ? tm.roster : (typeof buildOpponentRoster === "function" ? buildOpponentRoster(tm) : []));
-        const found = list.find(pl => pl && pl.name === target);
-        if (found) {
-          const profiled = (found.stats && found.heightCm) ? found : (typeof generateNpcProfile === "function" ? generateNpcProfile({ ...found }) : found);
-          return { player: profiled, teamName: tm.name };
+    // 3. Direct search across ALL live season.leagueRosters (works even when MOD changed team IDs or viewing other leagues)
+    if (season && season.leagueRosters && typeof season.leagueRosters === "object") {
+      const leagueIds = Object.keys(season.leagueRosters).sort((a, b) => (a === season.leagueId ? -1 : (b === season.leagueId ? 1 : 0)));
+      for (const lid of leagueIds) {
+        const lr = season.leagueRosters[lid];
+        if (!lr || typeof lr !== "object") continue;
+        for (const [tid, list] of Object.entries(lr)) {
+          if (!Array.isArray(list)) continue;
+          const found = list.find(pl => pl && isMatchName(pl.name));
+          if (found) return { player: ensureProfiled(found), teamName: resolveTeamName(tid, lid) };
         }
-        if (tm.ace === target) {
-          const aceObj = list.find(pl => pl.isRival) || list[0];
-          if (aceObj) {
-            const profiled = (aceObj.stats && aceObj.heightCm) ? aceObj : (typeof generateNpcProfile === "function" ? generateNpcProfile({ ...aceObj, name: target }) : aceObj);
-            return { player: { ...profiled, name: target }, teamName: tm.name };
+      }
+    }
+    // 4. Search ALL leagues & teams in active DB.leagues (current league first, then World Leagues / overseas)
+    if (db && db.leagues && Array.isArray(db.leagues.leagues)) {
+      const curLgId = season ? season.leagueId : null;
+      const orderedLeagues = [...db.leagues.leagues].sort((a, b) => (a.id === curLgId ? -1 : (b.id === curLgId ? 1 : 0)));
+      for (const league of orderedLeagues) {
+        const orderedTeams = [...(league.teams || [])].sort((a, b) => (a.name === teamHint ? -1 : (b.name === teamHint ? 1 : 0)));
+        for (const tm of orderedTeams) {
+          const liveList = (season && typeof window.getLiveTeamRoster === "function")
+            ? window.getLiveTeamRoster(tm.id, league.id)
+            : null;
+          const rawList = (Array.isArray(tm.roster) && tm.roster.length)
+            ? tm.roster
+            : (typeof buildOpponentRoster === "function" ? buildOpponentRoster(tm) : []);
+          for (const list of [liveList, rawList]) {
+            if (!Array.isArray(list) || !list.length) continue;
+            const found = list.find(pl => pl && isMatchName(pl.name));
+            if (found) return { player: ensureProfiled(found), teamName: tm.name };
           }
+          if (isMatchName(tm.ace)) {
+            const srcList = (Array.isArray(liveList) && liveList.length) ? liveList : rawList;
+            const aceObj = srcList.find(pl => pl && pl.isRival) || srcList[0];
+            if (aceObj) return { player: ensureProfiled(aceObj, tm.ace), teamName: tm.name };
+          }
+        }
+      }
+    }
+    // 5. Free agent pools (current teamOps + all league FA pools)
+    if (season) {
+      const faLists = [];
+      if (season.teamOps && Array.isArray(season.teamOps.freeAgents)) faLists.push(season.teamOps.freeAgents);
+      if (season.freeAgentPools && typeof season.freeAgentPools === "object") {
+        for (const pool of Object.values(season.freeAgentPools)) {
+          if (Array.isArray(pool)) faLists.push(pool);
+        }
+      }
+      for (const pool of faLists) {
+        const found = pool.find(pl => pl && isMatchName(pl.name));
+        if (found) return { player: ensureProfiled(found), teamName: teamHint || "自由球員" };
+      }
+    }
+    // 6. Idle / post-match team fallback
+    if (match) {
+      for (const pl of [...(match.homeTeam || []), ...(match.awayTeam || [])]) {
+        if (pl && isMatchName(pl.name)) return { player: ensureProfiled(pl), teamName: pl.team === "HOME" ? match.homeName : match.awayName };
+      }
+    }
+    // 7. Fallback to original default leagues (e.g. clicking a pre-MOD historical name on an older save)
+    if (db && db._defaultLeagues && Array.isArray(db._defaultLeagues.leagues)) {
+      for (const league of db._defaultLeagues.leagues) {
+        for (const tm of (league.teams || [])) {
+          const rawList = Array.isArray(tm.roster) ? tm.roster : [];
+          const found = rawList.find(pl => pl && isMatchName(pl.name));
+          if (found) return { player: ensureProfiled(found), teamName: tm.name };
         }
       }
     }
@@ -2862,7 +2938,7 @@ window.BTUI = (() => {
     ctx.textAlign = "right";
     ctx.fillStyle = isDark ? "rgba(253,230,138,0.85)" : "#151311";
     ctx.font = "900 20px 'Noto Sans TC', sans-serif";
-    ctx.fillText(season.retired ? "HALL OF FAME · 退役典藏" : `V2.0 · 第 ${season.careerYear} 季紀念版`, W - 56, headY + 26);
+    ctx.fillText(season.retired ? "HALL OF FAME · 退役典藏" : `V2.5 · 第 ${season.careerYear} 季紀念版`, W - 56, headY + 26);
     ctx.textAlign = "left";
 
     // 4. Hero Artwork Stage (y: 94..518)
@@ -3132,7 +3208,7 @@ window.BTUI = (() => {
     // 9. Collector Footer Stamp
     ctx.fillStyle = isDark ? "#FACC15" : "#151311";
     ctx.font = "900 20px 'Noto Sans TC', sans-serif";
-    ctx.fillText("籃球時光  ·  V2.0 名人堂典藏分享海報", 56, H - 56);
+    ctx.fillText("籃球時光  ·  V2.5 名人堂典藏分享海報", 56, H - 56);
     ctx.textAlign = "right";
     ctx.fillStyle = isDark ? "#A8A29E" : "#57534E";
     ctx.font = "800 17px 'Noto Sans TC', sans-serif";

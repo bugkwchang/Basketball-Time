@@ -665,7 +665,7 @@
         <div class="title-hero-overlay"></div>
         <div class="title-hero-top">
           <span class="stamp title-ribbon">HIGH SCHOOL → PRO LEGEND</span>
-          <div style="display:flex; align-items:center; gap:6px;"><button type="button" id="btnLangToggleTitle" class="bt-lang-toggle" data-no-i18n="1" title="Switch Language">🌐 EN</button><span class="title-ver-pill">V2.0</span></div>
+          <div style="display:flex; align-items:center; gap:6px;"><button type="button" id="btnLangToggleTitle" class="bt-lang-toggle" data-no-i18n="1" title="Switch Language">🌐 EN</button><span class="title-ver-pill">V2.5</span></div>
         </div>
         <div class="title-hero-content">
           <div class="title-logo-main">籃球時光</div>
@@ -1519,7 +1519,7 @@
       <div class="modal-x-anchor"><button type="button" class="modal-x-btn" id="btnCloseSettings" aria-label="關閉">✕</button></div>
       <div class="card-head" style="margin-bottom:8px; padding-bottom:6px;">
         <div class="card-title">⚙️ 遊戲設定</div>
-        <span class="tag gold" id="settingAppVersionBadge">V2.0</span>
+        <span class="tag gold" id="settingAppVersionBadge">V2.5</span>
       </div>
       <div class="settings-compact-body">
         <div class="set-toggles-3">
@@ -1577,7 +1577,7 @@
           </div>
         </div>
 
-        <div class="set-ver-foot" id="settingAppVersionText">V2.0 (2026-12-08) · 快取 bt-cache-v2.0.8</div>
+        <div class="set-ver-foot" id="settingAppVersionText">V2.5 (2026-12-16) · 快取 bt-cache-v2.5.0</div>
       </div>
     </div>
   </div>
@@ -1625,7 +1625,7 @@
     </div>
   </div>
 
-  <script src="./ui-refactor.js?v=3.4.2"></script>
+  <script src="./ui-refactor.js?v=2.5.0"></script>
   <script src="./js/match-v3-vfx.js?v=3.1.3"></script>
   <script src="./js/match-v3-qte.js?v=3.1.3"></script>
   <script src="./js/match-v3-director.js?v=3.1.5"></script>
@@ -1889,6 +1889,13 @@
           if (targetSeason.offseasonReport && Array.isArray(targetSeason.offseasonReport.departed)) {
             targetSeason.offseasonReport.departed.forEach(d => { if (d && d.name) _departedNames.add(d.name); });
           }
+          const _renamedByTeam = {};
+          const _renamedGlobal = {};
+          const _recordRename = (tid, oldN, newN) => {
+            if (!oldN || !newN || oldN === newN) return;
+            if (tid) _renamedByTeam[`${tid}__${oldN}`] = newN;
+            _renamedGlobal[oldN] = newN;
+          };
           if (forceRenameRosters && userTm && Array.isArray(userTm.roster) && Array.isArray(targetSeason.userRoster)) {
             targetSeason.userRoster.forEach((pl, i) => {
               if (!pl || pl.isUser || pl.isProceduralRookie || pl.isSignedFA || pl.isTraded) return;
@@ -1896,28 +1903,62 @@
               const srcIdx = typeof pl.origRosterIdx === "number" ? pl.origRosterIdx : i;
               const srcPl = userTm.roster[srcIdx];
               if (!isNewRookie && srcPl && !srcPl.isUser && !String(srcPl.name || "").includes("主角") && !_departedNames.has(srcPl.name)) {
+                _recordRename(userTm.id, pl.name, srcPl.name);
                 pl.name = srcPl.name;
               }
             });
           }
-        }
-        // 僅在使用者主動切換／還原 Mod 時安全重命名原生球員；一般讀檔絕不覆寫已演進／轉會名單
-        if (forceRenameRosters && targetSeason.leagueRosters && typeof targetSeason.leagueRosters === "object") {
-          for (const [lid, lr] of Object.entries(targetSeason.leagueRosters)) {
-            const lgObj = leagueById[lid];
-            if (!lgObj || !lr || typeof lr !== "object") continue;
-            const tMap = Object.fromEntries(lgObj.teams.map(t => [t.id, t]));
-            for (const [tid, rList] of Object.entries(lr)) {
-              const t = tMap[tid];
-              if (t && Array.isArray(t.roster) && Array.isArray(rList)) {
-                const _yr2p = (targetSeason.careerYear || 1) >= 2;
-                rList.forEach((pl, i) => {
-                  if (!pl || pl.isUser || pl.isProceduralRookie || pl.isSignedFA || pl.isTraded) return;
-                  const isNewRk = (_yr2p && typeof pl.age === "number" && pl.age <= 15);
-                  const srcIdx = typeof pl.origRosterIdx === "number" ? pl.origRosterIdx : i;
-                  if (!isNewRk && t.roster[srcIdx]) pl.name = t.roster[srcIdx].name;
-                });
+          // 僅在使用者主動切換／還原 Mod 時安全重命名原生球員；一般讀檔絕不覆寫已演進／轉會名單
+          if (forceRenameRosters && targetSeason.leagueRosters && typeof targetSeason.leagueRosters === "object") {
+            for (const [lid, lr] of Object.entries(targetSeason.leagueRosters)) {
+              const lgObj = leagueById[lid];
+              if (!lgObj || !lr || typeof lr !== "object") continue;
+              const tMap = Object.fromEntries(lgObj.teams.map(t => [t.id, t]));
+              for (const [tid, rList] of Object.entries(lr)) {
+                const t = tMap[tid];
+                if (t && Array.isArray(t.roster) && Array.isArray(rList)) {
+                  const _yr2p = (targetSeason.careerYear || 1) >= 2;
+                  rList.forEach((pl, i) => {
+                    if (!pl || pl.isUser || pl.isProceduralRookie || pl.isSignedFA || pl.isTraded) return;
+                    const isNewRk = (_yr2p && typeof pl.age === "number" && pl.age <= 15);
+                    const srcIdx = typeof pl.origRosterIdx === "number" ? pl.origRosterIdx : i;
+                    if (!isNewRk && t.roster[srcIdx]) {
+                      _recordRename(tid, pl.name, t.roster[srcIdx].name);
+                      pl.name = t.roster[srcIdx].name;
+                    }
+                  });
+                }
               }
+            }
+          }
+          // v2.5: 同步重命名 leaguePlayerTotals、rivals、schedule.oppAce，避免切換 Mod 後點擊排行榜／宿敵球員卡找不到資料
+          if (forceRenameRosters && Object.keys(_renamedGlobal).length > 0) {
+            if (targetSeason.leaguePlayerTotals && typeof targetSeason.leaguePlayerTotals === "object") {
+              const rebuiltTotals = {};
+              for (const [k, rec] of Object.entries(targetSeason.leaguePlayerTotals)) {
+                if (!rec || typeof rec !== "object") { rebuiltTotals[k] = rec; continue; }
+                const tid = rec.teamId || (k.includes("__") ? k.split("__")[0] : "");
+                const newN = (tid && _renamedByTeam[`${tid}__${rec.name}`]) || _renamedGlobal[rec.name] || rec.name;
+                const newTm = (tid && teamById[tid]) ? teamById[tid].name : rec.teamName;
+                const nextRec = { ...rec, name: newN, teamName: newTm };
+                const nextKey = tid ? `${tid}__${newN}` : k;
+                rebuiltTotals[nextKey] = nextRec;
+              }
+              targetSeason.leaguePlayerTotals = rebuiltTotals;
+            }
+            if (Array.isArray(targetSeason.rivals)) {
+              targetSeason.rivals.forEach(r => {
+                if (!r) return;
+                if (r.name && _renamedGlobal[r.name]) r.name = _renamedGlobal[r.name];
+                if (r.teamId && teamById[r.teamId]) r.teamName = teamById[r.teamId].name;
+              });
+            }
+            if (Array.isArray(targetSeason.schedule)) {
+              targetSeason.schedule.forEach(g => {
+                if (g && g.oppAce && _renamedGlobal[g.oppAce]) {
+                  g.oppAce = (g.oppId && _renamedByTeam[`${g.oppId}__${g.oppAce}`]) || _renamedGlobal[g.oppAce];
+                }
+              });
             }
           }
         }
@@ -4145,8 +4186,8 @@
     }
 
     // ---------- v20.7 統一晉升門檻常數（UI 提示、先發判定、王牌資格、戰術話語權單一真相源） ----------
-    const APP_VERSION = "V2.0 (2026-12-08)";
-    const APP_CACHE_NAME = "bt-cache-v2.0.15";
+    const APP_VERSION = "V2.5 (2026-12-16)";
+    const APP_CACHE_NAME = "bt-cache-v2.5.0";
     window.APP_VERSION = APP_VERSION;
     window.APP_CACHE_NAME = APP_CACHE_NAME;
 
@@ -13107,8 +13148,8 @@
       bootGame();
     });
   </script>
-  <script src="./js/bt-i18n.js?v=3.4.2"></script>
-  <script src="./js/legends-leaderboard.js?v=3.4.2"></script>
-  <script src="./js/legends-cup.js?v=3.4.2"></script>
+  <script src="./js/bt-i18n.js?v=2.5.0"></script>
+  <script src="./js/legends-leaderboard.js?v=2.5.0"></script>
+  <script src="./js/legends-cup.js?v=2.5.0"></script>
 </body>
 </html>
