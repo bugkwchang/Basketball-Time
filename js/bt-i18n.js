@@ -3821,6 +3821,9 @@
 
   // Regex patterns for dynamic interpolated UI & gameplay strings
   const PATTERNS = [
+    [/🔒\s*需先發主力或教練信任\s*≥\s*(\d+)\s*才可向管理層建議簽約／交易（目前信任：(\d+)\/(\d+)）/g, "🔒 Requires Starter role or Coach Trust ≥ $1 to pitch signings/trades (Current Trust: $2/$3)"],
+    [/✅\s*已達轉會話語權門檻（先發主力／教練信任\s*(\d+)\s*≥\s*(\d+)），可向管理層建議補強/g, "✅ Front Office Voice Unlocked (Starter / Trust $1 ≥ $2) — ready to pitch moves"],
+    [/🔒\s*需教練信任\s*≥\s*(\d+)/g, "🔒 Needs Trust ≥ $1"],
 
     
     // === v2.5.0 Screenshot Zero-Leak Priority Patterns ===
@@ -4116,6 +4119,17 @@
     [/籌碼[：:]\s*送出\s*/g, "Chip: Send "],
     [/🔄\s*以\s*(.+?)\s*(?:提案交易|Propose Trade)/g, "🔄 Offer $1 in Trade"],
     [/✓\s*本季交易上限已滿/g, "✓ Trade Limit Reached"],
+    // --- Round 9: Offseason Decision & Real MOD NBA/EuroLeague/NCAA ---
+    [/(?:第\s*(\d+)\s*季|Season\s*(\d+))結束\s*[·・]\s*休賽季動向/g, "End of Season $1$2 · Offseason"],
+    [/休賽季決策/g, "Offseason Decision"],
+    [/目前\s*(?:Age\s*)?(\d+)\s*歲?，大賽經驗持續累積[！!]/g, "Now Age $1—building big-game experience!"],
+    [/邁入\s*(?:Age\s*)?(\d+)\s*歲?黃金球齡/g, "Entering Age $1 prime years"],
+    [/🌏\s*轉戰亞洲職業聯賽（查看\s*3\s*(?:隊邀約|Offers)）/g, "🌏 Enter Asia Pro League (View 3 Offers)"],
+    [/🇺🇸\s*轉戰北美\s*NBA（查看\s*3\s*(?:隊邀約|Offers)）/g, "🇺🇸 Enter NBA (View 3 Offers)"],
+    [/🇺🇸\s*衝擊北美頂級聯賽\s*NBA（查看\s*3\s*隊選秀邀約）/g, "🇺🇸 Enter NBA Draft (View 3 Team Offers)"],
+    [/🇪🇺\s*登陸歐洲頂級聯賽\s*EuroLeague（查看\s*3\s*(?:隊邀約|Offers)）/g, "🇪🇺 Join EuroLeague (View 3 Club Offers)"],
+    [/🎓\s*遠赴NCAA（查看\s*3\s*校獎學金邀約）/g, "🎓 Play College Ball NCAA (View 3 Scholarships)"],
+    [/NCAA\s*四年圓滿畢業！球探評級\s*(.+?)（(?:評級|OVR)\s*(\d+)）—\s*邁向職業舞台/g, "NCAA Graduation! Scout Grade $1 (OVR $2) — Turn Pro"],
     [/老將組織(?:控衛|\s*PG)/g, "Vet Floor General"],
     [/3D\s*外線(?:射手|\s*SG)/g, "3&D Shooter"],
     [/(?:死亡纏繞|Clamp God)滑步逼迫失誤/g, "Clamp Slide Forced Turnover"],
